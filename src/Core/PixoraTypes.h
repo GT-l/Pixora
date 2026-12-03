@@ -1,1 +1,112 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSA8UUNvbG9yPgojaW5jbHVkZSA8UURhdGVUaW1lPgojaW5jbHVkZSA8UUpzb25PYmplY3Q+CiNpbmNsdWRlIDxRTWV0YVR5cGU+CiNpbmNsdWRlIDxRU3RyaW5nPgojaW5jbHVkZSA8UVZlY3Rvcj4KCm5hbWVzcGFjZSBwaXhvcmEgewoKLy8gLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCi8vIOWuoemYheeKtuaAge+8muS4juaYn+e6p+OAgeminOiJsuagh+etvuWujOWFqOeLrOeri+eahOaVsOaNrue7tOW6puOAggovLyBDKysg5piv5ZSv5LiA54q25oCB5p2l5rqQ77yMUU1MIOS4jeW+l+e7tOaKpOesrOS6jOWll+WuoemYheeKtuaAgeOAggovLyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KZW51bSBjbGFzcyBSZXZpZXdTdGF0ZSA6IGludCB7CiAgICBQZW5kaW5nID0gMCwgICAvLyDlvoXlrqHpmIUKICAgIEtlcHQgPSAxLCAgICAgIC8vIOW3suS/neeVmQogICAgUmVqZWN0ZWQgPSAyICAgLy8g5bey5YmU6Zmk77yI5LuF56e75Ye65a6h6ZiF6Zif5YiX77yM5LiN5Yig6Zmk5Y6f5aeL5paH5Lu277yJCn07CgplbnVtIGNsYXNzIENvbG9yTGFiZWwgOiBpbnQgewogICAgTm9uZSA9IDAsCiAgICBSZWQgPSAxLAogICAgT3JhbmdlID0gMiwKICAgIFllbGxvdyA9IDMsCiAgICBHcmVlbiA9IDQsCiAgICBCbHVlID0gNSwKICAgIFB1cnBsZSA9IDYKfTsKCmVudW0gY2xhc3MgU29ydEtleSA6IGludCB7CiAgICBGaWxlTmFtZSA9IDAsCiAgICBGaWxlU2l6ZSA9IDEsCiAgICBNb2RpZmllZCA9IDIsCiAgICBEaW1lbnNpb25zID0gMywKICAgIFJhdGluZyA9IDQsCiAgICBDYXB0dXJlZCA9IDUKfTsKCmVudW0gY2xhc3MgQ29uZmxpY3RQb2xpY3kgOiBpbnQgewogICAgU2tpcCA9IDAsICAgICAgICAgIC8vIOi3s+i/h+WQjOWQjeaWh+S7tgogICAgQXV0b1JlbmFtZSA9IDEsICAgIC8vIOiHquWKqOmHjeWRveWQje+8iOm7mOiupO+8iQogICAgT3ZlcndyaXRlID0gMiAgICAgIC8vIOimhueblu+8iOW/hemhu+S6jOasoeehruiupO+8iQp9OwoKZW51bSBjbGFzcyBPcmdhbml6ZVJ1bGUgOiBpbnQgewogICAgQnlSYXRpbmcgPSAwLAogICAgQnlDb2xvckxhYmVsID0gMSwKICAgIEJ5UmV2aWV3UmVzdWx0ID0gMiwKICAgIEN1c3RvbSA9IDMKfTsKCi8vIOWNleW8oOeFp+eJh+eahOWFg+aVsOaNruOAguWOn+Wni+aWh+S7tuawuOS4jeS/ruaUue+8m+ivhOe6py/moIfnrb4v5a6h6ZiF54q25oCB5a2Y5LqOIFNRTGl0ZeOAggpzdHJ1Y3QgUGhvdG9SZWNvcmQgewogICAgUVN0cmluZyBpZDsgICAgICAgICAgICAgIC8vIOeos+Wumui6q+S7ve+8mue7neWvuei3r+W+hOeahOinhOiMg+WMluWTiOW4jO+8iOi3r+W+hOWkp+Wwj+WGmS/liIbpmpTnrKblt67lvILlvZLkuIDvvIkKICAgIFFTdHJpbmcgcGF0aDsgICAgICAgICAgICAvLyDnu53lr7not6/lvoQKICAgIFFTdHJpbmcgZmlsZU5hbWU7CiAgICBRU3RyaW5nIGZvcm1hdDsgICAgICAgICAgLy8gSlBFRy9QTkcvSEVJQy9USUZGL1dFQlAvRE5HL0NSMi8uLi4KICAgIHFpbnQ2NCBmaWxlU2l6ZSA9IDA7CiAgICBpbnQgd2lkdGggPSAwOwogICAgaW50IGhlaWdodCA9IDA7CiAgICBRRGF0ZVRpbWUgbW9kaWZpZWQ7CiAgICBRRGF0ZVRpbWUgY2FwdHVyZWQ7CiAgICBpbnQgcmF0aW5nID0gMDsgICAgICAgICAgLy8gMH41CiAgICBDb2xvckxhYmVsIGNvbG9yTGFiZWwgPSBDb2xvckxhYmVsOjpOb25lOwogICAgUmV2aWV3U3RhdGUgcmV2aWV3U3RhdGUgPSBSZXZpZXdTdGF0ZTo6UGVuZGluZzsKCiAgICBRSnNvbk9iamVjdCB0b0pzb24oKSBjb25zdDsKICAgIHN0YXRpYyBQaG90b1JlY29yZCBmcm9tSnNvbihjb25zdCBRSnNvbk9iamVjdCAmb2JqKTsKfTsKCi8vIOWuoemYheS8muivneeahOaMgeS5heWMluW/q+eFp+OAggpzdHJ1Y3QgUmV2aWV3U2Vzc2lvbiB7CiAgICBpbnQgaWQgPSAwOwogICAgUURhdGVUaW1lIHN0YXJ0ZWRBdDsKICAgIFFEYXRlVGltZSBmaW5pc2hlZEF0OwogICAgaW50IGN1cnJlbnRJbmRleCA9IDA7CiAgICBpbnQgdG90YWwgPSAwOwogICAgUVN0cmluZyBzb3VyY2VGb2xkZXI7CiAgICBib29sIGZpbmlzaGVkID0gZmFsc2U7Cn07CgovLyDmlofku7bmk43kvZznu5PmnpzvvIjlpI3liLYv56e75YqoL+mHjeWRveWQjS/mlbTnkIbvvInjgIIKc3RydWN0IEZpbGVPcFJlc3VsdCB7CiAgICBib29sIG9rID0gZmFsc2U7CiAgICBRU3RyaW5nIHNvdXJjZTsKICAgIFFTdHJpbmcgdGFyZ2V0OwogICAgUVN0cmluZyBlcnJvcjsKfTsKCi8vIOaVtOeQhuS7u+WKoeeahOaJp+ihjOe7k+aenOe7n+iuoeOAggpzdHJ1Y3QgT3JnYW5pemVSZXBvcnQgewogICAgaW50IHN1Y2NlZWRlZCA9IDA7CiAgICBpbnQgZmFpbGVkID0gMDsKICAgIGludCBza2lwcGVkID0gMDsKICAgIGludCByZW5hbWVkID0gMDsKICAgIFFTdHJpbmdMaXN0IGZhaWx1cmVzOwp9OwoKUVN0cmluZyBjb2xvckxhYmVsTmFtZShDb2xvckxhYmVsIGxhYmVsKTsKUUNvbG9yIGNvbG9yTGFiZWxDb2xvcihDb2xvckxhYmVsIGxhYmVsKTsKUVN0cmluZyByZXZpZXdTdGF0ZU5hbWUoUmV2aWV3U3RhdGUgc3RhdGUpOwpRU3RyaW5nIGZvcm1hdEZpbGVTaXplKHFpbnQ2NCBieXRlcyk7Cgp9IC8vIG5hbWVzcGFjZSBwaXhvcmEKClFfREVDTEFSRV9NRVRBVFlQRShwaXhvcmE6OlBob3RvUmVjb3JkKQpRX0RFQ0xBUkVfTUVUQVRZUEUocGl4b3JhOjpSZXZpZXdTdGF0ZSkKUV9ERUNMQVJFX01FVEFUWVBFKHBpeG9yYTo6Q29sb3JMYWJlbCkKUV9ERUNMQVJFX01FVEFUWVBFKHBpeG9yYTo6UmV2aWV3U2Vzc2lvbikKUV9ERUNMQVJFX01FVEFUWVBFKFFWZWN0b3I8cGl4b3JhOjpQaG90b1JlY29yZD4pCg==
+#pragma once
+
+#include <QColor>
+#include <QDateTime>
+#include <QJsonObject>
+#include <QMetaType>
+#include <QString>
+#include <QVector>
+
+namespace pixora {
+
+// ---------------------------------------------------------------------------
+// 审阅状态：与星级、颜色标签完全独立的数据维度。
+// C++ 是唯一状态来源，QML 不得维护第二套审阅状态。
+// ---------------------------------------------------------------------------
+enum class ReviewState : int {
+    Pending = 0,   // 待审阅
+    Kept = 1,      // 已保留
+    Rejected = 2   // 已剔除（仅移出审阅队列，不删除原始文件）
+};
+
+enum class ColorLabel : int {
+    None = 0,
+    Red = 1,
+    Orange = 2,
+    Yellow = 3,
+    Green = 4,
+    Blue = 5,
+    Purple = 6
+};
+
+enum class SortKey : int {
+    FileName = 0,
+    FileSize = 1,
+    Modified = 2,
+    Dimensions = 3,
+    Rating = 4,
+    Captured = 5
+};
+
+enum class ConflictPolicy : int {
+    Skip = 0,          // 跳过同名文件
+    AutoRename = 1,    // 自动重命名（默认）
+    Overwrite = 2      // 覆盖（必须二次确认）
+};
+
+enum class OrganizeRule : int {
+    ByRating = 0,
+    ByColorLabel = 1,
+    ByReviewResult = 2,
+    Custom = 3
+};
+
+// 单张照片的元数据。原始文件永不修改；评级/标签/审阅状态存于 SQLite。
+struct PhotoRecord {
+    QString id;              // 稳定身份：绝对路径的规范化哈希（路径大小写/分隔符差异归一）
+    QString path;            // 绝对路径
+    QString fileName;
+    QString format;          // JPEG/PNG/HEIC/TIFF/WEBP/DNG/CR2/...
+    qint64 fileSize = 0;
+    int width = 0;
+    int height = 0;
+    QDateTime modified;
+    QDateTime captured;
+    int rating = 0;          // 0~5
+    ColorLabel colorLabel = ColorLabel::None;
+    ReviewState reviewState = ReviewState::Pending;
+
+    QJsonObject toJson() const;
+    static PhotoRecord fromJson(const QJsonObject &obj);
+};
+
+// 审阅会话的持久化快照。
+struct ReviewSession {
+    int id = 0;
+    QDateTime startedAt;
+    QDateTime finishedAt;
+    int currentIndex = 0;
+    int total = 0;
+    QString sourceFolder;
+    bool finished = false;
+};
+
+// 文件操作结果（复制/移动/重命名/整理）。
+struct FileOpResult {
+    bool ok = false;
+    QString source;
+    QString target;
+    QString error;
+};
+
+// 整理任务的执行结果统计。
+struct OrganizeReport {
+    int succeeded = 0;
+    int failed = 0;
+    int skipped = 0;
+    int renamed = 0;
+    QStringList failures;
+};
+
+QString colorLabelName(ColorLabel label);
+QColor colorLabelColor(ColorLabel label);
+QString reviewStateName(ReviewState state);
+QString formatFileSize(qint64 bytes);
+
+} // namespace pixora
+
+Q_DECLARE_METATYPE(pixora::PhotoRecord)
+Q_DECLARE_METATYPE(pixora::ReviewState)
+Q_DECLARE_METATYPE(pixora::ColorLabel)
+Q_DECLARE_METATYPE(pixora::ReviewSession)
+Q_DECLARE_METATYPE(QVector<pixora::PhotoRecord>)

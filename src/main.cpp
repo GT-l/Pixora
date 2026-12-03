@@ -1,1 +1,41 @@
-I2luY2x1ZGUgIkFwcENvbnRyb2xsZXIuaCIKI2luY2x1ZGUgIlBpeG9yYVR5cGVzLmgiCgojaW5jbHVkZSA8UUd1aUFwcGxpY2F0aW9uPgojaW5jbHVkZSA8UUljb24+CiNpbmNsdWRlIDxRUW1sQXBwbGljYXRpb25FbmdpbmU+CiNpbmNsdWRlIDxRUW1sQ29udGV4dD4KI2luY2x1ZGUgPFFRdWlja1N0eWxlPgojaW5jbHVkZSA8UVVybD4KCmludCBtYWluKGludCBhcmdjLCBjaGFyICphcmd2W10pCnsKICAgIFFHdWlBcHBsaWNhdGlvbiBhcHAoYXJnYywgYXJndik7CiAgICBRQ29yZUFwcGxpY2F0aW9uOjpzZXRPcmdhbml6YXRpb25OYW1lKFFTdHJpbmdMaXRlcmFsKCJQaXhvcmEiKSk7CiAgICBRQ29yZUFwcGxpY2F0aW9uOjpzZXRPcmdhbml6YXRpb25Eb21haW4oUVN0cmluZ0xpdGVyYWwoInBpeG9yYS5hcHAiKSk7CiAgICBRQ29yZUFwcGxpY2F0aW9uOjpzZXRBcHBsaWNhdGlvbk5hbWUoUVN0cmluZ0xpdGVyYWwoIlBpeG9yYSIpKTsKICAgIFFDb3JlQXBwbGljYXRpb246OnNldEFwcGxpY2F0aW9uVmVyc2lvbihRU3RyaW5nTGl0ZXJhbChQSVhPUkFfVkVSU0lPTl9TVFJJTkcpKTsKCiAgICBRUXVpY2tTdHlsZTo6c2V0U3R5bGUoUVN0cmluZ0xpdGVyYWwoIkJhc2ljIikpOwoKICAgIHFSZWdpc3Rlck1ldGFUeXBlPHBpeG9yYTo6UGhvdG9SZWNvcmQ+KCJQaG90b1JlY29yZCIpOwogICAgcVJlZ2lzdGVyTWV0YVR5cGU8UVZlY3RvcjxwaXhvcmE6OlBob3RvUmVjb3JkPj4oIlFWZWN0b3I8UGhvdG9SZWNvcmQ+Iik7CiAgICBxUmVnaXN0ZXJNZXRhVHlwZTxwaXhvcmE6OlJldmlld1Nlc3Npb24+KCJSZXZpZXdTZXNzaW9uIik7CiAgICBxUmVnaXN0ZXJNZXRhVHlwZTxwaXhvcmE6OkVycm9yPigiRXJyb3IiKTsKCiAgICBwaXhvcmE6OkFwcENvbnRyb2xsZXIgY29udHJvbGxlcjsKCiAgICBRUW1sQXBwbGljYXRpb25FbmdpbmUgZW5naW5lOwogICAgZW5naW5lLnJvb3RDb250ZXh0KCktPnNldENvbnRleHRQcm9wZXJ0eShRU3RyaW5nTGl0ZXJhbCgiQXBwIiksICZjb250cm9sbGVyKTsKICAgIGVuZ2luZS5yb290Q29udGV4dCgpLT5zZXRDb250ZXh0UHJvcGVydHkoUVN0cmluZ0xpdGVyYWwoIkFwcFZlcnNpb24iKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgUVN0cmluZ0xpdGVyYWwoUElYT1JBX1ZFUlNJT05fU1RSSU5HKSk7CgogICAgUU9iamVjdDo6Y29ubmVjdCgmZW5naW5lLCAmUVFtbEFwcGxpY2F0aW9uRW5naW5lOjpvYmplY3RDcmVhdGlvbkZhaWxlZCwgJmFwcCwKICAgICAgICAgICAgICAgICAgICAgW10oKSB7IHFGYXRhbCgiUU1MIOWKoOi9veWksei0pe+8mm1haW4ucW1sIOaXoOazleWIm+W7uiIpOyB9LCBRdDo6UXVldWVkQ29ubmVjdGlvbik7CgogICAgZW5naW5lLmxvYWQoUVVybChRU3RyaW5nTGl0ZXJhbCgicXJjOi9xbWwvbWFpbi5xbWwiKSkpOwogICAgaWYgKGVuZ2luZS5yb290T2JqZWN0cygpLmlzRW1wdHkoKSkKICAgICAgICByZXR1cm4gLTE7CgogICAgcmV0dXJuIGFwcC5leGVjKCk7Cn0K
+#include "AppController.h"
+#include "PixoraTypes.h"
+
+#include <QGuiApplication>
+#include <QIcon>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQuickStyle>
+#include <QUrl>
+
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+    QCoreApplication::setOrganizationName(QStringLiteral("Pixora"));
+    QCoreApplication::setOrganizationDomain(QStringLiteral("pixora.app"));
+    QCoreApplication::setApplicationName(QStringLiteral("Pixora"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(PIXORA_VERSION_STRING));
+
+    QQuickStyle::setStyle(QStringLiteral("Basic"));
+
+    qRegisterMetaType<pixora::PhotoRecord>("PhotoRecord");
+    qRegisterMetaType<QVector<pixora::PhotoRecord>>("QVector<PhotoRecord>");
+    qRegisterMetaType<pixora::ReviewSession>("ReviewSession");
+    qRegisterMetaType<pixora::Error>("Error");
+
+    pixora::AppController controller;
+
+    QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(QStringLiteral("App"), &controller);
+    engine.rootContext()->setContextProperty(QStringLiteral("AppVersion"),
+                                             QStringLiteral(PIXORA_VERSION_STRING));
+
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
+                     []() { qFatal("QML 加载失败：main.qml 无法创建"); }, Qt::QueuedConnection);
+
+    engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+    if (engine.rootObjects().isEmpty())
+        return -1;
+
+    return app.exec();
+}

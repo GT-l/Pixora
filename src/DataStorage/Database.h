@@ -1,1 +1,43 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiRXJyb3IuaCIKCiNpbmNsdWRlIDxRT2JqZWN0PgojaW5jbHVkZSA8UVNxbERhdGFiYXNlPgojaW5jbHVkZSA8UVN0cmluZz4KCm5hbWVzcGFjZSBwaXhvcmEgewoKLy8g57uf5LiA566h55CG5omA5pyJ5pWw5o2u5bqT6K6/6Zeu44CCUU1MIOemgeatouebtOaOpeaLvOaOpSBTUUzvvIzlhajpg6jpgJrov4cgUmVwb3NpdG9yeSDlsYLjgIIKY2xhc3MgRGF0YWJhc2UgZmluYWwgOiBwdWJsaWMgUU9iamVjdAp7CiAgICBRX09CSkVDVApwdWJsaWM6CiAgICBzdGF0aWMgRGF0YWJhc2UgJmluc3RhbmNlKCk7CgogICAgRXJyb3Igb3Blbihjb25zdCBRU3RyaW5nICZkYlBhdGgpOyAgICAgICAgICAvLyDmiZPlvIDvvIjlv4XopoHml7blu7rlupPjgIHov4Hnp7vvvIkKICAgIGJvb2wgaXNPcGVuKCkgY29uc3Q7CiAgICBRU3RyaW5nIGxhc3RFcnJvcigpIGNvbnN0OwogICAgUVN0cmluZyBwYXRoKCkgY29uc3Q7CgogICAgUVNxbERhdGFiYXNlIGRhdGFiYXNlKCkgY29uc3Q7ICAgICAgICAgICAgICAvLyDkvpsgUmVwb3NpdG9yeSDkvb/nlKgKICAgIGJvb2wgdHJhbnNhY3Rpb24oKTsKICAgIGJvb2wgY29tbWl0KCk7CiAgICBib29sIHJvbGxiYWNrKCk7CgogICAgaW50IHVzZXJWZXJzaW9uKCkgY29uc3Q7CiAgICBzdGF0aWMgaW50IHNjaGVtYVZlcnNpb24oKTsKCnByaXZhdGU6CiAgICBleHBsaWNpdCBEYXRhYmFzZShRT2JqZWN0ICpwYXJlbnQgPSBudWxscHRyKTsKICAgIFFfRElTQUJMRV9DT1BZKERhdGFiYXNlKQoKICAgIEVycm9yIGNyZWF0ZVNjaGVtYSgpOwogICAgRXJyb3IgbWlncmF0ZShpbnQgZnJvbVZlcnNpb24pOwoKICAgIFFTdHJpbmcgbV9jb25uZWN0aW9uTmFtZTsKICAgIFFTdHJpbmcgbV9wYXRoOwogICAgUVN0cmluZyBtX2xhc3RFcnJvcjsKfTsKCn0gLy8gbmFtZXNwYWNlIHBpeG9yYQo=
+#pragma once
+
+#include "Error.h"
+
+#include <QObject>
+#include <QSqlDatabase>
+#include <QString>
+
+namespace pixora {
+
+// 统一管理所有数据库访问。QML 禁止直接拼接 SQL，全部通过 Repository 层。
+class Database final : public QObject
+{
+    Q_OBJECT
+public:
+    static Database &instance();
+
+    Error open(const QString &dbPath);          // 打开（必要时建库、迁移）
+    bool isOpen() const;
+    QString lastError() const;
+    QString path() const;
+
+    QSqlDatabase database() const;              // 供 Repository 使用
+    bool transaction();
+    bool commit();
+    bool rollback();
+
+    int userVersion() const;
+    static int schemaVersion();
+
+private:
+    explicit Database(QObject *parent = nullptr);
+    Q_DISABLE_COPY(Database)
+
+    Error createSchema();
+    Error migrate(int fromVersion);
+
+    QString m_connectionName;
+    QString m_path;
+    QString m_lastError;
+};
+
+} // namespace pixora

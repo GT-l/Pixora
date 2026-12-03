@@ -1,1 +1,174 @@
-aW1wb3J0IFF0UXVpY2sgNi4yCmltcG9ydCBRdFF1aWNrLkNvbnRyb2xzIDYuMgppbXBvcnQgUXRRdWljay5MYXlvdXRzIDYuMgoKRGlhbG9nIHsKICAgIGlkOiByb290CiAgICB0aXRsZTogcXNUcigi5YiG57G75pW055CGIikKICAgIG1vZGFsOiB0cnVlCiAgICB3aWR0aDogNjIwCiAgICBoZWlnaHQ6IDUyMAogICAgYW5jaG9ycy5jZW50ZXJJbjogcGFyZW50CiAgICBzdGFuZGFyZEJ1dHRvbnM6IERpYWxvZy5Ob0J1dHRvbgogICAgcHJvcGVydHkgdmFyIHRoZW1lOiBQaXhvcmFUaGVtZSB7fQogICAgcHJvcGVydHkgdmFyIHByZXZpZXdEYXRhOiBbXQogICAgcHJvcGVydHkgaW50IHNlbGVjdGVkUnVsZTogMAogICAgcHJvcGVydHkgc3RyaW5nIHRhcmdldERpcjogIiIKICAgIHByb3BlcnR5IGJvb2wgbW92ZUZpbGVzOiBmYWxzZQogICAgc2lnbmFsIGV4ZWN1dGVSZXF1ZXN0ZWQoaW50IHJ1bGUsIHN0cmluZyBkaXIsIGJvb2wgbW92ZSwgaW50IHBvbGljeSkKCiAgICBDb2x1bW5MYXlvdXQgewogICAgICAgIGFuY2hvcnMuZmlsbDogcGFyZW50CiAgICAgICAgYW5jaG9ycy5tYXJnaW5zOiAxOAogICAgICAgIHNwYWNpbmc6IDEwCgogICAgICAgIExhYmVsIHsgdGV4dDogcXNUcigi5YiG57G76KeE5YiZIik7IGNvbG9yOiByb290LnRoZW1lLnRleHRTdWI7IGZvbnQucGl4ZWxTaXplOiAxMjsgZm9udC5ib2xkOiB0cnVlIH0KICAgICAgICBDb21ib0JveCB7CiAgICAgICAgICAgIGlkOiBydWxlQ29tYm8KICAgICAgICAgICAgTGF5b3V0LmZpbGxXaWR0aDogdHJ1ZQogICAgICAgICAgICBtb2RlbDogW3FzVHIoIuaMieaYn+e6p+WIhuexuyIpLCBxc1RyKCLmjInpopzoibLmoIfnrb7liIbnsbsiKSwgcXNUcigi5oyJ5a6h6ZiF57uT5p6c5YiG57G7IildCiAgICAgICAgICAgIG9uQ3VycmVudEluZGV4Q2hhbmdlZDogewogICAgICAgICAgICAgICAgcm9vdC5zZWxlY3RlZFJ1bGUgPSBjdXJyZW50SW5kZXgKICAgICAgICAgICAgICAgIHJlZnJlc2hQcmV2aWV3KCkKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgTGFiZWwgeyB0ZXh0OiBxc1RyKCLnm67moIfmlofku7blpLnvvIjlsIblnKjlhbbkuK3liJvlu7rliIbnsbvlrZDmlofku7blpLnvvIkiKTsgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YjsgZm9udC5waXhlbFNpemU6IDEyOyBmb250LmJvbGQ6IHRydWUgfQogICAgICAgIFJvd0xheW91dCB7CiAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgVGV4dEZpZWxkIHsKICAgICAgICAgICAgICAgIGlkOiB0YXJnZXRGaWVsZAogICAgICAgICAgICAgICAgTGF5b3V0LmZpbGxXaWR0aDogdHJ1ZQogICAgICAgICAgICAgICAgcGxhY2Vob2xkZXJUZXh0OiBxc1RyKCLpgInmi6nnm67moIfmlofku7blpLnot6/lvoQiKQogICAgICAgICAgICAgICAgdGV4dDogcm9vdC50YXJnZXREaXIKICAgICAgICAgICAgICAgIG9uVGV4dENoYW5nZWQ6IHJvb3QudGFyZ2V0RGlyID0gdGV4dAogICAgICAgICAgICB9CiAgICAgICAgICAgIEJ1dHRvbiB7CiAgICAgICAgICAgICAgICB0ZXh0OiBxc1RyKCLmtY/op4jigKYiKQogICAgICAgICAgICAgICAgb25DbGlja2VkOiBmb2xkZXJEaWFsb2cub3BlbigpCiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIFJvd0xheW91dCB7CiAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgQ2hlY2tCb3ggewogICAgICAgICAgICAgICAgaWQ6IG1vdmVDaGVjawogICAgICAgICAgICAgICAgdGV4dDogcXNUcigi56e75Yqo5paH5Lu277yI6buY6K6k5aSN5Yi277yM56e75Yqo6ZyA56Gu6K6k77yJIikKICAgICAgICAgICAgICAgIGNoZWNrZWQ6IGZhbHNlCiAgICAgICAgICAgICAgICBvbkNoZWNrZWRDaGFuZ2VkOiB7CiAgICAgICAgICAgICAgICAgICAgaWYgKGNoZWNrZWQpIHsKICAgICAgICAgICAgICAgICAgICAgICAgY29uZmlybU1vdmVEaWFsb2cub3BlbigpCiAgICAgICAgICAgICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgICAgICAgICAgICAgcm9vdC5tb3ZlRmlsZXMgPSBmYWxzZQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgICAgICBDb21ib0JveCB7CiAgICAgICAgICAgICAgICBpZDogcG9saWN5Q29tYm8KICAgICAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgICAgIG1vZGVsOiBbcXNUcigi6Ieq5Yqo6YeN5ZG95ZCN77yI5o6o6I2Q77yJIiksIHFzVHIoIui3s+i/h+WQjOWQjeaWh+S7tiIpLCBxc1RyKCLopobnm5bvvIjkuI3mjqjojZDvvIkiKV0KICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgUmVjdGFuZ2xlIHsgTGF5b3V0LmZpbGxXaWR0aDogdHJ1ZTsgTGF5b3V0LnByZWZlcnJlZEhlaWdodDogMTsgY29sb3I6IHJvb3QudGhlbWUuYm9yZGVyIH0KCiAgICAgICAgTGFiZWwgeyB0ZXh0OiBxc1RyKCLmk43kvZzpooTop4giKTsgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YjsgZm9udC5waXhlbFNpemU6IDEyOyBmb250LmJvbGQ6IHRydWUgfQogICAgICAgIExpc3RWaWV3IHsKICAgICAgICAgICAgTGF5b3V0LmZpbGxXaWR0aDogdHJ1ZQogICAgICAgICAgICBMYXlvdXQuZmlsbEhlaWdodDogdHJ1ZQogICAgICAgICAgICBjbGlwOiB0cnVlCiAgICAgICAgICAgIG1vZGVsOiByb290LnByZXZpZXdEYXRhCiAgICAgICAgICAgIGRlbGVnYXRlOiBJdGVtIHsKICAgICAgICAgICAgICAgIHdpZHRoOiBMaXN0Vmlldy52aWV3LndpZHRoCiAgICAgICAgICAgICAgICBoZWlnaHQ6IDM0CiAgICAgICAgICAgICAgICBSb3dMYXlvdXQgewogICAgICAgICAgICAgICAgICAgIGFuY2hvcnMuZmlsbDogcGFyZW50CiAgICAgICAgICAgICAgICAgICAgTGFiZWwgeyBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlOyB0ZXh0OiBtb2RlbC5tb2RlbERhdGEuY2F0ZWdvcnk7IGNvbG9yOiByb290LnRoZW1lLnRleHQ7IGZvbnQucGl4ZWxTaXplOiAxMiB9CiAgICAgICAgICAgICAgICAgICAgTGFiZWwgeyB0ZXh0OiBxc1RyKCIlMSDlvKAiKS5hcmcobW9kZWwubW9kZWxEYXRhLmNvdW50KTsgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YjsgZm9udC5waXhlbFNpemU6IDExIH0KICAgICAgICAgICAgICAgICAgICBMYWJlbCB7CiAgICAgICAgICAgICAgICAgICAgICAgIHRleHQ6IG1vZGVsLm1vZGVsRGF0YS5jb25mbGljdHMgPiAwID8gcXNUcigi6YeN5ZCNICUxIikuYXJnKG1vZGVsLm1vZGVsRGF0YS5jb25mbGljdHMpIDogIiIKICAgICAgICAgICAgICAgICAgICAgICAgY29sb3I6IG1vZGVsLm1vZGVsRGF0YS5jb25mbGljdHMgPiAwID8gcm9vdC50aGVtZS5kYW5nZXIgOiByb290LnRoZW1lLnRleHRTdWIKICAgICAgICAgICAgICAgICAgICAgICAgZm9udC5waXhlbFNpemU6IDExCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBSb3dMYXlvdXQgewogICAgICAgICAgICBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlCiAgICAgICAgICAgIEJ1dHRvbiB7IExheW91dC5maWxsV2lkdGg6IHRydWU7IHRleHQ6IHFzVHIoIuWPlua2iCIpOyBvbkNsaWNrZWQ6IHJvb3QuY2xvc2UoKSB9CiAgICAgICAgICAgIEJ1dHRvbiB7CiAgICAgICAgICAgICAgICBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlCiAgICAgICAgICAgICAgICB0ZXh0OiBxc1RyKCLliLfmlrDpooTop4giKQogICAgICAgICAgICAgICAgb25DbGlja2VkOiByZWZyZXNoUHJldmlldygpCiAgICAgICAgICAgIH0KICAgICAgICAgICAgQnV0dG9uIHsKICAgICAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgICAgIHRleHQ6IHFzVHIoIuaJp+ihjOaVtOeQhiIpCiAgICAgICAgICAgICAgICBoaWdobGlnaHRlZDogdHJ1ZQogICAgICAgICAgICAgICAgZW5hYmxlZDogcm9vdC50YXJnZXREaXIgIT09ICIiCiAgICAgICAgICAgICAgICBvbkNsaWNrZWQ6IHsKICAgICAgICAgICAgICAgICAgICBpZiAocG9saWN5Q29tYm8uY3VycmVudEluZGV4ID09PSAyKSB7CiAgICAgICAgICAgICAgICAgICAgICAgIGNvbmZpcm1PdmVyd3JpdGVEaWFsb2cub3BlbigpCiAgICAgICAgICAgICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgICAgICAgICAgICAgcm9vdC5leGVjdXRlUmVxdWVzdGVkKHJvb3Quc2VsZWN0ZWRSdWxlLCByb290LnRhcmdldERpciwgcm9vdC5tb3ZlRmlsZXMsIHBvbGljeUNvbWJvLmN1cnJlbnRJbmRleCkKICAgICAgICAgICAgICAgICAgICAgICAgcm9vdC5jbG9zZSgpCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQoKICAgIEZvbGRlckRpYWxvZyB7CiAgICAgICAgaWQ6IGZvbGRlckRpYWxvZwogICAgICAgIHRpdGxlOiBxc1RyKCLpgInmi6nliIbnsbvnm67moIfmlofku7blpLkiKQogICAgICAgIG9uQWNjZXB0ZWQ6IHsKICAgICAgICAgICAgcm9vdC50YXJnZXREaXIgPSBmb2xkZXJEaWFsb2cuc2VsZWN0ZWRGb2xkZXIudG9TdHJpbmcoKS5yZXBsYWNlKC9eZmlsZTpcL1wvLywgIiIpCiAgICAgICAgICAgIHRhcmdldEZpZWxkLnRleHQgPSByb290LnRhcmdldERpcgogICAgICAgICAgICByZWZyZXNoUHJldmlldygpCiAgICAgICAgfQogICAgfQoKICAgIERpYWxvZyB7CiAgICAgICAgaWQ6IGNvbmZpcm1Nb3ZlRGlhbG9nCiAgICAgICAgdGl0bGU6IHFzVHIoIuehruiupOenu+WKqOaWh+S7tiIpCiAgICAgICAgbW9kYWw6IHRydWUKICAgICAgICBhbmNob3JzLmNlbnRlckluOiBwYXJlbnQKICAgICAgICB3aWR0aDogMzYwCiAgICAgICAgaGVpZ2h0OiAxNTAKICAgICAgICBMYWJlbCB7CiAgICAgICAgICAgIGFuY2hvcnMuY2VudGVySW46IHBhcmVudAogICAgICAgICAgICB0ZXh0OiBxc1RyKCLnp7vliqjkvJrmlLnlj5jljp/lp4vmlofku7bkvY3nva7vvIznoa7lrprnu6fnu63vvJ9cbu+8iOWkjeWItuaYr+m7mOiupOS4lOabtOWuieWFqOeahOmAieaLqe+8iSIpCiAgICAgICAgICAgIGNvbG9yOiByb290LnRoZW1lLnRleHQKICAgICAgICAgICAgaG9yaXpvbnRhbEFsaWdubWVudDogVGV4dC5BbGlnbkhDZW50ZXIKICAgICAgICB9CiAgICAgICAgc3RhbmRhcmRCdXR0b25zOiBEaWFsb2cuT2sgfCBEaWFsb2cuQ2FuY2VsCiAgICAgICAgb25BY2NlcHRlZDogcm9vdC5tb3ZlRmlsZXMgPSB0cnVlCiAgICAgICAgb25SZWplY3RlZDogeyBtb3ZlQ2hlY2suY2hlY2tlZCA9IGZhbHNlOyByb290Lm1vdmVGaWxlcyA9IGZhbHNlIH0KICAgIH0KCiAgICBEaWFsb2cgewogICAgICAgIGlkOiBjb25maXJtT3ZlcndyaXRlRGlhbG9nCiAgICAgICAgdGl0bGU6IHFzVHIoIuehruiupOimhuebluWQjOWQjeaWh+S7tiIpCiAgICAgICAgbW9kYWw6IHRydWUKICAgICAgICBhbmNob3JzLmNlbnRlckluOiBwYXJlbnQKICAgICAgICB3aWR0aDogMzYwCiAgICAgICAgaGVpZ2h0OiAxNTAKICAgICAgICBMYWJlbCB7CiAgICAgICAgICAgIGFuY2hvcnMuY2VudGVySW46IHBhcmVudAogICAgICAgICAgICB0ZXh0OiBxc1RyKCLopobnm5bkvJrmsLjkuYXmm7/mjaLnm67moIfmlofku7bvvIzml6Dms5XmkqTplIDjgIJcbuivt+WGjeasoeehruiupOOAgiIpCiAgICAgICAgICAgIGNvbG9yOiByb290LnRoZW1lLmRhbmdlcgogICAgICAgICAgICBob3Jpem9udGFsQWxpZ25tZW50OiBUZXh0LkFsaWduSENlbnRlcgogICAgICAgIH0KICAgICAgICBzdGFuZGFyZEJ1dHRvbnM6IERpYWxvZy5PayB8IERpYWxvZy5DYW5jZWwKICAgICAgICBvbkFjY2VwdGVkOiB7CiAgICAgICAgICAgIHJvb3QuZXhlY3V0ZVJlcXVlc3RlZChyb290LnNlbGVjdGVkUnVsZSwgcm9vdC50YXJnZXREaXIsIHJvb3QubW92ZUZpbGVzLCAyKQogICAgICAgICAgICByb290LmNsb3NlKCkKICAgICAgICB9CiAgICB9CgogICAgZnVuY3Rpb24gcmVmcmVzaFByZXZpZXcoKSB7CiAgICAgICAgY29uc3QgcCA9IEFwcC5wcmV2aWV3T3JnYW5pemUocm9vdC5zZWxlY3RlZFJ1bGUsIHJvb3QudGFyZ2V0RGlyKQogICAgICAgIHJvb3QucHJldmlld0RhdGEgPSBBcnJheS5pc0FycmF5KHApID8gcCA6IChwICYmIHAucm93cyA/IHAucm93cyA6IFtdKQogICAgfQp9Cg==
+import QtQuick 6.2
+import QtQuick.Controls 6.2
+import QtQuick.Layouts 6.2
+
+Dialog {
+    id: root
+    title: qsTr("分类整理")
+    modal: true
+    width: 620
+    height: 520
+    anchors.centerIn: parent
+    standardButtons: Dialog.NoButton
+    property var theme: PixoraTheme {}
+    property var previewData: []
+    property int selectedRule: 0
+    property string targetDir: ""
+    property bool moveFiles: false
+    signal executeRequested(int rule, string dir, bool move, int policy)
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 18
+        spacing: 10
+
+        Label { text: qsTr("分类规则"); color: root.theme.textSub; font.pixelSize: 12; font.bold: true }
+        ComboBox {
+            id: ruleCombo
+            Layout.fillWidth: true
+            model: [qsTr("按星级分类"), qsTr("按颜色标签分类"), qsTr("按审阅结果分类")]
+            onCurrentIndexChanged: {
+                root.selectedRule = currentIndex
+                refreshPreview()
+            }
+        }
+
+        Label { text: qsTr("目标文件夹（将在其中创建分类子文件夹）"); color: root.theme.textSub; font.pixelSize: 12; font.bold: true }
+        RowLayout {
+            Layout.fillWidth: true
+            TextField {
+                id: targetField
+                Layout.fillWidth: true
+                placeholderText: qsTr("选择目标文件夹路径")
+                text: root.targetDir
+                onTextChanged: root.targetDir = text
+            }
+            Button {
+                text: qsTr("浏览…")
+                onClicked: folderDialog.open()
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            CheckBox {
+                id: moveCheck
+                text: qsTr("移动文件（默认复制，移动需确认）")
+                checked: false
+                onCheckedChanged: {
+                    if (checked) {
+                        confirmMoveDialog.open()
+                    } else {
+                        root.moveFiles = false
+                    }
+                }
+            }
+            ComboBox {
+                id: policyCombo
+                Layout.fillWidth: true
+                model: [qsTr("自动重命名（推荐）"), qsTr("跳过同名文件"), qsTr("覆盖（不推荐）")]
+            }
+        }
+
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.theme.border }
+
+        Label { text: qsTr("操作预览"); color: root.theme.textSub; font.pixelSize: 12; font.bold: true }
+        ListView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            model: root.previewData
+            delegate: Item {
+                width: ListView.view.width
+                height: 34
+                RowLayout {
+                    anchors.fill: parent
+                    Label { Layout.fillWidth: true; text: model.modelData.category; color: root.theme.text; font.pixelSize: 12 }
+                    Label { text: qsTr("%1 张").arg(model.modelData.count); color: root.theme.textSub; font.pixelSize: 11 }
+                    Label {
+                        text: model.modelData.conflicts > 0 ? qsTr("重名 %1").arg(model.modelData.conflicts) : ""
+                        color: model.modelData.conflicts > 0 ? root.theme.danger : root.theme.textSub
+                        font.pixelSize: 11
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Button { Layout.fillWidth: true; text: qsTr("取消"); onClicked: root.close() }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("刷新预览")
+                onClicked: refreshPreview()
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("执行整理")
+                highlighted: true
+                enabled: root.targetDir !== ""
+                onClicked: {
+                    if (policyCombo.currentIndex === 2) {
+                        confirmOverwriteDialog.open()
+                    } else {
+                        root.executeRequested(root.selectedRule, root.targetDir, root.moveFiles, policyCombo.currentIndex)
+                        root.close()
+                    }
+                }
+            }
+        }
+    }
+
+    FolderDialog {
+        id: folderDialog
+        title: qsTr("选择分类目标文件夹")
+        onAccepted: {
+            root.targetDir = folderDialog.selectedFolder.toString().replace(/^file:\/\//, "")
+            targetField.text = root.targetDir
+            refreshPreview()
+        }
+    }
+
+    Dialog {
+        id: confirmMoveDialog
+        title: qsTr("确认移动文件")
+        modal: true
+        anchors.centerIn: parent
+        width: 360
+        height: 150
+        Label {
+            anchors.centerIn: parent
+            text: qsTr("移动会改变原始文件位置，确定继续？\n（复制是默认且更安全的选择）")
+            color: root.theme.text
+            horizontalAlignment: Text.AlignHCenter
+        }
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: root.moveFiles = true
+        onRejected: { moveCheck.checked = false; root.moveFiles = false }
+    }
+
+    Dialog {
+        id: confirmOverwriteDialog
+        title: qsTr("确认覆盖同名文件")
+        modal: true
+        anchors.centerIn: parent
+        width: 360
+        height: 150
+        Label {
+            anchors.centerIn: parent
+            text: qsTr("覆盖会永久替换目标文件，无法撤销。\n请再次确认。")
+            color: root.theme.danger
+            horizontalAlignment: Text.AlignHCenter
+        }
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: {
+            root.executeRequested(root.selectedRule, root.targetDir, root.moveFiles, 2)
+            root.close()
+        }
+    }
+
+    function refreshPreview() {
+        const p = App.previewOrganize(root.selectedRule, root.targetDir)
+        root.previewData = Array.isArray(p) ? p : (p && p.rows ? p.rows : [])
+    }
+}

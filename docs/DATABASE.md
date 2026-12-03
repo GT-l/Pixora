@@ -1,1 +1,79 @@
-IyBQaXhvcmEg5pWw5o2u5bqT6K6+6K6hCgrlvJXmk47vvJpTUUxpdGXvvIhRdCBRU1FMSVRFIOmpseWKqO+8ie+8jFdBTCDmqKHlvI/vvIxgc3luY2hyb25vdXM9Tk9STUFMYO+8jGBmb3JlaWduX2tleXM9T05g44CCCmBQUkFHTUEgdXNlcl92ZXJzaW9uID0gMWAg6KGo56S65b2T5YmNIHNjaGVtYSDniYjmnKzvvJtgRGF0YWJhc2U6Om1pZ3JhdGUoKWAg5oyJ6aG65bqP5Y2H57qn44CCCgojIyDooajnu5PmnoQKCiMjIyBgZm9sZGVyc2Ag4oCUIOaWh+S7tuWkueS/oeaBrwoKfCDlrZfmrrUgfCDnsbvlnosgfCDor7TmmI4gfAp8LS0tfC0tLXwtLS18CnwgaWQgfCBJTlRFR0VSIFBLIEFVVE9JTkNSRU1FTlQgfCB8CnwgcGF0aCB8IFRFWFQgVU5JUVVFIE5PVCBOVUxMIHwg57ud5a+56Lev5b6EIHwKfCBuYW1lIHwgVEVYVCBOT1QgTlVMTCB8IOaYvuekuuWQjSB8CnwgZmF2b3JpdGUgfCBJTlRFR0VSIERFRkFVTFQgMCB8IOaUtuiXj+eKtuaAgSB8CnwgbGFzdF92aXNpdGVkIHwgVEVYVCB8IOacgOi/keiuv+mXruaXtumXtCB8CnwgY3JlYXRlZF9hdCB8IFRFWFQgTk9UIE5VTEwgfCB8CgojIyMgYHBob3Rvc2Ag4oCUIOeFp+eJh+WFg+aVsOaNru+8iOWOn+Wni+aWh+S7tuawuOS4jeS/ruaUue+8iQoKfCDlrZfmrrUgfCDnsbvlnosgfCDor7TmmI4gfAp8LS0tfC0tLXwtLS18CnwgaWQgfCBURVhUIFBLIHwg56iz5a6a6Lqr5Lu977ya6KeE6IyD5YyW6Lev5b6EICsg5aSn5bCPICsg5L+u5pS55pe26Ze055qEIFNIQTEgfAp8IHBhdGggfCBURVhUIFVOSVFVRSBOT1QgTlVMTCB8IOe7neWvuei3r+W+hCB8CnwgZmlsZV9uYW1lIHwgVEVYVCBOT1QgTlVMTCB8IOaWh+S7tuWQjSB8CnwgZm9ybWF0IHwgVEVYVCBOT1QgTlVMTCB8IEpQRUcvUE5HL0hFSUMvLi4uIHwKfCBmaWxlX3NpemUgfCBJTlRFR0VSIHwg5a2X6IqCIHwKfCB3aWR0aCAvIGhlaWdodCB8IElOVEVHRVIgfCDlg4/ntKAgfAp8IG1vZGlmaWVkIC8gY2FwdHVyZWQgfCBURVhUIHwgSVNPIOaXpeacnyB8CnwgcmF0aW5nIHwgSU5URUdFUiBERUZBVUxUIDAgfCAw772eNSDmmJ8gfAp8IGNvbG9yX2xhYmVsIHwgSU5URUdFUiBERUZBVUxUIDAgfCAwIOaXoCAvIDEg57qiIC8gMiDmqZkgLyAzIOm7hCAvIDQg57u/IC8gNSDok50gLyA2IOe0qyB8CnwgcmV2aWV3X3N0YXRlIHwgSU5URUdFUiBERUZBVUxUIDAgfCAwIFBlbmRpbmcgLyAxIEtlcHQgLyAyIFJlamVjdGVkIHwKfCBleGlmX2pzb24gfCBURVhUIHwgRVhJRiBKU09OIHwKfCB1cGRhdGVkX2F0IHwgVEVYVCBOT1QgTlVMTCB8IHwKCue0ouW8le+8mmBpZHhfcGhvdG9zX3JhdGluZ2AsIGBpZHhfcGhvdG9zX2NvbG9yYCwgYGlkeF9waG90b3Nfc3RhdGVgLCBgaWR4X3Bob3Rvc19mb2xkZXJg44CCCgojIyMgYHJldmlld19zZXNzaW9uc2Ag4oCUIOWuoemYheS8muivnQoKfCDlrZfmrrUgfCDnsbvlnosgfCDor7TmmI4gfAp8LS0tfC0tLXwtLS18CnwgaWQgfCBJTlRFR0VSIFBLIEFVVE9JTkNSRU1FTlQgfCB8Cnwgc3RhcnRlZF9hdCAvIGZpbmlzaGVkX2F0IHwgVEVYVCB8IElTTyDml7bpl7QgfAp8IGN1cnJlbnRfaW5kZXggfCBJTlRFR0VSIHwg5b2T5YmN54Wn54mH5L2N572uIHwKfCB0b3RhbCB8IElOVEVHRVIgfCDpmJ/liJfmgLvmlbAgfAp8IHNvdXJjZV9mb2xkZXIgfCBURVhUIHwg5p2l5rqQ5paH5Lu25aS5IHwKfCBmaW5pc2hlZCB8IElOVEVHRVIgREVGQVVMVCAwIHwg5piv5ZCm5bey5a6M5oiQIHwKCiMjIyBgcmV2aWV3X2l0ZW1zYCDigJQg5a6h6ZiF6Zif5YiX5LiO5q+P5byg54Wn54mH54q25oCBCgp8IOWtl+autSB8IOexu+WeiyB8IOivtOaYjiB8CnwtLS18LS0tfC0tLXwKfCBzZXNzaW9uX2lkIHwgSU5URUdFUiB8IEZLIOKGkiByZXZpZXdfc2Vzc2lvbnMoaWQpIE9OIERFTEVURSBDQVNDQURFIHwKfCBwaG90b19pZCB8IFRFWFQgfCDnhafniYcgSUQgfAp8IHBvc2l0aW9uIHwgSU5URUdFUiB8IOmYn+WIl+S9jee9riB8Cnwgc3RhdGUgfCBJTlRFR0VSIERFRkFVTFQgMCB8IDAgUGVuZGluZyAvIDEgS2VwdCAvIDIgUmVqZWN0ZWQgfAoK5Li76ZSuIGAoc2Vzc2lvbl9pZCwgcGhvdG9faWQpYO+8m+e0ouW8lSBgaWR4X3Jldmlld19pdGVtc19zZXNzaW9uKHNlc3Npb25faWQsIHBvc2l0aW9uKWDjgIIKCiMjIyBgb3BlcmF0aW9uX2hpc3RvcnlgIOKAlCDmlofku7bmk43kvZzorrDlvZUKCnwg5a2X5q61IHwg57G75Z6LIHwg6K+05piOIHwKfC0tLXwtLS18LS0tfAp8IGlkIHwgSU5URUdFUiBQSyBBVVRPSU5DUkVNRU5UIHwgfAp8IGtpbmQgfCBURVhUIHwgY29weSAvIG1vdmUgLyByZW5hbWUgLyBjdXN0b20gfAp8IHNvdXJjZSAvIHRhcmdldCB8IFRFWFQgfCDot6/lvoQgfAp8IHN1Y2Nlc3MgfCBJTlRFR0VSIHwg5piv5ZCm5oiQ5YqfIHwKfCBlcnJvciB8IFRFWFQgfCDlpLHotKXljp/lm6AgfAp8IGNyZWF0ZWRfYXQgfCBURVhUIHwgSVNPIOaXtumXtCB8CgrntKLlvJUgYGlkeF9oaXN0b3J5X2NyZWF0ZWRg44CCCgojIyDmlbDmja7kuIDoh7TmgKfop4TliJkKCjEuICoq5a6h6ZiF54q25oCB5LiO6K+E57qnL+agh+etvueLrOeriyoq77ya5YiG5Yir5a2YIGByZXZpZXdfc3RhdGVgIOS4jiBgcmF0aW5nYC9gY29sb3JfbGFiZWxg77yM5LqS5LiN6KaG55uW44CCCjIuICoq5YmU6Zmk5LiN5Yig6ZmkKirvvJpgUmVqZWN0ZWRgIOWPquaUuSBgcmV2aWV3X3N0YXRlYO+8jOS4jeS7jiBgcGhvdG9zYCDliKDpmaTorrDlvZXvvIzmm7TkuI3liKDpmaTno4Hnm5jmlofku7bjgIIKMy4gKirkuovliqHmibnph4/lhpnlhaUqKu+8mmB1cHNlcnRCYXRjaGDjgIFgc2V0UmF0aW5nQmF0Y2hg44CBYHNldENvbG9yTGFiZWxCYXRjaGDjgIHkvJror53kv53lrZjlhajpg6jljIXlnKjkuovliqHph4zjgIIKNC4gKirov4Hnp7vkv53miqQqKu+8mmB1c2VyX3ZlcnNpb25gIOS9juS6juW9k+WJjeeJiOacrOaXtuaMieW6j+aJp+ihjCBgbWlncmF0ZSgpYO+8jOS4jeegtOWdj+W3suacieaVsOaNruOAggo1LiAqKuaWh+S7tui6q+S7vSoq77ya5omr5o+P5pe25LulIGBmaWxlSWRlbnRpdHkoKWAg5Li6IGBpZGDvvJvlkIzlkI3kvYblhoXlrrkv5pe26Ze05LiN5ZCM55qE5paH5Lu25LiN5Lya5LqS55u46KaG55uW44CCCg==
+# Pixora 数据库设计
+
+引擎：SQLite（Qt QSQLITE 驱动），WAL 模式，`synchronous=NORMAL`，`foreign_keys=ON`。
+`PRAGMA user_version = 1` 表示当前 schema 版本；`Database::migrate()` 按顺序升级。
+
+## 表结构
+
+### `folders` — 文件夹信息
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| id | INTEGER PK AUTOINCREMENT | |
+| path | TEXT UNIQUE NOT NULL | 绝对路径 |
+| name | TEXT NOT NULL | 显示名 |
+| favorite | INTEGER DEFAULT 0 | 收藏状态 |
+| last_visited | TEXT | 最近访问时间 |
+| created_at | TEXT NOT NULL | |
+
+### `photos` — 照片元数据（原始文件永不修改）
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| id | TEXT PK | 稳定身份：规范化路径 + 大小 + 修改时间的 SHA1 |
+| path | TEXT UNIQUE NOT NULL | 绝对路径 |
+| file_name | TEXT NOT NULL | 文件名 |
+| format | TEXT NOT NULL | JPEG/PNG/HEIC/... |
+| file_size | INTEGER | 字节 |
+| width / height | INTEGER | 像素 |
+| modified / captured | TEXT | ISO 日期 |
+| rating | INTEGER DEFAULT 0 | 0～5 星 |
+| color_label | INTEGER DEFAULT 0 | 0 无 / 1 红 / 2 橙 / 3 黄 / 4 绿 / 5 蓝 / 6 紫 |
+| review_state | INTEGER DEFAULT 0 | 0 Pending / 1 Kept / 2 Rejected |
+| exif_json | TEXT | EXIF JSON |
+| updated_at | TEXT NOT NULL | |
+
+索引：`idx_photos_rating`, `idx_photos_color`, `idx_photos_state`, `idx_photos_folder`。
+
+### `review_sessions` — 审阅会话
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| id | INTEGER PK AUTOINCREMENT | |
+| started_at / finished_at | TEXT | ISO 时间 |
+| current_index | INTEGER | 当前照片位置 |
+| total | INTEGER | 队列总数 |
+| source_folder | TEXT | 来源文件夹 |
+| finished | INTEGER DEFAULT 0 | 是否已完成 |
+
+### `review_items` — 审阅队列与每张照片状态
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| session_id | INTEGER | FK → review_sessions(id) ON DELETE CASCADE |
+| photo_id | TEXT | 照片 ID |
+| position | INTEGER | 队列位置 |
+| state | INTEGER DEFAULT 0 | 0 Pending / 1 Kept / 2 Rejected |
+
+主键 `(session_id, photo_id)`；索引 `idx_review_items_session(session_id, position)`。
+
+### `operation_history` — 文件操作记录
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| id | INTEGER PK AUTOINCREMENT | |
+| kind | TEXT | copy / move / rename / custom |
+| source / target | TEXT | 路径 |
+| success | INTEGER | 是否成功 |
+| error | TEXT | 失败原因 |
+| created_at | TEXT | ISO 时间 |
+
+索引 `idx_history_created`。
+
+## 数据一致性规则
+
+1. **审阅状态与评级/标签独立**：分别存 `review_state` 与 `rating`/`color_label`，互不覆盖。
+2. **剔除不删除**：`Rejected` 只改 `review_state`，不从 `photos` 删除记录，更不删除磁盘文件。
+3. **事务批量写入**：`upsertBatch`、`setRatingBatch`、`setColorLabelBatch`、会话保存全部包在事务里。
+4. **迁移保护**：`user_version` 低于当前版本时按序执行 `migrate()`，不破坏已有数据。
+5. **文件身份**：扫描时以 `fileIdentity()` 为 `id`；同名但内容/时间不同的文件不会互相覆盖。

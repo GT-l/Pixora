@@ -1,1 +1,69 @@
-I2luY2x1ZGUgIk1hY1BsYXRmb3JtQWRhcHRlci5oIgoKI2luY2x1ZGUgPFFEZXNrdG9wU2VydmljZXM+CiNpbmNsdWRlIDxRRGlyPgojaW5jbHVkZSA8UUZpbGVJbmZvPgojaW5jbHVkZSA8UVByb2Nlc3M+CiNpbmNsdWRlIDxRU3RhbmRhcmRQYXRocz4KI2luY2x1ZGUgPFFVcmw+CgpuYW1lc3BhY2UgcGl4b3JhIHsKClFTdHJpbmcgTWFjUGxhdGZvcm1BZGFwdGVyOjpwbGF0Zm9ybU5hbWUoKSBjb25zdCB7IHJldHVybiBRU3RyaW5nTGl0ZXJhbCgibWFjT1MiKTsgfQoKUVN0cmluZyBNYWNQbGF0Zm9ybUFkYXB0ZXI6OmFwcERhdGFEaXIoKSBjb25zdAp7CiAgICBjb25zdCBRU3RyaW5nIGRpciA9IFFTdGFuZGFyZFBhdGhzOjp3cml0YWJsZUxvY2F0aW9uKFFTdGFuZGFyZFBhdGhzOjpBcHBEYXRhTG9jYXRpb24pOwogICAgUURpcigpLm1rcGF0aChkaXIpOwogICAgcmV0dXJuIGRpcjsKfQoKUVN0cmluZyBNYWNQbGF0Zm9ybUFkYXB0ZXI6OmNhY2hlRGlyKCkgY29uc3QKewogICAgY29uc3QgUVN0cmluZyBkaXIgPSBRU3RhbmRhcmRQYXRoczo6d3JpdGFibGVMb2NhdGlvbihRU3RhbmRhcmRQYXRoczo6Q2FjaGVMb2NhdGlvbik7CiAgICBRRGlyKCkubWtwYXRoKGRpcik7CiAgICByZXR1cm4gZGlyOwp9CgpRU3RyaW5nIE1hY1BsYXRmb3JtQWRhcHRlcjo6ZGF0YWJhc2VQYXRoKCkgY29uc3QKewogICAgcmV0dXJuIFFEaXIoYXBwRGF0YURpcigpKS5maWxlUGF0aChRU3RyaW5nTGl0ZXJhbCgicGl4b3JhLnNxbGl0ZTMiKSk7Cn0KClFTdHJpbmcgTWFjUGxhdGZvcm1BZGFwdGVyOjp0aHVtYm5haWxEaXIoKSBjb25zdAp7CiAgICBjb25zdCBRU3RyaW5nIGRpciA9IFFEaXIoY2FjaGVEaXIoKSkuZmlsZVBhdGgoUVN0cmluZ0xpdGVyYWwoInRodW1ibmFpbHMiKSk7CiAgICBRRGlyKCkubWtwYXRoKGRpcik7CiAgICByZXR1cm4gZGlyOwp9CgpFcnJvciBNYWNQbGF0Zm9ybUFkYXB0ZXI6Om1vdmVUb1RyYXNoKGNvbnN0IFFTdHJpbmcgJnBhdGgpIGNvbnN0CnsKICAgIC8vIOS9v+eUqCBGaW5kZXIgQXBwbGVTY3JpcHQg5bCG5paH5Lu256e75YWl57O757uf5bqf57q456+T77yI5Y+v5oGi5aSN77yJ77yM57ud5LiN5rC45LmF5Yig6Zmk44CCCiAgICBjb25zdCBRRmlsZUluZm8gZmkocGF0aCk7CiAgICBpZiAoIWZpLmV4aXN0cygpKSByZXR1cm4gRXJyb3I6OmlvKFFTdHJpbmdMaXRlcmFsKCLmlofku7bkuI3lrZjlnKjvvJolMSIpLmFyZyhwYXRoKSk7CgogICAgY29uc3QgUVN0cmluZyBzY3JpcHQgPSBRU3RyaW5nTGl0ZXJhbCgKICAgICAgICAidGVsbCBhcHBsaWNhdGlvbiBcIkZpbmRlclwiIHRvIGRlbGV0ZSBQT1NJWCBmaWxlIFwiJTFcIiIpLmFyZyhwYXRoKTsKICAgIFFQcm9jZXNzIHByb2M7CiAgICBwcm9jLnN0YXJ0KFFTdHJpbmdMaXRlcmFsKCJvc2FzY3JpcHQiKSwgeyBRU3RyaW5nTGl0ZXJhbCgiLWUiKSwgc2NyaXB0IH0pOwogICAgaWYgKCFwcm9jLndhaXRGb3JGaW5pc2hlZCg1MDAwKSB8fCBwcm9jLmV4aXRDb2RlKCkgIT0gMCkgewogICAgICAgIHJldHVybiBFcnJvcjo6aW8oUVN0cmluZ0xpdGVyYWwoIuenu+WFpeW6n+e6uOevk+Wksei0pe+8miUxIikuYXJnKAogICAgICAgICAgICBRU3RyaW5nOjpmcm9tVXRmOChwcm9jLnJlYWRBbGxTdGFuZGFyZEVycm9yKCkpLnRyaW1tZWQoKSkpOwogICAgfQogICAgcmV0dXJuIEVycm9yOjpvaygpOwp9Cgp2b2lkIE1hY1BsYXRmb3JtQWRhcHRlcjo6cmV2ZWFsSW5GaWxlTWFuYWdlcihjb25zdCBRU3RyaW5nICZwYXRoKSBjb25zdAp7CiAgICBpZiAocGF0aC5pc0VtcHR5KCkpIHJldHVybjsKICAgIGNvbnN0IFFTdHJpbmcgc2NyaXB0ID0gUVN0cmluZ0xpdGVyYWwoCiAgICAgICAgInRlbGwgYXBwbGljYXRpb24gXCJGaW5kZXJcIiB0byByZXZlYWwgUE9TSVggZmlsZSBcIiUxXCJcbnRlbGwgYXBwbGljYXRpb24gXCJGaW5kZXJcIiB0byBhY3RpdmF0ZSIpCiAgICAgICAgLmFyZyhwYXRoKTsKICAgIFFQcm9jZXNzOjpleGVjdXRlKFFTdHJpbmdMaXRlcmFsKCJvc2FzY3JpcHQiKSwgeyBRU3RyaW5nTGl0ZXJhbCgiLWUiKSwgc2NyaXB0IH0pOwp9CgpRU3RyaW5nIE1hY1BsYXRmb3JtQWRhcHRlcjo6Zm9sZGVyUGlja2VyVGl0bGUoKSBjb25zdCB7IHJldHVybiBRU3RyaW5nTGl0ZXJhbCgi6YCJ5oup54Wn54mH5paH5Lu25aS5Iik7IH0KUVN0cmluZyBNYWNQbGF0Zm9ybUFkYXB0ZXI6OmtleU1vZGlmaWVyTmFtZSgpIGNvbnN0IHsgcmV0dXJuIFFTdHJpbmdMaXRlcmFsKCLijJgiKTsgfQoKfSAvLyBuYW1lc3BhY2UgcGl4b3JhCg==
+#include "MacPlatformAdapter.h"
+
+#include <QDesktopServices>
+#include <QDir>
+#include <QFileInfo>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QUrl>
+
+namespace pixora {
+
+QString MacPlatformAdapter::platformName() const { return QStringLiteral("macOS"); }
+
+QString MacPlatformAdapter::appDataDir() const
+{
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(dir);
+    return dir;
+}
+
+QString MacPlatformAdapter::cacheDir() const
+{
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    QDir().mkpath(dir);
+    return dir;
+}
+
+QString MacPlatformAdapter::databasePath() const
+{
+    return QDir(appDataDir()).filePath(QStringLiteral("pixora.sqlite3"));
+}
+
+QString MacPlatformAdapter::thumbnailDir() const
+{
+    const QString dir = QDir(cacheDir()).filePath(QStringLiteral("thumbnails"));
+    QDir().mkpath(dir);
+    return dir;
+}
+
+Error MacPlatformAdapter::moveToTrash(const QString &path) const
+{
+    // 使用 Finder AppleScript 将文件移入系统废纸篓（可恢复），绝不永久删除。
+    const QFileInfo fi(path);
+    if (!fi.exists()) return Error::io(QStringLiteral("文件不存在：%1").arg(path));
+
+    const QString script = QStringLiteral(
+        "tell application \"Finder\" to delete POSIX file \"%1\"").arg(path);
+    QProcess proc;
+    proc.start(QStringLiteral("osascript"), { QStringLiteral("-e"), script });
+    if (!proc.waitForFinished(5000) || proc.exitCode() != 0) {
+        return Error::io(QStringLiteral("移入废纸篓失败：%1").arg(
+            QString::fromUtf8(proc.readAllStandardError()).trimmed()));
+    }
+    return Error::ok();
+}
+
+void MacPlatformAdapter::revealInFileManager(const QString &path) const
+{
+    if (path.isEmpty()) return;
+    const QString script = QStringLiteral(
+        "tell application \"Finder\" to reveal POSIX file \"%1\"\ntell application \"Finder\" to activate")
+        .arg(path);
+    QProcess::execute(QStringLiteral("osascript"), { QStringLiteral("-e"), script });
+}
+
+QString MacPlatformAdapter::folderPickerTitle() const { return QStringLiteral("选择照片文件夹"); }
+QString MacPlatformAdapter::keyModifierName() const { return QStringLiteral("⌘"); }
+
+} // namespace pixora

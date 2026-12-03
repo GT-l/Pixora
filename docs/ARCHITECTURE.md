@@ -1,1 +1,99 @@
-IyBQaXhvcmEg5p625p6E6K6+6K6hCgojIyAxLiDorr7orqHljp/liJkKCjEuICoq5LiA5aWX5Luj56CB44CB5Lik5Liq5bmz5Y+wKirvvJptYWNPUyDkuI4gV2luZG93cyDlhbHkuqvlkIzkuIDku73kuJrliqHmupDnoIHjgIHlkIzkuIDlpZfmlbDmja7lupPnu5PmnoTjgIHlkIzkuIDlpZcgUU1MIOWfuuehgOe7k+aehO+8m+W5s+WPsOS4k+eUqOS7o+eggembhuS4reWcqCBgUGxhdGZvcm1BZGFwdGVyYOOAggoyLiAqKkMrKyDmmK/llK/kuIDkuJrliqHnirbmgIHmnaXmupAqKu+8muWuoemYheeKtuaAgeOAgeivhOe6p+OAgeminOiJsuagh+etvuOAgeWIhuexu+inhOWImeWPquWtmOWcqOS6jiBDKysg5LiOIFNRTGl0Ze+8m1FNTCDlj6rlgZrlsZXnpLrjgIHliqjnlLvjgIHkuqTkupLjgIHpobXpnaLliIfmjaLjgIHmlbDmja7nu5HlrprjgIIKMy4gKirliIblsYLmqKHlnZfljJYqKu+8muaooeWdl+S5i+mXtOmAmui/h+aYjuehruaOpeWPo+mAmuS/oe+8jOemgeatoui3qOWxguebtOaOpeiuv+mXruaVsOaNruW6k+aIluaWh+S7tuOAggo0LiAqKuW8guatpeS8mOWFiCoq77ya5omA5pyJ6ICX5pe25pON5L2c77yI5omr5o+P44CB6Kej56CB44CB57yT5a2Y5YaZ5YWl44CB5paH5Lu25pON5L2c77yJ5Zyo5ZCO5Y+w57q/56iL5omn6KGM77yMVUkg57q/56iL5LiN5omn6KGM6ICX5pe25pON5L2c44CCCgojIyAyLiDmqKHlnZfliJLliIYKCnwg5qih5Z2XIHwg6IGM6LSjIHwg5YWz6ZSu57G7IHwKfC0tLXwtLS18LS0tfAp8IEFwcGxpY2F0aW9uIHwg5bqU55So6KOF6YWN44CBUU1MIOmXqOmdoiB8IGBBcHBDb250cm9sbGVyYCB8CnwgRmlsZVN5c3RlbSB8IOaWh+S7tuWkueaJq+aPj+OAgeaWh+S7tuaemuS4vi/lpI3liLYv56e75YqoL+W6n+e6uOevk+OAgei6q+S7veivhuWIqyB8IGBGaWxlU2Nhbm5lcmAsIGBGaWxlT3BlcmF0aW9uc2AsIGBGb2xkZXJUcmVlTW9kZWxgIHwKfCBJbWFnZUVuZ2luZSB8IOe7n+S4gOino+eggeOAgee8qeeVpeWbvi/pooTop4jjgIHlhoXlrZjkuI7no4Hnm5jnvJPlrZjjgIFFWElGIHwgYEltYWdlQ2FjaGVgLCBgSW1hZ2VEZWNvZGVUYXNrYCwgYEV4aWZSZWFkZXJgIHwKfCBSZXZpZXdFbmdpbmUgfCDlrqHpmIXkvJror50v6Zif5YiXL+eKtuaAgS/ov5vluqYv5oyB5LmF5YyWL+aBouWkjSB8IGBSZXZpZXdFbmdpbmVgIHwKfCBQaG90b01hbmFnZXIgfCDnhafniYflhYPmlbDmja7mqKHlnovjgIHor4Tnuqcv5qCH562+44CB57uE5ZCI562b6YCJIHwgYFBob3RvTGlicmFyeWAsIGBGaWx0ZXJNb2RlbGAgfAp8IE9yZ2FuaXphdGlvbiB8IOWIhuexu+OAgeaJuemHj+WkjeWIti/np7vliqjjgIHlhrLnqoHlpITnkIbjgIHmk43kvZzljoblj7IgfCBgT3JnYW5pemVyYCB8CnwgRGF0YVN0b3JhZ2UgfCBTUUxpdGUg5bu65bqTL+i/geenuy/kuovliqHjgIFSZXBvc2l0b3J5IOWxgiB8IGBEYXRhYmFzZWAsIGAqUmVwb3NpdG9yeWAgfAp8IFBsYXRmb3JtQWRhcHRlciB8IOaWh+S7tuWkuemAieaLqeOAgeW6n+e6uOevk+OAgeW6lOeUqOebruW9leOAgeW/q+aNt+mUruOAgeaWh+S7tueuoeeQhuWZqCB8IGBNYWNQbGF0Zm9ybUFkYXB0ZXJgLCBgV2luZG93c1BsYXRmb3JtQWRhcHRlcmAgfAp8IFVJIHwgUU1MIOWxleekuuWxgiB8IGBtYWluLnFtbGAsIGBSZXZpZXdNb2RlLnFtbGAsIC4uLiB8CgojIyAzLiDmlbDmja7mtYEKCmBgYArnlKjmiLfmk43kvZwgKFFNTCkKICDihpIgQXBwQ29udHJvbGxlciAoUV9JTlZPS0FCTEUpCiAgICDihpIg5Lia5Yqh5qih5Z2XIChDKyspCiAgICAgIOKGkiBSZXBvc2l0b3J5IOKGkiBTUUxpdGUKICAgICAg4oaSIEZpbGVTY2FubmVyIC8gSW1hZ2VDYWNoZSAvIE9yZ2FuaXplciAo5byC5q2lKQogIOKGkiBRdCBzaWduYWwg4oaSIFFNTCDlsZ7mgKfnu5HlrprliLfmlrAKYGBgCgojIyA0LiBSZXZpZXdFbmdpbmUg54q25oCB5py6CgpgYGAKICAgICAgICAgICAg4pSM4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSQCiAgICAgICAgICAgIOKUgiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIOKUggogICAgICAgIHN0YXJ0KCkgICAgICAgICAgICAgICAgICAgICAgICAgc2V0U3RhdGUoKQogICAgICAgICAgICDilIIgICAgICAgICAgICAgICAgICAgICAgICAgICAgICDilIIKICAgICAgICAgICAg4pa8ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg4pSCCiAgICAg4pSM4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSQICAga2VlcCgpL+KGkyAgIOKUjOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUkAogICAgIOKUgiAgIFBlbmRpbmcgICDilIIg4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pa2IOKUgiAgICBLZXB0ICAgICAg4pSCCiAgICAg4pSCICDlvoXlrqHpmIUgICAgICDilIIg4peA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSAIOKUgiAgIOW3suS/neeVmSAgICAgIOKUggogICAgIOKUlOKUgOKUgOKUgOKUgOKUgOKUgOKUrOKUgOKUgOKUgOKUgOKUgOKUgOKUmCAgc2V0U3RhdGUoKSAg4pSU4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSYCiAgICAgICAgICAgIOKUgiByZWplY3QoKS/ihpEKICAgICAgICAgICAg4pa8CiAgICAg4pSM4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSQCiAgICAg4pSCICAgUmVqZWN0ZWQgICDilIIgIOS7jumYn+WIl+enu+mZpO+8jOS9huWOn+Wni+aWh+S7tuS4jeWKqAogICAgIOKUgiAgIOW3suWJlOmZpCAgICAgIOKUggogICAgIOKUlOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUmApgYGAKCi0gYHJlamVjdCgpYCDlhpkgYHJldmlld19zdGF0ZSA9IFJlamVjdGVkYCDlubbku44gYG1fcXVldWVgIOenu+mZpO+8jCoq5LiN6LCD55So5Lu75L2V5paH5Lu25Yig6ZmkKirjgIIKLSBga2VlcCgpYCDlhpkgYHJldmlld19zdGF0ZSA9IEtlcHRgIOW5tuWJjei/m++8m+S/neeVmeS4juacquaTjeS9nOaYr+S4jeWQjOeKtuaAgeOAggotIGBzZXRTdGF0ZShyb3csIHN0YXRlKWAg5YWB6K646L+U5Zue5LiK5LiA5byg5ZCO5L+u5pS557uT5p6c44CCCi0gYGV4aXQoKWAg5L+d5a2YIGBjdXJyZW50X2luZGV4YCDliLAgYHJldmlld19zZXNzaW9uc2DvvIxgcmVzdW1lKClgIOS7juS8muivneaBouWkjemYn+WIly/nirbmgIEv6L+b5bqm44CCCi0gYGNvbmZpcm0oKWAg5oqK5Lya6K+d54q25oCB5om56YeP5YaZ5ZueIGBwaG90b3NgIOihqOW5tuagh+iusOS8muivneWujOaIkOOAggoKIyMgNS4g5Zu+54mH5Yqg6L29566h57q/CgpgYGAKUGhvdG9MaWJyYXJ5IC8gUmV2aWV3RW5naW5lIOivt+axggogIOKGkiBJbWFnZUNhY2hlOjpyZXF1ZXN0VGh1bWJuYWlsIC8gcmVxdWVzdFByZXZpZXcKICAgIOKUnOKUgCDlhoXlrZggTFJVIOWRveS4rSDihpIgaW1hZ2VSZWFkeQogICAg4pSc4pSAIOejgeebmOe8k+WtmOWRveS4rSDihpIg57yp5pS+IOKGkiBpbWFnZVJlYWR5CiAgICDilJTilIAgSW1hZ2VEZWNvZGVUYXNrIChRVGhyZWFkUG9vbCkKICAgICAgICAg4pSc4pSAIFFJbWFnZVJlYWRlcjo6c2V0QXV0b1RyYW5zZm9ybSh0cnVlKSAg5aSE55CGIEVYSUYgT3JpZW50YXRpb24KICAgICAgICAg4pSc4pSAIOe8qeeVpeWbvuWFiCBzZXRTY2FsZWRTaXplIOmBv+WFjeWFqOmHj+ino+eggQogICAgICAgICDilJTilIAgZ2VuZXJhdGlvbiDmoKHpqowg4oaSIOi/h+acn+S7u+WKoeS4ouW8g++8iOS4jeWFgeiuuOaXp+eFp+eJh+imhuebluW9k+WJjeeFp+eJh++8iQpgYGAKCi0g5a6h6ZiF5qih5byP6aKE5Yqg6L295b2T5YmNIMKxMiDlvKDnm7jpgrvnhafniYfnmoTnvKnnlaXlm77vvJvlj6rliJvlu7ogNSDkuKrop4bop4nlr7nosaHjgIIKLSDnvJPlrZjlrrnph4/vvJrlhoXlrZjpu5jorqQgMjU2TULvvIhMUlXvvInvvIzno4Hnm5jpu5jorqQgNTEyTULvvIjotoXpmZDmjInkv67mlLnml7bpl7Tmt5jmsbDvvInjgIIKCiMjIDYuIOW5s+WPsOW3ruW8ggoKfCDog73lipsgfCBtYWNPUyB8IFdpbmRvd3MgfAp8LS0tfC0tLXwtLS18Cnwg5bqf57q456+TIHwgRmluZGVyIEFwcGxlU2NyaXB0IGBkZWxldGUgUE9TSVggZmlsZWAgfCBgU0hGaWxlT3BlcmF0aW9uV2AgKyBgRk9GX0FMTE9XVU5ET2AgfAp8IOaWh+S7tueuoeeQhuWZqCB8IEZpbmRlciBgcmV2ZWFsYCB8IEV4cGxvcmVyIGAvc2VsZWN0LGAgfAp8IOW6lOeUqOaVsOaNruebruW9lSB8IGB+L0xpYnJhcnkvQXBwbGljYXRpb24gU3VwcG9ydC9QaXhvcmFgIHwgYCVBUFBEQVRBJS9QaXhvcmFgIHwKfCDnvJPlrZjnm67lvZUgfCBgfi9MaWJyYXJ5L0NhY2hlcy9QaXhvcmFgIHwgYCVMT0NBTEFQUERBVEElL1BpeG9yYS9jYWNoZWAgfAp8IOW/q+aNt+mUruS/rumlsOmUriB8IOKMmCAoQ21kKSB8IEN0cmwgfAp8IOWuieijheWMhSB8IGAuZG1nYCAobWFjZGVwbG95cXQpIHwgYC56aXBgICh3aW5kZXBsb3lxdCkgfAoKIyMgNy4g57q/56iL5qih5Z6LCgotICoqVUkg57q/56iLKirvvJpRTUwg5riy5p+T44CBQXBwQ29udHJvbGxlciDkv6Hlj7fliIblj5HjgIHmqKHlnovmm7TmlrDjgIIKLSAqKuaJq+aPj+e6v+eoiyoq77yaYFF0Q29uY3VycmVudDo6cnVuKEZpbGVTY2FubmVyOjpkb1NjYW4pYO+8jOaUr+aMgeWPlua2iOOAggotICoq6Kej56CB57q/56iL5rGgKirvvJpgUVRocmVhZFBvb2xg77yIYGlkZWFsVGhyZWFkQ291bnQoKS8yYO+8ie+8jOS7u+WKoeW4piBnZW5lcmF0aW9uIOWPlua2iOacuuWItuOAggotICoq5pWw5o2u5bqTKirvvJrljZXkuIDov57mjqXvvIjkuLvnur/nqIvvvInvvIxSZXBvc2l0b3J5IOWFqOmDqOWQjOatpeiwg+eUqO+8m+S6i+WKoeaJuemHj+WGmeWFpeOAggoKIyMgOC4g5oCn6IO957qm5p2fCgotIDEwMCAvIDEwMDAgLyA1MDAwIC8gMTAwMDAg5byg54Wn54mH6KeE5qih5LiL77ya5byC5q2l5omr5o+P44CB57yp55Wl5Zu+57yT5a2Y44CB5oyJ6ZyA6auY5YiG6L6o546H5Yqg6L2944CB5Lu75Yqh5LyY5YWI57qn5LiO5Y+W5raI44CB6Ziy5q2i6YeN5aSN6Kej56CB44CB57yT5a2Y5a656YeP6ZmQ5Yi244CB5pWw5o2u5bqT57Si5byV44CCCi0g5a6h6ZiF5qih5byP5Y+q5Yib5bu65pyJ6ZmQ5pWw6YeP6KeG6KeJ5a+56LGh77yM5LiN5YWB6K645LiA5qyh5oCn5Yqg6L295YWo6YOo5Y6f5Zu+44CCCi0g6ZW/5pe26Ze06L+Q6KGM5LiN5YWB6K645YaF5a2Y5oyB57ut5peg6ZmQ5aKe6ZW/44CCCg==
+# Pixora 架构设计
+
+## 1. 设计原则
+
+1. **一套代码、两个平台**：macOS 与 Windows 共享同一份业务源码、同一套数据库结构、同一套 QML 基础结构；平台专用代码集中在 `PlatformAdapter`。
+2. **C++ 是唯一业务状态来源**：审阅状态、评级、颜色标签、分类规则只存在于 C++ 与 SQLite；QML 只做展示、动画、交互、页面切换、数据绑定。
+3. **分层模块化**：模块之间通过明确接口通信，禁止跨层直接访问数据库或文件。
+4. **异步优先**：所有耗时操作（扫描、解码、缓存写入、文件操作）在后台线程执行，UI 线程不执行耗时操作。
+
+## 2. 模块划分
+
+| 模块 | 职责 | 关键类 |
+|---|---|---|
+| Application | 应用装配、QML 门面 | `AppController` |
+| FileSystem | 文件夹扫描、文件枚举/复制/移动/废纸篓、身份识别 | `FileScanner`, `FileOperations`, `FolderTreeModel` |
+| ImageEngine | 统一解码、缩略图/预览、内存与磁盘缓存、EXIF | `ImageCache`, `ImageDecodeTask`, `ExifReader` |
+| ReviewEngine | 审阅会话/队列/状态/进度/持久化/恢复 | `ReviewEngine` |
+| PhotoManager | 照片元数据模型、评级/标签、组合筛选 | `PhotoLibrary`, `FilterModel` |
+| Organization | 分类、批量复制/移动、冲突处理、操作历史 | `Organizer` |
+| DataStorage | SQLite 建库/迁移/事务、Repository 层 | `Database`, `*Repository` |
+| PlatformAdapter | 文件夹选择、废纸篓、应用目录、快捷键、文件管理器 | `MacPlatformAdapter`, `WindowsPlatformAdapter` |
+| UI | QML 展示层 | `main.qml`, `ReviewMode.qml`, ... |
+
+## 3. 数据流
+
+```
+用户操作 (QML)
+  → AppController (Q_INVOKABLE)
+    → 业务模块 (C++)
+      → Repository → SQLite
+      → FileScanner / ImageCache / Organizer (异步)
+  → Qt signal → QML 属性绑定刷新
+```
+
+## 4. ReviewEngine 状态机
+
+```
+            ┌──────────────────────────────┐
+            │                              │
+        start()                         setState()
+            │                              │
+            ▼                              │
+     ┌─────────────┐   keep()/↓   ┌──────────────┐
+     │   Pending   │ ───────────▶ │    Kept      │
+     │  待审阅      │ ◀─────────── │   已保留      │
+     └──────┬──────┘  setState()  └──────────────┘
+            │ reject()/↑
+            ▼
+     ┌──────────────┐
+     │   Rejected   │  从队列移除，但原始文件不动
+     │   已剔除      │
+     └──────────────┘
+```
+
+- `reject()` 写 `review_state = Rejected` 并从 `m_queue` 移除，**不调用任何文件删除**。
+- `keep()` 写 `review_state = Kept` 并前进；保留与未操作是不同状态。
+- `setState(row, state)` 允许返回上一张后修改结果。
+- `exit()` 保存 `current_index` 到 `review_sessions`，`resume()` 从会话恢复队列/状态/进度。
+- `confirm()` 把会话状态批量写回 `photos` 表并标记会话完成。
+
+## 5. 图片加载管线
+
+```
+PhotoLibrary / ReviewEngine 请求
+  → ImageCache::requestThumbnail / requestPreview
+    ├─ 内存 LRU 命中 → imageReady
+    ├─ 磁盘缓存命中 → 缩放 → imageReady
+    └─ ImageDecodeTask (QThreadPool)
+         ├─ QImageReader::setAutoTransform(true)  处理 EXIF Orientation
+         ├─ 缩略图先 setScaledSize 避免全量解码
+         └─ generation 校验 → 过期任务丢弃（不允许旧照片覆盖当前照片）
+```
+
+- 审阅模式预加载当前 ±2 张相邻照片的缩略图；只创建 5 个视觉对象。
+- 缓存容量：内存默认 256MB（LRU），磁盘默认 512MB（超限按修改时间淘汰）。
+
+## 6. 平台差异
+
+| 能力 | macOS | Windows |
+|---|---|---|
+| 废纸篓 | Finder AppleScript `delete POSIX file` | `SHFileOperationW` + `FOF_ALLOWUNDO` |
+| 文件管理器 | Finder `reveal` | Explorer `/select,` |
+| 应用数据目录 | `~/Library/Application Support/Pixora` | `%APPDATA%/Pixora` |
+| 缓存目录 | `~/Library/Caches/Pixora` | `%LOCALAPPDATA%/Pixora/cache` |
+| 快捷键修饰键 | ⌘ (Cmd) | Ctrl |
+| 安装包 | `.dmg` (macdeployqt) | `.zip` (windeployqt) |
+
+## 7. 线程模型
+
+- **UI 线程**：QML 渲染、AppController 信号分发、模型更新。
+- **扫描线程**：`QtConcurrent::run(FileScanner::doScan)`，支持取消。
+- **解码线程池**：`QThreadPool`（`idealThreadCount()/2`），任务带 generation 取消机制。
+- **数据库**：单一连接（主线程），Repository 全部同步调用；事务批量写入。
+
+## 8. 性能约束
+
+- 100 / 1000 / 5000 / 10000 张照片规模下：异步扫描、缩略图缓存、按需高分辨率加载、任务优先级与取消、防止重复解码、缓存容量限制、数据库索引。
+- 审阅模式只创建有限数量视觉对象，不允许一次性加载全部原图。
+- 长时间运行不允许内存持续无限增长。

@@ -1,1 +1,100 @@
-I2luY2x1ZGUgIlRlc3RDbGFzc2VzLmgiCiNpbmNsdWRlICJGaWxlT3BlcmF0aW9ucy5oIgojaW5jbHVkZSAiRmlsZVNjYW5uZXIuaCIKCiNpbmNsdWRlIDxRVGVzdD4KI2luY2x1ZGUgPFFUZW1wb3JhcnlEaXI+CiNpbmNsdWRlIDxRRmlsZT4KI2luY2x1ZGUgPFFUZXh0U3RyZWFtPgoKdm9pZCBUZXN0RmlsZVN5c3RlbTo6c3VwcG9ydGVkRm9ybWF0cygpCnsKICAgIGNvbnN0IGF1dG8gZXh0cyA9IHBpeG9yYTo6RmlsZVNjYW5uZXI6OnN1cHBvcnRlZEV4dGVuc2lvbnMoKTsKICAgIFFWRVJJRlkoZXh0cy5jb250YWlucyhRU3RyaW5nTGl0ZXJhbCgianBnIikpKTsKICAgIFFWRVJJRlkoZXh0cy5jb250YWlucyhRU3RyaW5nTGl0ZXJhbCgiaGVpYyIpKSk7CiAgICBRVkVSSUZZKGV4dHMuY29udGFpbnMoUVN0cmluZ0xpdGVyYWwoImNyMyIpKSk7CiAgICBRQ09NUEFSRShwaXhvcmE6OkZpbGVTY2FubmVyOjpleHRlbnNpb25Gb3JtYXQoUVN0cmluZ0xpdGVyYWwoIkpQRyIpKSwgUVN0cmluZ0xpdGVyYWwoIkpQRUciKSk7Cn0KCnZvaWQgVGVzdEZpbGVTeXN0ZW06OmZpbGVJZGVudGl0eVN0YWJsZSgpCnsKICAgIFFUZW1wb3JhcnlEaXIgZGlyOwogICAgY29uc3QgUVN0cmluZyBwYXRoID0gZGlyLnBhdGgoKSArIFFTdHJpbmdMaXRlcmFsKCIvYS5qcGciKTsKICAgIFFGaWxlIGYocGF0aCk7CiAgICBRVkVSSUZZKGYub3BlbihRSU9EZXZpY2U6OldyaXRlT25seSkpOwogICAgZi53cml0ZSgidGVzdCIpOwogICAgZi5jbG9zZSgpOwoKICAgIGNvbnN0IFFTdHJpbmcgaWQxID0gcGl4b3JhOjpGaWxlU2Nhbm5lcjo6ZmlsZUlkZW50aXR5KHBhdGgpOwogICAgY29uc3QgUVN0cmluZyBpZDIgPSBwaXhvcmE6OkZpbGVTY2FubmVyOjpmaWxlSWRlbnRpdHkocGF0aCk7CiAgICBRQ09NUEFSRShpZDEsIGlkMik7CiAgICBRVkVSSUZZKCFpZDEuaXNFbXB0eSgpKTsKfQoKdm9pZCBUZXN0RmlsZVN5c3RlbTo6c2NhbkZvbGRlcigpCnsKICAgIFFUZW1wb3JhcnlEaXIgZGlyOwogICAgZm9yIChpbnQgaSA9IDA7IGkgPCA1OyArK2kpIHsKICAgICAgICBRRmlsZSBmKGRpci5wYXRoKCkgKyBRU3RyaW5nTGl0ZXJhbCgiL3AlMS5qcGciKS5hcmcoaSkpOwogICAgICAgIFFWRVJJRlkoZi5vcGVuKFFJT0RldmljZTo6V3JpdGVPbmx5KSk7CiAgICAgICAgZi53cml0ZSgieCIpOwogICAgICAgIGYuY2xvc2UoKTsKICAgIH0KICAgIFFGaWxlIG5vdEltYWdlKGRpci5wYXRoKCkgKyBRU3RyaW5nTGl0ZXJhbCgiL25vdGVzLnR4dCIpKTsKICAgIFFWRVJJRlkobm90SW1hZ2Uub3BlbihRSU9EZXZpY2U6OldyaXRlT25seSkpOwogICAgbm90SW1hZ2Uud3JpdGUoIm4iKTsKICAgIG5vdEltYWdlLmNsb3NlKCk7CgogICAgcGl4b3JhOjpGaWxlU2Nhbm5lciBzY2FubmVyOwogICAgUVNpZ25hbFNweSBzcHkoJnNjYW5uZXIsICZwaXhvcmE6OkZpbGVTY2FubmVyOjpmaW5pc2hlZCk7CiAgICBzY2FubmVyLnNjYW4oZGlyLnBhdGgoKSwgZmFsc2UpOwogICAgUVRSWV9WRVJJRlkoIXNweS5pc0VtcHR5KCkpOwoKICAgIGNvbnN0IGF1dG8gcGhvdG9zID0gcXZhcmlhbnRfY2FzdDxRVmVjdG9yPHBpeG9yYTo6UGhvdG9SZWNvcmQ+PihzcHkuZmlyc3QoKS5hdCgwKSk7CiAgICBRQ09NUEFSRShwaG90b3Muc2l6ZSgpLCA1KTsKICAgIFFDT01QQVJFKHBob3Rvc1swXS5mb3JtYXQsIFFTdHJpbmdMaXRlcmFsKCJKUEVHIikpOwp9Cgp2b2lkIFRlc3RGaWxlU3lzdGVtOjpjb3B5QW5kQ29uZmxpY3QoKQp7CiAgICBRVGVtcG9yYXJ5RGlyIGRpcjsKICAgIGNvbnN0IFFTdHJpbmcgc3JjID0gZGlyLnBhdGgoKSArIFFTdHJpbmdMaXRlcmFsKCIvYS5qcGciKTsKICAgIFFGaWxlIGYoc3JjKTsKICAgIFFWRVJJRlkoZi5vcGVuKFFJT0RldmljZTo6V3JpdGVPbmx5KSk7CiAgICBmLndyaXRlKCJhYmMiKTsKICAgIGYuY2xvc2UoKTsKCiAgICBwaXhvcmE6OkZpbGVPcGVyYXRpb25zIG9wczsKICAgIGNvbnN0IFFTdHJpbmcgZHN0ID0gZGlyLnBhdGgoKSArIFFTdHJpbmdMaXRlcmFsKCIvb3V0L2EuanBnIik7CiAgICBjb25zdCBhdXRvIHIxID0gb3BzLmNvcHkoc3JjLCBkc3QpOwogICAgUVZFUklGWShyMS5vayk7CiAgICBRVkVSSUZZKFFGaWxlOjpleGlzdHMoZHN0KSk7CgogICAgY29uc3QgYXV0byByMiA9IG9wcy5jb3B5KHNyYywgZHN0LCBwaXhvcmE6OkNvbmZsaWN0UG9saWN5OjpBdXRvUmVuYW1lKTsKICAgIFFWRVJJRlkocjIub2spOwogICAgUVZFUklGWShyMi50YXJnZXQgIT0gZHN0KTsgICAgICAgICAgLy8g6Ieq5Yqo6YeN5ZG95ZCNCiAgICBRVkVSSUZZKFFGaWxlOjpleGlzdHMocjIudGFyZ2V0KSk7CgogICAgY29uc3QgYXV0byByMyA9IG9wcy5jb3B5KHNyYywgZHN0LCBwaXhvcmE6OkNvbmZsaWN0UG9saWN5OjpTa2lwKTsKICAgIFFWRVJJRlkocjMub2spOwogICAgUUNPTVBBUkUocjMuZXJyb3IsIFFTdHJpbmdMaXRlcmFsKCJza2lwcGVkOmV4aXN0cyIpKTsKfQoKdm9pZCBUZXN0RmlsZVN5c3RlbTo6dHJhc2hLZWVwc09yaWdpbmFsKCkKewogICAgUVRlbXBvcmFyeURpciBkaXI7CiAgICBjb25zdCBRU3RyaW5nIHAgPSBkaXIucGF0aCgpICsgUVN0cmluZ0xpdGVyYWwoIi90LmpwZyIpOwogICAgUUZpbGUgZihwKTsKICAgIFFWRVJJRlkoZi5vcGVuKFFJT0RldmljZTo6V3JpdGVPbmx5KSk7CiAgICBmLndyaXRlKCJ4Iik7CiAgICBmLmNsb3NlKCk7CgogICAgLy8g5ZyoIENJIOeOr+Wig+S4rSBvc2FzY3JpcHQgLyBTSEZpbGVPcGVyYXRpb24g5Y+v6IO95LiN5Y+v55So77ybCiAgICAvLyDov5nph4zlj6rpqozor4EgRmlsZU9wZXJhdGlvbnMg5LiN6Z2Z6buY5rC45LmF5Yig6Zmk5Y6f5aeL5paH5Lu277yI5aSx6LSl5pe25paH5Lu25LuN5Zyo77yJ44CCCiAgICBwaXhvcmE6OkZpbGVPcGVyYXRpb25zIG9wczsKICAgIGNvbnN0IGF1dG8gcmVzdWx0ID0gb3BzLnRyYXNoKHApOwogICAgaWYgKCFyZXN1bHQub2spCiAgICAgICAgUVZFUklGWShRRmlsZTo6ZXhpc3RzKHApKTsKfQoKI2luY2x1ZGUgInRzdF9maWxlc3lzdGVtLm1vYyIK
+#include "TestClasses.h"
+#include "FileOperations.h"
+#include "FileScanner.h"
+
+#include <QTest>
+#include <QTemporaryDir>
+#include <QFile>
+#include <QTextStream>
+
+void TestFileSystem::supportedFormats()
+{
+    const auto exts = pixora::FileScanner::supportedExtensions();
+    QVERIFY(exts.contains(QStringLiteral("jpg")));
+    QVERIFY(exts.contains(QStringLiteral("heic")));
+    QVERIFY(exts.contains(QStringLiteral("cr3")));
+    QCOMPARE(pixora::FileScanner::extensionFormat(QStringLiteral("JPG")), QStringLiteral("JPEG"));
+}
+
+void TestFileSystem::fileIdentityStable()
+{
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/a.jpg");
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write("test");
+    f.close();
+
+    const QString id1 = pixora::FileScanner::fileIdentity(path);
+    const QString id2 = pixora::FileScanner::fileIdentity(path);
+    QCOMPARE(id1, id2);
+    QVERIFY(!id1.isEmpty());
+}
+
+void TestFileSystem::scanFolder()
+{
+    QTemporaryDir dir;
+    for (int i = 0; i < 5; ++i) {
+        QFile f(dir.path() + QStringLiteral("/p%1.jpg").arg(i));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("x");
+        f.close();
+    }
+    QFile notImage(dir.path() + QStringLiteral("/notes.txt"));
+    QVERIFY(notImage.open(QIODevice::WriteOnly));
+    notImage.write("n");
+    notImage.close();
+
+    pixora::FileScanner scanner;
+    QSignalSpy spy(&scanner, &pixora::FileScanner::finished);
+    scanner.scan(dir.path(), false);
+    QTRY_VERIFY(!spy.isEmpty());
+
+    const auto photos = qvariant_cast<QVector<pixora::PhotoRecord>>(spy.first().at(0));
+    QCOMPARE(photos.size(), 5);
+    QCOMPARE(photos[0].format, QStringLiteral("JPEG"));
+}
+
+void TestFileSystem::copyAndConflict()
+{
+    QTemporaryDir dir;
+    const QString src = dir.path() + QStringLiteral("/a.jpg");
+    QFile f(src);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write("abc");
+    f.close();
+
+    pixora::FileOperations ops;
+    const QString dst = dir.path() + QStringLiteral("/out/a.jpg");
+    const auto r1 = ops.copy(src, dst);
+    QVERIFY(r1.ok);
+    QVERIFY(QFile::exists(dst));
+
+    const auto r2 = ops.copy(src, dst, pixora::ConflictPolicy::AutoRename);
+    QVERIFY(r2.ok);
+    QVERIFY(r2.target != dst);          // 自动重命名
+    QVERIFY(QFile::exists(r2.target));
+
+    const auto r3 = ops.copy(src, dst, pixora::ConflictPolicy::Skip);
+    QVERIFY(r3.ok);
+    QCOMPARE(r3.error, QStringLiteral("skipped:exists"));
+}
+
+void TestFileSystem::trashKeepsOriginal()
+{
+    QTemporaryDir dir;
+    const QString p = dir.path() + QStringLiteral("/t.jpg");
+    QFile f(p);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write("x");
+    f.close();
+
+    // 在 CI 环境中 osascript / SHFileOperation 可能不可用；
+    // 这里只验证 FileOperations 不静默永久删除原始文件（失败时文件仍在）。
+    pixora::FileOperations ops;
+    const auto result = ops.trash(p);
+    if (!result.ok)
+        QVERIFY(QFile::exists(p));
+}
+
+#include "tst_filesystem.moc"

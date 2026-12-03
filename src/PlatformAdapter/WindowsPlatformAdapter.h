@@ -1,1 +1,21 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiUGxhdGZvcm1BZGFwdGVyLmgiCgpuYW1lc3BhY2UgcGl4b3JhIHsKCmNsYXNzIFdpbmRvd3NQbGF0Zm9ybUFkYXB0ZXIgZmluYWwgOiBwdWJsaWMgUGxhdGZvcm1BZGFwdGVyCnsKcHVibGljOgogICAgUVN0cmluZyBwbGF0Zm9ybU5hbWUoKSBjb25zdCBvdmVycmlkZTsKICAgIFFTdHJpbmcgYXBwRGF0YURpcigpIGNvbnN0IG92ZXJyaWRlOwogICAgUVN0cmluZyBjYWNoZURpcigpIGNvbnN0IG92ZXJyaWRlOwogICAgUVN0cmluZyBkYXRhYmFzZVBhdGgoKSBjb25zdCBvdmVycmlkZTsKICAgIFFTdHJpbmcgdGh1bWJuYWlsRGlyKCkgY29uc3Qgb3ZlcnJpZGU7CiAgICBFcnJvciBtb3ZlVG9UcmFzaChjb25zdCBRU3RyaW5nICZwYXRoKSBjb25zdCBvdmVycmlkZTsKICAgIHZvaWQgcmV2ZWFsSW5GaWxlTWFuYWdlcihjb25zdCBRU3RyaW5nICZwYXRoKSBjb25zdCBvdmVycmlkZTsKICAgIFFTdHJpbmcgZm9sZGVyUGlja2VyVGl0bGUoKSBjb25zdCBvdmVycmlkZTsKICAgIFFTdHJpbmcga2V5TW9kaWZpZXJOYW1lKCkgY29uc3Qgb3ZlcnJpZGU7Cn07Cgp9IC8vIG5hbWVzcGFjZSBwaXhvcmEK
+#pragma once
+
+#include "PlatformAdapter.h"
+
+namespace pixora {
+
+class WindowsPlatformAdapter final : public PlatformAdapter
+{
+public:
+    QString platformName() const override;
+    QString appDataDir() const override;
+    QString cacheDir() const override;
+    QString databasePath() const override;
+    QString thumbnailDir() const override;
+    Error moveToTrash(const QString &path) const override;
+    void revealInFileManager(const QString &path) const override;
+    QString folderPickerTitle() const override;
+    QString keyModifierName() const override;
+};
+
+} // namespace pixora

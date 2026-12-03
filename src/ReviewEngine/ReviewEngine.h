@@ -1,1 +1,122 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiRXJyb3IuaCIKI2luY2x1ZGUgIlBpeG9yYVR5cGVzLmgiCgojaW5jbHVkZSA8UUFic3RyYWN0TGlzdE1vZGVsPgojaW5jbHVkZSA8UUhhc2g+CiNpbmNsdWRlIDxRSnNvbk9iamVjdD4KI2luY2x1ZGUgPFFWZWN0b3I+CgpuYW1lc3BhY2UgcGl4b3JhIHsKCi8vIOWuoemYheW8leaTju+8mkMrKyDmmK/llK/kuIDnirbmgIHmnaXmupDvvIhQZW5kaW5nIC8gS2VwdCAvIFJlamVjdGVk77yJ44CCCi8vIOiBjOi0o++8muWuoemYheS8muivneOAgeWuoemYhemYn+WIl+OAgeW9k+WJjeeFp+eJh+OAgeS4iuS4gOW8oC/kuIvkuIDlvKDjgIHkv53nlZnjgIHliZTpmaTjgIEKLy8g54q25oCB5L+u5pS544CB6L+b5bqm44CB57uT5p6c44CB5Lya6K+d5oyB5LmF5YyW5LiO5oGi5aSN44CCCi8vCi8vIOmHjeimgeivreS5ie+8mgovLyAgLSAi5YmU6ZmkIiDku4Xku47mnKzmrKHlrqHpmIXpmJ/liJfnp7vpmaTvvIznu53kuI3liKDpmaTljp/lp4vmlofku7bjgIIKLy8gIC0gIuS/neeVmSIg5piv5pi+5byP54q25oCB77yM5LiOICLmnKrmk43kvZwiIOS4jeWQjOOAggovLyAgLSDov5Tlm57kuIrkuIDlvKDlhYHorrjph43mlrDkv67mlLnlrqHpmIXnu5PmnpzjgIIKY2xhc3MgUmV2aWV3RW5naW5lIDogcHVibGljIFFBYnN0cmFjdExpc3RNb2RlbAp7CiAgICBRX09CSkVDVAoKICAgIFFfUFJPUEVSVFkoaW50IGN1cnJlbnRJbmRleCBSRUFEIGN1cnJlbnRJbmRleCBOT1RJRlkgY3Vyc29yQ2hhbmdlZCkKICAgIFFfUFJPUEVSVFkoaW50IHRvdGFsIFJFQUQgdG90YWwgTk9USUZZIHF1ZXVlQ2hhbmdlZCkKICAgIFFfUFJPUEVSVFkoaW50IHJlbWFpbmluZyBSRUFEIHJlbWFpbmluZyBOT1RJRlkgcXVldWVDaGFuZ2VkKQogICAgUV9QUk9QRVJUWShpbnQga2VwdENvdW50IFJFQUQga2VwdENvdW50IE5PVElGWSBzdGF0ZUNoYW5nZWQpCiAgICBRX1BST1BFUlRZKGludCByZWplY3RlZENvdW50IFJFQUQgcmVqZWN0ZWRDb3VudCBOT1RJRlkgc3RhdGVDaGFuZ2VkKQogICAgUV9QUk9QRVJUWShpbnQgcGVuZGluZ0NvdW50IFJFQUQgcGVuZGluZ0NvdW50IE5PVElGWSBzdGF0ZUNoYW5nZWQpCiAgICBRX1BST1BFUlRZKGJvb2wgYWN0aXZlIFJFQUQgYWN0aXZlIE5PVElGWSBhY3RpdmVDaGFuZ2VkKQogICAgUV9QUk9QRVJUWShpbnQgc2Vzc2lvbklkIFJFQUQgc2Vzc2lvbklkIE5PVElGWSBhY3RpdmVDaGFuZ2VkKQogICAgUV9QUk9QRVJUWShRVmFyaWFudE1hcCBjdXJyZW50UGhvdG8gUkVBRCBjdXJyZW50UGhvdG8gTk9USUZZIGN1cnNvckNoYW5nZWQpCiAgICBRX1BST1BFUlRZKGJvb2wgY2FuUmVzdW1lIFJFQUQgY2FuUmVzdW1lIE5PVElGWSBjYW5SZXN1bWVDaGFuZ2VkKQogICAgUV9QUk9QRVJUWShib29sIGZpbmlzaGVkIFJFQUQgZmluaXNoZWQgTk9USUZZIGZpbmlzaGVkQ2hhbmdlZCkKCnB1YmxpYzoKICAgIGVudW0gUm9sZXMgewogICAgICAgIElkUm9sZSA9IFF0OjpVc2VyUm9sZSArIDEsCiAgICAgICAgUGF0aFJvbGUsCiAgICAgICAgRmlsZU5hbWVSb2xlLAogICAgICAgIEZvcm1hdFJvbGUsCiAgICAgICAgU3RhdGVSb2xlLAogICAgICAgIFBvc2l0aW9uUm9sZSwKICAgICAgICBSYXRpbmdSb2xlLAogICAgICAgIENvbG9yUm9sZQogICAgfTsKICAgIFFfRU5VTShSb2xlcykKCiAgICBleHBsaWNpdCBSZXZpZXdFbmdpbmUoUU9iamVjdCAqcGFyZW50ID0gbnVsbHB0cik7CgogICAgLy8gUUFic3RyYWN0TGlzdE1vZGVsOiDnjq/nu5XlvI/op4blm77lj6rorr/pl67lvZPliY3nhafniYfpmYTov5HnmoTmnInpmZDpobkKICAgIGludCByb3dDb3VudChjb25zdCBRTW9kZWxJbmRleCAmcGFyZW50ID0gUU1vZGVsSW5kZXgoKSkgY29uc3Qgb3ZlcnJpZGU7CiAgICBRVmFyaWFudCBkYXRhKGNvbnN0IFFNb2RlbEluZGV4ICZpbmRleCwgaW50IHJvbGUpIGNvbnN0IG92ZXJyaWRlOwogICAgUUhhc2g8aW50LCBRQnl0ZUFycmF5PiByb2xlTmFtZXMoKSBjb25zdCBvdmVycmlkZTsKCiAgICBpbnQgY3VycmVudEluZGV4KCkgY29uc3Q7CiAgICBpbnQgdG90YWwoKSBjb25zdDsKICAgIGludCByZW1haW5pbmcoKSBjb25zdDsKICAgIGludCBrZXB0Q291bnQoKSBjb25zdDsKICAgIGludCByZWplY3RlZENvdW50KCkgY29uc3Q7CiAgICBpbnQgcGVuZGluZ0NvdW50KCkgY29uc3Q7CiAgICBib29sIGFjdGl2ZSgpIGNvbnN0OwogICAgaW50IHNlc3Npb25JZCgpIGNvbnN0OwogICAgUVZhcmlhbnRNYXAgY3VycmVudFBob3RvKCkgY29uc3Q7CiAgICBib29sIGNhblJlc3VtZSgpIGNvbnN0OwogICAgYm9vbCBmaW5pc2hlZCgpIGNvbnN0OwoKICAgIFFfSU5WT0tBQkxFIGJvb2wgc3RhcnQoY29uc3QgUVN0cmluZ0xpc3QgJnBob3RvSWRzLCBjb25zdCBRU3RyaW5nICZzb3VyY2VGb2xkZXIpOwogICAgUV9JTlZPS0FCTEUgYm9vbCBzdGFydEFsbEZyb21Gb2xkZXIoY29uc3QgUVN0cmluZyAmZm9sZGVyUGF0aCk7CiAgICBRX0lOVk9LQUJMRSBib29sIHJlc3VtZSgpOwogICAgUV9JTlZPS0FCTEUgdm9pZCBuZXh0KCk7CiAgICBRX0lOVk9LQUJMRSB2b2lkIHByZXZpb3VzKCk7CiAgICBRX0lOVk9LQUJMRSB2b2lkIHJlamVjdCgpOyAgICAgLy8g4oaRIOWJlOmZpOW9k+WJjeeFp+eJh++8iOS4jeWIoOmZpOWOn+Wni+aWh+S7tu+8iQogICAgUV9JTlZPS0FCTEUgdm9pZCBrZWVwKCk7ICAgICAgIC8vIOKGkyDmmI7noa7kv53nlZnlvZPliY3nhafniYflubbliY3ov5sKICAgIFFfSU5WT0tBQkxFIHZvaWQgc2V0U3RhdGUoaW50IHJvdywgaW50IHN0YXRlKTsKICAgIFFfSU5WT0tBQkxFIGJvb2wgY29uZmlybSgpOyAgICAvLyBFbnRlciDnoa7orqTlrqHpmIXnu5PmnpwKICAgIFFfSU5WT0tBQkxFIGJvb2wgZXhpdCgpOyAgICAgICAvLyBFc2NhcGUg6YCA5Ye65L2G5L+d55WZ6L+b5bqmCiAgICBRX0lOVk9LQUJMRSB2b2lkIGNsb3NlKCk7CgogICAgUV9JTlZPS0FCTEUgUVZhcmlhbnRNYXAgcmVzdWx0KCkgY29uc3Q7CiAgICBRX0lOVk9LQUJMRSBRVmFyaWFudE1hcCBwaG90b0F0KGludCByb3cpIGNvbnN0OwogICAgUV9JTlZPS0FCTEUgaW50IHN0YXRlQXQoaW50IHJvdykgY29uc3Q7CgogICAgLy8gQysrIOS+p+aOpeWPo++8iOS+m+a1i+ivleS4jiBPcmdhbml6ZSDkvb/nlKjvvIkKICAgIFFWZWN0b3I8UGhvdG9SZWNvcmQ+IGtlcHRQaG90b3MoKSBjb25zdDsKICAgIFFWZWN0b3I8UGhvdG9SZWNvcmQ+IHJlamVjdGVkUGhvdG9zKCkgY29uc3Q7CiAgICBRVmVjdG9yPFBob3RvUmVjb3JkPiBwZW5kaW5nUGhvdG9zKCkgY29uc3Q7CiAgICBRVmVjdG9yPFBob3RvUmVjb3JkPiBxdWV1ZSgpIGNvbnN0OwoKc2lnbmFsczoKICAgIHZvaWQgYWN0aXZlQ2hhbmdlZCgpOwogICAgdm9pZCBjdXJzb3JDaGFuZ2VkKCk7CiAgICB2b2lkIHF1ZXVlQ2hhbmdlZCgpOwogICAgdm9pZCBzdGF0ZUNoYW5nZWQoKTsKICAgIHZvaWQgY2FuUmVzdW1lQ2hhbmdlZCgpOwogICAgdm9pZCBmaW5pc2hlZENoYW5nZWQoKTsKICAgIHZvaWQgZXJyb3JPY2N1cnJlZChjb25zdCBRU3RyaW5nICZtZXNzYWdlKTsKICAgIHZvaWQgcmV2aWV3Q29uZmlybWVkKGNvbnN0IFFWYXJpYW50TWFwICZyZXN1bHQpOwogICAgdm9pZCBwaG90b1JlbW92ZWRGcm9tUXVldWUoaW50IGluZGV4KTsKCnByaXZhdGU6CiAgICB2b2lkIGxvYWRGcm9tU2Vzc2lvbihjb25zdCBSZXZpZXdTZXNzaW9uICZzZXNzaW9uKTsKICAgIHZvaWQgcGVyc2lzdFN0YXRlKGNvbnN0IFFTdHJpbmcgJnBob3RvSWQsIFJldmlld1N0YXRlIHN0YXRlKTsKICAgIHZvaWQgZW1pdFN0YXRlQ2hhbmdlZChjb25zdCBRTW9kZWxJbmRleCAmaW5kZXgpOwogICAgdm9pZCB1cGRhdGVDb3VudGVycygpOwogICAgdm9pZCBhZHZhbmNlQWZ0ZXJSZW1vdmFsKGludCBvbGRJbmRleCk7CiAgICB2b2lkIHNldEFjdGl2ZShib29sIHZhbHVlKTsKCiAgICBRVmVjdG9yPFBob3RvUmVjb3JkPiBtX3F1ZXVlOwogICAgUUhhc2g8UVN0cmluZywgUmV2aWV3U3RhdGU+IG1fc3RhdGVzOwogICAgaW50IG1fY3VycmVudEluZGV4ID0gMDsKICAgIGludCBtX2tlcHQgPSAwOwogICAgaW50IG1fcmVqZWN0ZWQgPSAwOwogICAgaW50IG1fcGVuZGluZyA9IDA7CiAgICBib29sIG1fYWN0aXZlID0gZmFsc2U7CiAgICBib29sIG1fZmluaXNoZWQgPSBmYWxzZTsKICAgIGludCBtX3Nlc3Npb25JZCA9IDA7CiAgICBRU3RyaW5nIG1fc291cmNlRm9sZGVyOwp9OwoKfSAvLyBuYW1lc3BhY2UgcGl4b3JhCg==
+#pragma once
+
+#include "Error.h"
+#include "PixoraTypes.h"
+
+#include <QAbstractListModel>
+#include <QHash>
+#include <QJsonObject>
+#include <QVector>
+
+namespace pixora {
+
+// 审阅引擎：C++ 是唯一状态来源（Pending / Kept / Rejected）。
+// 职责：审阅会话、审阅队列、当前照片、上一张/下一张、保留、剔除、
+// 状态修改、进度、结果、会话持久化与恢复。
+//
+// 重要语义：
+//  - "剔除" 仅从本次审阅队列移除，绝不删除原始文件。
+//  - "保留" 是显式状态，与 "未操作" 不同。
+//  - 返回上一张允许重新修改审阅结果。
+class ReviewEngine : public QAbstractListModel
+{
+    Q_OBJECT
+
+    Q_PROPERTY(int currentIndex READ currentIndex NOTIFY cursorChanged)
+    Q_PROPERTY(int total READ total NOTIFY queueChanged)
+    Q_PROPERTY(int remaining READ remaining NOTIFY queueChanged)
+    Q_PROPERTY(int keptCount READ keptCount NOTIFY stateChanged)
+    Q_PROPERTY(int rejectedCount READ rejectedCount NOTIFY stateChanged)
+    Q_PROPERTY(int pendingCount READ pendingCount NOTIFY stateChanged)
+    Q_PROPERTY(bool active READ active NOTIFY activeChanged)
+    Q_PROPERTY(int sessionId READ sessionId NOTIFY activeChanged)
+    Q_PROPERTY(QVariantMap currentPhoto READ currentPhoto NOTIFY cursorChanged)
+    Q_PROPERTY(bool canResume READ canResume NOTIFY canResumeChanged)
+    Q_PROPERTY(bool finished READ finished NOTIFY finishedChanged)
+
+public:
+    enum Roles {
+        IdRole = Qt::UserRole + 1,
+        PathRole,
+        FileNameRole,
+        FormatRole,
+        StateRole,
+        PositionRole,
+        RatingRole,
+        ColorRole
+    };
+    Q_ENUM(Roles)
+
+    explicit ReviewEngine(QObject *parent = nullptr);
+
+    // QAbstractListModel: 环绕式视图只访问当前照片附近的有限项
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex &index, int role) const override;
+    QHash<int, QByteArray> roleNames() const override;
+
+    int currentIndex() const;
+    int total() const;
+    int remaining() const;
+    int keptCount() const;
+    int rejectedCount() const;
+    int pendingCount() const;
+    bool active() const;
+    int sessionId() const;
+    QVariantMap currentPhoto() const;
+    bool canResume() const;
+    bool finished() const;
+
+    Q_INVOKABLE bool start(const QStringList &photoIds, const QString &sourceFolder);
+    Q_INVOKABLE bool startAllFromFolder(const QString &folderPath);
+    Q_INVOKABLE bool resume();
+    Q_INVOKABLE void next();
+    Q_INVOKABLE void previous();
+    Q_INVOKABLE void reject();     // ↑ 剔除当前照片（不删除原始文件）
+    Q_INVOKABLE void keep();       // ↓ 明确保留当前照片并前进
+    Q_INVOKABLE void setState(int row, int state);
+    Q_INVOKABLE bool confirm();    // Enter 确认审阅结果
+    Q_INVOKABLE bool exit();       // Escape 退出但保留进度
+    Q_INVOKABLE void close();
+
+    Q_INVOKABLE QVariantMap result() const;
+    Q_INVOKABLE QVariantMap photoAt(int row) const;
+    Q_INVOKABLE int stateAt(int row) const;
+
+    // C++ 侧接口（供测试与 Organize 使用）
+    QVector<PhotoRecord> keptPhotos() const;
+    QVector<PhotoRecord> rejectedPhotos() const;
+    QVector<PhotoRecord> pendingPhotos() const;
+    QVector<PhotoRecord> queue() const;
+
+signals:
+    void activeChanged();
+    void cursorChanged();
+    void queueChanged();
+    void stateChanged();
+    void canResumeChanged();
+    void finishedChanged();
+    void errorOccurred(const QString &message);
+    void reviewConfirmed(const QVariantMap &result);
+    void photoRemovedFromQueue(int index);
+
+private:
+    void loadFromSession(const ReviewSession &session);
+    void persistState(const QString &photoId, ReviewState state);
+    void emitStateChanged(const QModelIndex &index);
+    void updateCounters();
+    void advanceAfterRemoval(int oldIndex);
+    void setActive(bool value);
+
+    QVector<PhotoRecord> m_queue;
+    QHash<QString, ReviewState> m_states;
+    int m_currentIndex = 0;
+    int m_kept = 0;
+    int m_rejected = 0;
+    int m_pending = 0;
+    bool m_active = false;
+    bool m_finished = false;
+    int m_sessionId = 0;
+    QString m_sourceFolder;
+};
+
+} // namespace pixora

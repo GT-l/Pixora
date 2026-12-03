@@ -1,1 +1,40 @@
-I2luY2x1ZGUgPFFUZXN0PgojaW5jbHVkZSAiVGVzdENsYXNzZXMuaCIKCi8vIOaJgOaciea1i+ivleexu+WFseS6q+S4gOS4quWPr+aJp+ihjOaWh+S7tu+8m+avj+S4quexu+eLrOeriyBxRXhlY++8jOaxh+aAu+Wksei0peaVsOOAggppbnQgbWFpbihpbnQgYXJnYywgY2hhciAqYXJndltdKQp7CiAgICBRQXBwbGljYXRpb24gYXBwKGFyZ2MsIGFyZ3YpOwogICAgaW50IGZhaWx1cmVzID0gMDsKICAgIGNvbnN0IFFTdHJpbmdMaXN0IGFyZ3MgPSBRQ29yZUFwcGxpY2F0aW9uOjphcmd1bWVudHMoKTsKCiAgICBhdXRvIHJ1biA9IFsmXShRT2JqZWN0ICp0ZXN0T2JqZWN0KSB7CiAgICAgICAgLy8g5Y+q5Lyg56iL5bqP5ZCN77yM6YG/5YWNIC1vIOetieWPguaVsOiiq+WkmuS4qua1i+ivleexu+mHjeWkjeWkhOeQhgogICAgICAgIFFTdHJpbmdMaXN0IHNpbmdsZTsKICAgICAgICBpZiAoIWFyZ3MuaXNFbXB0eSgpKSBzaW5nbGUgPDwgYXJncy5maXJzdCgpOwogICAgICAgIGZhaWx1cmVzICs9IFFUZXN0OjpxRXhlYyh0ZXN0T2JqZWN0LCBzaW5nbGUpOwogICAgfTsKCiAgICBhdXRvICpkYXRhYmFzZSA9IG5ldyBUZXN0RGF0YWJhc2UoKTsKICAgIGF1dG8gKnJldmlldyA9IG5ldyBUZXN0UmV2aWV3RW5naW5lKCk7CiAgICBhdXRvICpmaWxlc3lzdGVtID0gbmV3IFRlc3RGaWxlU3lzdGVtKCk7CiAgICBhdXRvICppbWFnZUNhY2hlID0gbmV3IFRlc3RJbWFnZUNhY2hlKCk7CiAgICBhdXRvICpwaG90b01hbmFnZXIgPSBuZXcgVGVzdFBob3RvTWFuYWdlcigpOwogICAgYXV0byAqb3JnYW5pemVyID0gbmV3IFRlc3RPcmdhbml6ZXIoKTsKCiAgICBydW4oZGF0YWJhc2UpOwogICAgcnVuKHJldmlldyk7CiAgICBydW4oZmlsZXN5c3RlbSk7CiAgICBydW4oaW1hZ2VDYWNoZSk7CiAgICBydW4ocGhvdG9NYW5hZ2VyKTsKICAgIHJ1bihvcmdhbml6ZXIpOwoKICAgIGRlbGV0ZSBkYXRhYmFzZTsKICAgIGRlbGV0ZSByZXZpZXc7CiAgICBkZWxldGUgZmlsZXN5c3RlbTsKICAgIGRlbGV0ZSBpbWFnZUNhY2hlOwogICAgZGVsZXRlIHBob3RvTWFuYWdlcjsKICAgIGRlbGV0ZSBvcmdhbml6ZXI7CgogICAgcmV0dXJuIGZhaWx1cmVzID09IDAgPyAwIDogMTsKfQo=
+#include <QTest>
+#include "TestClasses.h"
+
+// 所有测试类共享一个可执行文件；每个类独立 qExec，汇总失败数。
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
+    int failures = 0;
+    const QStringList args = QCoreApplication::arguments();
+
+    auto run = [&](QObject *testObject) {
+        // 只传程序名，避免 -o 等参数被多个测试类重复处理
+        QStringList single;
+        if (!args.isEmpty()) single << args.first();
+        failures += QTest::qExec(testObject, single);
+    };
+
+    auto *database = new TestDatabase();
+    auto *review = new TestReviewEngine();
+    auto *filesystem = new TestFileSystem();
+    auto *imageCache = new TestImageCache();
+    auto *photoManager = new TestPhotoManager();
+    auto *organizer = new TestOrganizer();
+
+    run(database);
+    run(review);
+    run(filesystem);
+    run(imageCache);
+    run(photoManager);
+    run(organizer);
+
+    delete database;
+    delete review;
+    delete filesystem;
+    delete imageCache;
+    delete photoManager;
+    delete organizer;
+
+    return failures == 0 ? 0 : 1;
+}

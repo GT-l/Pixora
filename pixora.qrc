@@ -1,1 +1,14 @@
-PFJDQz4KICAgIDxxcmVzb3VyY2UgcHJlZml4PSIvIj4KICAgICAgICA8ZmlsZSBhbGlhcz0icW1sL21haW4ucW1sIj5xbWwvbWFpbi5xbWw8L2ZpbGU+CiAgICAgICAgPGZpbGUgYWxpYXM9InFtbC9jb21wb25lbnRzL0ZvbGRlclBhbmVsLnFtbCI+cW1sL2NvbXBvbmVudHMvRm9sZGVyUGFuZWwucW1sPC9maWxlPgogICAgICAgIDxmaWxlIGFsaWFzPSJxbWwvY29tcG9uZW50cy9QaG90b0dyaWQucW1sIj5xbWwvY29tcG9uZW50cy9QaG90b0dyaWQucW1sPC9maWxlPgogICAgICAgIDxmaWxlIGFsaWFzPSJxbWwvY29tcG9uZW50cy9QaG90b0xpc3QucW1sIj5xbWwvY29tcG9uZW50cy9QaG90b0xpc3QucW1sPC9maWxlPgogICAgICAgIDxmaWxlIGFsaWFzPSJxbWwvY29tcG9uZW50cy9QcmV2aWV3UGFuZS5xbWwiPnFtbC9jb21wb25lbnRzL1ByZXZpZXdQYW5lLnFtbDwvZmlsZT4KICAgICAgICA8ZmlsZSBhbGlhcz0icW1sL2NvbXBvbmVudHMvUmV2aWV3TW9kZS5xbWwiPnFtbC9jb21wb25lbnRzL1Jldmlld01vZGUucW1sPC9maWxlPgogICAgICAgIDxmaWxlIGFsaWFzPSJxbWwvY29tcG9uZW50cy9SZXN1bHREaWFsb2cucW1sIj5xbWwvY29tcG9uZW50cy9SZXN1bHREaWFsb2cucW1sPC9maWxlPgogICAgICAgIDxmaWxlIGFsaWFzPSJxbWwvY29tcG9uZW50cy9Pcmdhbml6ZURpYWxvZy5xbWwiPnFtbC9jb21wb25lbnRzL09yZ2FuaXplRGlhbG9nLnFtbDwvZmlsZT4KICAgICAgICA8ZmlsZSBhbGlhcz0icW1sL2NvbXBvbmVudHMvUGl4b3JhVGhlbWUucW1sIj5xbWwvY29tcG9uZW50cy9QaXhvcmFUaGVtZS5xbWw8L2ZpbGU+CiAgICAgICAgPGZpbGUgYWxpYXM9ImltYWdlcy9BcHBJY29uLnN2ZyI+cmVzb3VyY2VzL0FwcEljb24uc3ZnPC9maWxlPgogICAgPC9xcmVzb3VyY2U+CjwvUkNDPgo=
+<RCC>
+    <qresource prefix="/">
+        <file alias="qml/main.qml">qml/main.qml</file>
+        <file alias="qml/components/FolderPanel.qml">qml/components/FolderPanel.qml</file>
+        <file alias="qml/components/PhotoGrid.qml">qml/components/PhotoGrid.qml</file>
+        <file alias="qml/components/PhotoList.qml">qml/components/PhotoList.qml</file>
+        <file alias="qml/components/PreviewPane.qml">qml/components/PreviewPane.qml</file>
+        <file alias="qml/components/ReviewMode.qml">qml/components/ReviewMode.qml</file>
+        <file alias="qml/components/ResultDialog.qml">qml/components/ResultDialog.qml</file>
+        <file alias="qml/components/OrganizeDialog.qml">qml/components/OrganizeDialog.qml</file>
+        <file alias="qml/components/PixoraTheme.qml">qml/components/PixoraTheme.qml</file>
+        <file alias="images/AppIcon.svg">resources/AppIcon.svg</file>
+    </qresource>
+</RCC>

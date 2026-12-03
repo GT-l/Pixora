@@ -1,1 +1,136 @@
-I2luY2x1ZGUgIlRlc3RDbGFzc2VzLmgiCiNpbmNsdWRlICJEYXRhYmFzZS5oIgojaW5jbHVkZSAiUGhvdG9SZXBvc2l0b3J5LmgiCiNpbmNsdWRlICJSZXZpZXdFbmdpbmUuaCIKCiNpbmNsdWRlIDxRVGVzdD4KI2luY2x1ZGUgPFFUZW1wb3JhcnlEaXI+CgpuYW1lc3BhY2UgewpRVmVjdG9yPHBpeG9yYTo6UGhvdG9SZWNvcmQ+IHNlZWRQaG90b3MoaW50IGNvdW50KQp7CiAgICBRVmVjdG9yPHBpeG9yYTo6UGhvdG9SZWNvcmQ+IGl0ZW1zOwogICAgUGhvdG9SZXBvc2l0b3J5IHJlcG87CiAgICBmb3IgKGludCBpID0gMDsgaSA8IGNvdW50OyArK2kpIHsKICAgICAgICBwaXhvcmE6OlBob3RvUmVjb3JkIHA7CiAgICAgICAgcC5pZCA9IFFTdHJpbmdMaXRlcmFsKCJyZXYtJTEiKS5hcmcoaSk7CiAgICAgICAgcC5wYXRoID0gUVN0cmluZ0xpdGVyYWwoIi9waG90b3MvcmV2LSUxLmpwZyIpLmFyZyhpKTsKICAgICAgICBwLmZpbGVOYW1lID0gUVN0cmluZ0xpdGVyYWwoInJldi0lMS5qcGciKS5hcmcoaSk7CiAgICAgICAgcC5mb3JtYXQgPSBRU3RyaW5nTGl0ZXJhbCgiSlBFRyIpOwogICAgICAgIHJlcG8udXBzZXJ0KHApOwogICAgICAgIGl0ZW1zLnB1c2hfYmFjayhwKTsKICAgIH0KICAgIHJldHVybiBpdGVtczsKfQoKUVN0cmluZ0xpc3QgaWRzT2YoY29uc3QgUVZlY3RvcjxwaXhvcmE6OlBob3RvUmVjb3JkPiAmaXRlbXMpCnsKICAgIFFTdHJpbmdMaXN0IGlkczsKICAgIGZvciAoY29uc3QgcGl4b3JhOjpQaG90b1JlY29yZCAmcCA6IGl0ZW1zKSBpZHMgPDwgcC5pZDsKICAgIHJldHVybiBpZHM7Cn0KfQoKdm9pZCBUZXN0UmV2aWV3RW5naW5lOjppbml0VGVzdENhc2UoKSB7fQp2b2lkIFRlc3RSZXZpZXdFbmdpbmU6OmNsZWFudXBUZXN0Q2FzZSgpIHt9Cgp2b2lkIFRlc3RSZXZpZXdFbmdpbmU6OmtlZXBBbmRSZWplY3QoKQp7CiAgICBRVGVtcG9yYXJ5RGlyIGRpcjsKICAgIERhdGFiYXNlOjppbnN0YW5jZSgpLm9wZW4oZGlyLnBhdGgoKSArIFFTdHJpbmdMaXRlcmFsKCIvci5zcWxpdGUzIikpOwogICAgY29uc3QgYXV0byBpdGVtcyA9IHNlZWRQaG90b3MoNSk7CiAgICBSZXZpZXdFbmdpbmUgZW5naW5lOwoKICAgIFFWRVJJRlkoZW5naW5lLnN0YXJ0KGlkc09mKGl0ZW1zKSwgUVN0cmluZ0xpdGVyYWwoIi9waG90b3MiKSkpOwogICAgUVZFUklGWShlbmdpbmUuYWN0aXZlKCkpOwogICAgUUNPTVBBUkUoZW5naW5lLnRvdGFsKCksIDUpOwogICAgUUNPTVBBUkUoZW5naW5lLmN1cnJlbnRJbmRleCgpLCAwKTsKCiAgICBlbmdpbmUua2VlcCgpOyAgIC8vIOS/neeVmeesrCAwIOW8oO+8jOWJjei/m+WIsOesrCAxIOW8oAogICAgUUNPTVBBUkUoZW5naW5lLmtlcHRDb3VudCgpLCAxKTsKICAgIFFDT01QQVJFKGVuZ2luZS5jdXJyZW50SW5kZXgoKSwgMSk7CgogICAgZW5naW5lLm5leHQoKTsKICAgIFFDT01QQVJFKGVuZ2luZS5jdXJyZW50SW5kZXgoKSwgMik7CiAgICBlbmdpbmUucHJldmlvdXMoKTsKICAgIFFDT01QQVJFKGVuZ2luZS5jdXJyZW50SW5kZXgoKSwgMSk7CgogICAgY29uc3QgaW50IGJlZm9yZSA9IGVuZ2luZS50b3RhbCgpOwogICAgZW5naW5lLnJlamVjdCgpOyAgLy8g5YmU6Zmk56ysIDEg5bygCiAgICBRQ09NUEFSRShlbmdpbmUudG90YWwoKSwgYmVmb3JlIC0gMSk7CiAgICBRQ09NUEFSRShlbmdpbmUucmVqZWN0ZWRDb3VudCgpLCAxKTsKICAgIFFDT01QQVJFKGVuZ2luZS5rZXB0Q291bnQoKSwgMSk7Cn0KCnZvaWQgVGVzdFJldmlld0VuZ2luZTo6bm9QaHlzaWNhbERlbGV0ZSgpCnsKICAgIFFUZW1wb3JhcnlEaXIgZGlyOwogICAgRGF0YWJhc2U6Omluc3RhbmNlKCkub3BlbihkaXIucGF0aCgpICsgUVN0cmluZ0xpdGVyYWwoIi9yLnNxbGl0ZTMiKSk7CiAgICBjb25zdCBhdXRvIGl0ZW1zID0gc2VlZFBob3RvcygzKTsKICAgIFJldmlld0VuZ2luZSBlbmdpbmU7CiAgICBRVkVSSUZZKGVuZ2luZS5zdGFydChpZHNPZihpdGVtcyksIFFTdHJpbmdMaXRlcmFsKCIvcGhvdG9zIikpKTsKICAgIGVuZ2luZS5yZWplY3QoKTsKICAgIC8vIOWJlOmZpOWPquS/ruaUueWuoemYheeKtuaAge+8jOS4jeinpueisOaWh+S7tuezu+e7nwogICAgUUNPTVBBUkUoUGhvdG9SZXBvc2l0b3J5KCkuZmluZEJ5SWQoaXRlbXNbMF0uaWQpLnJldmlld1N0YXRlLCBwaXhvcmE6OlJldmlld1N0YXRlOjpSZWplY3RlZCk7CiAgICBRQ09NUEFSRShlbmdpbmUucmVqZWN0ZWRDb3VudCgpLCAxKTsKfQoKdm9pZCBUZXN0UmV2aWV3RW5naW5lOjpjYW5SZXZlcnNlU3RhdGUoKQp7CiAgICBRVGVtcG9yYXJ5RGlyIGRpcjsKICAgIERhdGFiYXNlOjppbnN0YW5jZSgpLm9wZW4oZGlyLnBhdGgoKSArIFFTdHJpbmdMaXRlcmFsKCIvci5zcWxpdGUzIikpOwogICAgY29uc3QgYXV0byBpdGVtcyA9IHNlZWRQaG90b3MoMyk7CiAgICBSZXZpZXdFbmdpbmUgZW5naW5lOwogICAgUVZFUklGWShlbmdpbmUuc3RhcnQoaWRzT2YoaXRlbXMpLCBRU3RyaW5nTGl0ZXJhbCgiL3Bob3RvcyIpKSk7CiAgICBlbmdpbmUua2VlcCgpOwogICAgLy8g6L+U5Zue5LiK5LiA5byg5bm26YeN5paw5qCH6K6w5Li65YmU6ZmkCiAgICBlbmdpbmUucHJldmlvdXMoKTsKICAgIGVuZ2luZS5zZXRTdGF0ZShlbmdpbmUuY3VycmVudEluZGV4KCksIHN0YXRpY19jYXN0PGludD4ocGl4b3JhOjpSZXZpZXdTdGF0ZTo6UmVqZWN0ZWQpKTsKICAgIFFDT01QQVJFKGVuZ2luZS5rZXB0Q291bnQoKSwgMCk7CiAgICBRQ09NUEFSRShlbmdpbmUucmVqZWN0ZWRDb3VudCgpLCAxKTsKfQoKdm9pZCBUZXN0UmV2aWV3RW5naW5lOjpyZW1vdmVQcm9ncmVzcygpCnsKICAgIFFUZW1wb3JhcnlEaXIgZGlyOwogICAgRGF0YWJhc2U6Omluc3RhbmNlKCkub3BlbihkaXIucGF0aCgpICsgUVN0cmluZ0xpdGVyYWwoIi9yLnNxbGl0ZTMiKSk7CiAgICBjb25zdCBhdXRvIGl0ZW1zID0gc2VlZFBob3Rvcyg0KTsKICAgIFJldmlld0VuZ2luZSBlbmdpbmU7CiAgICBRVkVSSUZZKGVuZ2luZS5zdGFydChpZHNPZihpdGVtcyksIFFTdHJpbmdMaXRlcmFsKCIvcGhvdG9zIikpKTsKICAgIGVuZ2luZS5uZXh0KCk7CiAgICBlbmdpbmUubmV4dCgpOwogICAgY29uc3QgaW50IGluZGV4ID0gZW5naW5lLmN1cnJlbnRJbmRleCgpOwogICAgZW5naW5lLnJlamVjdCgpOwogICAgLy8g5YmU6Zmk5ZCO57Si5byV5LiN5b6X6LaK55WMCiAgICBRVkVSSUZZKGVuZ2luZS5jdXJyZW50SW5kZXgoKSA+PSAwKTsKICAgIFFWRVJJRlkoZW5naW5lLmN1cnJlbnRJbmRleCgpIDwgZW5naW5lLnRvdGFsKCkpOwogICAgUVZFUklGWShlbmdpbmUuY3VycmVudEluZGV4KCkgPD0gaW5kZXgpOwp9Cgp2b2lkIFRlc3RSZXZpZXdFbmdpbmU6OnNlc3Npb25QZXJzaXN0KCkKewogICAgUVRlbXBvcmFyeURpciBkaXI7CiAgICBEYXRhYmFzZTo6aW5zdGFuY2UoKS5vcGVuKGRpci5wYXRoKCkgKyBRU3RyaW5nTGl0ZXJhbCgiL3Iuc3FsaXRlMyIpKTsKICAgIGNvbnN0IGF1dG8gaXRlbXMgPSBzZWVkUGhvdG9zKDYpOwogICAgUmV2aWV3RW5naW5lIGVuZ2luZTsKICAgIFFWRVJJRlkoZW5naW5lLnN0YXJ0KGlkc09mKGl0ZW1zKSwgUVN0cmluZ0xpdGVyYWwoIi9waG90b3MiKSkpOwogICAgZW5naW5lLmtlZXAoKTsKICAgIGVuZ2luZS5uZXh0KCk7CiAgICBjb25zdCBpbnQgaW5kZXggPSBlbmdpbmUuY3VycmVudEluZGV4KCk7CiAgICBRVkVSSUZZKGVuZ2luZS5leGl0KCkpOwogICAgUVZFUklGWSghZW5naW5lLmFjdGl2ZSgpKTsKICAgIFFWRVJJRlkoZW5naW5lLmNhblJlc3VtZSgpKTsKCiAgICBSZXZpZXdFbmdpbmUgcmVzdG9yZWQ7CiAgICBRVkVSSUZZKHJlc3RvcmVkLnJlc3VtZSgpKTsKICAgIFFWRVJJRlkocmVzdG9yZWQuYWN0aXZlKCkpOwogICAgUUNPTVBBUkUocmVzdG9yZWQuY3VycmVudEluZGV4KCksIGluZGV4KTsKICAgIFFDT01QQVJFKHJlc3RvcmVkLmtlcHRDb3VudCgpLCAxKTsKICAgIFFDT01QQVJFKHJlc3RvcmVkLnRvdGFsKCksIDYpOwoKICAgIFFWRVJJRlkocmVzdG9yZWQuY29uZmlybSgpKTsKICAgIFFWRVJJRlkocmVzdG9yZWQuZmluaXNoZWQoKSk7CiAgICBRVkVSSUZZKCFyZXN0b3JlZC5jYW5SZXN1bWUoKSk7Cn0KCiNpbmNsdWRlICJ0c3RfcmV2aWV3ZW5naW5lLm1vYyIK
+#include "TestClasses.h"
+#include "Database.h"
+#include "PhotoRepository.h"
+#include "ReviewEngine.h"
+
+#include <QTest>
+#include <QTemporaryDir>
+
+namespace {
+QVector<pixora::PhotoRecord> seedPhotos(int count)
+{
+    QVector<pixora::PhotoRecord> items;
+    PhotoRepository repo;
+    for (int i = 0; i < count; ++i) {
+        pixora::PhotoRecord p;
+        p.id = QStringLiteral("rev-%1").arg(i);
+        p.path = QStringLiteral("/photos/rev-%1.jpg").arg(i);
+        p.fileName = QStringLiteral("rev-%1.jpg").arg(i);
+        p.format = QStringLiteral("JPEG");
+        repo.upsert(p);
+        items.push_back(p);
+    }
+    return items;
+}
+
+QStringList idsOf(const QVector<pixora::PhotoRecord> &items)
+{
+    QStringList ids;
+    for (const pixora::PhotoRecord &p : items) ids << p.id;
+    return ids;
+}
+}
+
+void TestReviewEngine::initTestCase() {}
+void TestReviewEngine::cleanupTestCase() {}
+
+void TestReviewEngine::keepAndReject()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
+    const auto items = seedPhotos(5);
+    ReviewEngine engine;
+
+    QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
+    QVERIFY(engine.active());
+    QCOMPARE(engine.total(), 5);
+    QCOMPARE(engine.currentIndex(), 0);
+
+    engine.keep();   // 保留第 0 张，前进到第 1 张
+    QCOMPARE(engine.keptCount(), 1);
+    QCOMPARE(engine.currentIndex(), 1);
+
+    engine.next();
+    QCOMPARE(engine.currentIndex(), 2);
+    engine.previous();
+    QCOMPARE(engine.currentIndex(), 1);
+
+    const int before = engine.total();
+    engine.reject();  // 剔除第 1 张
+    QCOMPARE(engine.total(), before - 1);
+    QCOMPARE(engine.rejectedCount(), 1);
+    QCOMPARE(engine.keptCount(), 1);
+}
+
+void TestReviewEngine::noPhysicalDelete()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
+    const auto items = seedPhotos(3);
+    ReviewEngine engine;
+    QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
+    engine.reject();
+    // 剔除只修改审阅状态，不触碰文件系统
+    QCOMPARE(PhotoRepository().findById(items[0].id).reviewState, pixora::ReviewState::Rejected);
+    QCOMPARE(engine.rejectedCount(), 1);
+}
+
+void TestReviewEngine::canReverseState()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
+    const auto items = seedPhotos(3);
+    ReviewEngine engine;
+    QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
+    engine.keep();
+    // 返回上一张并重新标记为剔除
+    engine.previous();
+    engine.setState(engine.currentIndex(), static_cast<int>(pixora::ReviewState::Rejected));
+    QCOMPARE(engine.keptCount(), 0);
+    QCOMPARE(engine.rejectedCount(), 1);
+}
+
+void TestReviewEngine::removeProgress()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
+    const auto items = seedPhotos(4);
+    ReviewEngine engine;
+    QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
+    engine.next();
+    engine.next();
+    const int index = engine.currentIndex();
+    engine.reject();
+    // 剔除后索引不得越界
+    QVERIFY(engine.currentIndex() >= 0);
+    QVERIFY(engine.currentIndex() < engine.total());
+    QVERIFY(engine.currentIndex() <= index);
+}
+
+void TestReviewEngine::sessionPersist()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
+    const auto items = seedPhotos(6);
+    ReviewEngine engine;
+    QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
+    engine.keep();
+    engine.next();
+    const int index = engine.currentIndex();
+    QVERIFY(engine.exit());
+    QVERIFY(!engine.active());
+    QVERIFY(engine.canResume());
+
+    ReviewEngine restored;
+    QVERIFY(restored.resume());
+    QVERIFY(restored.active());
+    QCOMPARE(restored.currentIndex(), index);
+    QCOMPARE(restored.keptCount(), 1);
+    QCOMPARE(restored.total(), 6);
+
+    QVERIFY(restored.confirm());
+    QVERIFY(restored.finished());
+    QVERIFY(!restored.canResume());
+}
+
+#include "tst_reviewengine.moc"

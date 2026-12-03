@@ -1,1 +1,35 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiUGl4b3JhVHlwZXMuaCIKCiNpbmNsdWRlIDxRSnNvbk9iamVjdD4KI2luY2x1ZGUgPFFTdHJpbmc+CgpuYW1lc3BhY2UgcGl4b3JhIHsKCi8vIEVYSUYg6K+75Y+W77ya5LyY5YWI5L2/55SoIEV4aXYy77yI6Iul5Y+v55So77yJ77yM5Zue6YCA5YiwIFF0IFFJbWFnZVJlYWRlciDlhYPmlbDmja7jgIIKLy8g57y65aSx55qE5a2X5q615LiA5b6L5LiN5bGV56S677yM5LiN55Sf5oiQ6Jma5YGH5L+h5oGv44CCCmNsYXNzIEV4aWZSZWFkZXIKewpwdWJsaWM6CiAgICBzdHJ1Y3QgRGF0YSB7CiAgICAgICAgUVN0cmluZyBjYW1lcmFNYWtlOwogICAgICAgIFFTdHJpbmcgY2FtZXJhTW9kZWw7CiAgICAgICAgUVN0cmluZyBsZW5zTW9kZWw7CiAgICAgICAgUVN0cmluZyBmb2NhbExlbmd0aDsKICAgICAgICBRU3RyaW5nIGFwZXJ0dXJlOwogICAgICAgIFFTdHJpbmcgc2h1dHRlclNwZWVkOwogICAgICAgIGludCBpc28gPSAwOwogICAgICAgIFFEYXRlVGltZSBjYXB0dXJlZDsKICAgICAgICBib29sIGhhc0dwcyA9IGZhbHNlOwogICAgICAgIGRvdWJsZSBsYXRpdHVkZSA9IDAuMDsKICAgICAgICBkb3VibGUgbG9uZ2l0dWRlID0gMC4wOwoKICAgICAgICBRSnNvbk9iamVjdCB0b0pzb24oKSBjb25zdDsKICAgIH07CgogICAgc3RhdGljIERhdGEgcmVhZChjb25zdCBRU3RyaW5nICZmaWxlUGF0aCk7CiAgICBzdGF0aWMgYm9vbCBoYXNFeGl2MigpOwp9OwoKfSAvLyBuYW1lc3BhY2UgcGl4b3JhCg==
+#pragma once
+
+#include "PixoraTypes.h"
+
+#include <QJsonObject>
+#include <QString>
+
+namespace pixora {
+
+// EXIF 读取：优先使用 Exiv2（若可用），回退到 Qt QImageReader 元数据。
+// 缺失的字段一律不展示，不生成虚假信息。
+class ExifReader
+{
+public:
+    struct Data {
+        QString cameraMake;
+        QString cameraModel;
+        QString lensModel;
+        QString focalLength;
+        QString aperture;
+        QString shutterSpeed;
+        int iso = 0;
+        QDateTime captured;
+        bool hasGps = false;
+        double latitude = 0.0;
+        double longitude = 0.0;
+
+        QJsonObject toJson() const;
+    };
+
+    static Data read(const QString &filePath);
+    static bool hasExiv2();
+};
+
+} // namespace pixora

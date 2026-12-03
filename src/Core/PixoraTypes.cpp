@@ -1,1 +1,89 @@
-I2luY2x1ZGUgIlBpeG9yYVR5cGVzLmgiCgojaW5jbHVkZSA8UUpzb25BcnJheT4KCm5hbWVzcGFjZSBwaXhvcmEgewoKUUpzb25PYmplY3QgUGhvdG9SZWNvcmQ6OnRvSnNvbigpIGNvbnN0CnsKICAgIFFKc29uT2JqZWN0IG87CiAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgiaWQiKSwgaWQpOwogICAgby5pbnNlcnQoUVN0cmluZ0xpdGVyYWwoInBhdGgiKSwgcGF0aCk7CiAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgiZmlsZU5hbWUiKSwgZmlsZU5hbWUpOwogICAgby5pbnNlcnQoUVN0cmluZ0xpdGVyYWwoImZvcm1hdCIpLCBmb3JtYXQpOwogICAgby5pbnNlcnQoUVN0cmluZ0xpdGVyYWwoImZpbGVTaXplIiksIGZpbGVTaXplKTsKICAgIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJ3aWR0aCIpLCB3aWR0aCk7CiAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgiaGVpZ2h0IiksIGhlaWdodCk7CiAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgibW9kaWZpZWQiKSwgbW9kaWZpZWQudG9TdHJpbmcoUXQ6OklTT0RhdGUpKTsKICAgIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJjYXB0dXJlZCIpLCBjYXB0dXJlZC50b1N0cmluZyhRdDo6SVNPRGF0ZSkpOwogICAgby5pbnNlcnQoUVN0cmluZ0xpdGVyYWwoInJhdGluZyIpLCByYXRpbmcpOwogICAgby5pbnNlcnQoUVN0cmluZ0xpdGVyYWwoImNvbG9yTGFiZWwiKSwgc3RhdGljX2Nhc3Q8aW50Pihjb2xvckxhYmVsKSk7CiAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgicmV2aWV3U3RhdGUiKSwgc3RhdGljX2Nhc3Q8aW50PihyZXZpZXdTdGF0ZSkpOwogICAgcmV0dXJuIG87Cn0KClBob3RvUmVjb3JkIFBob3RvUmVjb3JkOjpmcm9tSnNvbihjb25zdCBRSnNvbk9iamVjdCAmbykKewogICAgUGhvdG9SZWNvcmQgcDsKICAgIHAuaWQgPSBvLnZhbHVlKFFTdHJpbmdMaXRlcmFsKCJpZCIpKS50b1N0cmluZygpOwogICAgcC5wYXRoID0gby52YWx1ZShRU3RyaW5nTGl0ZXJhbCgicGF0aCIpKS50b1N0cmluZygpOwogICAgcC5maWxlTmFtZSA9IG8udmFsdWUoUVN0cmluZ0xpdGVyYWwoImZpbGVOYW1lIikpLnRvU3RyaW5nKCk7CiAgICBwLmZvcm1hdCA9IG8udmFsdWUoUVN0cmluZ0xpdGVyYWwoImZvcm1hdCIpKS50b1N0cmluZygpOwogICAgcC5maWxlU2l6ZSA9IHN0YXRpY19jYXN0PHFpbnQ2ND4oby52YWx1ZShRU3RyaW5nTGl0ZXJhbCgiZmlsZVNpemUiKSkudG9Eb3VibGUoKSk7CiAgICBwLndpZHRoID0gby52YWx1ZShRU3RyaW5nTGl0ZXJhbCgid2lkdGgiKSkudG9JbnQoKTsKICAgIHAuaGVpZ2h0ID0gby52YWx1ZShRU3RyaW5nTGl0ZXJhbCgiaGVpZ2h0IikpLnRvSW50KCk7CiAgICBwLm1vZGlmaWVkID0gUURhdGVUaW1lOjpmcm9tU3RyaW5nKG8udmFsdWUoUVN0cmluZ0xpdGVyYWwoIm1vZGlmaWVkIikpLnRvU3RyaW5nKCksIFF0OjpJU09EYXRlKTsKICAgIHAuY2FwdHVyZWQgPSBRRGF0ZVRpbWU6OmZyb21TdHJpbmcoby52YWx1ZShRU3RyaW5nTGl0ZXJhbCgiY2FwdHVyZWQiKSkudG9TdHJpbmcoKSwgUXQ6OklTT0RhdGUpOwogICAgcC5yYXRpbmcgPSBvLnZhbHVlKFFTdHJpbmdMaXRlcmFsKCJyYXRpbmciKSkudG9JbnQoKTsKICAgIHAuY29sb3JMYWJlbCA9IHN0YXRpY19jYXN0PENvbG9yTGFiZWw+KG8udmFsdWUoUVN0cmluZ0xpdGVyYWwoImNvbG9yTGFiZWwiKSkudG9JbnQoKSk7CiAgICBwLnJldmlld1N0YXRlID0gc3RhdGljX2Nhc3Q8UmV2aWV3U3RhdGU+KG8udmFsdWUoUVN0cmluZ0xpdGVyYWwoInJldmlld1N0YXRlIikpLnRvSW50KCkpOwogICAgcmV0dXJuIHA7Cn0KClFTdHJpbmcgY29sb3JMYWJlbE5hbWUoQ29sb3JMYWJlbCBsYWJlbCkKewogICAgc3dpdGNoIChsYWJlbCkgewogICAgY2FzZSBDb2xvckxhYmVsOjpSZWQ6ICAgIHJldHVybiBRU3RyaW5nTGl0ZXJhbCgi57qi6ImyIik7CiAgICBjYXNlIENvbG9yTGFiZWw6Ok9yYW5nZTogcmV0dXJuIFFTdHJpbmdMaXRlcmFsKCLmqZnoibIiKTsKICAgIGNhc2UgQ29sb3JMYWJlbDo6WWVsbG93OiByZXR1cm4gUVN0cmluZ0xpdGVyYWwoIum7hOiJsiIpOwogICAgY2FzZSBDb2xvckxhYmVsOjpHcmVlbjogIHJldHVybiBRU3RyaW5nTGl0ZXJhbCgi57u/6ImyIik7CiAgICBjYXNlIENvbG9yTGFiZWw6OkJsdWU6ICAgcmV0dXJuIFFTdHJpbmdMaXRlcmFsKCLok53oibIiKTsKICAgIGNhc2UgQ29sb3JMYWJlbDo6UHVycGxlOiByZXR1cm4gUVN0cmluZ0xpdGVyYWwoIue0q+iJsiIpOwogICAgY2FzZSBDb2xvckxhYmVsOjpOb25lOgogICAgZGVmYXVsdDogICAgICAgICAgICAgICAgIHJldHVybiBRU3RyaW5nTGl0ZXJhbCgi5peg5qCH562+Iik7CiAgICB9Cn0KClFDb2xvciBjb2xvckxhYmVsQ29sb3IoQ29sb3JMYWJlbCBsYWJlbCkKewogICAgc3dpdGNoIChsYWJlbCkgewogICAgY2FzZSBDb2xvckxhYmVsOjpSZWQ6ICAgIHJldHVybiBRQ29sb3IoUVN0cmluZ0xpdGVyYWwoIiNFNTQ4NEQiKSk7CiAgICBjYXNlIENvbG9yTGFiZWw6Ok9yYW5nZTogcmV0dXJuIFFDb2xvcihRU3RyaW5nTGl0ZXJhbCgiI0Y3NkIxNSIpKTsKICAgIGNhc2UgQ29sb3JMYWJlbDo6WWVsbG93OiByZXR1cm4gUUNvbG9yKFFTdHJpbmdMaXRlcmFsKCIjRjVEOTBBIikpOwogICAgY2FzZSBDb2xvckxhYmVsOjpHcmVlbjogIHJldHVybiBRQ29sb3IoUVN0cmluZ0xpdGVyYWwoIiMzMEE0NkMiKSk7CiAgICBjYXNlIENvbG9yTGFiZWw6OkJsdWU6ICAgcmV0dXJuIFFDb2xvcihRU3RyaW5nTGl0ZXJhbCgiIzAwOTBGRiIpKTsKICAgIGNhc2UgQ29sb3JMYWJlbDo6UHVycGxlOiByZXR1cm4gUUNvbG9yKFFTdHJpbmdMaXRlcmFsKCIjOEU0RUM2IikpOwogICAgY2FzZSBDb2xvckxhYmVsOjpOb25lOgogICAgZGVmYXVsdDogICAgICAgICAgICAgICAgIHJldHVybiBRQ29sb3IoUXQ6OnRyYW5zcGFyZW50KTsKICAgIH0KfQoKUVN0cmluZyByZXZpZXdTdGF0ZU5hbWUoUmV2aWV3U3RhdGUgc3RhdGUpCnsKICAgIHN3aXRjaCAoc3RhdGUpIHsKICAgIGNhc2UgUmV2aWV3U3RhdGU6OktlcHQ6ICAgIHJldHVybiBRU3RyaW5nTGl0ZXJhbCgi5bey5L+d55WZIik7CiAgICBjYXNlIFJldmlld1N0YXRlOjpSZWplY3RlZDpyZXR1cm4gUVN0cmluZ0xpdGVyYWwoIuW3suWJlOmZpCIpOwogICAgY2FzZSBSZXZpZXdTdGF0ZTo6UGVuZGluZzoKICAgIGRlZmF1bHQ6ICAgICAgICAgICAgICAgICAgIHJldHVybiBRU3RyaW5nTGl0ZXJhbCgi5b6F5a6h6ZiFIik7CiAgICB9Cn0KClFTdHJpbmcgZm9ybWF0RmlsZVNpemUocWludDY0IGJ5dGVzKQp7CiAgICBpZiAoYnl0ZXMgPCAxMDI0KSByZXR1cm4gUVN0cmluZ0xpdGVyYWwoIiUxIEIiKS5hcmcoYnl0ZXMpOwogICAgaWYgKGJ5dGVzIDwgMTAyNExMICogMTAyNCkgcmV0dXJuIFFTdHJpbmdMaXRlcmFsKCIlMSBLQiIpLmFyZyhieXRlcyAvIDEwMjQuMCwgMCwgJ2YnLCAxKTsKICAgIGlmIChieXRlcyA8IDEwMjRMTCAqIDEwMjQgKiAxMDI0KSByZXR1cm4gUVN0cmluZ0xpdGVyYWwoIiUxIE1CIikuYXJnKGJ5dGVzIC8gKDEwMjQuMCAqIDEwMjQuMCksIDAsICdmJywgMSk7CiAgICByZXR1cm4gUVN0cmluZ0xpdGVyYWwoIiUxIEdCIikuYXJnKGJ5dGVzIC8gKDEwMjQuMCAqIDEwMjQuMCAqIDEwMjQuMCksIDAsICdmJywgMik7Cn0KCn0gLy8gbmFtZXNwYWNlIHBpeG9yYQo=
+#include "PixoraTypes.h"
+
+#include <QJsonArray>
+
+namespace pixora {
+
+QJsonObject PhotoRecord::toJson() const
+{
+    QJsonObject o;
+    o.insert(QStringLiteral("id"), id);
+    o.insert(QStringLiteral("path"), path);
+    o.insert(QStringLiteral("fileName"), fileName);
+    o.insert(QStringLiteral("format"), format);
+    o.insert(QStringLiteral("fileSize"), fileSize);
+    o.insert(QStringLiteral("width"), width);
+    o.insert(QStringLiteral("height"), height);
+    o.insert(QStringLiteral("modified"), modified.toString(Qt::ISODate));
+    o.insert(QStringLiteral("captured"), captured.toString(Qt::ISODate));
+    o.insert(QStringLiteral("rating"), rating);
+    o.insert(QStringLiteral("colorLabel"), static_cast<int>(colorLabel));
+    o.insert(QStringLiteral("reviewState"), static_cast<int>(reviewState));
+    return o;
+}
+
+PhotoRecord PhotoRecord::fromJson(const QJsonObject &o)
+{
+    PhotoRecord p;
+    p.id = o.value(QStringLiteral("id")).toString();
+    p.path = o.value(QStringLiteral("path")).toString();
+    p.fileName = o.value(QStringLiteral("fileName")).toString();
+    p.format = o.value(QStringLiteral("format")).toString();
+    p.fileSize = static_cast<qint64>(o.value(QStringLiteral("fileSize")).toDouble());
+    p.width = o.value(QStringLiteral("width")).toInt();
+    p.height = o.value(QStringLiteral("height")).toInt();
+    p.modified = QDateTime::fromString(o.value(QStringLiteral("modified")).toString(), Qt::ISODate);
+    p.captured = QDateTime::fromString(o.value(QStringLiteral("captured")).toString(), Qt::ISODate);
+    p.rating = o.value(QStringLiteral("rating")).toInt();
+    p.colorLabel = static_cast<ColorLabel>(o.value(QStringLiteral("colorLabel")).toInt());
+    p.reviewState = static_cast<ReviewState>(o.value(QStringLiteral("reviewState")).toInt());
+    return p;
+}
+
+QString colorLabelName(ColorLabel label)
+{
+    switch (label) {
+    case ColorLabel::Red:    return QStringLiteral("红色");
+    case ColorLabel::Orange: return QStringLiteral("橙色");
+    case ColorLabel::Yellow: return QStringLiteral("黄色");
+    case ColorLabel::Green:  return QStringLiteral("绿色");
+    case ColorLabel::Blue:   return QStringLiteral("蓝色");
+    case ColorLabel::Purple: return QStringLiteral("紫色");
+    case ColorLabel::None:
+    default:                 return QStringLiteral("无标签");
+    }
+}
+
+QColor colorLabelColor(ColorLabel label)
+{
+    switch (label) {
+    case ColorLabel::Red:    return QColor(QStringLiteral("#E5484D"));
+    case ColorLabel::Orange: return QColor(QStringLiteral("#F76B15"));
+    case ColorLabel::Yellow: return QColor(QStringLiteral("#F5D90A"));
+    case ColorLabel::Green:  return QColor(QStringLiteral("#30A46C"));
+    case ColorLabel::Blue:   return QColor(QStringLiteral("#0090FF"));
+    case ColorLabel::Purple: return QColor(QStringLiteral("#8E4EC6"));
+    case ColorLabel::None:
+    default:                 return QColor(Qt::transparent);
+    }
+}
+
+QString reviewStateName(ReviewState state)
+{
+    switch (state) {
+    case ReviewState::Kept:    return QStringLiteral("已保留");
+    case ReviewState::Rejected:return QStringLiteral("已剔除");
+    case ReviewState::Pending:
+    default:                   return QStringLiteral("待审阅");
+    }
+}
+
+QString formatFileSize(qint64 bytes)
+{
+    if (bytes < 1024) return QStringLiteral("%1 B").arg(bytes);
+    if (bytes < 1024LL * 1024) return QStringLiteral("%1 KB").arg(bytes / 1024.0, 0, 'f', 1);
+    if (bytes < 1024LL * 1024 * 1024) return QStringLiteral("%1 MB").arg(bytes / (1024.0 * 1024.0), 0, 'f', 1);
+    return QStringLiteral("%1 GB").arg(bytes / (1024.0 * 1024.0 * 1024.0), 0, 'f', 2);
+}
+
+} // namespace pixora

@@ -1,1 +1,185 @@
-I2luY2x1ZGUgIkRhdGFiYXNlLmgiCgojaW5jbHVkZSA8UURpcj4KI2luY2x1ZGUgPFFGaWxlSW5mbz4KI2luY2x1ZGUgPFFTcWxFcnJvcj4KI2luY2x1ZGUgPFFTcWxRdWVyeT4KI2luY2x1ZGUgPFFTdGFuZGFyZFBhdGhzPgoKbmFtZXNwYWNlIHBpeG9yYSB7CgpEYXRhYmFzZTo6RGF0YWJhc2UoUU9iamVjdCAqcGFyZW50KQogICAgOiBRT2JqZWN0KHBhcmVudCkKICAgICwgbV9jb25uZWN0aW9uTmFtZShRU3RyaW5nTGl0ZXJhbCgicGl4b3JhLW1haW4iKSkKewp9CgpEYXRhYmFzZSAmRGF0YWJhc2U6Omluc3RhbmNlKCkKewogICAgc3RhdGljIERhdGFiYXNlIGRiOwogICAgcmV0dXJuIGRiOwp9CgppbnQgRGF0YWJhc2U6OnNjaGVtYVZlcnNpb24oKSB7IHJldHVybiAxOyB9CgpFcnJvciBEYXRhYmFzZTo6b3Blbihjb25zdCBRU3RyaW5nICZkYlBhdGgpCnsKICAgIG1fcGF0aCA9IGRiUGF0aDsKICAgIGNvbnN0IFFGaWxlSW5mbyBmaShkYlBhdGgpOwogICAgaWYgKCFmaS5hYnNvbHV0ZURpcigpLmV4aXN0cygpICYmICFRRGlyKCkubWtwYXRoKGZpLmFic29sdXRlUGF0aCgpKSkKICAgICAgICByZXR1cm4gRXJyb3I6OmlvKFFTdHJpbmdMaXRlcmFsKCLml6Dms5XliJvlu7rmlbDmja7lupPnm67lvZXvvJolMSIpLmFyZyhmaS5hYnNvbHV0ZVBhdGgoKSkpOwoKICAgIGlmIChRU3FsRGF0YWJhc2U6OmNvbnRhaW5zKG1fY29ubmVjdGlvbk5hbWUpKQogICAgICAgIFFTcWxEYXRhYmFzZTo6cmVtb3ZlRGF0YWJhc2UobV9jb25uZWN0aW9uTmFtZSk7CgogICAgUVNxbERhdGFiYXNlIGRiID0gUVNxbERhdGFiYXNlOjphZGREYXRhYmFzZShRU3RyaW5nTGl0ZXJhbCgiUVNRTElURSIpLCBtX2Nvbm5lY3Rpb25OYW1lKTsKICAgIGRiLnNldERhdGFiYXNlTmFtZShkYlBhdGgpOwogICAgaWYgKCFkYi5vcGVuKCkpIHsKICAgICAgICBtX2xhc3RFcnJvciA9IGRiLmxhc3RFcnJvcigpLnRleHQoKTsKICAgICAgICByZXR1cm4gRXJyb3I6OmRiKFFTdHJpbmdMaXRlcmFsKCLmlbDmja7lupPmiZPlvIDlpLHotKXvvJolMSIpLmFyZyhtX2xhc3RFcnJvcikpOwogICAgfQoKICAgIC8vIFNRTGl0ZSDluLjnlKjmgKfog73kuI7kuIDoh7TmgKflj4LmlbAKICAgIFFTcWxRdWVyeSBxKGRiKTsKICAgIHEuZXhlYyhRU3RyaW5nTGl0ZXJhbCgiUFJBR01BIGpvdXJuYWxfbW9kZT1XQUw7IikpOwogICAgcS5leGVjKFFTdHJpbmdMaXRlcmFsKCJQUkFHTUEgc3luY2hyb25vdXM9Tk9STUFMOyIpKTsKICAgIHEuZXhlYyhRU3RyaW5nTGl0ZXJhbCgiUFJBR01BIGZvcmVpZ25fa2V5cz1PTjsiKSk7CiAgICBxLmV4ZWMoUVN0cmluZ0xpdGVyYWwoIlBSQUdNQSBidXN5X3RpbWVvdXQ9NTAwMDsiKSk7CgogICAgY29uc3QgaW50IGZyb20gPSB1c2VyVmVyc2lvbigpOwogICAgaWYgKGZyb20gPT0gMCkgewogICAgICAgIEVycm9yIGVyciA9IGNyZWF0ZVNjaGVtYSgpOwogICAgICAgIGlmIChlcnIpIHJldHVybiBlcnI7CiAgICB9IGVsc2UgaWYgKGZyb20gPCBzY2hlbWFWZXJzaW9uKCkpIHsKICAgICAgICBFcnJvciBlcnIgPSBtaWdyYXRlKGZyb20pOwogICAgICAgIGlmIChlcnIpIHJldHVybiBlcnI7CiAgICB9CiAgICBtX2xhc3RFcnJvci5jbGVhcigpOwogICAgcmV0dXJuIEVycm9yOjpvaygpOwp9Cgpib29sIERhdGFiYXNlOjppc09wZW4oKSBjb25zdAp7CiAgICByZXR1cm4gUVNxbERhdGFiYXNlOjpjb250YWlucyhtX2Nvbm5lY3Rpb25OYW1lKSAmJiBkYXRhYmFzZSgpLmlzT3BlbigpOwp9CgpRU3RyaW5nIERhdGFiYXNlOjpsYXN0RXJyb3IoKSBjb25zdCB7IHJldHVybiBtX2xhc3RFcnJvcjsgfQpRU3RyaW5nIERhdGFiYXNlOjpwYXRoKCkgY29uc3QgeyByZXR1cm4gbV9wYXRoOyB9CgpRU3FsRGF0YWJhc2UgRGF0YWJhc2U6OmRhdGFiYXNlKCkgY29uc3QKewogICAgcmV0dXJuIFFTcWxEYXRhYmFzZTo6ZGF0YWJhc2UobV9jb25uZWN0aW9uTmFtZSwgZmFsc2UpOwp9Cgpib29sIERhdGFiYXNlOjp0cmFuc2FjdGlvbigpIHsgcmV0dXJuIGRhdGFiYXNlKCkudHJhbnNhY3Rpb24oKTsgfQpib29sIERhdGFiYXNlOjpjb21taXQoKSB7IHJldHVybiBkYXRhYmFzZSgpLmNvbW1pdCgpOyB9CmJvb2wgRGF0YWJhc2U6OnJvbGxiYWNrKCkgeyByZXR1cm4gZGF0YWJhc2UoKS5yb2xsYmFjaygpOyB9CgppbnQgRGF0YWJhc2U6OnVzZXJWZXJzaW9uKCkgY29uc3QKewogICAgUVNxbFF1ZXJ5IHEoZGF0YWJhc2UoKSk7CiAgICBpZiAocS5leGVjKFFTdHJpbmdMaXRlcmFsKCJQUkFHTUEgdXNlcl92ZXJzaW9uOyIpKSAmJiBxLm5leHQoKSkKICAgICAgICByZXR1cm4gcS52YWx1ZSgwKS50b0ludCgpOwogICAgcmV0dXJuIDA7Cn0KCkVycm9yIERhdGFiYXNlOjpjcmVhdGVTY2hlbWEoKQp7CiAgICBRU3FsRGF0YWJhc2UgZGIgPSBkYXRhYmFzZSgpOwogICAgY29uc3QgUVN0cmluZ0xpc3Qgc3RhdGVtZW50cyA9IHsKICAgICAgICBRU3RyaW5nTGl0ZXJhbChSIlNRTCgKQ1JFQVRFIFRBQkxFIElGIE5PVCBFWElTVFMgZm9sZGVycyAoCiAgICBpZCBJTlRFR0VSIFBSSU1BUlkgS0VZIEFVVE9JTkNSRU1FTlQsCiAgICBwYXRoIFRFWFQgTk9UIE5VTEwgVU5JUVVFLAogICAgbmFtZSBURVhUIE5PVCBOVUxMLAogICAgZmF2b3JpdGUgSU5URUdFUiBOT1QgTlVMTCBERUZBVUxUIDAsCiAgICBsYXN0X3Zpc2l0ZWQgVEVYVCwKICAgIGNyZWF0ZWRfYXQgVEVYVCBOT1QgTlVMTAopOylTUUwiKSwKICAgICAgICBRU3RyaW5nTGl0ZXJhbChSIlNRTCgKQ1JFQVRFIFRBQkxFIElGIE5PVCBFWElTVFMgcGhvdG9zICgKICAgIGlkIFRFWFQgUFJJTUFSWSBLRVksCiAgICBwYXRoIFRFWFQgTk9UIE5VTEwgVU5JUVVFLAogICAgZmlsZV9uYW1lIFRFWFQgTk9UIE5VTEwsCiAgICBmb3JtYXQgVEVYVCBOT1QgTlVMTCwKICAgIGZpbGVfc2l6ZSBJTlRFR0VSIE5PVCBOVUxMIERFRkFVTFQgMCwKICAgIHdpZHRoIElOVEVHRVIgTk9UIE5VTEwgREVGQVVMVCAwLAogICAgaGVpZ2h0IElOVEVHRVIgTk9UIE5VTEwgREVGQVVMVCAwLAogICAgbW9kaWZpZWQgVEVYVCwKICAgIGNhcHR1cmVkIFRFWFQsCiAgICByYXRpbmcgSU5URUdFUiBOT1QgTlVMTCBERUZBVUxUIDAsCiAgICBjb2xvcl9sYWJlbCBJTlRFR0VSIE5PVCBOVUxMIERFRkFVTFQgMCwKICAgIHJldmlld19zdGF0ZSBJTlRFR0VSIE5PVCBOVUxMIERFRkFVTFQgMCwKICAgIGV4aWZfanNvbiBURVhULAogICAgdXBkYXRlZF9hdCBURVhUIE5PVCBOVUxMCik7KVNRTCIpLAogICAgICAgIFFTdHJpbmdMaXRlcmFsKFIiU1FMKApDUkVBVEUgVEFCTEUgSUYgTk9UIEVYSVNUUyByZXZpZXdfc2Vzc2lvbnMgKAogICAgaWQgSU5URUdFUiBQUklNQVJZIEtFWSBBVVRPSU5DUkVNRU5ULAogICAgc3RhcnRlZF9hdCBURVhUIE5PVCBOVUxMLAogICAgZmluaXNoZWRfYXQgVEVYVCwKICAgIGN1cnJlbnRfaW5kZXggSU5URUdFUiBOT1QgTlVMTCBERUZBVUxUIDAsCiAgICB0b3RhbCBJTlRFR0VSIE5PVCBOVUxMIERFRkFVTFQgMCwKICAgIHNvdXJjZV9mb2xkZXIgVEVYVCwKICAgIGZpbmlzaGVkIElOVEVHRVIgTk9UIE5VTEwgREVGQVVMVCAwCik7KVNRTCIpLAogICAgICAgIFFTdHJpbmdMaXRlcmFsKFIiU1FMKApDUkVBVEUgVEFCTEUgSUYgTk9UIEVYSVNUUyByZXZpZXdfaXRlbXMgKAogICAgc2Vzc2lvbl9pZCBJTlRFR0VSIE5PVCBOVUxMLAogICAgcGhvdG9faWQgVEVYVCBOT1QgTlVMTCwKICAgIHBvc2l0aW9uIElOVEVHRVIgTk9UIE5VTEwsCiAgICBzdGF0ZSBJTlRFR0VSIE5PVCBOVUxMIERFRkFVTFQgMCwKICAgIFBSSU1BUlkgS0VZIChzZXNzaW9uX2lkLCBwaG90b19pZCksCiAgICBGT1JFSUdOIEtFWSAoc2Vzc2lvbl9pZCkgUkVGRVJFTkNFUyByZXZpZXdfc2Vzc2lvbnMoaWQpIE9OIERFTEVURSBDQVNDQURFCik7KVNRTCIpLAogICAgICAgIFFTdHJpbmdMaXRlcmFsKFIiU1FMKApDUkVBVEUgVEFCTEUgSUYgTk9UIEVYSVNUUyBvcGVyYXRpb25faGlzdG9yeSAoCiAgICBpZCBJTlRFR0VSIFBSSU1BUlkgS0VZIEFVVE9JTkNSRU1FTlQsCiAgICBraW5kIFRFWFQgTk9UIE5VTEwsCiAgICBzb3VyY2UgVEVYVCBOT1QgTlVMTCwKICAgIHRhcmdldCBURVhUIE5PVCBOVUxMLAogICAgc3VjY2VzcyBJTlRFR0VSIE5PVCBOVUxMIERFRkFVTFQgMCwKICAgIGVycm9yIFRFWFQsCiAgICBjcmVhdGVkX2F0IFRFWFQgTk9UIE5VTEwKKTspU1FMIiksCiAgICAgICAgUVN0cmluZ0xpdGVyYWwoIkNSRUFURSBJTkRFWCBJRiBOT1QgRVhJU1RTIGlkeF9waG90b3NfcmF0aW5nIE9OIHBob3RvcyhyYXRpbmcpOyIpLAogICAgICAgIFFTdHJpbmdMaXRlcmFsKCJDUkVBVEUgSU5ERVggSUYgTk9UIEVYSVNUUyBpZHhfcGhvdG9zX2NvbG9yIE9OIHBob3Rvcyhjb2xvcl9sYWJlbCk7IiksCiAgICAgICAgUVN0cmluZ0xpdGVyYWwoIkNSRUFURSBJTkRFWCBJRiBOT1QgRVhJU1RTIGlkeF9waG90b3Nfc3RhdGUgT04gcGhvdG9zKHJldmlld19zdGF0ZSk7IiksCiAgICAgICAgUVN0cmluZ0xpdGVyYWwoIkNSRUFURSBJTkRFWCBJRiBOT1QgRVhJU1RTIGlkeF9waG90b3NfZm9sZGVyIE9OIHBob3RvcyhwYXRoKTsiKSwKICAgICAgICBRU3RyaW5nTGl0ZXJhbCgiQ1JFQVRFIElOREVYIElGIE5PVCBFWElTVFMgaWR4X3Jldmlld19pdGVtc19zZXNzaW9uIE9OIHJldmlld19pdGVtcyhzZXNzaW9uX2lkLCBwb3NpdGlvbik7IiksCiAgICAgICAgUVN0cmluZ0xpdGVyYWwoIkNSRUFURSBJTkRFWCBJRiBOT1QgRVhJU1RTIGlkeF9oaXN0b3J5X2NyZWF0ZWQgT04gb3BlcmF0aW9uX2hpc3RvcnkoY3JlYXRlZF9hdCk7IiksCiAgICAgICAgUVN0cmluZ0xpdGVyYWwoIlBSQUdNQSB1c2VyX3ZlcnNpb24gPSAxOyIpCiAgICB9OwoKICAgIGlmICghZGIudHJhbnNhY3Rpb24oKSkgewogICAgICAgIG1fbGFzdEVycm9yID0gZGIubGFzdEVycm9yKCkudGV4dCgpOwogICAgICAgIHJldHVybiBFcnJvcjo6ZGIoUVN0cmluZ0xpdGVyYWwoIuW8gOWQr+W7uuW6k+S6i+WKoeWksei0pe+8miUxIikuYXJnKG1fbGFzdEVycm9yKSk7CiAgICB9CiAgICBmb3IgKGNvbnN0IFFTdHJpbmcgJnNxbCA6IHN0YXRlbWVudHMpIHsKICAgICAgICBRU3FsUXVlcnkgcShkYik7CiAgICAgICAgaWYgKCFxLmV4ZWMoc3FsKSkgewogICAgICAgICAgICBtX2xhc3RFcnJvciA9IHEubGFzdEVycm9yKCkudGV4dCgpOwogICAgICAgICAgICBkYi5yb2xsYmFjaygpOwogICAgICAgICAgICByZXR1cm4gRXJyb3I6OmRiKFFTdHJpbmdMaXRlcmFsKCLlu7rlupPlpLHotKXvvJolMSB8IFNRTD0lMiIpLmFyZyhtX2xhc3RFcnJvciwgc3FsLmxlZnQoODApKSk7CiAgICAgICAgfQogICAgfQogICAgaWYgKCFkYi5jb21taXQoKSkgewogICAgICAgIG1fbGFzdEVycm9yID0gZGIubGFzdEVycm9yKCkudGV4dCgpOwogICAgICAgIHJldHVybiBFcnJvcjo6ZGIoUVN0cmluZ0xpdGVyYWwoIuaPkOS6pOW7uuW6k+S6i+WKoeWksei0pe+8miUxIikuYXJnKG1fbGFzdEVycm9yKSk7CiAgICB9CiAgICByZXR1cm4gRXJyb3I6Om9rKCk7Cn0KCkVycm9yIERhdGFiYXNlOjptaWdyYXRlKGludCBmcm9tVmVyc2lvbikKewogICAgLy8gdjEg5Li66aaW5Liq5q2j5byP54mI5pys77yb5ZCO57ut6L+B56e75Zyo5q2k5oyJ54mI5pys6aG65bqP6L+95Yqg77yM56aB5q2i56C05Z2P5bey5pyJ5pWw5o2u57uT5p6E44CCCiAgICBRX1VOVVNFRChmcm9tVmVyc2lvbikKICAgIFFTcWxRdWVyeSBxKGRhdGFiYXNlKCkpOwogICAgaWYgKCFxLmV4ZWMoUVN0cmluZ0xpdGVyYWwoIlBSQUdNQSB1c2VyX3ZlcnNpb24gPSAxOyIpKSkgewogICAgICAgIG1fbGFzdEVycm9yID0gcS5sYXN0RXJyb3IoKS50ZXh0KCk7CiAgICAgICAgcmV0dXJuIEVycm9yOjpkYihtX2xhc3RFcnJvcik7CiAgICB9CiAgICByZXR1cm4gRXJyb3I6Om9rKCk7Cn0KCn0gLy8gbmFtZXNwYWNlIHBpeG9yYQo=
+#include "Database.h"
+
+#include <QDir>
+#include <QFileInfo>
+#include <QSqlError>
+#include <QSqlQuery>
+#include <QStandardPaths>
+
+namespace pixora {
+
+Database::Database(QObject *parent)
+    : QObject(parent)
+    , m_connectionName(QStringLiteral("pixora-main"))
+{
+}
+
+Database &Database::instance()
+{
+    static Database db;
+    return db;
+}
+
+int Database::schemaVersion() { return 1; }
+
+Error Database::open(const QString &dbPath)
+{
+    m_path = dbPath;
+    const QFileInfo fi(dbPath);
+    if (!fi.absoluteDir().exists() && !QDir().mkpath(fi.absolutePath()))
+        return Error::io(QStringLiteral("无法创建数据库目录：%1").arg(fi.absolutePath()));
+
+    if (QSqlDatabase::contains(m_connectionName))
+        QSqlDatabase::removeDatabase(m_connectionName);
+
+    QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), m_connectionName);
+    db.setDatabaseName(dbPath);
+    if (!db.open()) {
+        m_lastError = db.lastError().text();
+        return Error::db(QStringLiteral("数据库打开失败：%1").arg(m_lastError));
+    }
+
+    // SQLite 常用性能与一致性参数
+    QSqlQuery q(db);
+    q.exec(QStringLiteral("PRAGMA journal_mode=WAL;"));
+    q.exec(QStringLiteral("PRAGMA synchronous=NORMAL;"));
+    q.exec(QStringLiteral("PRAGMA foreign_keys=ON;"));
+    q.exec(QStringLiteral("PRAGMA busy_timeout=5000;"));
+
+    const int from = userVersion();
+    if (from == 0) {
+        Error err = createSchema();
+        if (err) return err;
+    } else if (from < schemaVersion()) {
+        Error err = migrate(from);
+        if (err) return err;
+    }
+    m_lastError.clear();
+    return Error::ok();
+}
+
+bool Database::isOpen() const
+{
+    return QSqlDatabase::contains(m_connectionName) && database().isOpen();
+}
+
+QString Database::lastError() const { return m_lastError; }
+QString Database::path() const { return m_path; }
+
+QSqlDatabase Database::database() const
+{
+    return QSqlDatabase::database(m_connectionName, false);
+}
+
+bool Database::transaction() { return database().transaction(); }
+bool Database::commit() { return database().commit(); }
+bool Database::rollback() { return database().rollback(); }
+
+int Database::userVersion() const
+{
+    QSqlQuery q(database());
+    if (q.exec(QStringLiteral("PRAGMA user_version;")) && q.next())
+        return q.value(0).toInt();
+    return 0;
+}
+
+Error Database::createSchema()
+{
+    QSqlDatabase db = database();
+    const QStringList statements = {
+        QStringLiteral(R"SQL(
+CREATE TABLE IF NOT EXISTS folders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    path TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    favorite INTEGER NOT NULL DEFAULT 0,
+    last_visited TEXT,
+    created_at TEXT NOT NULL
+);)SQL"),
+        QStringLiteral(R"SQL(
+CREATE TABLE IF NOT EXISTS photos (
+    id TEXT PRIMARY KEY,
+    path TEXT NOT NULL UNIQUE,
+    file_name TEXT NOT NULL,
+    format TEXT NOT NULL,
+    file_size INTEGER NOT NULL DEFAULT 0,
+    width INTEGER NOT NULL DEFAULT 0,
+    height INTEGER NOT NULL DEFAULT 0,
+    modified TEXT,
+    captured TEXT,
+    rating INTEGER NOT NULL DEFAULT 0,
+    color_label INTEGER NOT NULL DEFAULT 0,
+    review_state INTEGER NOT NULL DEFAULT 0,
+    exif_json TEXT,
+    updated_at TEXT NOT NULL
+);)SQL"),
+        QStringLiteral(R"SQL(
+CREATE TABLE IF NOT EXISTS review_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    started_at TEXT NOT NULL,
+    finished_at TEXT,
+    current_index INTEGER NOT NULL DEFAULT 0,
+    total INTEGER NOT NULL DEFAULT 0,
+    source_folder TEXT,
+    finished INTEGER NOT NULL DEFAULT 0
+);)SQL"),
+        QStringLiteral(R"SQL(
+CREATE TABLE IF NOT EXISTS review_items (
+    session_id INTEGER NOT NULL,
+    photo_id TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    state INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (session_id, photo_id),
+    FOREIGN KEY (session_id) REFERENCES review_sessions(id) ON DELETE CASCADE
+);)SQL"),
+        QStringLiteral(R"SQL(
+CREATE TABLE IF NOT EXISTS operation_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    source TEXT NOT NULL,
+    target TEXT NOT NULL,
+    success INTEGER NOT NULL DEFAULT 0,
+    error TEXT,
+    created_at TEXT NOT NULL
+);)SQL"),
+        QStringLiteral("CREATE INDEX IF NOT EXISTS idx_photos_rating ON photos(rating);"),
+        QStringLiteral("CREATE INDEX IF NOT EXISTS idx_photos_color ON photos(color_label);"),
+        QStringLiteral("CREATE INDEX IF NOT EXISTS idx_photos_state ON photos(review_state);"),
+        QStringLiteral("CREATE INDEX IF NOT EXISTS idx_photos_folder ON photos(path);"),
+        QStringLiteral("CREATE INDEX IF NOT EXISTS idx_review_items_session ON review_items(session_id, position);"),
+        QStringLiteral("CREATE INDEX IF NOT EXISTS idx_history_created ON operation_history(created_at);"),
+        QStringLiteral("PRAGMA user_version = 1;")
+    };
+
+    if (!db.transaction()) {
+        m_lastError = db.lastError().text();
+        return Error::db(QStringLiteral("开启建库事务失败：%1").arg(m_lastError));
+    }
+    for (const QString &sql : statements) {
+        QSqlQuery q(db);
+        if (!q.exec(sql)) {
+            m_lastError = q.lastError().text();
+            db.rollback();
+            return Error::db(QStringLiteral("建库失败：%1 | SQL=%2").arg(m_lastError, sql.left(80)));
+        }
+    }
+    if (!db.commit()) {
+        m_lastError = db.lastError().text();
+        return Error::db(QStringLiteral("提交建库事务失败：%1").arg(m_lastError));
+    }
+    return Error::ok();
+}
+
+Error Database::migrate(int fromVersion)
+{
+    // v1 为首个正式版本；后续迁移在此按版本顺序追加，禁止破坏已有数据结构。
+    Q_UNUSED(fromVersion)
+    QSqlQuery q(database());
+    if (!q.exec(QStringLiteral("PRAGMA user_version = 1;"))) {
+        m_lastError = q.lastError().text();
+        return Error::db(m_lastError);
+    }
+    return Error::ok();
+}
+
+} // namespace pixora

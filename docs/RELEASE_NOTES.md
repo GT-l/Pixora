@@ -1,1 +1,60 @@
-IyBQaXhvcmEgdjEuMC4wIOWPkeeJiOivtOaYjgoKPiDlj4zlubPlj7Dpppblj5HjgILlr7nmoIfjgIzlsJHoirHngrnlhL/jgI1BcHAg55qEIHJlbGVhc2Ugbm90ZXMg57uT5p6E77ya5paw5aKeIC8g5L+u5pS5IC8g5Yig6ZmkIC8g5LyY5YyWIC8g5Yik5a6a6KeE5YiZ5L6d5o2uIC8g5a6J5YWo6L6555WMIC8g6aqM6K+BIC8g6ZqQ56eB44CCCgojIyDkuIvovb0KCnwg5bmz5Y+wIHwg5a6J6KOF5YyFIHwg57O757uf6KaB5rGCIHwKfC0tLXwtLS18LS0tfAp8IG1hY09TIHwgYFBpeG9yYS0xLjAuMC1tYWNPUy1hcm02NC5kbWdgIHwgbWFjT1MgMTQr77yMQXBwbGUgU2lsaWNvbiB8CnwgV2luZG93cyB8IGBQaXhvcmEtMS4wLjAtV2luZG93cy14NjQuemlwYCB8IFdpbmRvd3MgMTAvMTEgeDY077yM6Kej5Y6L5ZCO6L+Q6KGMIGBQaXhvcmEvUGl4b3JhLmV4ZWAgfAoKIyMg5paw5aKe5LqG5LuA5LmICgotIOWujOaVtOWIhuWxguaetuaehO+8mkFwcGxpY2F0aW9uIC8gRmlsZVN5c3RlbSAvIEltYWdlRW5naW5lIC8gUmV2aWV3RW5naW5lIC8gUGhvdG9NYW5hZ2VyIC8gT3JnYW5pemF0aW9uIC8gRGF0YVN0b3JhZ2UgLyBQbGF0Zm9ybUFkYXB0ZXIgLyBVSeOAggotIOaWh+S7tuWkueaJq+aPj+S4jueFp+eJh+a1j+iniO+8muW8guatpeaemuS4vu+8jOWIl+ihqCAvIOe8qeeVpeWbvuinhuWbvu+8jDE2IOenjeWbvueJh+agvOW8j+OAggotICoqUmV2aWV3IE1vZGXvvIjlrqHpmIXmqKHlvI/vvIkqKu+8mueOr+e7leW8j+W4g+WxgOOAgeW5s+a7keWKqOeUu+OAgemUruebmOWFqOa1geeoi+OAgeeKtuaAgee7n+iuoeOAgeS8muivneS/neWtmOS4juaBouWkjeOAggotIDDvvZ41IOaYn+ivhOe6p+S4jiA3IOiJsuminOiJsuagh+etvu+8jOWNleW8oCAvIOaJuemHjyAvIOWuoemYheWQjuaJuemHj+agh+iusOOAggotIOe7hOWQiOetm+mAie+8iOaYn+e6pyAvIOminOiJsiAvIOagvOW8jyAvIOaWh+S7tuWQjSAvIOWuoemYheeKtuaAge+8ieS4juS4gOmUrua4hemZpOOAggotIOWIhuexu+aVtOeQhu+8iOaMieaYn+e6pyAvIOminOiJsiAvIOWuoemYhee7k+aenO+8ieS4juWGsueqgeWkhOeQhuOAgeaTjeS9nOWOhuWPsuOAggotIOWbvueJh+W8guatpeino+eggeOAgUVYSUYgT3JpZW50YXRpb27jgIHlhoXlrZggTFJVICsg56OB55uY57yp55Wl5Zu+57yT5a2Y44CB55u46YK76aKE5Yqg6L2944CB6L+H5pyf5Lu75Yqh5Y+W5raI44CCCi0gRVhJRiDkv6Hmga/lsZXnpLrvvIjnm7jmnLrjgIHplZzlpLTjgIHnhKbot53jgIHlhYnlnIjjgIHlv6vpl6jjgIFJU0/jgIHml7bpl7TjgIFHUFPvvInjgIIKLSDlj4zlubPlj7DpgILphY3vvIhGaW5kZXIv5Zue5pS256uZ44CB5bqU55So55uu5b2V44CBQ21kL0N0cmzvvInjgIIKLSBHaXRIdWIgQWN0aW9ucyDlj4zlubPlj7DmnoTlu7ogKyDljZXlhYPmtYvor5UgKyBSZWxlYXNlIOiHquWKqOWPkeeJiOOAggoKIyMg5L+u5pS55LqG5LuA5LmICgotIOaXoOWOhuWPsueJiOacrO+8jOacrOasoeS4uiB2MS4wLjAg6aaW5Y+R44CCCgojIyDliKDpmaTkuobku4DkuYgKCi0g5peg44CC5pys54mI5rKh5pyJ5Yig6Zmk5Lu75L2V55So5oi35Yqf6IO944CCCgojIyDkvJjljJbkuobku4DkuYgKCi0g5a6h6ZiF5qih5byP5Y+q5Yib5bu6IDUg5Liq6KeG6KeJ5a+56LGh77yM5LiN5LiA5qyh5oCn5Yqg6L295YWo6YOo5Y6f5Zu+44CCCi0g6aaW5bGP5LuF6aKE54OtIDYwIOW8oOe8qeeVpeWbvuOAggotIFNRTGl0ZSBXQUwgKyDntKLlvJXjgIIKCiMjIOWIpOWumuinhOWImeS+neaNrgoKLSDlrqHpmIXliZTpmaQg4omgIOehrOebmOWIoOmZpO+8muWJlOmZpOWPquWGmSBgcmV2aWV3X3N0YXRlID0gUmVqZWN0ZWRgIOW5tuenu+WHuuacrOasoemYn+WIl+OAggotIOm7mOiupOWkjeWItuOAgeemgeatoumdmem7mOimhueblu+8muWIhuexu+aVtOeQhum7mOiupCBgY29weWDvvIzph43lkI3pu5jorqQgYEF1dG9SZW5hbWVg77yMYE92ZXJ3cml0ZWAg6ZyA5LqM5qyh56Gu6K6k44CCCi0g54q25oCB5ZSv5LiA5p2l5rqQ77ya6K+E57qnIC8g5qCH562+IC8g5a6h6ZiF54q25oCB5LuF5a2YIEMrKyArIFNRTGl0Ze+8jFFNTCDkuI3nu7TmiqTnrKzkuozlpZfnirbmgIHjgIIKLSDlubPlj7Dlt67lvILpmpTnprvvvJrlhajpg6jotbAgUGxhdGZvcm1BZGFwdGVy44CCCgojIyDlronlhajovrnnlYwKCi0g5LiN5L+u5pS55Y6f5aeL54Wn54mH5YOP57Sg5LiOIEVYSUbjgIIKLSDliKDpmaTotbDns7vnu5/lup/nurjnr5MgLyDlm57mlLbnq5nvvIzkuI3msLjkuYXliKDpmaTjgIIKLSDkuI3mlK/mjIHnmoTmoLzlvI/mmL7npLrmmI7noa7plJnor6/vvIzkuI3ltKnmuoPjgIHkuI3kvKrpgKDlm77niYfjgIIKLSDmlbDmja7lupPkuI7ljp/lp4vnhafniYfliIbnprvvvIzkuI3kuIrkvKDmlbDmja7jgIIKCiMjIOmqjOivgQoKLSDmnKwgUmVsZWFzZSDlhbPogZTnmoQgQWN0aW9ucyBydW4g5YyF5ZCr5Y+M5bmz5Y+w5p6E5bu65LiO5Y2V5YWD5rWL6K+V57uT5p6c44CCCi0g5aSx6LSl5pe25LiL6L29IGBidWlsZC1sb2ctbWFjb3NgIC8gYGJ1aWxkLWxvZy13aW5kb3dzYCBhcnRpZmFjdOOAggoKIyMg6ZqQ56eBCgotIOeFp+eJh+OAgeivhOe6p+OAgeagh+etvuOAgeWuoemYheS8muivneWFqOmDqOWPquWtmOacrOacuu+8m+W6lOeUqOS4jeiBlOe9keOAgeS4jeaUtumbhuS/oeaBr+OAggo=
+# Pixora v1.0.0 发版说明
+
+> 双平台首发。对标「少花点儿」App 的 release notes 结构：新增 / 修改 / 删除 / 优化 / 判定规则依据 / 安全边界 / 验证 / 隐私。
+
+## 下载
+
+| 平台 | 安装包 | 系统要求 |
+|---|---|---|
+| macOS | `Pixora-1.0.0-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
+| Windows | `Pixora-1.0.0-Windows-x64.zip` | Windows 10/11 x64，解压后运行 `Pixora/Pixora.exe` |
+
+## 新增了什么
+
+- 完整分层架构：Application / FileSystem / ImageEngine / ReviewEngine / PhotoManager / Organization / DataStorage / PlatformAdapter / UI。
+- 文件夹扫描与照片浏览：异步枚举，列表 / 缩略图视图，16 种图片格式。
+- **Review Mode（审阅模式）**：环绕式布局、平滑动画、键盘全流程、状态统计、会话保存与恢复。
+- 0～5 星评级与 7 色颜色标签，单张 / 批量 / 审阅后批量标记。
+- 组合筛选（星级 / 颜色 / 格式 / 文件名 / 审阅状态）与一键清除。
+- 分类整理（按星级 / 颜色 / 审阅结果）与冲突处理、操作历史。
+- 图片异步解码、EXIF Orientation、内存 LRU + 磁盘缩略图缓存、相邻预加载、过期任务取消。
+- EXIF 信息展示（相机、镜头、焦距、光圈、快门、ISO、时间、GPS）。
+- 双平台适配（Finder/回收站、应用目录、Cmd/Ctrl）。
+- GitHub Actions 双平台构建 + 单元测试 + Release 自动发版。
+
+## 修改了什么
+
+- 无历史版本，本次为 v1.0.0 首发。
+
+## 删除了什么
+
+- 无。本版没有删除任何用户功能。
+
+## 优化了什么
+
+- 审阅模式只创建 5 个视觉对象，不一次性加载全部原图。
+- 首屏仅预热 60 张缩略图。
+- SQLite WAL + 索引。
+
+## 判定规则依据
+
+- 审阅剔除 ≠ 硬盘删除：剔除只写 `review_state = Rejected` 并移出本次队列。
+- 默认复制、禁止静默覆盖：分类整理默认 `copy`，重名默认 `AutoRename`，`Overwrite` 需二次确认。
+- 状态唯一来源：评级 / 标签 / 审阅状态仅存 C++ + SQLite，QML 不维护第二套状态。
+- 平台差异隔离：全部走 PlatformAdapter。
+
+## 安全边界
+
+- 不修改原始照片像素与 EXIF。
+- 删除走系统废纸篓 / 回收站，不永久删除。
+- 不支持的格式显示明确错误，不崩溃、不伪造图片。
+- 数据库与原始照片分离，不上传数据。
+
+## 验证
+
+- 本 Release 关联的 Actions run 包含双平台构建与单元测试结果。
+- 失败时下载 `build-log-macos` / `build-log-windows` artifact。
+
+## 隐私
+
+- 照片、评级、标签、审阅会话全部只存本机；应用不联网、不收集信息。

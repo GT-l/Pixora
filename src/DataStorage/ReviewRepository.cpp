@@ -1,1 +1,195 @@
-I2luY2x1ZGUgIlJldmlld1JlcG9zaXRvcnkuaCIKI2luY2x1ZGUgIkRhdGFiYXNlLmgiCiNpbmNsdWRlICJQaG90b1JlcG9zaXRvcnkuaCIKCiNpbmNsdWRlIDxRU3FsRXJyb3I+CiNpbmNsdWRlIDxRU3FsUXVlcnk+CgpuYW1lc3BhY2UgcGl4b3JhIHsKbmFtZXNwYWNlIHsKUVN0cmluZyBub3dJc28oKSB7IHJldHVybiBRRGF0ZVRpbWU6OmN1cnJlbnREYXRlVGltZVV0YygpLnRvU3RyaW5nKFF0OjpJU09EYXRlV2l0aE1zKTsgfQoKY29uc3RleHByIGF1dG8ga1NlbGVjdFBob3RvcyA9CiAgICAicC5pZCwgcC5wYXRoLCBwLmZpbGVfbmFtZSwgcC5mb3JtYXQsIHAuZmlsZV9zaXplLCBwLndpZHRoLCBwLmhlaWdodCwgcC5tb2RpZmllZCwgcC5jYXB0dXJlZCwgIgogICAgInAucmF0aW5nLCBwLmNvbG9yX2xhYmVsLCBwLnJldmlld19zdGF0ZSI7CgpQaG90b1JlY29yZCByZWNvcmRGcm9tUXVlcnkoUVNxbFF1ZXJ5ICZxKQp7CiAgICBQaG90b1JlY29yZCBwOwogICAgcC5pZCA9IHEudmFsdWUoMCkudG9TdHJpbmcoKTsKICAgIHAucGF0aCA9IHEudmFsdWUoMSkudG9TdHJpbmcoKTsKICAgIHAuZmlsZU5hbWUgPSBxLnZhbHVlKDIpLnRvU3RyaW5nKCk7CiAgICBwLmZvcm1hdCA9IHEudmFsdWUoMykudG9TdHJpbmcoKTsKICAgIHAuZmlsZVNpemUgPSBxLnZhbHVlKDQpLnRvTG9uZ0xvbmcoKTsKICAgIHAud2lkdGggPSBxLnZhbHVlKDUpLnRvSW50KCk7CiAgICBwLmhlaWdodCA9IHEudmFsdWUoNikudG9JbnQoKTsKICAgIHAubW9kaWZpZWQgPSBRRGF0ZVRpbWU6OmZyb21TdHJpbmcocS52YWx1ZSg3KS50b1N0cmluZygpLCBRdDo6SVNPRGF0ZVdpdGhNcyk7CiAgICBwLmNhcHR1cmVkID0gUURhdGVUaW1lOjpmcm9tU3RyaW5nKHEudmFsdWUoOCkudG9TdHJpbmcoKSwgUXQ6OklTT0RhdGVXaXRoTXMpOwogICAgcC5yYXRpbmcgPSBxLnZhbHVlKDkpLnRvSW50KCk7CiAgICBwLmNvbG9yTGFiZWwgPSBzdGF0aWNfY2FzdDxDb2xvckxhYmVsPihxLnZhbHVlKDEwKS50b0ludCgpKTsKICAgIHAucmV2aWV3U3RhdGUgPSBzdGF0aWNfY2FzdDxSZXZpZXdTdGF0ZT4ocS52YWx1ZSgxMSkudG9JbnQoKSk7CiAgICByZXR1cm4gcDsKfQp9IC8vIG5hbWVzcGFjZQoKaW50IFJldmlld1JlcG9zaXRvcnk6OmNyZWF0ZVNlc3Npb24oY29uc3QgUVZlY3RvcjxQaG90b1JlY29yZD4gJnBob3RvcywgY29uc3QgUVN0cmluZyAmc291cmNlRm9sZGVyLCBpbnQgY3VycmVudEluZGV4KSBjb25zdAp7CiAgICBRU3FsRGF0YWJhc2UgZGIgPSBEYXRhYmFzZTo6aW5zdGFuY2UoKS5kYXRhYmFzZSgpOwogICAgUVNxbFF1ZXJ5IHEoZGIpOwogICAgcS5wcmVwYXJlKFFTdHJpbmdMaXRlcmFsKAogICAgICAgICJJTlNFUlQgSU5UTyByZXZpZXdfc2Vzc2lvbnMgKHN0YXJ0ZWRfYXQsIGN1cnJlbnRfaW5kZXgsIHRvdGFsLCBzb3VyY2VfZm9sZGVyLCBmaW5pc2hlZCkgIgogICAgICAgICJWQUxVRVMgKDpzdGFydCwgOmlkeCwgOnRvdGFsLCA6Zm9sZGVyLCAwKSIpKTsKICAgIHEuYmluZFZhbHVlKFFTdHJpbmdMaXRlcmFsKCI6c3RhcnQiKSwgbm93SXNvKCkpOwogICAgcS5iaW5kVmFsdWUoUVN0cmluZ0xpdGVyYWwoIjppZHgiKSwgY3VycmVudEluZGV4KTsKICAgIHEuYmluZFZhbHVlKFFTdHJpbmdMaXRlcmFsKCI6dG90YWwiKSwgcGhvdG9zLnNpemUoKSk7CiAgICBxLmJpbmRWYWx1ZShRU3RyaW5nTGl0ZXJhbCgiOmZvbGRlciIpLCBzb3VyY2VGb2xkZXIpOwogICAgaWYgKCFxLmV4ZWMoKSkgcmV0dXJuIDA7CiAgICBjb25zdCBpbnQgaWQgPSBxLmxhc3RJbnNlcnRJZCgpLnRvSW50KCk7CiAgICBpZiAoaWQgPD0gMCkgcmV0dXJuIDA7CiAgICBpZiAoc2F2ZVF1ZXVlKGlkLCBwaG90b3MpKSByZXR1cm4gMDsKICAgIHJldHVybiBpZDsKfQoKRXJyb3IgUmV2aWV3UmVwb3NpdG9yeTo6c2F2ZVF1ZXVlKGludCBzZXNzaW9uSWQsIGNvbnN0IFFWZWN0b3I8UGhvdG9SZWNvcmQ+ICZwaG90b3MpIGNvbnN0CnsKICAgIFFTcWxEYXRhYmFzZSBkYiA9IERhdGFiYXNlOjppbnN0YW5jZSgpLmRhdGFiYXNlKCk7CiAgICBpZiAoIWRiLnRyYW5zYWN0aW9uKCkpIHJldHVybiBFcnJvcjo6ZGIoZGIubGFzdEVycm9yKCkudGV4dCgpKTsKICAgIGludCBwb3MgPSAwOwogICAgZm9yIChjb25zdCBQaG90b1JlY29yZCAmcCA6IHBob3RvcykgewogICAgICAgIFFTcWxRdWVyeSBxKGRiKTsKICAgICAgICBxLnByZXBhcmUoUVN0cmluZ0xpdGVyYWwoCiAgICAgICAgICAgICJJTlNFUlQgT1IgUkVQTEFDRSBJTlRPIHJldmlld19pdGVtcyAoc2Vzc2lvbl9pZCwgcGhvdG9faWQsIHBvc2l0aW9uLCBzdGF0ZSkgIgogICAgICAgICAgICAiVkFMVUVTICg6c2lkLCA6cGlkLCA6cG9zLCA6c3RhdGUpIikpOwogICAgICAgIHEuYmluZFZhbHVlKFFTdHJpbmdMaXRlcmFsKCI6c2lkIiksIHNlc3Npb25JZCk7CiAgICAgICAgcS5iaW5kVmFsdWUoUVN0cmluZ0xpdGVyYWwoIjpwaWQiKSwgcC5pZCk7CiAgICAgICAgcS5iaW5kVmFsdWUoUVN0cmluZ0xpdGVyYWwoIjpwb3MiKSwgcG9zKyspOwogICAgICAgIHEuYmluZFZhbHVlKFFTdHJpbmdMaXRlcmFsKCI6c3RhdGUiKSwgc3RhdGljX2Nhc3Q8aW50PihwLnJldmlld1N0YXRlKSk7CiAgICAgICAgaWYgKCFxLmV4ZWMoKSkgeyBkYi5yb2xsYmFjaygpOyByZXR1cm4gRXJyb3I6OmRiKHEubGFzdEVycm9yKCkudGV4dCgpKTsgfQogICAgfQogICAgaWYgKCFkYi5jb21taXQoKSkgcmV0dXJuIEVycm9yOjpkYihkYi5sYXN0RXJyb3IoKS50ZXh0KCkpOwogICAgcmV0dXJuIEVycm9yOjpvaygpOwp9CgpFcnJvciBSZXZpZXdSZXBvc2l0b3J5Ojp1cGRhdGVJdGVtU3RhdGUoaW50IHNlc3Npb25JZCwgY29uc3QgUVN0cmluZyAmcGhvdG9JZCwgUmV2aWV3U3RhdGUgc3RhdGUpIGNvbnN0CnsKICAgIFFTcWxRdWVyeSBxKERhdGFiYXNlOjppbnN0YW5jZSgpLmRhdGFiYXNlKCkpOwogICAgcS5wcmVwYXJlKFFTdHJpbmdMaXRlcmFsKAogICAgICAgICJVUERBVEUgcmV2aWV3X2l0ZW1zIFNFVCBzdGF0ZSA9IDpzIFdIRVJFIHNlc3Npb25faWQgPSA6c2lkIEFORCBwaG90b19pZCA9IDpwaWQiKSk7CiAgICBxLmJpbmRWYWx1ZShRU3RyaW5nTGl0ZXJhbCgiOnMiKSwgc3RhdGljX2Nhc3Q8aW50PihzdGF0ZSkpOwogICAgcS5iaW5kVmFsdWUoUVN0cmluZ0xpdGVyYWwoIjpzaWQiKSwgc2Vzc2lvbklkKTsKICAgIHEuYmluZFZhbHVlKFFTdHJpbmdMaXRlcmFsKCI6cGlkIiksIHBob3RvSWQpOwogICAgaWYgKCFxLmV4ZWMoKSkgcmV0dXJuIEVycm9yOjpkYihxLmxhc3RFcnJvcigpLnRleHQoKSk7CiAgICByZXR1cm4gRXJyb3I6Om9rKCk7Cn0KCkVycm9yIFJldmlld1JlcG9zaXRvcnk6OnVwZGF0ZVByb2dyZXNzKGludCBzZXNzaW9uSWQsIGludCBjdXJyZW50SW5kZXgpIGNvbnN0CnsKICAgIFFTcWxRdWVyeSBxKERhdGFiYXNlOjppbnN0YW5jZSgpLmRhdGFiYXNlKCkpOwogICAgcS5wcmVwYXJlKFFTdHJpbmdMaXRlcmFsKCJVUERBVEUgcmV2aWV3X3Nlc3Npb25zIFNFVCBjdXJyZW50X2luZGV4ID0gOmlkeCBXSEVSRSBpZCA9IDppZCIpKTsKICAgIHEuYmluZFZhbHVlKFFTdHJpbmdMaXRlcmFsKCI6aWR4IiksIGN1cnJlbnRJbmRleCk7CiAgICBxLmJpbmRWYWx1ZShRU3RyaW5nTGl0ZXJhbCgiOmlkIiksIHNlc3Npb25JZCk7CiAgICBpZiAoIXEuZXhlYygpKSByZXR1cm4gRXJyb3I6OmRiKHEubGFzdEVycm9yKCkudGV4dCgpKTsKICAgIHJldHVybiBFcnJvcjo6b2soKTsKfQoKRXJyb3IgUmV2aWV3UmVwb3NpdG9yeTo6ZmluaXNoU2Vzc2lvbihpbnQgc2Vzc2lvbklkKSBjb25zdAp7CiAgICBRU3FsUXVlcnkgcShEYXRhYmFzZTo6aW5zdGFuY2UoKS5kYXRhYmFzZSgpKTsKICAgIHEucHJlcGFyZShRU3RyaW5nTGl0ZXJhbCgKICAgICAgICAiVVBEQVRFIHJldmlld19zZXNzaW9ucyBTRVQgZmluaXNoZWQgPSAxLCBmaW5pc2hlZF9hdCA9IDp0IFdIRVJFIGlkID0gOmlkIikpOwogICAgcS5iaW5kVmFsdWUoUVN0cmluZ0xpdGVyYWwoIjp0IiksIG5vd0lzbygpKTsKICAgIHEuYmluZFZhbHVlKFFTdHJpbmdMaXRlcmFsKCI6aWQiKSwgc2Vzc2lvbklkKTsKICAgIGlmICghcS5leGVjKCkpIHJldHVybiBFcnJvcjo6ZGIocS5sYXN0RXJyb3IoKS50ZXh0KCkpOwogICAgcmV0dXJuIEVycm9yOjpvaygpOwp9CgpSZXZpZXdTZXNzaW9uIFJldmlld1JlcG9zaXRvcnk6OmFjdGl2ZVNlc3Npb24oKSBjb25zdAp7CiAgICBRU3FsUXVlcnkgcShEYXRhYmFzZTo6aW5zdGFuY2UoKS5kYXRhYmFzZSgpKTsKICAgIGlmIChxLmV4ZWMoUVN0cmluZ0xpdGVyYWwoCiAgICAgICAgICAgICJTRUxFQ1QgaWQsIHN0YXJ0ZWRfYXQsIGZpbmlzaGVkX2F0LCBjdXJyZW50X2luZGV4LCB0b3RhbCwgc291cmNlX2ZvbGRlciwgZmluaXNoZWQgIgogICAgICAgICAgICAiRlJPTSByZXZpZXdfc2Vzc2lvbnMgV0hFUkUgZmluaXNoZWQgPSAwIE9SREVSIEJZIGlkIERFU0MgTElNSVQgMSIpKSAmJiBxLm5leHQoKSkgewogICAgICAgIFJldmlld1Nlc3Npb24gczsKICAgICAgICBzLmlkID0gcS52YWx1ZSgwKS50b0ludCgpOwogICAgICAgIHMuc3RhcnRlZEF0ID0gUURhdGVUaW1lOjpmcm9tU3RyaW5nKHEudmFsdWUoMSkudG9TdHJpbmcoKSwgUXQ6OklTT0RhdGVXaXRoTXMpOwogICAgICAgIHMuZmluaXNoZWRBdCA9IFFEYXRlVGltZTo6ZnJvbVN0cmluZyhxLnZhbHVlKDIpLnRvU3RyaW5nKCksIFF0OjpJU09EYXRlV2l0aE1zKTsKICAgICAgICBzLmN1cnJlbnRJbmRleCA9IHEudmFsdWUoMykudG9JbnQoKTsKICAgICAgICBzLnRvdGFsID0gcS52YWx1ZSg0KS50b0ludCgpOwogICAgICAgIHMuc291cmNlRm9sZGVyID0gcS52YWx1ZSg1KS50b1N0cmluZygpOwogICAgICAgIHMuZmluaXNoZWQgPSBxLnZhbHVlKDYpLnRvQm9vbCgpOwogICAgICAgIHJldHVybiBzOwogICAgfQogICAgcmV0dXJuIFJldmlld1Nlc3Npb24oKTsKfQoKUmV2aWV3U2Vzc2lvbiBSZXZpZXdSZXBvc2l0b3J5OjpzZXNzaW9uKGludCBpZCkgY29uc3QKewogICAgUVNxbFF1ZXJ5IHEoRGF0YWJhc2U6Omluc3RhbmNlKCkuZGF0YWJhc2UoKSk7CiAgICBxLnByZXBhcmUoUVN0cmluZ0xpdGVyYWwoCiAgICAgICAgIlNFTEVDVCBpZCwgc3RhcnRlZF9hdCwgZmluaXNoZWRfYXQsIGN1cnJlbnRfaW5kZXgsIHRvdGFsLCBzb3VyY2VfZm9sZGVyLCBmaW5pc2hlZCAiCiAgICAgICAgIkZST00gcmV2aWV3X3Nlc3Npb25zIFdIRVJFIGlkID0gOmlkIikpOwogICAgcS5iaW5kVmFsdWUoUVN0cmluZ0xpdGVyYWwoIjppZCIpLCBpZCk7CiAgICBpZiAocS5leGVjKCkgJiYgcS5uZXh0KCkpIHsKICAgICAgICBSZXZpZXdTZXNzaW9uIHM7CiAgICAgICAgcy5pZCA9IHEudmFsdWUoMCkudG9JbnQoKTsKICAgICAgICBzLnN0YXJ0ZWRBdCA9IFFEYXRlVGltZTo6ZnJvbVN0cmluZyhxLnZhbHVlKDEpLnRvU3RyaW5nKCksIFF0OjpJU09EYXRlV2l0aE1zKTsKICAgICAgICBzLmZpbmlzaGVkQXQgPSBRRGF0ZVRpbWU6OmZyb21TdHJpbmcocS52YWx1ZSgyKS50b1N0cmluZygpLCBRdDo6SVNPRGF0ZVdpdGhNcyk7CiAgICAgICAgcy5jdXJyZW50SW5kZXggPSBxLnZhbHVlKDMpLnRvSW50KCk7CiAgICAgICAgcy50b3RhbCA9IHEudmFsdWUoNCkudG9JbnQoKTsKICAgICAgICBzLnNvdXJjZUZvbGRlciA9IHEudmFsdWUoNSkudG9TdHJpbmcoKTsKICAgICAgICBzLmZpbmlzaGVkID0gcS52YWx1ZSg2KS50b0Jvb2woKTsKICAgICAgICByZXR1cm4gczsKICAgIH0KICAgIHJldHVybiBSZXZpZXdTZXNzaW9uKCk7Cn0KClFWZWN0b3I8UGhvdG9SZWNvcmQ+IFJldmlld1JlcG9zaXRvcnk6OnNlc3Npb25QaG90b3MoaW50IHNlc3Npb25JZCkgY29uc3QKewogICAgUVZlY3RvcjxQaG90b1JlY29yZD4gcmVzdWx0OwogICAgUVNxbFF1ZXJ5IHEoRGF0YWJhc2U6Omluc3RhbmNlKCkuZGF0YWJhc2UoKSk7CiAgICBxLnByZXBhcmUoUVN0cmluZ0xpdGVyYWwoCiAgICAgICAgIlNFTEVDVCAlMSBGUk9NIHJldmlld19pdGVtcyByaSBKT0lOIHBob3RvcyBwIE9OIHAuaWQgPSByaS5waG90b19pZCAiCiAgICAgICAgIldIRVJFIHJpLnNlc3Npb25faWQgPSA6c2lkIE9SREVSIEJZIHJpLnBvc2l0aW9uIikuYXJnKFFTdHJpbmdMaXRlcmFsKGtTZWxlY3RQaG90b3MpKSk7CiAgICBxLmJpbmRWYWx1ZShRU3RyaW5nTGl0ZXJhbCgiOnNpZCIpLCBzZXNzaW9uSWQpOwogICAgaWYgKHEuZXhlYygpKSB7CiAgICAgICAgd2hpbGUgKHEubmV4dCgpKSByZXN1bHQucHVzaF9iYWNrKHJlY29yZEZyb21RdWVyeShxKSk7CiAgICB9CiAgICByZXR1cm4gcmVzdWx0Owp9CgpRSGFzaDxRU3RyaW5nLCBSZXZpZXdTdGF0ZT4gUmV2aWV3UmVwb3NpdG9yeTo6c2Vzc2lvblN0YXRlcyhpbnQgc2Vzc2lvbklkKSBjb25zdAp7CiAgICBRSGFzaDxRU3RyaW5nLCBSZXZpZXdTdGF0ZT4gcmVzdWx0OwogICAgUVNxbFF1ZXJ5IHEoRGF0YWJhc2U6Omluc3RhbmNlKCkuZGF0YWJhc2UoKSk7CiAgICBxLnByZXBhcmUoUVN0cmluZ0xpdGVyYWwoIlNFTEVDVCBwaG90b19pZCwgc3RhdGUgRlJPTSByZXZpZXdfaXRlbXMgV0hFUkUgc2Vzc2lvbl9pZCA9IDpzaWQiKSk7CiAgICBxLmJpbmRWYWx1ZShRU3RyaW5nTGl0ZXJhbCgiOnNpZCIpLCBzZXNzaW9uSWQpOwogICAgaWYgKHEuZXhlYygpKSB7CiAgICAgICAgd2hpbGUgKHEubmV4dCgpKQogICAgICAgICAgICByZXN1bHQuaW5zZXJ0KHEudmFsdWUoMCkudG9TdHJpbmcoKSwgc3RhdGljX2Nhc3Q8UmV2aWV3U3RhdGU+KHEudmFsdWUoMSkudG9JbnQoKSkpOwogICAgfQogICAgcmV0dXJuIHJlc3VsdDsKfQoKaW50IFJldmlld1JlcG9zaXRvcnk6OnNlc3Npb25Db3VudCgpIGNvbnN0CnsKICAgIFFTcWxRdWVyeSBxKERhdGFiYXNlOjppbnN0YW5jZSgpLmRhdGFiYXNlKCkpOwogICAgaWYgKHEuZXhlYyhRU3RyaW5nTGl0ZXJhbCgiU0VMRUNUIENPVU5UKCopIEZST00gcmV2aWV3X3Nlc3Npb25zIikpICYmIHEubmV4dCgpKQogICAgICAgIHJldHVybiBxLnZhbHVlKDApLnRvSW50KCk7CiAgICByZXR1cm4gMDsKfQoKRXJyb3IgUmV2aWV3UmVwb3NpdG9yeTo6YXBwbHlSZXZpZXdSZXN1bHRUb1Bob3RvcyhpbnQgc2Vzc2lvbklkKSBjb25zdAp7CiAgICBjb25zdCBRSGFzaDxRU3RyaW5nLCBSZXZpZXdTdGF0ZT4gc3RhdGVzID0gc2Vzc2lvblN0YXRlcyhzZXNzaW9uSWQpOwogICAgUGhvdG9SZXBvc2l0b3J5IHBob3RvczsKICAgIFFTcWxEYXRhYmFzZSBkYiA9IERhdGFiYXNlOjppbnN0YW5jZSgpLmRhdGFiYXNlKCk7CiAgICBpZiAoIWRiLnRyYW5zYWN0aW9uKCkpIHJldHVybiBFcnJvcjo6ZGIoZGIubGFzdEVycm9yKCkudGV4dCgpKTsKICAgIGZvciAoYXV0byBpdCA9IHN0YXRlcy5jb25zdEJlZ2luKCk7IGl0ICE9IHN0YXRlcy5jb25zdEVuZCgpOyArK2l0KSB7CiAgICAgICAgRXJyb3IgZSA9IHBob3Rvcy5zZXRSZXZpZXdTdGF0ZShpdC5rZXkoKSwgaXQudmFsdWUoKSk7CiAgICAgICAgaWYgKGUpIHsgZGIucm9sbGJhY2soKTsgcmV0dXJuIGU7IH0KICAgIH0KICAgIGlmICghZGIuY29tbWl0KCkpIHJldHVybiBFcnJvcjo6ZGIoZGIubGFzdEVycm9yKCkudGV4dCgpKTsKICAgIHJldHVybiBFcnJvcjo6b2soKTsKfQoKfSAvLyBuYW1lc3BhY2UgcGl4b3JhCg==
+#include "ReviewRepository.h"
+#include "Database.h"
+#include "PhotoRepository.h"
+
+#include <QSqlError>
+#include <QSqlQuery>
+
+namespace pixora {
+namespace {
+QString nowIso() { return QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs); }
+
+constexpr auto kSelectPhotos =
+    "p.id, p.path, p.file_name, p.format, p.file_size, p.width, p.height, p.modified, p.captured, "
+    "p.rating, p.color_label, p.review_state";
+
+PhotoRecord recordFromQuery(QSqlQuery &q)
+{
+    PhotoRecord p;
+    p.id = q.value(0).toString();
+    p.path = q.value(1).toString();
+    p.fileName = q.value(2).toString();
+    p.format = q.value(3).toString();
+    p.fileSize = q.value(4).toLongLong();
+    p.width = q.value(5).toInt();
+    p.height = q.value(6).toInt();
+    p.modified = QDateTime::fromString(q.value(7).toString(), Qt::ISODateWithMs);
+    p.captured = QDateTime::fromString(q.value(8).toString(), Qt::ISODateWithMs);
+    p.rating = q.value(9).toInt();
+    p.colorLabel = static_cast<ColorLabel>(q.value(10).toInt());
+    p.reviewState = static_cast<ReviewState>(q.value(11).toInt());
+    return p;
+}
+} // namespace
+
+int ReviewRepository::createSession(const QVector<PhotoRecord> &photos, const QString &sourceFolder, int currentIndex) const
+{
+    QSqlDatabase db = Database::instance().database();
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral(
+        "INSERT INTO review_sessions (started_at, current_index, total, source_folder, finished) "
+        "VALUES (:start, :idx, :total, :folder, 0)"));
+    q.bindValue(QStringLiteral(":start"), nowIso());
+    q.bindValue(QStringLiteral(":idx"), currentIndex);
+    q.bindValue(QStringLiteral(":total"), photos.size());
+    q.bindValue(QStringLiteral(":folder"), sourceFolder);
+    if (!q.exec()) return 0;
+    const int id = q.lastInsertId().toInt();
+    if (id <= 0) return 0;
+    if (saveQueue(id, photos)) return 0;
+    return id;
+}
+
+Error ReviewRepository::saveQueue(int sessionId, const QVector<PhotoRecord> &photos) const
+{
+    QSqlDatabase db = Database::instance().database();
+    if (!db.transaction()) return Error::db(db.lastError().text());
+    int pos = 0;
+    for (const PhotoRecord &p : photos) {
+        QSqlQuery q(db);
+        q.prepare(QStringLiteral(
+            "INSERT OR REPLACE INTO review_items (session_id, photo_id, position, state) "
+            "VALUES (:sid, :pid, :pos, :state)"));
+        q.bindValue(QStringLiteral(":sid"), sessionId);
+        q.bindValue(QStringLiteral(":pid"), p.id);
+        q.bindValue(QStringLiteral(":pos"), pos++);
+        q.bindValue(QStringLiteral(":state"), static_cast<int>(p.reviewState));
+        if (!q.exec()) { db.rollback(); return Error::db(q.lastError().text()); }
+    }
+    if (!db.commit()) return Error::db(db.lastError().text());
+    return Error::ok();
+}
+
+Error ReviewRepository::updateItemState(int sessionId, const QString &photoId, ReviewState state) const
+{
+    QSqlQuery q(Database::instance().database());
+    q.prepare(QStringLiteral(
+        "UPDATE review_items SET state = :s WHERE session_id = :sid AND photo_id = :pid"));
+    q.bindValue(QStringLiteral(":s"), static_cast<int>(state));
+    q.bindValue(QStringLiteral(":sid"), sessionId);
+    q.bindValue(QStringLiteral(":pid"), photoId);
+    if (!q.exec()) return Error::db(q.lastError().text());
+    return Error::ok();
+}
+
+Error ReviewRepository::updateProgress(int sessionId, int currentIndex) const
+{
+    QSqlQuery q(Database::instance().database());
+    q.prepare(QStringLiteral("UPDATE review_sessions SET current_index = :idx WHERE id = :id"));
+    q.bindValue(QStringLiteral(":idx"), currentIndex);
+    q.bindValue(QStringLiteral(":id"), sessionId);
+    if (!q.exec()) return Error::db(q.lastError().text());
+    return Error::ok();
+}
+
+Error ReviewRepository::finishSession(int sessionId) const
+{
+    QSqlQuery q(Database::instance().database());
+    q.prepare(QStringLiteral(
+        "UPDATE review_sessions SET finished = 1, finished_at = :t WHERE id = :id"));
+    q.bindValue(QStringLiteral(":t"), nowIso());
+    q.bindValue(QStringLiteral(":id"), sessionId);
+    if (!q.exec()) return Error::db(q.lastError().text());
+    return Error::ok();
+}
+
+ReviewSession ReviewRepository::activeSession() const
+{
+    QSqlQuery q(Database::instance().database());
+    if (q.exec(QStringLiteral(
+            "SELECT id, started_at, finished_at, current_index, total, source_folder, finished "
+            "FROM review_sessions WHERE finished = 0 ORDER BY id DESC LIMIT 1")) && q.next()) {
+        ReviewSession s;
+        s.id = q.value(0).toInt();
+        s.startedAt = QDateTime::fromString(q.value(1).toString(), Qt::ISODateWithMs);
+        s.finishedAt = QDateTime::fromString(q.value(2).toString(), Qt::ISODateWithMs);
+        s.currentIndex = q.value(3).toInt();
+        s.total = q.value(4).toInt();
+        s.sourceFolder = q.value(5).toString();
+        s.finished = q.value(6).toBool();
+        return s;
+    }
+    return ReviewSession();
+}
+
+ReviewSession ReviewRepository::session(int id) const
+{
+    QSqlQuery q(Database::instance().database());
+    q.prepare(QStringLiteral(
+        "SELECT id, started_at, finished_at, current_index, total, source_folder, finished "
+        "FROM review_sessions WHERE id = :id"));
+    q.bindValue(QStringLiteral(":id"), id);
+    if (q.exec() && q.next()) {
+        ReviewSession s;
+        s.id = q.value(0).toInt();
+        s.startedAt = QDateTime::fromString(q.value(1).toString(), Qt::ISODateWithMs);
+        s.finishedAt = QDateTime::fromString(q.value(2).toString(), Qt::ISODateWithMs);
+        s.currentIndex = q.value(3).toInt();
+        s.total = q.value(4).toInt();
+        s.sourceFolder = q.value(5).toString();
+        s.finished = q.value(6).toBool();
+        return s;
+    }
+    return ReviewSession();
+}
+
+QVector<PhotoRecord> ReviewRepository::sessionPhotos(int sessionId) const
+{
+    QVector<PhotoRecord> result;
+    QSqlQuery q(Database::instance().database());
+    q.prepare(QStringLiteral(
+        "SELECT %1 FROM review_items ri JOIN photos p ON p.id = ri.photo_id "
+        "WHERE ri.session_id = :sid ORDER BY ri.position").arg(QStringLiteral(kSelectPhotos)));
+    q.bindValue(QStringLiteral(":sid"), sessionId);
+    if (q.exec()) {
+        while (q.next()) result.push_back(recordFromQuery(q));
+    }
+    return result;
+}
+
+QHash<QString, ReviewState> ReviewRepository::sessionStates(int sessionId) const
+{
+    QHash<QString, ReviewState> result;
+    QSqlQuery q(Database::instance().database());
+    q.prepare(QStringLiteral("SELECT photo_id, state FROM review_items WHERE session_id = :sid"));
+    q.bindValue(QStringLiteral(":sid"), sessionId);
+    if (q.exec()) {
+        while (q.next())
+            result.insert(q.value(0).toString(), static_cast<ReviewState>(q.value(1).toInt()));
+    }
+    return result;
+}
+
+int ReviewRepository::sessionCount() const
+{
+    QSqlQuery q(Database::instance().database());
+    if (q.exec(QStringLiteral("SELECT COUNT(*) FROM review_sessions")) && q.next())
+        return q.value(0).toInt();
+    return 0;
+}
+
+Error ReviewRepository::applyReviewResultToPhotos(int sessionId) const
+{
+    const QHash<QString, ReviewState> states = sessionStates(sessionId);
+    PhotoRepository photos;
+    QSqlDatabase db = Database::instance().database();
+    if (!db.transaction()) return Error::db(db.lastError().text());
+    for (auto it = states.constBegin(); it != states.constEnd(); ++it) {
+        Error e = photos.setReviewState(it.key(), it.value());
+        if (e) { db.rollback(); return e; }
+    }
+    if (!db.commit()) return Error::db(db.lastError().text());
+    return Error::ok();
+}
+
+} // namespace pixora

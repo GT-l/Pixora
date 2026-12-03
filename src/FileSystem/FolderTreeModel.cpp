@@ -1,1 +1,77 @@
-I2luY2x1ZGUgIkZvbGRlclRyZWVNb2RlbC5oIgojaW5jbHVkZSAiRmlsZVNjYW5uZXIuaCIKCiNpbmNsdWRlIDxRRmlsZUluZm8+CgpuYW1lc3BhY2UgcGl4b3JhIHsKCkZvbGRlclRyZWVNb2RlbDo6Rm9sZGVyVHJlZU1vZGVsKFFPYmplY3QgKnBhcmVudCkgOiBRQWJzdHJhY3RMaXN0TW9kZWwocGFyZW50KSB7fQoKaW50IEZvbGRlclRyZWVNb2RlbDo6cm93Q291bnQoY29uc3QgUU1vZGVsSW5kZXggJnBhcmVudCkgY29uc3QKewogICAgcmV0dXJuIHBhcmVudC5pc1ZhbGlkKCkgPyAwIDogbV9lbnRyaWVzLnNpemUoKTsKfQoKUVZhcmlhbnQgRm9sZGVyVHJlZU1vZGVsOjpkYXRhKGNvbnN0IFFNb2RlbEluZGV4ICZpbmRleCwgaW50IHJvbGUpIGNvbnN0CnsKICAgIGlmICghaW5kZXguaXNWYWxpZCgpIHx8IGluZGV4LnJvdygpIDwgMCB8fCBpbmRleC5yb3coKSA+PSBtX2VudHJpZXMuc2l6ZSgpKQogICAgICAgIHJldHVybiBRVmFyaWFudCgpOwogICAgY29uc3QgRW50cnkgJmUgPSBtX2VudHJpZXMuYXQoaW5kZXgucm93KCkpOwogICAgc3dpdGNoIChyb2xlKSB7CiAgICBjYXNlIFBhdGhSb2xlOiAgICAgIHJldHVybiBlLnBhdGg7CiAgICBjYXNlIE5hbWVSb2xlOiAgICAgIHJldHVybiBlLm5hbWU7CiAgICBjYXNlIFBob3RvQ291bnRSb2xlOnJldHVybiBlLnBob3RvQ291bnQ7CiAgICBjYXNlIElzUm9vdFJvbGU6ICAgIHJldHVybiBlLmlzUm9vdDsKICAgIGRlZmF1bHQ6ICAgICAgICAgICAgcmV0dXJuIFFWYXJpYW50KCk7CiAgICB9Cn0KClFIYXNoPGludCwgUUJ5dGVBcnJheT4gRm9sZGVyVHJlZU1vZGVsOjpyb2xlTmFtZXMoKSBjb25zdAp7CiAgICByZXR1cm4gewogICAgICAgIHsgUGF0aFJvbGUsICJwYXRoIiB9LAogICAgICAgIHsgTmFtZVJvbGUsICJuYW1lIiB9LAogICAgICAgIHsgUGhvdG9Db3VudFJvbGUsICJwaG90b0NvdW50IiB9LAogICAgICAgIHsgSXNSb290Um9sZSwgImlzUm9vdCIgfQogICAgfTsKfQoKdm9pZCBGb2xkZXJUcmVlTW9kZWw6OnNldFJvb3QoY29uc3QgUVN0cmluZyAmcGF0aCkKewogICAgYmVnaW5SZXNldE1vZGVsKCk7CiAgICBtX2VudHJpZXMuY2xlYXIoKTsKICAgIG1fcm9vdCA9IHBhdGg7CiAgICBpZiAoIXBhdGguaXNFbXB0eSgpKSB7CiAgICAgICAgbV9lbnRyaWVzLnB1c2hfYmFjayh7IHBhdGgsIFFGaWxlSW5mbyhwYXRoKS5maWxlTmFtZSgpLmlzRW1wdHkoKSA/IHBhdGggOiBRRmlsZUluZm8ocGF0aCkuZmlsZU5hbWUoKSwgMCwgdHJ1ZSB9KTsKICAgICAgICBjb25zdCBRRGlyIGRpcihwYXRoKTsKICAgICAgICBjb25zdCBRU3RyaW5nTGlzdCBzdWJzID0gZGlyLmVudHJ5TGlzdChRRGlyOjpEaXJzIHwgUURpcjo6Tm9Eb3RBbmREb3REb3QgfCBRRGlyOjpSZWFkYWJsZSwgUURpcjo6TmFtZSk7CiAgICAgICAgZm9yIChjb25zdCBRU3RyaW5nICZuYW1lIDogc3VicykKICAgICAgICAgICAgbV9lbnRyaWVzLnB1c2hfYmFjayh7IGRpci5maWxlUGF0aChuYW1lKSwgbmFtZSwgMCwgZmFsc2UgfSk7CiAgICB9CiAgICBlbmRSZXNldE1vZGVsKCk7Cn0KClFTdHJpbmcgRm9sZGVyVHJlZU1vZGVsOjpwYXRoQXQoaW50IHJvdykgY29uc3QKewogICAgaWYgKHJvdyA8IDAgfHwgcm93ID49IG1fZW50cmllcy5zaXplKCkpIHJldHVybiBRU3RyaW5nKCk7CiAgICByZXR1cm4gbV9lbnRyaWVzLmF0KHJvdykucGF0aDsKfQoKdm9pZCBGb2xkZXJUcmVlTW9kZWw6OnJlZnJlc2hDb3VudHMoKQp7CiAgICBjb25zdCBRU3RyaW5nTGlzdCBleHRzID0gRmlsZVNjYW5uZXI6OnN1cHBvcnRlZEV4dGVuc2lvbnMoKTsKICAgIGZvciAoaW50IGkgPSAwOyBpIDwgbV9lbnRyaWVzLnNpemUoKTsgKytpKSB7CiAgICAgICAgY29uc3QgUURpciBkaXIobV9lbnRyaWVzLmF0KGkpLnBhdGgpOwogICAgICAgIGNvbnN0IFFTdHJpbmdMaXN0IGZpbGVzID0gZGlyLmVudHJ5TGlzdChleHRzLmlzRW1wdHkoKSA/IFFTdHJpbmdMaXN0KCkgOiBbJmV4dHNdKCkgewogICAgICAgICAgICBRU3RyaW5nTGlzdCBmOwogICAgICAgICAgICBmb3IgKGNvbnN0IFFTdHJpbmcgJmUgOiBleHRzKSBmIDw8IFFTdHJpbmdMaXRlcmFsKCIqLiUxIikuYXJnKGUpOwogICAgICAgICAgICByZXR1cm4gZjsKICAgICAgICB9KCksIFFEaXI6OkZpbGVzIHwgUURpcjo6UmVhZGFibGUsIFFEaXI6Ok5vU29ydCk7CiAgICAgICAgbV9lbnRyaWVzW2ldLnBob3RvQ291bnQgPSBmaWxlcy5zaXplKCk7CiAgICAgICAgZW1pdCBkYXRhQ2hhbmdlZChpbmRleChpKSwgaW5kZXgoaSksIHsgUGhvdG9Db3VudFJvbGUgfSk7CiAgICB9Cn0KClFTdHJpbmcgRm9sZGVyVHJlZU1vZGVsOjpyb290KCkgY29uc3QgeyByZXR1cm4gbV9yb290OyB9Cgp9IC8vIG5hbWVzcGFjZSBwaXhvcmEK
+#include "FolderTreeModel.h"
+#include "FileScanner.h"
+
+#include <QFileInfo>
+
+namespace pixora {
+
+FolderTreeModel::FolderTreeModel(QObject *parent) : QAbstractListModel(parent) {}
+
+int FolderTreeModel::rowCount(const QModelIndex &parent) const
+{
+    return parent.isValid() ? 0 : m_entries.size();
+}
+
+QVariant FolderTreeModel::data(const QModelIndex &index, int role) const
+{
+    if (!index.isValid() || index.row() < 0 || index.row() >= m_entries.size())
+        return QVariant();
+    const Entry &e = m_entries.at(index.row());
+    switch (role) {
+    case PathRole:      return e.path;
+    case NameRole:      return e.name;
+    case PhotoCountRole:return e.photoCount;
+    case IsRootRole:    return e.isRoot;
+    default:            return QVariant();
+    }
+}
+
+QHash<int, QByteArray> FolderTreeModel::roleNames() const
+{
+    return {
+        { PathRole, "path" },
+        { NameRole, "name" },
+        { PhotoCountRole, "photoCount" },
+        { IsRootRole, "isRoot" }
+    };
+}
+
+void FolderTreeModel::setRoot(const QString &path)
+{
+    beginResetModel();
+    m_entries.clear();
+    m_root = path;
+    if (!path.isEmpty()) {
+        m_entries.push_back({ path, QFileInfo(path).fileName().isEmpty() ? path : QFileInfo(path).fileName(), 0, true });
+        const QDir dir(path);
+        const QStringList subs = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::Readable, QDir::Name);
+        for (const QString &name : subs)
+            m_entries.push_back({ dir.filePath(name), name, 0, false });
+    }
+    endResetModel();
+}
+
+QString FolderTreeModel::pathAt(int row) const
+{
+    if (row < 0 || row >= m_entries.size()) return QString();
+    return m_entries.at(row).path;
+}
+
+void FolderTreeModel::refreshCounts()
+{
+    const QStringList exts = FileScanner::supportedExtensions();
+    for (int i = 0; i < m_entries.size(); ++i) {
+        const QDir dir(m_entries.at(i).path);
+        const QStringList files = dir.entryList(exts.isEmpty() ? QStringList() : [&exts]() {
+            QStringList f;
+            for (const QString &e : exts) f << QStringLiteral("*.%1").arg(e);
+            return f;
+        }(), QDir::Files | QDir::Readable, QDir::NoSort);
+        m_entries[i].photoCount = files.size();
+        emit dataChanged(index(i), index(i), { PhotoCountRole });
+    }
+}
+
+QString FolderTreeModel::root() const { return m_root; }
+
+} // namespace pixora

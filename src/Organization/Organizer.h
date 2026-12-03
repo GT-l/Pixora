@@ -1,1 +1,42 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiRXJyb3IuaCIKI2luY2x1ZGUgIlBpeG9yYVR5cGVzLmgiCgojaW5jbHVkZSA8UUpzb25BcnJheT4KI2luY2x1ZGUgPFFPYmplY3Q+CgpuYW1lc3BhY2UgcGl4b3JhIHsKCi8vIOWIhuexu+aVtOeQhu+8muaMieaYn+e6py/popzoibLmoIfnrb4v5a6h6ZiF57uT5p6cL+iHquWumuS5ieinhOWImeWIhuexu+WIsOaWh+S7tuWkueOAggovLyDpu5jorqTlpI3liLbvvIjkuI3pu5jorqTnp7vliqjvvInvvIznpoHmraLpnZnpu5jopobnm5bvvIzkv53nlZnmk43kvZzljoblj7LjgIIKY2xhc3MgT3JnYW5pemVyIDogcHVibGljIFFPYmplY3QKewogICAgUV9PQkpFQ1QKcHVibGljOgogICAgZXhwbGljaXQgT3JnYW5pemVyKFFPYmplY3QgKnBhcmVudCA9IG51bGxwdHIpOwoKICAgIC8vIOmihOa8lO+8mui/lOWbnuavj+S4quWIhuexu+eahOWQjeensOOAgeebruagh+i3r+W+hOOAgeeFp+eJh+aVsOmHj+OAgemHjeWQjeaVsOmHjwogICAgUUpzb25BcnJheSBwcmV2aWV3KE9yZ2FuaXplUnVsZSBydWxlLCBjb25zdCBRVmVjdG9yPFBob3RvUmVjb3JkPiAmcGhvdG9zLAogICAgICAgICAgICAgICAgICAgICAgIGNvbnN0IFFTdHJpbmcgJmJhc2VEaXIpIGNvbnN0OwoKICAgIC8vIOaJp+ihjO+8mui/lOWbnuaIkOWKny/lpLHotKUv6Lez6L+HL+mHjeWRveWQjee7n+iuoQogICAgT3JnYW5pemVSZXBvcnQgZXhlY3V0ZShPcmdhbml6ZVJ1bGUgcnVsZSwgY29uc3QgUVZlY3RvcjxQaG90b1JlY29yZD4gJnBob3RvcywKICAgICAgICAgICAgICAgICAgICAgICAgICAgY29uc3QgUVN0cmluZyAmYmFzZURpciwgYm9vbCBtb3ZlLAogICAgICAgICAgICAgICAgICAgICAgICAgICBDb25mbGljdFBvbGljeSBwb2xpY3kgPSBDb25mbGljdFBvbGljeTo6QXV0b1JlbmFtZSkgY29uc3Q7CgogICAgLy8g6Ieq5a6a5LmJ5YiG57G777ya5oqK5oyH5a6a54Wn54mH5b2S5YWl6Ieq5a6a5LmJ5ZCN56ew5paH5Lu25aS5CiAgICBPcmdhbml6ZVJlcG9ydCBvcmdhbml6ZUN1c3RvbShjb25zdCBRU3RyaW5nICZjYXRlZ29yeU5hbWUsIGNvbnN0IFFWZWN0b3I8UGhvdG9SZWNvcmQ+ICZwaG90b3MsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjb25zdCBRU3RyaW5nICZiYXNlRGlyLCBib29sIG1vdmUsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBDb25mbGljdFBvbGljeSBwb2xpY3kgPSBDb25mbGljdFBvbGljeTo6QXV0b1JlbmFtZSkgY29uc3Q7CgogICAgUUpzb25BcnJheSBoaXN0b3J5KGludCBsaW1pdCA9IDUwKSBjb25zdDsKCiAgICBzdGF0aWMgUVN0cmluZyBydWxlRm9sZGVyTmFtZShPcmdhbml6ZVJ1bGUgcnVsZSwgaW50IGJ1Y2tldCk7CiAgICBzdGF0aWMgUVZlY3RvcjxRUGFpcjxpbnQsIFFTdHJpbmc+PiBidWNrZXRzRm9yKE9yZ2FuaXplUnVsZSBydWxlKTsKCnNpZ25hbHM6CiAgICB2b2lkIHByb2dyZXNzKGludCBkb25lLCBpbnQgdG90YWwpOwp9OwoKfSAvLyBuYW1lc3BhY2UgcGl4b3JhCg==
+#pragma once
+
+#include "Error.h"
+#include "PixoraTypes.h"
+
+#include <QJsonArray>
+#include <QObject>
+
+namespace pixora {
+
+// 分类整理：按星级/颜色标签/审阅结果/自定义规则分类到文件夹。
+// 默认复制（不默认移动），禁止静默覆盖，保留操作历史。
+class Organizer : public QObject
+{
+    Q_OBJECT
+public:
+    explicit Organizer(QObject *parent = nullptr);
+
+    // 预演：返回每个分类的名称、目标路径、照片数量、重名数量
+    QJsonArray preview(OrganizeRule rule, const QVector<PhotoRecord> &photos,
+                       const QString &baseDir) const;
+
+    // 执行：返回成功/失败/跳过/重命名统计
+    OrganizeReport execute(OrganizeRule rule, const QVector<PhotoRecord> &photos,
+                           const QString &baseDir, bool move,
+                           ConflictPolicy policy = ConflictPolicy::AutoRename) const;
+
+    // 自定义分类：把指定照片归入自定义名称文件夹
+    OrganizeReport organizeCustom(const QString &categoryName, const QVector<PhotoRecord> &photos,
+                                  const QString &baseDir, bool move,
+                                  ConflictPolicy policy = ConflictPolicy::AutoRename) const;
+
+    QJsonArray history(int limit = 50) const;
+
+    static QString ruleFolderName(OrganizeRule rule, int bucket);
+    static QVector<QPair<int, QString>> bucketsFor(OrganizeRule rule);
+
+signals:
+    void progress(int done, int total);
+};
+
+} // namespace pixora

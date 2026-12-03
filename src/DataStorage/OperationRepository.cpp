@@ -1,1 +1,58 @@
-I2luY2x1ZGUgIk9wZXJhdGlvblJlcG9zaXRvcnkuaCIKI2luY2x1ZGUgIkRhdGFiYXNlLmgiCgojaW5jbHVkZSA8UVNxbEVycm9yPgojaW5jbHVkZSA8UVNxbFF1ZXJ5PgoKbmFtZXNwYWNlIHBpeG9yYSB7CgpFcnJvciBPcGVyYXRpb25SZXBvc2l0b3J5Ojpsb2coY29uc3QgUVN0cmluZyAma2luZCwgY29uc3QgUVN0cmluZyAmc291cmNlLCBjb25zdCBRU3RyaW5nICZ0YXJnZXQsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBib29sIHN1Y2Nlc3MsIGNvbnN0IFFTdHJpbmcgJmVycm9yKSBjb25zdAp7CiAgICBRU3FsUXVlcnkgcShEYXRhYmFzZTo6aW5zdGFuY2UoKS5kYXRhYmFzZSgpKTsKICAgIHEucHJlcGFyZShRU3RyaW5nTGl0ZXJhbCgKICAgICAgICAiSU5TRVJUIElOVE8gb3BlcmF0aW9uX2hpc3RvcnkgKGtpbmQsIHNvdXJjZSwgdGFyZ2V0LCBzdWNjZXNzLCBlcnJvciwgY3JlYXRlZF9hdCkgIgogICAgICAgICJWQUxVRVMgKDpraW5kLCA6c3JjLCA6ZHN0LCA6b2ssIDplcnIsIDpub3cpIikpOwogICAgcS5iaW5kVmFsdWUoUVN0cmluZ0xpdGVyYWwoIjpraW5kIiksIGtpbmQpOwogICAgcS5iaW5kVmFsdWUoUVN0cmluZ0xpdGVyYWwoIjpzcmMiKSwgc291cmNlKTsKICAgIHEuYmluZFZhbHVlKFFTdHJpbmdMaXRlcmFsKCI6ZHN0IiksIHRhcmdldCk7CiAgICBxLmJpbmRWYWx1ZShRU3RyaW5nTGl0ZXJhbCgiOm9rIiksIHN1Y2Nlc3MgPyAxIDogMCk7CiAgICBxLmJpbmRWYWx1ZShRU3RyaW5nTGl0ZXJhbCgiOmVyciIpLCBlcnJvcik7CiAgICBxLmJpbmRWYWx1ZShRU3RyaW5nTGl0ZXJhbCgiOm5vdyIpLCBRRGF0ZVRpbWU6OmN1cnJlbnREYXRlVGltZVV0YygpLnRvU3RyaW5nKFF0OjpJU09EYXRlV2l0aE1zKSk7CiAgICBpZiAoIXEuZXhlYygpKSByZXR1cm4gRXJyb3I6OmRiKHEubGFzdEVycm9yKCkudGV4dCgpKTsKICAgIHJldHVybiBFcnJvcjo6b2soKTsKfQoKUVZlY3RvcjxRSnNvbk9iamVjdD4gT3BlcmF0aW9uUmVwb3NpdG9yeTo6cmVjZW50KGludCBsaW1pdCkgY29uc3QKewogICAgUVZlY3RvcjxRSnNvbk9iamVjdD4gcmVzdWx0OwogICAgUVNxbFF1ZXJ5IHEoRGF0YWJhc2U6Omluc3RhbmNlKCkuZGF0YWJhc2UoKSk7CiAgICBxLnByZXBhcmUoUVN0cmluZ0xpdGVyYWwoCiAgICAgICAgIlNFTEVDVCBpZCwga2luZCwgc291cmNlLCB0YXJnZXQsIHN1Y2Nlc3MsIGVycm9yLCBjcmVhdGVkX2F0ICIKICAgICAgICAiRlJPTSBvcGVyYXRpb25faGlzdG9yeSBPUkRFUiBCWSBpZCBERVNDIExJTUlUIDpsaW0iKSk7CiAgICBxLmJpbmRWYWx1ZShRU3RyaW5nTGl0ZXJhbCgiOmxpbSIpLCBxQm91bmQoMSwgbGltaXQsIDUwMCkpOwogICAgaWYgKHEuZXhlYygpKSB7CiAgICAgICAgd2hpbGUgKHEubmV4dCgpKSB7CiAgICAgICAgICAgIFFKc29uT2JqZWN0IG87CiAgICAgICAgICAgIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJpZCIpLCBxLnZhbHVlKDApLnRvSW50KCkpOwogICAgICAgICAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgia2luZCIpLCBxLnZhbHVlKDEpLnRvU3RyaW5nKCkpOwogICAgICAgICAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgic291cmNlIiksIHEudmFsdWUoMikudG9TdHJpbmcoKSk7CiAgICAgICAgICAgIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJ0YXJnZXQiKSwgcS52YWx1ZSgzKS50b1N0cmluZygpKTsKICAgICAgICAgICAgby5pbnNlcnQoUVN0cmluZ0xpdGVyYWwoInN1Y2Nlc3MiKSwgcS52YWx1ZSg0KS50b0Jvb2woKSk7CiAgICAgICAgICAgIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJlcnJvciIpLCBxLnZhbHVlKDUpLnRvU3RyaW5nKCkpOwogICAgICAgICAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgiY3JlYXRlZEF0IiksIHEudmFsdWUoNikudG9TdHJpbmcoKSk7CiAgICAgICAgICAgIHJlc3VsdC5wdXNoX2JhY2sobyk7CiAgICAgICAgfQogICAgfQogICAgcmV0dXJuIHJlc3VsdDsKfQoKaW50IE9wZXJhdGlvblJlcG9zaXRvcnk6OmNvdW50KCkgY29uc3QKewogICAgUVNxbFF1ZXJ5IHEoRGF0YWJhc2U6Omluc3RhbmNlKCkuZGF0YWJhc2UoKSk7CiAgICBpZiAocS5leGVjKFFTdHJpbmdMaXRlcmFsKCJTRUxFQ1QgQ09VTlQoKikgRlJPTSBvcGVyYXRpb25faGlzdG9yeSIpKSAmJiBxLm5leHQoKSkKICAgICAgICByZXR1cm4gcS52YWx1ZSgwKS50b0ludCgpOwogICAgcmV0dXJuIDA7Cn0KCn0gLy8gbmFtZXNwYWNlIHBpeG9yYQo=
+#include "OperationRepository.h"
+#include "Database.h"
+
+#include <QSqlError>
+#include <QSqlQuery>
+
+namespace pixora {
+
+Error OperationRepository::log(const QString &kind, const QString &source, const QString &target,
+                               bool success, const QString &error) const
+{
+    QSqlQuery q(Database::instance().database());
+    q.prepare(QStringLiteral(
+        "INSERT INTO operation_history (kind, source, target, success, error, created_at) "
+        "VALUES (:kind, :src, :dst, :ok, :err, :now)"));
+    q.bindValue(QStringLiteral(":kind"), kind);
+    q.bindValue(QStringLiteral(":src"), source);
+    q.bindValue(QStringLiteral(":dst"), target);
+    q.bindValue(QStringLiteral(":ok"), success ? 1 : 0);
+    q.bindValue(QStringLiteral(":err"), error);
+    q.bindValue(QStringLiteral(":now"), QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs));
+    if (!q.exec()) return Error::db(q.lastError().text());
+    return Error::ok();
+}
+
+QVector<QJsonObject> OperationRepository::recent(int limit) const
+{
+    QVector<QJsonObject> result;
+    QSqlQuery q(Database::instance().database());
+    q.prepare(QStringLiteral(
+        "SELECT id, kind, source, target, success, error, created_at "
+        "FROM operation_history ORDER BY id DESC LIMIT :lim"));
+    q.bindValue(QStringLiteral(":lim"), qBound(1, limit, 500));
+    if (q.exec()) {
+        while (q.next()) {
+            QJsonObject o;
+            o.insert(QStringLiteral("id"), q.value(0).toInt());
+            o.insert(QStringLiteral("kind"), q.value(1).toString());
+            o.insert(QStringLiteral("source"), q.value(2).toString());
+            o.insert(QStringLiteral("target"), q.value(3).toString());
+            o.insert(QStringLiteral("success"), q.value(4).toBool());
+            o.insert(QStringLiteral("error"), q.value(5).toString());
+            o.insert(QStringLiteral("createdAt"), q.value(6).toString());
+            result.push_back(o);
+        }
+    }
+    return result;
+}
+
+int OperationRepository::count() const
+{
+    QSqlQuery q(Database::instance().database());
+    if (q.exec(QStringLiteral("SELECT COUNT(*) FROM operation_history")) && q.next())
+        return q.value(0).toInt();
+    return 0;
+}
+
+} // namespace pixora

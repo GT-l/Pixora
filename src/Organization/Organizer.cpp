@@ -1,1 +1,158 @@
-I2luY2x1ZGUgIk9yZ2FuaXplci5oIgojaW5jbHVkZSAiRmlsZU9wZXJhdGlvbnMuaCIKI2luY2x1ZGUgIk9wZXJhdGlvblJlcG9zaXRvcnkuaCIKCiNpbmNsdWRlIDxRRGlyPgojaW5jbHVkZSA8UUZpbGVJbmZvPgojaW5jbHVkZSA8UUpzb25PYmplY3Q+CgpuYW1lc3BhY2UgcGl4b3JhIHsKCk9yZ2FuaXplcjo6T3JnYW5pemVyKFFPYmplY3QgKnBhcmVudCkgOiBRT2JqZWN0KHBhcmVudCkge30KClFTdHJpbmcgT3JnYW5pemVyOjpydWxlRm9sZGVyTmFtZShPcmdhbml6ZVJ1bGUgcnVsZSwgaW50IGJ1Y2tldCkKewogICAgc3dpdGNoIChydWxlKSB7CiAgICBjYXNlIE9yZ2FuaXplUnVsZTo6QnlSYXRpbmc6CiAgICAgICAgcmV0dXJuIGJ1Y2tldCA9PSAwID8gUVN0cmluZ0xpdGVyYWwoIuacquivhOe6p+eFp+eJhyIpIDogUVN0cmluZ0xpdGVyYWwoIiUx5pif54Wn54mHIikuYXJnKGJ1Y2tldCk7CiAgICBjYXNlIE9yZ2FuaXplUnVsZTo6QnlDb2xvckxhYmVsOgogICAgICAgIHJldHVybiBidWNrZXQgPT0gMCA/IFFTdHJpbmdMaXRlcmFsKCLml6DmoIfnrb4iKSA6IGNvbG9yTGFiZWxOYW1lKHN0YXRpY19jYXN0PENvbG9yTGFiZWw+KGJ1Y2tldCkpOwogICAgY2FzZSBPcmdhbml6ZVJ1bGU6OkJ5UmV2aWV3UmVzdWx0OgogICAgICAgIHJldHVybiBidWNrZXQgPT0gMCA/IFFTdHJpbmdMaXRlcmFsKCLlt7Lkv53nlZnnhafniYciKQogICAgICAgICAgICAgOiBidWNrZXQgPT0gMSA/IFFTdHJpbmdMaXRlcmFsKCLlt7LliZTpmaTnhafniYciKQogICAgICAgICAgICAgICAgICAgICAgICAgICA6IFFTdHJpbmdMaXRlcmFsKCLlvoXlrqHpmIXnhafniYciKTsKICAgIGNhc2UgT3JnYW5pemVSdWxlOjpDdXN0b206CiAgICBkZWZhdWx0OgogICAgICAgIHJldHVybiBRU3RyaW5nTGl0ZXJhbCgi6Ieq5a6a5LmJ5YiG57G7Iik7CiAgICB9Cn0KClFWZWN0b3I8UVBhaXI8aW50LCBRU3RyaW5nPj4gT3JnYW5pemVyOjpidWNrZXRzRm9yKE9yZ2FuaXplUnVsZSBydWxlKQp7CiAgICBRVmVjdG9yPFFQYWlyPGludCwgUVN0cmluZz4+IHJlc3VsdDsKICAgIHN3aXRjaCAocnVsZSkgewogICAgY2FzZSBPcmdhbml6ZVJ1bGU6OkJ5UmF0aW5nOgogICAgICAgIGZvciAoaW50IGkgPSAwOyBpIDw9IDU7ICsraSkgcmVzdWx0LnB1c2hfYmFjayh7IGksIHJ1bGVGb2xkZXJOYW1lKHJ1bGUsIGkpIH0pOwogICAgICAgIGJyZWFrOwogICAgY2FzZSBPcmdhbml6ZVJ1bGU6OkJ5Q29sb3JMYWJlbDoKICAgICAgICBmb3IgKGludCBpID0gMDsgaSA8PSA2OyArK2kpIHJlc3VsdC5wdXNoX2JhY2soeyBpLCBydWxlRm9sZGVyTmFtZShydWxlLCBpKSB9KTsKICAgICAgICBicmVhazsKICAgIGNhc2UgT3JnYW5pemVSdWxlOjpCeVJldmlld1Jlc3VsdDoKICAgICAgICBmb3IgKGludCBpID0gMDsgaSA8PSAyOyArK2kpIHJlc3VsdC5wdXNoX2JhY2soeyBpLCBydWxlRm9sZGVyTmFtZShydWxlLCBpKSB9KTsKICAgICAgICBicmVhazsKICAgIGNhc2UgT3JnYW5pemVSdWxlOjpDdXN0b206CiAgICAgICAgcmVzdWx0LnB1c2hfYmFjayh7IDAsIFFTdHJpbmdMaXRlcmFsKCLoh6rlrprkuYnliIbnsbsiKSB9KTsKICAgICAgICBicmVhazsKICAgIH0KICAgIHJldHVybiByZXN1bHQ7Cn0KCnN0YXRpYyBpbnQgYnVja2V0T2YoY29uc3QgUGhvdG9SZWNvcmQgJnAsIE9yZ2FuaXplUnVsZSBydWxlKQp7CiAgICBzd2l0Y2ggKHJ1bGUpIHsKICAgIGNhc2UgT3JnYW5pemVSdWxlOjpCeVJhdGluZzogICAgICAgcmV0dXJuIHAucmF0aW5nOwogICAgY2FzZSBPcmdhbml6ZVJ1bGU6OkJ5Q29sb3JMYWJlbDogICByZXR1cm4gc3RhdGljX2Nhc3Q8aW50PihwLmNvbG9yTGFiZWwpOwogICAgY2FzZSBPcmdhbml6ZVJ1bGU6OkJ5UmV2aWV3UmVzdWx0OiByZXR1cm4gc3RhdGljX2Nhc3Q8aW50PihwLnJldmlld1N0YXRlKTsKICAgIGNhc2UgT3JnYW5pemVSdWxlOjpDdXN0b206ICAgICAgICAgcmV0dXJuIDA7CiAgICB9CiAgICByZXR1cm4gMDsKfQoKUUpzb25BcnJheSBPcmdhbml6ZXI6OnByZXZpZXcoT3JnYW5pemVSdWxlIHJ1bGUsIGNvbnN0IFFWZWN0b3I8UGhvdG9SZWNvcmQ+ICZwaG90b3MsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNvbnN0IFFTdHJpbmcgJmJhc2VEaXIpIGNvbnN0CnsKICAgIFFKc29uQXJyYXkgcmVzdWx0OwogICAgY29uc3QgYXV0byBidWNrZXRzID0gYnVja2V0c0ZvcihydWxlKTsKICAgIFFIYXNoPGludCwgaW50PiBjb3VudHM7CiAgICBmb3IgKGNvbnN0IFBob3RvUmVjb3JkICZwIDogcGhvdG9zKSArK2NvdW50c1tidWNrZXRPZihwLCBydWxlKV07CgogICAgZm9yIChjb25zdCBhdXRvICZidWNrZXQgOiBidWNrZXRzKSB7CiAgICAgICAgY29uc3QgUVN0cmluZyB0YXJnZXREaXIgPSBRRGlyKGJhc2VEaXIpLmZpbGVQYXRoKGJ1Y2tldC5zZWNvbmQpOwogICAgICAgIGludCBjb25mbGljdHMgPSAwOwogICAgICAgIGZvciAoY29uc3QgUGhvdG9SZWNvcmQgJnAgOiBwaG90b3MpIHsKICAgICAgICAgICAgaWYgKGJ1Y2tldE9mKHAsIHJ1bGUpICE9IGJ1Y2tldC5maXJzdCkgY29udGludWU7CiAgICAgICAgICAgIGlmIChRRmlsZTo6ZXhpc3RzKFFEaXIodGFyZ2V0RGlyKS5maWxlUGF0aChwLmZpbGVOYW1lKSkpICsrY29uZmxpY3RzOwogICAgICAgIH0KICAgICAgICBRSnNvbk9iamVjdCBvOwogICAgICAgIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJidWNrZXQiKSwgYnVja2V0LmZpcnN0KTsKICAgICAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgiY2F0ZWdvcnkiKSwgYnVja2V0LnNlY29uZCk7CiAgICAgICAgby5pbnNlcnQoUVN0cmluZ0xpdGVyYWwoInRhcmdldERpciIpLCB0YXJnZXREaXIpOwogICAgICAgIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJjb3VudCIpLCBjb3VudHMudmFsdWUoYnVja2V0LmZpcnN0LCAwKSk7CiAgICAgICAgby5pbnNlcnQoUVN0cmluZ0xpdGVyYWwoImNvbmZsaWN0cyIpLCBjb25mbGljdHMpOwogICAgICAgIHJlc3VsdC5wdXNoX2JhY2sobyk7CiAgICB9CiAgICByZXR1cm4gcmVzdWx0Owp9CgpPcmdhbml6ZVJlcG9ydCBPcmdhbml6ZXI6OmV4ZWN1dGUoT3JnYW5pemVSdWxlIHJ1bGUsIGNvbnN0IFFWZWN0b3I8UGhvdG9SZWNvcmQ+ICZwaG90b3MsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjb25zdCBRU3RyaW5nICZiYXNlRGlyLCBib29sIG1vdmUsIENvbmZsaWN0UG9saWN5IHBvbGljeSkgY29uc3QKewogICAgT3JnYW5pemVSZXBvcnQgcmVwb3J0OwogICAgRmlsZU9wZXJhdGlvbnMgb3BzOwogICAgT3BlcmF0aW9uUmVwb3NpdG9yeSBoaXN0b3J5OwogICAgY29uc3QgaW50IHRvdGFsID0gcGhvdG9zLnNpemUoKTsKICAgIGludCBkb25lID0gMDsKCiAgICBmb3IgKGNvbnN0IFBob3RvUmVjb3JkICZwIDogcGhvdG9zKSB7CiAgICAgICAgY29uc3QgUVN0cmluZyBjYXRlZ29yeSA9IHJ1bGVGb2xkZXJOYW1lKHJ1bGUsIGJ1Y2tldE9mKHAsIHJ1bGUpKTsKICAgICAgICBjb25zdCBRU3RyaW5nIHRhcmdldERpciA9IFFEaXIoYmFzZURpcikuZmlsZVBhdGgoY2F0ZWdvcnkpOwogICAgICAgIFFEaXIoKS5ta3BhdGgodGFyZ2V0RGlyKTsKICAgICAgICBjb25zdCBRU3RyaW5nIHRhcmdldCA9IFFEaXIodGFyZ2V0RGlyKS5maWxlUGF0aChwLmZpbGVOYW1lKTsKICAgICAgICBjb25zdCBGaWxlT3BSZXN1bHQgciA9IG1vdmUgPyBvcHMubW92ZShwLnBhdGgsIHRhcmdldCwgcG9saWN5KQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA6IG9wcy5jb3B5KHAucGF0aCwgdGFyZ2V0LCBwb2xpY3kpOwogICAgICAgIGlmIChyLm9rICYmIHIuZXJyb3IgPT0gUVN0cmluZ0xpdGVyYWwoInNraXBwZWQ6ZXhpc3RzIikpIHsKICAgICAgICAgICAgKytyZXBvcnQuc2tpcHBlZDsKICAgICAgICB9IGVsc2UgaWYgKHIub2spIHsKICAgICAgICAgICAgKytyZXBvcnQuc3VjY2VlZGVkOwogICAgICAgICAgICBpZiAoci50YXJnZXQgIT0gdGFyZ2V0KSArK3JlcG9ydC5yZW5hbWVkOyAgIC8vIOiHquWKqOmHjeWRveWQjQogICAgICAgICAgICBoaXN0b3J5LmxvZyhtb3ZlID8gUVN0cmluZ0xpdGVyYWwoIm1vdmUiKSA6IFFTdHJpbmdMaXRlcmFsKCJjb3B5IiksIHAucGF0aCwgci50YXJnZXQsIHRydWUpOwogICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICsrcmVwb3J0LmZhaWxlZDsKICAgICAgICAgICAgcmVwb3J0LmZhaWx1cmVzIDw8IFFTdHJpbmdMaXRlcmFsKCIlMTogJTIiKS5hcmcocC5maWxlTmFtZSwgci5lcnJvcik7CiAgICAgICAgICAgIGhpc3RvcnkubG9nKG1vdmUgPyBRU3RyaW5nTGl0ZXJhbCgibW92ZSIpIDogUVN0cmluZ0xpdGVyYWwoImNvcHkiKSwgcC5wYXRoLCB0YXJnZXQsIGZhbHNlLCByLmVycm9yKTsKICAgICAgICB9CiAgICAgICAgKytkb25lOwogICAgICAgIGVtaXQgcHJvZ3Jlc3MoZG9uZSwgdG90YWwpOwogICAgfQogICAgcmV0dXJuIHJlcG9ydDsKfQoKT3JnYW5pemVSZXBvcnQgT3JnYW5pemVyOjpvcmdhbml6ZUN1c3RvbShjb25zdCBRU3RyaW5nICZjYXRlZ29yeU5hbWUsIGNvbnN0IFFWZWN0b3I8UGhvdG9SZWNvcmQ+ICZwaG90b3MsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY29uc3QgUVN0cmluZyAmYmFzZURpciwgYm9vbCBtb3ZlLCBDb25mbGljdFBvbGljeSBwb2xpY3kpIGNvbnN0CnsKICAgIE9yZ2FuaXplUmVwb3J0IHJlcG9ydDsKICAgIEZpbGVPcGVyYXRpb25zIG9wczsKICAgIE9wZXJhdGlvblJlcG9zaXRvcnkgaGlzdG9yeTsKICAgIGNvbnN0IFFTdHJpbmcgc2FmZU5hbWUgPSBjYXRlZ29yeU5hbWUudHJpbW1lZCgpLmlzRW1wdHkoKSA/IFFTdHJpbmdMaXRlcmFsKCLoh6rlrprkuYnliIbnsbsiKSA6IGNhdGVnb3J5TmFtZS50cmltbWVkKCk7CiAgICBjb25zdCBRU3RyaW5nIHRhcmdldERpciA9IFFEaXIoYmFzZURpcikuZmlsZVBhdGgoc2FmZU5hbWUpOwogICAgUURpcigpLm1rcGF0aCh0YXJnZXREaXIpOwogICAgaW50IGRvbmUgPSAwOwogICAgZm9yIChjb25zdCBQaG90b1JlY29yZCAmcCA6IHBob3RvcykgewogICAgICAgIGNvbnN0IFFTdHJpbmcgdGFyZ2V0ID0gUURpcih0YXJnZXREaXIpLmZpbGVQYXRoKHAuZmlsZU5hbWUpOwogICAgICAgIGNvbnN0IEZpbGVPcFJlc3VsdCByID0gbW92ZSA/IG9wcy5tb3ZlKHAucGF0aCwgdGFyZ2V0LCBwb2xpY3kpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDogb3BzLmNvcHkocC5wYXRoLCB0YXJnZXQsIHBvbGljeSk7CiAgICAgICAgaWYgKHIub2sgJiYgci5lcnJvciA9PSBRU3RyaW5nTGl0ZXJhbCgic2tpcHBlZDpleGlzdHMiKSkgewogICAgICAgICAgICArK3JlcG9ydC5za2lwcGVkOwogICAgICAgIH0gZWxzZSBpZiAoci5vaykgewogICAgICAgICAgICArK3JlcG9ydC5zdWNjZWVkZWQ7CiAgICAgICAgICAgIGlmIChyLnRhcmdldCAhPSB0YXJnZXQpICsrcmVwb3J0LnJlbmFtZWQ7CiAgICAgICAgICAgIGhpc3RvcnkubG9nKG1vdmUgPyBRU3RyaW5nTGl0ZXJhbCgibW92ZSIpIDogUVN0cmluZ0xpdGVyYWwoImNvcHkiKSwgcC5wYXRoLCByLnRhcmdldCwgdHJ1ZSk7CiAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgKytyZXBvcnQuZmFpbGVkOwogICAgICAgICAgICByZXBvcnQuZmFpbHVyZXMgPDwgUVN0cmluZ0xpdGVyYWwoIiUxOiAlMiIpLmFyZyhwLmZpbGVOYW1lLCByLmVycm9yKTsKICAgICAgICAgICAgaGlzdG9yeS5sb2coUVN0cmluZ0xpdGVyYWwoImN1c3RvbSIpLCBwLnBhdGgsIHRhcmdldCwgZmFsc2UsIHIuZXJyb3IpOwogICAgICAgIH0KICAgICAgICBlbWl0IHByb2dyZXNzKCsrZG9uZSwgcGhvdG9zLnNpemUoKSk7CiAgICB9CiAgICByZXR1cm4gcmVwb3J0Owp9CgpRSnNvbkFycmF5IE9yZ2FuaXplcjo6aGlzdG9yeShpbnQgbGltaXQpIGNvbnN0CnsKICAgIFFKc29uQXJyYXkgcmVzdWx0OwogICAgY29uc3QgYXV0byBlbnRyaWVzID0gT3BlcmF0aW9uUmVwb3NpdG9yeSgpLnJlY2VudChsaW1pdCk7CiAgICBmb3IgKGNvbnN0IFFKc29uT2JqZWN0ICZvIDogZW50cmllcykgcmVzdWx0LnB1c2hfYmFjayhvKTsKICAgIHJldHVybiByZXN1bHQ7Cn0KCn0gLy8gbmFtZXNwYWNlIHBpeG9yYQo=
+#include "Organizer.h"
+#include "FileOperations.h"
+#include "OperationRepository.h"
+
+#include <QDir>
+#include <QFileInfo>
+#include <QJsonObject>
+
+namespace pixora {
+
+Organizer::Organizer(QObject *parent) : QObject(parent) {}
+
+QString Organizer::ruleFolderName(OrganizeRule rule, int bucket)
+{
+    switch (rule) {
+    case OrganizeRule::ByRating:
+        return bucket == 0 ? QStringLiteral("未评级照片") : QStringLiteral("%1星照片").arg(bucket);
+    case OrganizeRule::ByColorLabel:
+        return bucket == 0 ? QStringLiteral("无标签") : colorLabelName(static_cast<ColorLabel>(bucket));
+    case OrganizeRule::ByReviewResult:
+        return bucket == 0 ? QStringLiteral("已保留照片")
+             : bucket == 1 ? QStringLiteral("已剔除照片")
+                           : QStringLiteral("待审阅照片");
+    case OrganizeRule::Custom:
+    default:
+        return QStringLiteral("自定义分类");
+    }
+}
+
+QVector<QPair<int, QString>> Organizer::bucketsFor(OrganizeRule rule)
+{
+    QVector<QPair<int, QString>> result;
+    switch (rule) {
+    case OrganizeRule::ByRating:
+        for (int i = 0; i <= 5; ++i) result.push_back({ i, ruleFolderName(rule, i) });
+        break;
+    case OrganizeRule::ByColorLabel:
+        for (int i = 0; i <= 6; ++i) result.push_back({ i, ruleFolderName(rule, i) });
+        break;
+    case OrganizeRule::ByReviewResult:
+        for (int i = 0; i <= 2; ++i) result.push_back({ i, ruleFolderName(rule, i) });
+        break;
+    case OrganizeRule::Custom:
+        result.push_back({ 0, QStringLiteral("自定义分类") });
+        break;
+    }
+    return result;
+}
+
+static int bucketOf(const PhotoRecord &p, OrganizeRule rule)
+{
+    switch (rule) {
+    case OrganizeRule::ByRating:       return p.rating;
+    case OrganizeRule::ByColorLabel:   return static_cast<int>(p.colorLabel);
+    case OrganizeRule::ByReviewResult: return static_cast<int>(p.reviewState);
+    case OrganizeRule::Custom:         return 0;
+    }
+    return 0;
+}
+
+QJsonArray Organizer::preview(OrganizeRule rule, const QVector<PhotoRecord> &photos,
+                              const QString &baseDir) const
+{
+    QJsonArray result;
+    const auto buckets = bucketsFor(rule);
+    QHash<int, int> counts;
+    for (const PhotoRecord &p : photos) ++counts[bucketOf(p, rule)];
+
+    for (const auto &bucket : buckets) {
+        const QString targetDir = QDir(baseDir).filePath(bucket.second);
+        int conflicts = 0;
+        for (const PhotoRecord &p : photos) {
+            if (bucketOf(p, rule) != bucket.first) continue;
+            if (QFile::exists(QDir(targetDir).filePath(p.fileName))) ++conflicts;
+        }
+        QJsonObject o;
+        o.insert(QStringLiteral("bucket"), bucket.first);
+        o.insert(QStringLiteral("category"), bucket.second);
+        o.insert(QStringLiteral("targetDir"), targetDir);
+        o.insert(QStringLiteral("count"), counts.value(bucket.first, 0));
+        o.insert(QStringLiteral("conflicts"), conflicts);
+        result.push_back(o);
+    }
+    return result;
+}
+
+OrganizeReport Organizer::execute(OrganizeRule rule, const QVector<PhotoRecord> &photos,
+                                  const QString &baseDir, bool move, ConflictPolicy policy) const
+{
+    OrganizeReport report;
+    FileOperations ops;
+    OperationRepository history;
+    const int total = photos.size();
+    int done = 0;
+
+    for (const PhotoRecord &p : photos) {
+        const QString category = ruleFolderName(rule, bucketOf(p, rule));
+        const QString targetDir = QDir(baseDir).filePath(category);
+        QDir().mkpath(targetDir);
+        const QString target = QDir(targetDir).filePath(p.fileName);
+        const FileOpResult r = move ? ops.move(p.path, target, policy)
+                                    : ops.copy(p.path, target, policy);
+        if (r.ok && r.error == QStringLiteral("skipped:exists")) {
+            ++report.skipped;
+        } else if (r.ok) {
+            ++report.succeeded;
+            if (r.target != target) ++report.renamed;   // 自动重命名
+            history.log(move ? QStringLiteral("move") : QStringLiteral("copy"), p.path, r.target, true);
+        } else {
+            ++report.failed;
+            report.failures << QStringLiteral("%1: %2").arg(p.fileName, r.error);
+            history.log(move ? QStringLiteral("move") : QStringLiteral("copy"), p.path, target, false, r.error);
+        }
+        ++done;
+        emit progress(done, total);
+    }
+    return report;
+}
+
+OrganizeReport Organizer::organizeCustom(const QString &categoryName, const QVector<PhotoRecord> &photos,
+                                         const QString &baseDir, bool move, ConflictPolicy policy) const
+{
+    OrganizeReport report;
+    FileOperations ops;
+    OperationRepository history;
+    const QString safeName = categoryName.trimmed().isEmpty() ? QStringLiteral("自定义分类") : categoryName.trimmed();
+    const QString targetDir = QDir(baseDir).filePath(safeName);
+    QDir().mkpath(targetDir);
+    int done = 0;
+    for (const PhotoRecord &p : photos) {
+        const QString target = QDir(targetDir).filePath(p.fileName);
+        const FileOpResult r = move ? ops.move(p.path, target, policy)
+                                    : ops.copy(p.path, target, policy);
+        if (r.ok && r.error == QStringLiteral("skipped:exists")) {
+            ++report.skipped;
+        } else if (r.ok) {
+            ++report.succeeded;
+            if (r.target != target) ++report.renamed;
+            history.log(move ? QStringLiteral("move") : QStringLiteral("copy"), p.path, r.target, true);
+        } else {
+            ++report.failed;
+            report.failures << QStringLiteral("%1: %2").arg(p.fileName, r.error);
+            history.log(QStringLiteral("custom"), p.path, target, false, r.error);
+        }
+        emit progress(++done, photos.size());
+    }
+    return report;
+}
+
+QJsonArray Organizer::history(int limit) const
+{
+    QJsonArray result;
+    const auto entries = OperationRepository().recent(limit);
+    for (const QJsonObject &o : entries) result.push_back(o);
+    return result;
+}
+
+} // namespace pixora

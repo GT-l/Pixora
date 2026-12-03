@@ -1,1 +1,100 @@
-I2luY2x1ZGUgIlRlc3RDbGFzc2VzLmgiCiNpbmNsdWRlICJEYXRhYmFzZS5oIgojaW5jbHVkZSAiUGhvdG9SZXBvc2l0b3J5LmgiCiNpbmNsdWRlICJSZXZpZXdSZXBvc2l0b3J5LmgiCiNpbmNsdWRlICJPcGVyYXRpb25SZXBvc2l0b3J5LmgiCiNpbmNsdWRlICJGaWxlU2Nhbm5lci5oIgoKI2luY2x1ZGUgPFFUZXN0PgojaW5jbHVkZSA8UVRlbXBvcmFyeURpcj4KCnN0YXRpYyBRU3RyaW5nIHRlc3REYlBhdGgoY29uc3QgUVRlbXBvcmFyeURpciAmZGlyKQp7CiAgICByZXR1cm4gZGlyLnBhdGgoKSArIFFTdHJpbmdMaXRlcmFsKCIvdGVzdC5zcWxpdGUzIik7Cn0KCnZvaWQgVGVzdERhdGFiYXNlOjppbml0VGVzdENhc2UoKSB7fQp2b2lkIFRlc3REYXRhYmFzZTo6Y2xlYW51cFRlc3RDYXNlKCkge30KCnZvaWQgVGVzdERhdGFiYXNlOjpzY2hlbWEoKQp7CiAgICBRVGVtcG9yYXJ5RGlyIGRpcjsKICAgIFFWRVJJRlkoZGlyLmlzVmFsaWQoKSk7CiAgICBRVkVSSUZZKCFEYXRhYmFzZTo6aW5zdGFuY2UoKS5vcGVuKHRlc3REYlBhdGgoZGlyKSkpOwogICAgUVZFUklGWShEYXRhYmFzZTo6aW5zdGFuY2UoKS5pc09wZW4oKSk7CiAgICBRQ09NUEFSRShEYXRhYmFzZTo6aW5zdGFuY2UoKS51c2VyVmVyc2lvbigpLCBEYXRhYmFzZTo6c2NoZW1hVmVyc2lvbigpKTsKCiAgICAvLyDlhbPplK7ooajlv4XpobvlrZjlnKgKICAgIFFTcWxRdWVyeSBxKERhdGFiYXNlOjppbnN0YW5jZSgpLmRhdGFiYXNlKCkpOwogICAgUVZFUklGWShxLmV4ZWMoUVN0cmluZ0xpdGVyYWwoIlNFTEVDVCBuYW1lIEZST00gc3FsaXRlX21hc3RlciBXSEVSRSB0eXBlPSd0YWJsZScgT1JERVIgQlkgbmFtZSIpKSk7CiAgICBRU3RyaW5nTGlzdCB0YWJsZXM7CiAgICB3aGlsZSAocS5uZXh0KCkpIHRhYmxlcyA8PCBxLnZhbHVlKDApLnRvU3RyaW5nKCk7CiAgICBRVkVSSUZZKHRhYmxlcy5jb250YWlucyhRU3RyaW5nTGl0ZXJhbCgicGhvdG9zIikpKTsKICAgIFFWRVJJRlkodGFibGVzLmNvbnRhaW5zKFFTdHJpbmdMaXRlcmFsKCJyZXZpZXdfc2Vzc2lvbnMiKSkpOwogICAgUVZFUklGWSh0YWJsZXMuY29udGFpbnMoUVN0cmluZ0xpdGVyYWwoInJldmlld19pdGVtcyIpKSk7CiAgICBRVkVSSUZZKHRhYmxlcy5jb250YWlucyhRU3RyaW5nTGl0ZXJhbCgib3BlcmF0aW9uX2hpc3RvcnkiKSkpOwp9Cgp2b2lkIFRlc3REYXRhYmFzZTo6cGhvdG9DcnVkKCkKewogICAgUVRlbXBvcmFyeURpciBkaXI7CiAgICBEYXRhYmFzZTo6aW5zdGFuY2UoKS5vcGVuKHRlc3REYlBhdGgoZGlyKSk7CiAgICBQaG90b1JlcG9zaXRvcnkgcmVwbzsKICAgIFFDT01QQVJFKHJlcG8uY291bnQoKSwgMCk7CgogICAgcGl4b3JhOjpQaG90b1JlY29yZCBwOwogICAgcC5pZCA9IFFTdHJpbmdMaXRlcmFsKCJ0ZXN0LXBob3RvLTEiKTsKICAgIHAucGF0aCA9IFFTdHJpbmdMaXRlcmFsKCIvcGhvdG9zL2EuanBnIik7CiAgICBwLmZpbGVOYW1lID0gUVN0cmluZ0xpdGVyYWwoImEuanBnIik7CiAgICBwLmZvcm1hdCA9IFFTdHJpbmdMaXRlcmFsKCJKUEVHIik7CiAgICBwLmZpbGVTaXplID0gMTAyNDsKICAgIHAud2lkdGggPSA0MDAwOwogICAgcC5oZWlnaHQgPSAzMDAwOwogICAgUVZFUklGWSghcmVwby51cHNlcnQocCkpOwogICAgUUNPTVBBUkUocmVwby5jb3VudCgpLCAxKTsKCiAgICBjb25zdCBwaXhvcmE6OlBob3RvUmVjb3JkIGxvYWRlZCA9IHJlcG8uZmluZEJ5SWQocC5pZCk7CiAgICBRQ09NUEFSRShsb2FkZWQucGF0aCwgcC5wYXRoKTsKICAgIFFDT01QQVJFKGxvYWRlZC5maWxlU2l6ZSwgMTAyNExMKTsKCiAgICBRVkVSSUZZKCFyZXBvLnNldFJhdGluZyhwLmlkLCA0KSk7CiAgICBRQ09NUEFSRShyZXBvLmZpbmRCeUlkKHAuaWQpLnJhdGluZywgNCk7CiAgICBRVkVSSUZZKCFyZXBvLnNldENvbG9yTGFiZWwocC5pZCwgcGl4b3JhOjpDb2xvckxhYmVsOjpHcmVlbikpOwogICAgUUNPTVBBUkUoc3RhdGljX2Nhc3Q8aW50PihyZXBvLmZpbmRCeUlkKHAuaWQpLmNvbG9yTGFiZWwpLCBzdGF0aWNfY2FzdDxpbnQ+KHBpeG9yYTo6Q29sb3JMYWJlbDo6R3JlZW4pKTsKfQoKdm9pZCBUZXN0RGF0YWJhc2U6OnJldmlld1Nlc3Npb24oKQp7CiAgICBRVGVtcG9yYXJ5RGlyIGRpcjsKICAgIERhdGFiYXNlOjppbnN0YW5jZSgpLm9wZW4odGVzdERiUGF0aChkaXIpKTsKICAgIFBob3RvUmVwb3NpdG9yeSBwaG90b3M7CiAgICBRVmVjdG9yPHBpeG9yYTo6UGhvdG9SZWNvcmQ+IGl0ZW1zOwogICAgZm9yIChpbnQgaSA9IDA7IGkgPCAzOyArK2kpIHsKICAgICAgICBwaXhvcmE6OlBob3RvUmVjb3JkIHA7CiAgICAgICAgcC5pZCA9IFFTdHJpbmdMaXRlcmFsKCJzJTEiKS5hcmcoaSk7CiAgICAgICAgcC5wYXRoID0gUVN0cmluZ0xpdGVyYWwoIi9waG90b3MvcyUxLmpwZyIpLmFyZyhpKTsKICAgICAgICBwLmZpbGVOYW1lID0gUVN0cmluZ0xpdGVyYWwoInMlMS5qcGciKS5hcmcoaSk7CiAgICAgICAgcGhvdG9zLnVwc2VydChwKTsKICAgICAgICBpdGVtcy5wdXNoX2JhY2socCk7CiAgICB9CiAgICBSZXZpZXdSZXBvc2l0b3J5IHNlc3Npb25zOwogICAgY29uc3QgaW50IGlkID0gc2Vzc2lvbnMuY3JlYXRlU2Vzc2lvbihpdGVtcywgUVN0cmluZ0xpdGVyYWwoIi9waG90b3MiKSwgMCk7CiAgICBRVkVSSUZZKGlkID4gMCk7CiAgICBRQ09NUEFSRShzZXNzaW9ucy5zZXNzaW9uQ291bnQoKSwgMSk7CiAgICBRQ09NUEFSRShzZXNzaW9ucy5zZXNzaW9uUGhvdG9zKGlkKS5zaXplKCksIDMpOwoKICAgIFFWRVJJRlkoIXNlc3Npb25zLnVwZGF0ZUl0ZW1TdGF0ZShpZCwgaXRlbXNbMF0uaWQsIHBpeG9yYTo6UmV2aWV3U3RhdGU6OktlcHQpKTsKICAgIFFDT01QQVJFKHNlc3Npb25zLnNlc3Npb25TdGF0ZXMoaWQpLnZhbHVlKGl0ZW1zWzBdLmlkKSwgcGl4b3JhOjpSZXZpZXdTdGF0ZTo6S2VwdCk7CgogICAgUVZFUklGWSghc2Vzc2lvbnMudXBkYXRlUHJvZ3Jlc3MoaWQsIDIpKTsKICAgIFFDT01QQVJFKHNlc3Npb25zLmFjdGl2ZVNlc3Npb24oKS5jdXJyZW50SW5kZXgsIDIpOwoKICAgIFFWRVJJRlkoIXNlc3Npb25zLmFwcGx5UmV2aWV3UmVzdWx0VG9QaG90b3MoaWQpKTsKICAgIFFDT01QQVJFKHBob3Rvcy5maW5kQnlJZChpdGVtc1swXS5pZCkucmV2aWV3U3RhdGUsIHBpeG9yYTo6UmV2aWV3U3RhdGU6OktlcHQpOwoKICAgIFFWRVJJRlkoIXNlc3Npb25zLmZpbmlzaFNlc3Npb24oaWQpKTsKICAgIC8vIOS8muivneWujOaIkOWQjuS4jeW6lOWGjeS9nOS4uua0u+i3g+S8muivnei/lOWbngogICAgUUNPTVBBUkUoc2Vzc2lvbnMuYWN0aXZlU2Vzc2lvbigpLmlkLCAwKTsKfQoKI2luY2x1ZGUgInRzdF9kYXRhYmFzZS5tb2MiCg==
+#include "TestClasses.h"
+#include "Database.h"
+#include "PhotoRepository.h"
+#include "ReviewRepository.h"
+#include "OperationRepository.h"
+#include "FileScanner.h"
+
+#include <QTest>
+#include <QTemporaryDir>
+
+static QString testDbPath(const QTemporaryDir &dir)
+{
+    return dir.path() + QStringLiteral("/test.sqlite3");
+}
+
+void TestDatabase::initTestCase() {}
+void TestDatabase::cleanupTestCase() {}
+
+void TestDatabase::schema()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(!Database::instance().open(testDbPath(dir)));
+    QVERIFY(Database::instance().isOpen());
+    QCOMPARE(Database::instance().userVersion(), Database::schemaVersion());
+
+    // 关键表必须存在
+    QSqlQuery q(Database::instance().database());
+    QVERIFY(q.exec(QStringLiteral("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")));
+    QStringList tables;
+    while (q.next()) tables << q.value(0).toString();
+    QVERIFY(tables.contains(QStringLiteral("photos")));
+    QVERIFY(tables.contains(QStringLiteral("review_sessions")));
+    QVERIFY(tables.contains(QStringLiteral("review_items")));
+    QVERIFY(tables.contains(QStringLiteral("operation_history")));
+}
+
+void TestDatabase::photoCrud()
+{
+    QTemporaryDir dir;
+    Database::instance().open(testDbPath(dir));
+    PhotoRepository repo;
+    QCOMPARE(repo.count(), 0);
+
+    pixora::PhotoRecord p;
+    p.id = QStringLiteral("test-photo-1");
+    p.path = QStringLiteral("/photos/a.jpg");
+    p.fileName = QStringLiteral("a.jpg");
+    p.format = QStringLiteral("JPEG");
+    p.fileSize = 1024;
+    p.width = 4000;
+    p.height = 3000;
+    QVERIFY(!repo.upsert(p));
+    QCOMPARE(repo.count(), 1);
+
+    const pixora::PhotoRecord loaded = repo.findById(p.id);
+    QCOMPARE(loaded.path, p.path);
+    QCOMPARE(loaded.fileSize, 1024LL);
+
+    QVERIFY(!repo.setRating(p.id, 4));
+    QCOMPARE(repo.findById(p.id).rating, 4);
+    QVERIFY(!repo.setColorLabel(p.id, pixora::ColorLabel::Green));
+    QCOMPARE(static_cast<int>(repo.findById(p.id).colorLabel), static_cast<int>(pixora::ColorLabel::Green));
+}
+
+void TestDatabase::reviewSession()
+{
+    QTemporaryDir dir;
+    Database::instance().open(testDbPath(dir));
+    PhotoRepository photos;
+    QVector<pixora::PhotoRecord> items;
+    for (int i = 0; i < 3; ++i) {
+        pixora::PhotoRecord p;
+        p.id = QStringLiteral("s%1").arg(i);
+        p.path = QStringLiteral("/photos/s%1.jpg").arg(i);
+        p.fileName = QStringLiteral("s%1.jpg").arg(i);
+        photos.upsert(p);
+        items.push_back(p);
+    }
+    ReviewRepository sessions;
+    const int id = sessions.createSession(items, QStringLiteral("/photos"), 0);
+    QVERIFY(id > 0);
+    QCOMPARE(sessions.sessionCount(), 1);
+    QCOMPARE(sessions.sessionPhotos(id).size(), 3);
+
+    QVERIFY(!sessions.updateItemState(id, items[0].id, pixora::ReviewState::Kept));
+    QCOMPARE(sessions.sessionStates(id).value(items[0].id), pixora::ReviewState::Kept);
+
+    QVERIFY(!sessions.updateProgress(id, 2));
+    QCOMPARE(sessions.activeSession().currentIndex, 2);
+
+    QVERIFY(!sessions.applyReviewResultToPhotos(id));
+    QCOMPARE(photos.findById(items[0].id).reviewState, pixora::ReviewState::Kept);
+
+    QVERIFY(!sessions.finishSession(id));
+    // 会话完成后不应再作为活跃会话返回
+    QCOMPARE(sessions.activeSession().id, 0);
+}
+
+#include "tst_database.moc"

@@ -1,1 +1,30 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiRXJyb3IuaCIKI2luY2x1ZGUgIlBpeG9yYVR5cGVzLmgiCgojaW5jbHVkZSA8UUhhc2g+CgpuYW1lc3BhY2UgcGl4b3JhIHsKCi8vIOWuoemYheS8muivnSBSZXBvc2l0b3J577ya5L+d5a2YL+aBouWkjemYn+WIl+OAgeavj+W8oOeFp+eJh+eahOWuoemYheeKtuaAgeWSjOi/m+W6puOAggpjbGFzcyBSZXZpZXdSZXBvc2l0b3J5CnsKcHVibGljOgogICAgaW50IGNyZWF0ZVNlc3Npb24oY29uc3QgUVZlY3RvcjxQaG90b1JlY29yZD4gJnBob3RvcywgY29uc3QgUVN0cmluZyAmc291cmNlRm9sZGVyLCBpbnQgY3VycmVudEluZGV4KSBjb25zdDsKICAgIEVycm9yIHNhdmVRdWV1ZShpbnQgc2Vzc2lvbklkLCBjb25zdCBRVmVjdG9yPFBob3RvUmVjb3JkPiAmcGhvdG9zKSBjb25zdDsKICAgIEVycm9yIHVwZGF0ZUl0ZW1TdGF0ZShpbnQgc2Vzc2lvbklkLCBjb25zdCBRU3RyaW5nICZwaG90b0lkLCBSZXZpZXdTdGF0ZSBzdGF0ZSkgY29uc3Q7CiAgICBFcnJvciB1cGRhdGVQcm9ncmVzcyhpbnQgc2Vzc2lvbklkLCBpbnQgY3VycmVudEluZGV4KSBjb25zdDsKICAgIEVycm9yIGZpbmlzaFNlc3Npb24oaW50IHNlc3Npb25JZCkgY29uc3Q7CgogICAgUmV2aWV3U2Vzc2lvbiBhY3RpdmVTZXNzaW9uKCkgY29uc3Q7CiAgICBSZXZpZXdTZXNzaW9uIHNlc3Npb24oaW50IGlkKSBjb25zdDsKICAgIFFWZWN0b3I8UGhvdG9SZWNvcmQ+IHNlc3Npb25QaG90b3MoaW50IHNlc3Npb25JZCkgY29uc3Q7CiAgICBRSGFzaDxRU3RyaW5nLCBSZXZpZXdTdGF0ZT4gc2Vzc2lvblN0YXRlcyhpbnQgc2Vzc2lvbklkKSBjb25zdDsKICAgIGludCBzZXNzaW9uQ291bnQoKSBjb25zdDsKCiAgICAvLyDlupTnlKjlrqHpmIXnu5PmnpzliLAgcGhvdG9zIOihqO+8iOivhOe6py/moIfnrb7mjInnlKjmiLfpgInmi6nlj6booYzlpITnkIbvvIkKICAgIEVycm9yIGFwcGx5UmV2aWV3UmVzdWx0VG9QaG90b3MoaW50IHNlc3Npb25JZCkgY29uc3Q7Cn07Cgp9IC8vIG5hbWVzcGFjZSBwaXhvcmEK
+#pragma once
+
+#include "Error.h"
+#include "PixoraTypes.h"
+
+#include <QHash>
+
+namespace pixora {
+
+// 审阅会话 Repository：保存/恢复队列、每张照片的审阅状态和进度。
+class ReviewRepository
+{
+public:
+    int createSession(const QVector<PhotoRecord> &photos, const QString &sourceFolder, int currentIndex) const;
+    Error saveQueue(int sessionId, const QVector<PhotoRecord> &photos) const;
+    Error updateItemState(int sessionId, const QString &photoId, ReviewState state) const;
+    Error updateProgress(int sessionId, int currentIndex) const;
+    Error finishSession(int sessionId) const;
+
+    ReviewSession activeSession() const;
+    ReviewSession session(int id) const;
+    QVector<PhotoRecord> sessionPhotos(int sessionId) const;
+    QHash<QString, ReviewState> sessionStates(int sessionId) const;
+    int sessionCount() const;
+
+    // 应用审阅结果到 photos 表（评级/标签按用户选择另行处理）
+    Error applyReviewResultToPhotos(int sessionId) const;
+};
+
+} // namespace pixora

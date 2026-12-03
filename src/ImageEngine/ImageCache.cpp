@@ -1,1 +1,203 @@
-I2luY2x1ZGUgIkltYWdlQ2FjaGUuaCIKI2luY2x1ZGUgIkltYWdlRGVjb2RlVGFzay5oIgoKI2luY2x1ZGUgPFFEaXI+CiNpbmNsdWRlIDxRRmlsZT4KI2luY2x1ZGUgPFFGaWxlSW5mbz4KI2luY2x1ZGUgPFFTYXZlRmlsZT4KI2luY2x1ZGUgPFFUaHJlYWQ+CgpuYW1lc3BhY2UgcGl4b3JhIHsKCkltYWdlQ2FjaGU6OkltYWdlQ2FjaGUoUU9iamVjdCAqcGFyZW50KQogICAgOiBRT2JqZWN0KHBhcmVudCkKICAgICwgbV9tZW1vcnkoMjU2KQp7CiAgICBtX3Bvb2wuc2V0TWF4VGhyZWFkQ291bnQocU1heCgyLCBRVGhyZWFkOjppZGVhbFRocmVhZENvdW50KCkgLyAyKSk7Cn0KCkltYWdlQ2FjaGU6On5JbWFnZUNhY2hlKCkKewogICAgbV9wb29sLmNsZWFyKCk7CiAgICBtX3Bvb2wud2FpdEZvckRvbmUoMTAwMCk7Cn0KCnZvaWQgSW1hZ2VDYWNoZTo6Y29uZmlndXJlKGNvbnN0IFFTdHJpbmcgJmRpc2tEaXIsIGludCBtZW1vcnlMaW1pdE1CLCBpbnQgZGlza0xpbWl0TUIpCnsKICAgIFFNdXRleExvY2tlciBsb2NrZXIoJm1fbXV0ZXgpOwogICAgbV9kaXNrRGlyID0gZGlza0RpcjsKICAgIG1fZGlza0xpbWl0Qnl0ZXMgPSBzdGF0aWNfY2FzdDxxaW50NjQ+KGRpc2tMaW1pdE1CKSAqIDEwMjQgKiAxMDI0OwogICAgbV9tZW1vcnkuc2V0TWF4Q29zdChzdGF0aWNfY2FzdDxpbnQ+KHN0YXRpY19jYXN0PHFpbnQ2ND4obWVtb3J5TGltaXRNQikgKiAxMDI0ICogMTAyNCkpOwogICAgaWYgKCFkaXNrRGlyLmlzRW1wdHkoKSkgUURpcigpLm1rcGF0aChkaXNrRGlyKTsKfQoKdm9pZCBJbWFnZUNhY2hlOjpyZXF1ZXN0VGh1bWJuYWlsKGNvbnN0IFBob3RvUmVjb3JkICZwaG90bywgY29uc3QgUVNpemUgJnNpemUpCnsKICAgIGNvbnN0IFFTaXplIHRhcmdldCA9IHNpemUuaXNWYWxpZCgpID8gc2l6ZSA6IFFTaXplKDMyMCwgMzIwKTsKICAgIFFJbWFnZSBkaXNrSW1hZ2U7CiAgICBRSW1hZ2UgbWVtb3J5SW1hZ2U7CiAgICBib29sIGZyb21EaXNrID0gZmFsc2UsIGZyb21NZW1vcnkgPSBmYWxzZSwgZHVwbGljYXRlZCA9IGZhbHNlOwogICAgewogICAgICAgIFFNdXRleExvY2tlciBsb2NrZXIoJm1fbXV0ZXgpOwogICAgICAgIGZyb21EaXNrID0gbG9hZEZyb21EaXNrKHBob3RvLmlkLCB0YXJnZXQsIGRpc2tJbWFnZSk7CiAgICAgICAgaWYgKCFmcm9tRGlzaykgewogICAgICAgICAgICBpZiAoUUltYWdlICpjYWNoZWQgPSBtX21lbW9yeS5vYmplY3QocGhvdG8uaWQpKSB7CiAgICAgICAgICAgICAgICBtZW1vcnlJbWFnZSA9ICpjYWNoZWQ7CiAgICAgICAgICAgICAgICBmcm9tTWVtb3J5ID0gdHJ1ZTsKICAgICAgICAgICAgfQogICAgICAgICAgICBkdXBsaWNhdGVkID0gbV9wZW5kaW5nLmNvbnRhaW5zKHBob3RvLmlkKTsKICAgICAgICB9CiAgICB9CiAgICBpZiAoZnJvbURpc2spIHsgZW1pdCBpbWFnZVJlYWR5KHBob3RvLmlkLCBkaXNrSW1hZ2UsIGZhbHNlKTsgcmV0dXJuOyB9CiAgICBpZiAoZnJvbU1lbW9yeSkgeyBlbWl0IGltYWdlUmVhZHkocGhvdG8uaWQsIG1lbW9yeUltYWdlLCBmYWxzZSk7IHJldHVybjsgfQogICAgaWYgKGR1cGxpY2F0ZWQpIHJldHVybjsgICAvLyDpmLLmraLph43lpI3op6PnoIEKICAgIHN1Ym1pdChwaG90bywgdGFyZ2V0LCBmYWxzZSwgMCk7Cn0KCnZvaWQgSW1hZ2VDYWNoZTo6cmVxdWVzdFByZXZpZXcoY29uc3QgUGhvdG9SZWNvcmQgJnBob3RvKQp7CiAgICBRSW1hZ2UgY2FjaGVkSW1hZ2U7CiAgICBib29sIGhpdCA9IGZhbHNlOwogICAgewogICAgICAgIFFNdXRleExvY2tlciBsb2NrZXIoJm1fbXV0ZXgpOwogICAgICAgIGlmIChRSW1hZ2UgKmNhY2hlZCA9IG1fbWVtb3J5Lm9iamVjdChRU3RyaW5nTGl0ZXJhbCgiZnVsbDoiKSArIHBob3RvLmlkKSkgewogICAgICAgICAgICBjYWNoZWRJbWFnZSA9ICpjYWNoZWQ7CiAgICAgICAgICAgIGhpdCA9IHRydWU7CiAgICAgICAgfQogICAgfQogICAgaWYgKGhpdCkgeyBlbWl0IGltYWdlUmVhZHkocGhvdG8uaWQsIGNhY2hlZEltYWdlLCB0cnVlKTsgcmV0dXJuOyB9CiAgICBzdWJtaXQocGhvdG8sIFFTaXplKCksIHRydWUsIDApOwp9Cgp2b2lkIEltYWdlQ2FjaGU6OnByZWxvYWROZWlnaGJvcnMoY29uc3QgUVZlY3RvcjxQaG90b1JlY29yZD4gJnBob3RvcywgaW50IGN1cnJlbnRJbmRleCwgaW50IHJhZGl1cykKewogICAgaWYgKHBob3Rvcy5pc0VtcHR5KCkpIHJldHVybjsKICAgIGNvbnN0IGludCBsbyA9IHFNYXgoMCwgY3VycmVudEluZGV4IC0gcmFkaXVzKTsKICAgIGNvbnN0IGludCBoaSA9IHFNaW4ocGhvdG9zLnNpemUoKSAtIDEsIGN1cnJlbnRJbmRleCArIHJhZGl1cyk7CiAgICBmb3IgKGludCBpID0gbG87IGkgPD0gaGk7ICsraSkgewogICAgICAgIGlmIChpID09IGN1cnJlbnRJbmRleCkgY29udGludWU7CiAgICAgICAgcmVxdWVzdFRodW1ibmFpbChwaG90b3MuYXQoaSksIFFTaXplKDQ4MCwgNDgwKSk7CiAgICB9Cn0KCnZvaWQgSW1hZ2VDYWNoZTo6Y2FuY2VsUGVuZGluZygpCnsKICAgIFFNdXRleExvY2tlciBsb2NrZXIoJm1fbXV0ZXgpOwogICAgLy8g6YCS5aKe5omA5pyJIHBlbmRpbmcg6aG555qEIGdlbmVyYXRpb27vvIzkvb/ov4fmnJ/ku7vliqHnu5PmnpzooqvkuKLlvIMKICAgIGZvciAoY29uc3QgUVN0cmluZyAmaWQgOiBtX3BlbmRpbmcpCiAgICAgICAgbV9nZW5lcmF0aW9uc1tpZF0gPSArK21fY291bnRlcjsKICAgIG1fcGVuZGluZy5jbGVhcigpOwp9CgpRSW1hZ2UgSW1hZ2VDYWNoZTo6Y2FjaGVkVGh1bWJuYWlsKGNvbnN0IFFTdHJpbmcgJnBob3RvSWQpIGNvbnN0CnsKICAgIFFNdXRleExvY2tlciBsb2NrZXIoJm1fbXV0ZXgpOwogICAgaWYgKFFJbWFnZSAqaW1nID0gbV9tZW1vcnkub2JqZWN0KHBob3RvSWQpKSByZXR1cm4gKmltZzsKICAgIHJldHVybiBRSW1hZ2UoKTsKfQoKUVN0cmluZyBJbWFnZUNhY2hlOjp0aHVtYm5haWxQYXRoKGNvbnN0IFFTdHJpbmcgJnBob3RvSWQpIGNvbnN0CnsKICAgIFFNdXRleExvY2tlciBsb2NrZXIoJm1fbXV0ZXgpOwogICAgaWYgKG1fZGlza0Rpci5pc0VtcHR5KCkpIHJldHVybiBRU3RyaW5nKCk7CiAgICByZXR1cm4gUURpcihtX2Rpc2tEaXIpLmZpbGVQYXRoKHBob3RvSWQgKyBRU3RyaW5nTGl0ZXJhbCgiLnBuZyIpKTsKfQoKaW50IEltYWdlQ2FjaGU6Om1lbW9yeUJ5dGVzKCkgY29uc3QKewogICAgUU11dGV4TG9ja2VyIGxvY2tlcigmbV9tdXRleCk7CiAgICByZXR1cm4gbV9tZW1vcnkudG90YWxDb3N0KCk7Cn0KCmludCBJbWFnZUNhY2hlOjpkaXNrQ291bnQoKSBjb25zdAp7CiAgICBRTXV0ZXhMb2NrZXIgbG9ja2VyKCZtX211dGV4KTsKICAgIGlmIChtX2Rpc2tEaXIuaXNFbXB0eSgpKSByZXR1cm4gMDsKICAgIHJldHVybiBzdGF0aWNfY2FzdDxpbnQ+KFFEaXIobV9kaXNrRGlyKS5lbnRyeUxpc3QoeyBRU3RyaW5nTGl0ZXJhbCgiKi5wbmciKSB9KS5zaXplKCkpOwp9Cgp2b2lkIEltYWdlQ2FjaGU6OnN1Ym1pdChjb25zdCBQaG90b1JlY29yZCAmcGhvdG8sIGNvbnN0IFFTaXplICZzaXplLCBib29sIGhpZ2hSZXMsIHF1aW50NjQpCnsKICAgIHF1aW50NjQgZ2VuZXJhdGlvbjsKICAgIHsKICAgICAgICBRTXV0ZXhMb2NrZXIgbG9ja2VyKCZtX211dGV4KTsKICAgICAgICBnZW5lcmF0aW9uID0gKyttX2NvdW50ZXI7CiAgICAgICAgbV9nZW5lcmF0aW9uc1twaG90by5pZF0gPSBnZW5lcmF0aW9uOwogICAgICAgIG1fcGVuZGluZy5pbnNlcnQocGhvdG8uaWQpOwogICAgfQoKICAgIEltYWdlRGVjb2RlVGFzayAqdGFzayA9IG5ldyBJbWFnZURlY29kZVRhc2socGhvdG8uaWQsIHBob3RvLnBhdGgsIHNpemUsIGhpZ2hSZXMsIGdlbmVyYXRpb24pOwogICAgY29ubmVjdCh0YXNrLCAmSW1hZ2VEZWNvZGVUYXNrOjpkZWNvZGVkLCB0aGlzLCAmSW1hZ2VDYWNoZTo6b25EZWNvZGVkLCBRdDo6UXVldWVkQ29ubmVjdGlvbik7CiAgICBjb25uZWN0KHRhc2ssICZJbWFnZURlY29kZVRhc2s6OmZhaWxlZCwgdGhpcywgJkltYWdlQ2FjaGU6Om9uRmFpbGVkLCBRdDo6UXVldWVkQ29ubmVjdGlvbik7CiAgICBtX3Bvb2wuc3RhcnQodGFzayk7Cn0KCnZvaWQgSW1hZ2VDYWNoZTo6b25EZWNvZGVkKGNvbnN0IFFTdHJpbmcgJnBob3RvSWQsIGNvbnN0IFFJbWFnZSAmaW1hZ2UsIGJvb2wgaGlnaFJlcywgcXVpbnQ2NCBnZW5lcmF0aW9uKQp7CiAgICB7CiAgICAgICAgUU11dGV4TG9ja2VyIGxvY2tlcigmbV9tdXRleCk7CiAgICAgICAgaWYgKG1fZ2VuZXJhdGlvbnMudmFsdWUocGhvdG9JZCwgMCkgIT0gZ2VuZXJhdGlvbikgcmV0dXJuOyAgIC8vIOi/h+acn+S7u+WKoeS4ouW8gwogICAgICAgIG1fcGVuZGluZy5yZW1vdmUocGhvdG9JZCk7CiAgICAgICAgY29uc3QgUVN0cmluZyBrZXkgPSBoaWdoUmVzID8gUVN0cmluZ0xpdGVyYWwoImZ1bGw6IikgKyBwaG90b0lkIDogcGhvdG9JZDsKICAgICAgICBtX21lbW9yeS5pbnNlcnQoa2V5LCBuZXcgUUltYWdlKGltYWdlKSwgc3RhdGljX2Nhc3Q8aW50PihpbWFnZS5zaXplSW5CeXRlcygpKSk7CiAgICAgICAgaWYgKCFoaWdoUmVzKSBzYXZlVG9EaXNrKHBob3RvSWQsIGltYWdlKTsKICAgIH0KICAgIGVtaXQgaW1hZ2VSZWFkeShwaG90b0lkLCBpbWFnZSwgaGlnaFJlcyk7Cn0KCnZvaWQgSW1hZ2VDYWNoZTo6b25GYWlsZWQoY29uc3QgUVN0cmluZyAmcGhvdG9JZCwgY29uc3QgUVN0cmluZyAmZXJyb3IsIHF1aW50NjQgZ2VuZXJhdGlvbikKewogICAgewogICAgICAgIFFNdXRleExvY2tlciBsb2NrZXIoJm1fbXV0ZXgpOwogICAgICAgIGlmIChtX2dlbmVyYXRpb25zLnZhbHVlKHBob3RvSWQsIDApICE9IGdlbmVyYXRpb24pIHJldHVybjsKICAgICAgICBtX3BlbmRpbmcucmVtb3ZlKHBob3RvSWQpOwogICAgfQogICAgZW1pdCBpbWFnZUZhaWxlZChwaG90b0lkLCBlcnJvcik7Cn0KCmJvb2wgSW1hZ2VDYWNoZTo6bG9hZEZyb21EaXNrKGNvbnN0IFFTdHJpbmcgJnBob3RvSWQsIGNvbnN0IFFTaXplICZzaXplLCBRSW1hZ2UgJm91dEltYWdlKQp7CiAgICAvLyDosIPnlKjogIXlt7LmjIHmnIkgbV9tdXRleO+8m+S4jeWcqOatpOWkhCBlbWl0IOS/oeWPt++8jOmBv+WFjeaMgemUgeWbnuiwg+WvvOiHtOatu+mUgeOAggogICAgaWYgKG1fZGlza0Rpci5pc0VtcHR5KCkpIHJldHVybiBmYWxzZTsKICAgIGNvbnN0IFFTdHJpbmcgcGF0aCA9IFFEaXIobV9kaXNrRGlyKS5maWxlUGF0aChwaG90b0lkICsgUVN0cmluZ0xpdGVyYWwoIi5wbmciKSk7CiAgICBpZiAoIVFGaWxlOjpleGlzdHMocGF0aCkpIHJldHVybiBmYWxzZTsKICAgIFFJbWFnZSBpbWcocGF0aCk7CiAgICBpZiAoaW1nLmlzTnVsbCgpKSByZXR1cm4gZmFsc2U7CiAgICBpZiAoc2l6ZS5pc1ZhbGlkKCkgJiYgaW1nLndpZHRoKCkgPiBzaXplLndpZHRoKCkgJiYgc2l6ZS53aWR0aCgpID4gMCkgewogICAgICAgIGNvbnN0IFFTaXplIHNjYWxlZCA9IFFTaXplKHNpemUud2lkdGgoKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBxTWF4KDEsIHN0YXRpY19jYXN0PGludD4oaW1nLmhlaWdodCgpICogZG91YmxlKHNpemUud2lkdGgoKSkgLyBpbWcud2lkdGgoKSkpKTsKICAgICAgICBpbWcgPSBpbWcuc2NhbGVkKHNjYWxlZCwgUXQ6Oklnbm9yZUFzcGVjdFJhdGlvLCBRdDo6U21vb3RoVHJhbnNmb3JtYXRpb24pOwogICAgfQogICAgbV9tZW1vcnkuaW5zZXJ0KHBob3RvSWQsIG5ldyBRSW1hZ2UoaW1nKSwgc3RhdGljX2Nhc3Q8aW50PihpbWcuc2l6ZUluQnl0ZXMoKSkpOwogICAgb3V0SW1hZ2UgPSBpbWc7CiAgICByZXR1cm4gdHJ1ZTsKfQoKdm9pZCBJbWFnZUNhY2hlOjpzYXZlVG9EaXNrKGNvbnN0IFFTdHJpbmcgJnBob3RvSWQsIGNvbnN0IFFJbWFnZSAmaW1hZ2UpCnsKICAgIC8vIOiwg+eUqOiAheW3suaMgeaciSBtX211dGV4CiAgICBpZiAobV9kaXNrRGlyLmlzRW1wdHkoKSB8fCBpbWFnZS5pc051bGwoKSkgcmV0dXJuOwogICAgY29uc3QgUVN0cmluZyBwYXRoID0gUURpcihtX2Rpc2tEaXIpLmZpbGVQYXRoKHBob3RvSWQgKyBRU3RyaW5nTGl0ZXJhbCgiLnBuZyIpKTsKICAgIGlmIChRRmlsZTo6ZXhpc3RzKHBhdGgpKSByZXR1cm47CiAgICBRU2F2ZUZpbGUgZmlsZShwYXRoKTsKICAgIGlmICghZmlsZS5vcGVuKFFJT0RldmljZTo6V3JpdGVPbmx5KSkgcmV0dXJuOwogICAgaW1hZ2Uuc2F2ZSgmZmlsZSwgIlBORyIpOwogICAgZmlsZS5jb21taXQoKTsKICAgIGV2aWN0RGlza0lmTmVlZGVkKCk7Cn0KCnZvaWQgSW1hZ2VDYWNoZTo6ZXZpY3REaXNrSWZOZWVkZWQoKQp7CiAgICAvLyDosIPnlKjogIXlt7LmjIHmnIkgbV9tdXRleO+8m+eugOWNleWuuemHj+a3mOaxsO+8mui2hei/h+S4iumZkOaXtuaMieS/ruaUueaXtumXtOWIoOmZpOacgOaXp+e8k+WtmAogICAgY29uc3QgUURpciBkaXIobV9kaXNrRGlyKTsKICAgIFFGaWxlSW5mb0xpc3QgZmlsZXMgPSBkaXIuZW50cnlJbmZvTGlzdCh7IFFTdHJpbmdMaXRlcmFsKCIqLnBuZyIpIH0sIFFEaXI6OkZpbGVzLCBRRGlyOjpUaW1lKTsKICAgIHFpbnQ2NCB0b3RhbCA9IDA7CiAgICBmb3IgKGNvbnN0IFFGaWxlSW5mbyAmZmkgOiBmaWxlcykgdG90YWwgKz0gZmkuc2l6ZSgpOwogICAgd2hpbGUgKHRvdGFsID4gbV9kaXNrTGltaXRCeXRlcyAmJiAhZmlsZXMuaXNFbXB0eSgpKSB7CiAgICAgICAgY29uc3QgUUZpbGVJbmZvIG9sZGVzdCA9IGZpbGVzLnRha2VMYXN0KCk7CiAgICAgICAgdG90YWwgLT0gb2xkZXN0LnNpemUoKTsKICAgICAgICBRRmlsZTo6cmVtb3ZlKG9sZGVzdC5hYnNvbHV0ZUZpbGVQYXRoKCkpOwogICAgfQp9Cgp9IC8vIG5hbWVzcGFjZSBwaXhvcmEK
+#include "ImageCache.h"
+#include "ImageDecodeTask.h"
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QSaveFile>
+#include <QThread>
+
+namespace pixora {
+
+ImageCache::ImageCache(QObject *parent)
+    : QObject(parent)
+    , m_memory(256)
+{
+    m_pool.setMaxThreadCount(qMax(2, QThread::idealThreadCount() / 2));
+}
+
+ImageCache::~ImageCache()
+{
+    m_pool.clear();
+    m_pool.waitForDone(1000);
+}
+
+void ImageCache::configure(const QString &diskDir, int memoryLimitMB, int diskLimitMB)
+{
+    QMutexLocker locker(&m_mutex);
+    m_diskDir = diskDir;
+    m_diskLimitBytes = static_cast<qint64>(diskLimitMB) * 1024 * 1024;
+    m_memory.setMaxCost(static_cast<int>(static_cast<qint64>(memoryLimitMB) * 1024 * 1024));
+    if (!diskDir.isEmpty()) QDir().mkpath(diskDir);
+}
+
+void ImageCache::requestThumbnail(const PhotoRecord &photo, const QSize &size)
+{
+    const QSize target = size.isValid() ? size : QSize(320, 320);
+    QImage diskImage;
+    QImage memoryImage;
+    bool fromDisk = false, fromMemory = false, duplicated = false;
+    {
+        QMutexLocker locker(&m_mutex);
+        fromDisk = loadFromDisk(photo.id, target, diskImage);
+        if (!fromDisk) {
+            if (QImage *cached = m_memory.object(photo.id)) {
+                memoryImage = *cached;
+                fromMemory = true;
+            }
+            duplicated = m_pending.contains(photo.id);
+        }
+    }
+    if (fromDisk) { emit imageReady(photo.id, diskImage, false); return; }
+    if (fromMemory) { emit imageReady(photo.id, memoryImage, false); return; }
+    if (duplicated) return;   // 防止重复解码
+    submit(photo, target, false, 0);
+}
+
+void ImageCache::requestPreview(const PhotoRecord &photo)
+{
+    QImage cachedImage;
+    bool hit = false;
+    {
+        QMutexLocker locker(&m_mutex);
+        if (QImage *cached = m_memory.object(QStringLiteral("full:") + photo.id)) {
+            cachedImage = *cached;
+            hit = true;
+        }
+    }
+    if (hit) { emit imageReady(photo.id, cachedImage, true); return; }
+    submit(photo, QSize(), true, 0);
+}
+
+void ImageCache::preloadNeighbors(const QVector<PhotoRecord> &photos, int currentIndex, int radius)
+{
+    if (photos.isEmpty()) return;
+    const int lo = qMax(0, currentIndex - radius);
+    const int hi = qMin(photos.size() - 1, currentIndex + radius);
+    for (int i = lo; i <= hi; ++i) {
+        if (i == currentIndex) continue;
+        requestThumbnail(photos.at(i), QSize(480, 480));
+    }
+}
+
+void ImageCache::cancelPending()
+{
+    QMutexLocker locker(&m_mutex);
+    // 递增所有 pending 项的 generation，使过期任务结果被丢弃
+    for (const QString &id : m_pending)
+        m_generations[id] = ++m_counter;
+    m_pending.clear();
+}
+
+QImage ImageCache::cachedThumbnail(const QString &photoId) const
+{
+    QMutexLocker locker(&m_mutex);
+    if (QImage *img = m_memory.object(photoId)) return *img;
+    return QImage();
+}
+
+QString ImageCache::thumbnailPath(const QString &photoId) const
+{
+    QMutexLocker locker(&m_mutex);
+    if (m_diskDir.isEmpty()) return QString();
+    return QDir(m_diskDir).filePath(photoId + QStringLiteral(".png"));
+}
+
+int ImageCache::memoryBytes() const
+{
+    QMutexLocker locker(&m_mutex);
+    return m_memory.totalCost();
+}
+
+int ImageCache::diskCount() const
+{
+    QMutexLocker locker(&m_mutex);
+    if (m_diskDir.isEmpty()) return 0;
+    return static_cast<int>(QDir(m_diskDir).entryList({ QStringLiteral("*.png") }).size());
+}
+
+void ImageCache::submit(const PhotoRecord &photo, const QSize &size, bool highRes, quint64)
+{
+    quint64 generation;
+    {
+        QMutexLocker locker(&m_mutex);
+        generation = ++m_counter;
+        m_generations[photo.id] = generation;
+        m_pending.insert(photo.id);
+    }
+
+    ImageDecodeTask *task = new ImageDecodeTask(photo.id, photo.path, size, highRes, generation);
+    connect(task, &ImageDecodeTask::decoded, this, &ImageCache::onDecoded, Qt::QueuedConnection);
+    connect(task, &ImageDecodeTask::failed, this, &ImageCache::onFailed, Qt::QueuedConnection);
+    m_pool.start(task);
+}
+
+void ImageCache::onDecoded(const QString &photoId, const QImage &image, bool highRes, quint64 generation)
+{
+    {
+        QMutexLocker locker(&m_mutex);
+        if (m_generations.value(photoId, 0) != generation) return;   // 过期任务丢弃
+        m_pending.remove(photoId);
+        const QString key = highRes ? QStringLiteral("full:") + photoId : photoId;
+        m_memory.insert(key, new QImage(image), static_cast<int>(image.sizeInBytes()));
+        if (!highRes) saveToDisk(photoId, image);
+    }
+    emit imageReady(photoId, image, highRes);
+}
+
+void ImageCache::onFailed(const QString &photoId, const QString &error, quint64 generation)
+{
+    {
+        QMutexLocker locker(&m_mutex);
+        if (m_generations.value(photoId, 0) != generation) return;
+        m_pending.remove(photoId);
+    }
+    emit imageFailed(photoId, error);
+}
+
+bool ImageCache::loadFromDisk(const QString &photoId, const QSize &size, QImage &outImage)
+{
+    // 调用者已持有 m_mutex；不在此处 emit 信号，避免持锁回调导致死锁。
+    if (m_diskDir.isEmpty()) return false;
+    const QString path = QDir(m_diskDir).filePath(photoId + QStringLiteral(".png"));
+    if (!QFile::exists(path)) return false;
+    QImage img(path);
+    if (img.isNull()) return false;
+    if (size.isValid() && img.width() > size.width() && size.width() > 0) {
+        const QSize scaled = QSize(size.width(),
+                                   qMax(1, static_cast<int>(img.height() * double(size.width()) / img.width())));
+        img = img.scaled(scaled, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    }
+    m_memory.insert(photoId, new QImage(img), static_cast<int>(img.sizeInBytes()));
+    outImage = img;
+    return true;
+}
+
+void ImageCache::saveToDisk(const QString &photoId, const QImage &image)
+{
+    // 调用者已持有 m_mutex
+    if (m_diskDir.isEmpty() || image.isNull()) return;
+    const QString path = QDir(m_diskDir).filePath(photoId + QStringLiteral(".png"));
+    if (QFile::exists(path)) return;
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) return;
+    image.save(&file, "PNG");
+    file.commit();
+    evictDiskIfNeeded();
+}
+
+void ImageCache::evictDiskIfNeeded()
+{
+    // 调用者已持有 m_mutex；简单容量淘汰：超过上限时按修改时间删除最旧缓存
+    const QDir dir(m_diskDir);
+    QFileInfoList files = dir.entryInfoList({ QStringLiteral("*.png") }, QDir::Files, QDir::Time);
+    qint64 total = 0;
+    for (const QFileInfo &fi : files) total += fi.size();
+    while (total > m_diskLimitBytes && !files.isEmpty()) {
+        const QFileInfo oldest = files.takeLast();
+        total -= oldest.size();
+        QFile::remove(oldest.absoluteFilePath());
+    }
+}
+
+} // namespace pixora

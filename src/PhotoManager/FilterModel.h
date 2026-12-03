@@ -1,1 +1,65 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiUGl4b3JhVHlwZXMuaCIKCiNpbmNsdWRlIDxRRGF0ZT4KI2luY2x1ZGUgPFFTb3J0RmlsdGVyUHJveHlNb2RlbD4KI2luY2x1ZGUgPFFTdHJpbmdMaXN0PgoKbmFtZXNwYWNlIHBpeG9yYSB7CgovLyDnu4TlkIjnrZvpgInvvJrmmJ/nuqfjgIHpopzoibLjgIHmoLzlvI/jgIHmlofku7blkI3jgIHmi43mkYTml6XmnJ/jgIHkv67mlLnml6XmnJ/jgIHlsLrlr7jjgIIKLy8g5omA5pyJ5p2h5Lu25Y+W5Lqk6ZuG77yb5LiA6ZSu5riF6Zmk44CC562b6YCJ5LiN5L+u5pS55Y6f5aeL5paH5Lu244CCCmNsYXNzIEZpbHRlck1vZGVsIDogcHVibGljIFFTb3J0RmlsdGVyUHJveHlNb2RlbAp7CiAgICBRX09CSkVDVAogICAgUV9QUk9QRVJUWShpbnQgbWluUmF0aW5nIFJFQUQgbWluUmF0aW5nIFdSSVRFIHNldE1pblJhdGluZyBOT1RJRlkgZmlsdGVyQ2hhbmdlZCkKICAgIFFfUFJPUEVSVFkoaW50IGNvbG9yTGFiZWwgUkVBRCBjb2xvckxhYmVsIFdSSVRFIHNldENvbG9yTGFiZWwgTk9USUZZIGZpbHRlckNoYW5nZWQpCiAgICBRX1BST1BFUlRZKFFTdHJpbmcgZm9ybWF0IFJFQUQgZm9ybWF0IFdSSVRFIHNldEZvcm1hdCBOT1RJRlkgZmlsdGVyQ2hhbmdlZCkKICAgIFFfUFJPUEVSVFkoUVN0cmluZyBzZWFyY2hUZXh0IFJFQUQgc2VhcmNoVGV4dCBXUklURSBzZXRTZWFyY2hUZXh0IE5PVElGWSBmaWx0ZXJDaGFuZ2VkKQogICAgUV9QUk9QRVJUWShpbnQgcmV2aWV3U3RhdGUgUkVBRCByZXZpZXdTdGF0ZSBXUklURSBzZXRSZXZpZXdTdGF0ZSBOT1RJRlkgZmlsdGVyQ2hhbmdlZCkKICAgIFFfUFJPUEVSVFkoYm9vbCBhY3RpdmUgUkVBRCBhY3RpdmUgTk9USUZZIGZpbHRlckNoYW5nZWQpCiAgICBRX1BST1BFUlRZKFNvcnRLZXkgc29ydEtleSBSRUFEIHNvcnRLZXkgV1JJVEUgc2V0U29ydEtleSBOT1RJRlkgc29ydENoYW5nZWQpCiAgICBRX1BST1BFUlRZKGJvb2wgYXNjZW5kaW5nIFJFQUQgYXNjZW5kaW5nIFdSSVRFIHNldEFzY2VuZGluZyBOT1RJRlkgc29ydENoYW5nZWQpCgpwdWJsaWM6CiAgICBleHBsaWNpdCBGaWx0ZXJNb2RlbChRT2JqZWN0ICpwYXJlbnQgPSBudWxscHRyKTsKCiAgICBpbnQgbWluUmF0aW5nKCkgY29uc3Q7CiAgICBpbnQgY29sb3JMYWJlbCgpIGNvbnN0OwogICAgUVN0cmluZyBmb3JtYXQoKSBjb25zdDsKICAgIFFTdHJpbmcgc2VhcmNoVGV4dCgpIGNvbnN0OwogICAgaW50IHJldmlld1N0YXRlKCkgY29uc3Q7CiAgICBib29sIGFjdGl2ZSgpIGNvbnN0OwogICAgU29ydEtleSBzb3J0S2V5KCkgY29uc3Q7CiAgICBib29sIGFzY2VuZGluZygpIGNvbnN0OwoKICAgIFFfSU5WT0tBQkxFIHZvaWQgc2V0TWluUmF0aW5nKGludCB2YWx1ZSk7CiAgICBRX0lOVk9LQUJMRSB2b2lkIHNldENvbG9yTGFiZWwoaW50IHZhbHVlKTsKICAgIFFfSU5WT0tBQkxFIHZvaWQgc2V0Rm9ybWF0KGNvbnN0IFFTdHJpbmcgJnZhbHVlKTsKICAgIFFfSU5WT0tBQkxFIHZvaWQgc2V0U2VhcmNoVGV4dChjb25zdCBRU3RyaW5nICZ2YWx1ZSk7CiAgICBRX0lOVk9LQUJMRSB2b2lkIHNldFJldmlld1N0YXRlKGludCB2YWx1ZSk7CiAgICBRX0lOVk9LQUJMRSB2b2lkIHNldFNvcnRLZXkoaW50IHZhbHVlKTsKICAgIFFfSU5WT0tBQkxFIHZvaWQgc2V0QXNjZW5kaW5nKGJvb2wgdmFsdWUpOwogICAgUV9JTlZPS0FCTEUgdm9pZCBjbGVhcigpOwogICAgUV9JTlZPS0FCTEUgUVZhcmlhbnRNYXAgcGhvdG9BdChpbnQgcm93KSBjb25zdDsKICAgIFFfSU5WT0tBQkxFIFFTdHJpbmdMaXN0IHZpc2libGVJZHMoKSBjb25zdDsKCnNpZ25hbHM6CiAgICB2b2lkIGZpbHRlckNoYW5nZWQoKTsKICAgIHZvaWQgc29ydENoYW5nZWQoKTsKCnByb3RlY3RlZDoKICAgIGJvb2wgZmlsdGVyQWNjZXB0c1JvdyhpbnQgc291cmNlUm93LCBjb25zdCBRTW9kZWxJbmRleCAmc291cmNlUGFyZW50KSBjb25zdCBvdmVycmlkZTsKCnByaXZhdGU6CiAgICBpbnQgbV9taW5SYXRpbmcgPSAwOwogICAgaW50IG1fY29sb3JMYWJlbCA9IDA7CiAgICBpbnQgbV9yZXZpZXdTdGF0ZSA9IC0xOyAgIC8vIC0xID0g5LiN6ZmQCiAgICBRU3RyaW5nIG1fZm9ybWF0OwogICAgUVN0cmluZyBtX3NlYXJjaFRleHQ7CiAgICBTb3J0S2V5IG1fc29ydEtleSA9IFNvcnRLZXk6OkZpbGVOYW1lOwogICAgYm9vbCBtX2FzY2VuZGluZyA9IHRydWU7Cn07Cgp9IC8vIG5hbWVzcGFjZSBwaXhvcmEK
+#pragma once
+
+#include "PixoraTypes.h"
+
+#include <QDate>
+#include <QSortFilterProxyModel>
+#include <QStringList>
+
+namespace pixora {
+
+// 组合筛选：星级、颜色、格式、文件名、拍摄日期、修改日期、尺寸。
+// 所有条件取交集；一键清除。筛选不修改原始文件。
+class FilterModel : public QSortFilterProxyModel
+{
+    Q_OBJECT
+    Q_PROPERTY(int minRating READ minRating WRITE setMinRating NOTIFY filterChanged)
+    Q_PROPERTY(int colorLabel READ colorLabel WRITE setColorLabel NOTIFY filterChanged)
+    Q_PROPERTY(QString format READ format WRITE setFormat NOTIFY filterChanged)
+    Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY filterChanged)
+    Q_PROPERTY(int reviewState READ reviewState WRITE setReviewState NOTIFY filterChanged)
+    Q_PROPERTY(bool active READ active NOTIFY filterChanged)
+    Q_PROPERTY(SortKey sortKey READ sortKey WRITE setSortKey NOTIFY sortChanged)
+    Q_PROPERTY(bool ascending READ ascending WRITE setAscending NOTIFY sortChanged)
+
+public:
+    explicit FilterModel(QObject *parent = nullptr);
+
+    int minRating() const;
+    int colorLabel() const;
+    QString format() const;
+    QString searchText() const;
+    int reviewState() const;
+    bool active() const;
+    SortKey sortKey() const;
+    bool ascending() const;
+
+    Q_INVOKABLE void setMinRating(int value);
+    Q_INVOKABLE void setColorLabel(int value);
+    Q_INVOKABLE void setFormat(const QString &value);
+    Q_INVOKABLE void setSearchText(const QString &value);
+    Q_INVOKABLE void setReviewState(int value);
+    Q_INVOKABLE void setSortKey(int value);
+    Q_INVOKABLE void setAscending(bool value);
+    Q_INVOKABLE void clear();
+    Q_INVOKABLE QVariantMap photoAt(int row) const;
+    Q_INVOKABLE QStringList visibleIds() const;
+
+signals:
+    void filterChanged();
+    void sortChanged();
+
+protected:
+    bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
+
+private:
+    int m_minRating = 0;
+    int m_colorLabel = 0;
+    int m_reviewState = -1;   // -1 = 不限
+    QString m_format;
+    QString m_searchText;
+    SortKey m_sortKey = SortKey::FileName;
+    bool m_ascending = true;
+};
+
+} // namespace pixora

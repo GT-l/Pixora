@@ -1,1 +1,116 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiRXJyb3IuaCIKI2luY2x1ZGUgIlBpeG9yYVR5cGVzLmgiCgojaW5jbHVkZSA8UUZ1dHVyZVdhdGNoZXI+CiNpbmNsdWRlIDxRT2JqZWN0PgojaW5jbHVkZSA8UVZhcmlhbnQ+CiNpbmNsdWRlIDxRVmVjdG9yPgoKbmFtZXNwYWNlIHBpeG9yYSB7CgpjbGFzcyBGaWxlU2Nhbm5lcjsKY2xhc3MgRm9sZGVyVHJlZU1vZGVsOwpjbGFzcyBQaG90b0xpYnJhcnk7CmNsYXNzIEZpbHRlck1vZGVsOwpjbGFzcyBSZXZpZXdFbmdpbmU7CmNsYXNzIE9yZ2FuaXplcjsKY2xhc3MgSW1hZ2VDYWNoZTsKCi8vIOW6lOeUqOWxguaOp+WItuWZqO+8muWUr+S4gOaatOmcsue7mSBRTUwg55qEIEMrKyDpl6jpnaLjgIIKLy8gUU1MIOWPquiwg+eUqOi/memHjOeahCBRX0lOVk9LQUJMRSDmlrnms5Xlubbnu5HlrprlsZ7mgKfvvIzkuI3nm7TmjqXorr/pl67mlofku7bjgIHmlbDmja7lupPmiJbkuJrliqHnirbmgIHjgIIKY2xhc3MgQXBwQ29udHJvbGxlciA6IHB1YmxpYyBRT2JqZWN0CnsKICAgIFFfT0JKRUNUCiAgICBRX1BST1BFUlRZKFFTdHJpbmcgYXBwTmFtZSBSRUFEIGFwcE5hbWUgQ09OU1RBTlQpCiAgICBRX1BST1BFUlRZKFFTdHJpbmcgYXBwVmVyc2lvbiBSRUFEIGFwcFZlcnNpb24gQ09OU1RBTlQpCiAgICBRX1BST1BFUlRZKFFTdHJpbmcgcGxhdGZvcm0gUkVBRCBwbGF0Zm9ybSBDT05TVEFOVCkKICAgIFFfUFJPUEVSVFkoUVN0cmluZyBjdXJyZW50Rm9sZGVyIFJFQUQgY3VycmVudEZvbGRlciBOT1RJRlkgY3VycmVudEZvbGRlckNoYW5nZWQpCiAgICBRX1BST1BFUlRZKFFPYmplY3QgKmZvbGRlcnMgUkVBRCBmb2xkZXJzIENPTlNUQU5UKQogICAgUV9QUk9QRVJUWShRT2JqZWN0ICpwaG90b3MgUkVBRCBwaG90b3MgQ09OU1RBTlQpCiAgICBRX1BST1BFUlRZKFFPYmplY3QgKmZpbHRlcmVkIFJFQUQgZmlsdGVyZWQgQ09OU1RBTlQpCiAgICBRX1BST1BFUlRZKFFPYmplY3QgKnJldmlldyBSRUFEIHJldmlldyBDT05TVEFOVCkKICAgIFFfUFJPUEVSVFkoYm9vbCBzY2FubmluZyBSRUFEIHNjYW5uaW5nIE5PVElGWSBzY2FubmluZ0NoYW5nZWQpCiAgICBRX1BST1BFUlRZKGludCBzY2FuUHJvZ3Jlc3MgUkVBRCBzY2FuUHJvZ3Jlc3MgTk9USUZZIHNjYW5Qcm9ncmVzc0NoYW5nZWQpCiAgICBRX1BST1BFUlRZKFFTdHJpbmcgc3RhdHVzIFJFQUQgc3RhdHVzIE5PVElGWSBzdGF0dXNDaGFuZ2VkKQogICAgUV9QUk9QRVJUWShRU3RyaW5nIG1vZGlmaWVyIFJFQUQgbW9kaWZpZXIgQ09OU1RBTlQpCgpwdWJsaWM6CiAgICBleHBsaWNpdCBBcHBDb250cm9sbGVyKFFPYmplY3QgKnBhcmVudCA9IG51bGxwdHIpOwogICAgfkFwcENvbnRyb2xsZXIoKSBvdmVycmlkZTsKCiAgICBRU3RyaW5nIGFwcE5hbWUoKSBjb25zdDsKICAgIFFTdHJpbmcgYXBwVmVyc2lvbigpIGNvbnN0OwogICAgUVN0cmluZyBwbGF0Zm9ybSgpIGNvbnN0OwogICAgUVN0cmluZyBjdXJyZW50Rm9sZGVyKCkgY29uc3Q7CiAgICBRT2JqZWN0ICpmb2xkZXJzKCkgY29uc3Q7CiAgICBRT2JqZWN0ICpwaG90b3MoKSBjb25zdDsKICAgIFFPYmplY3QgKmZpbHRlcmVkKCkgY29uc3Q7CiAgICBRT2JqZWN0ICpyZXZpZXcoKSBjb25zdDsKICAgIGJvb2wgc2Nhbm5pbmcoKSBjb25zdDsKICAgIGludCBzY2FuUHJvZ3Jlc3MoKSBjb25zdDsKICAgIFFTdHJpbmcgc3RhdHVzKCkgY29uc3Q7CiAgICBRU3RyaW5nIG1vZGlmaWVyKCkgY29uc3Q7CgogICAgUV9JTlZPS0FCTEUgYm9vbCBvcGVuRm9sZGVyKGNvbnN0IFFTdHJpbmcgJnBhdGgpOwogICAgUV9JTlZPS0FCTEUgdm9pZCByZWZyZXNoKCk7CiAgICBRX0lOVk9LQUJMRSB2b2lkIG5hdmlnYXRlRm9sZGVyKGNvbnN0IFFTdHJpbmcgJnBhdGgpOwogICAgUV9JTlZPS0FCTEUgYm9vbCBlbnRlclJldmlldyhjb25zdCBRU3RyaW5nTGlzdCAmcGhvdG9JZHMpOwogICAgUV9JTlZPS0FCTEUgYm9vbCBlbnRlclJldmlld0FsbCgpOwogICAgUV9JTlZPS0FCTEUgYm9vbCByZXN1bWVSZXZpZXcoKTsKICAgIFFfSU5WT0tBQkxFIHZvaWQgcmVxdWVzdFRodW1ibmFpbChjb25zdCBRU3RyaW5nICZwaG90b0lkLCBpbnQgc2l6ZSk7CiAgICBRX0lOVk9LQUJMRSB2b2lkIHJlcXVlc3RQcmV2aWV3KGNvbnN0IFFTdHJpbmcgJnBob3RvSWQpOwogICAgUV9JTlZPS0FCTEUgUVN0cmluZyB0aHVtYm5haWxVcmwoY29uc3QgUVN0cmluZyAmcGhvdG9JZCkgY29uc3Q7CiAgICBRX0lOVk9LQUJMRSBRU3RyaW5nIGltYWdlVXJsKGNvbnN0IFFTdHJpbmcgJnBhdGgpIGNvbnN0OwogICAgUV9JTlZPS0FCTEUgUVZhcmlhbnRNYXAgZXhpZihjb25zdCBRU3RyaW5nICZwaG90b0lkKSBjb25zdDsKICAgIFFfSU5WT0tBQkxFIHZvaWQgcmV2ZWFsSW5GaWxlTWFuYWdlcihjb25zdCBRU3RyaW5nICZwYXRoKSBjb25zdDsKCiAgICBRX0lOVk9LQUJMRSBib29sIG9yZ2FuaXplKGludCBydWxlLCBjb25zdCBRU3RyaW5nICZiYXNlRGlyLCBib29sIG1vdmUsIGludCBjb25mbGljdFBvbGljeSk7CiAgICBRX0lOVk9LQUJMRSBib29sIG9yZ2FuaXplQ3VzdG9tKGNvbnN0IFFTdHJpbmcgJmNhdGVnb3J5LCBjb25zdCBRU3RyaW5nICZiYXNlRGlyLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBib29sIG1vdmUsIGludCBjb25mbGljdFBvbGljeSk7CiAgICBRX0lOVk9LQUJMRSBRVmFyaWFudCBwcmV2aWV3T3JnYW5pemUoaW50IHJ1bGUsIGNvbnN0IFFTdHJpbmcgJmJhc2VEaXIpOwogICAgUV9JTlZPS0FCTEUgUVZhcmlhbnQgb3JnYW5pemVIaXN0b3J5KGludCBsaW1pdCkgY29uc3Q7CgogICAgUV9JTlZPS0FCTEUgUVZhcmlhbnRNYXAgb3JnYW5pemVSZXBvcnQoKSBjb25zdDsKICAgIFFfSU5WT0tBQkxFIFFTdHJpbmcgbGFzdEVycm9yKCkgY29uc3Q7CiAgICBRX0lOVk9LQUJMRSB2b2lkIGNsZWFyRXJyb3IoKTsKCnNpZ25hbHM6CiAgICB2b2lkIGN1cnJlbnRGb2xkZXJDaGFuZ2VkKCk7CiAgICB2b2lkIHNjYW5uaW5nQ2hhbmdlZCgpOwogICAgdm9pZCBzY2FuUHJvZ3Jlc3NDaGFuZ2VkKCk7CiAgICB2b2lkIHN0YXR1c0NoYW5nZWQoKTsKICAgIHZvaWQgZXJyb3JPY2N1cnJlZChjb25zdCBRU3RyaW5nICZtZXNzYWdlKTsKICAgIHZvaWQgdGh1bWJuYWlsc1JlYWR5KCk7CiAgICB2b2lkIHJldmlld1JlcXVlc3RlZCgpOwogICAgdm9pZCBvcmdhbml6ZUZpbmlzaGVkKGNvbnN0IFFWYXJpYW50TWFwICZyZXBvcnQpOwogICAgdm9pZCBvcmdhbml6ZVByZXZpZXdSZWFkeShjb25zdCBRVmFyaWFudCAmcHJldmlldyk7Cgpwcml2YXRlIHNsb3RzOgogICAgdm9pZCBvblNjYW5GaW5pc2hlZChjb25zdCBRVmVjdG9yPFBob3RvUmVjb3JkPiAmcGhvdG9zLCBjb25zdCBwaXhvcmE6OkVycm9yICZlcnJvcik7CiAgICB2b2lkIG9uSW1hZ2VSZWFkeShjb25zdCBRU3RyaW5nICZwaG90b0lkLCBjb25zdCBRSW1hZ2UgJmltYWdlLCBib29sIGhpZ2hSZXMpOwogICAgdm9pZCBzZWVkVGh1bWJuYWlsc0Zyb21DYWNoZSgpOwoKcHJpdmF0ZToKICAgIHZvaWQgc2V0U3RhdHVzKGNvbnN0IFFTdHJpbmcgJnN0YXR1cyk7CiAgICB2b2lkIHNldEVycm9yKGNvbnN0IFFTdHJpbmcgJm1lc3NhZ2UpOwogICAgUVZlY3RvcjxQaG90b1JlY29yZD4gc2VsZWN0ZWRQaG90b3MoKSBjb25zdDsKCiAgICBGaWxlU2Nhbm5lciAqbV9zY2FubmVyID0gbnVsbHB0cjsKICAgIEZvbGRlclRyZWVNb2RlbCAqbV9mb2xkZXJUcmVlID0gbnVsbHB0cjsKICAgIFBob3RvTGlicmFyeSAqbV9saWJyYXJ5ID0gbnVsbHB0cjsKICAgIEZpbHRlck1vZGVsICptX2ZpbHRlciA9IG51bGxwdHI7CiAgICBSZXZpZXdFbmdpbmUgKm1fcmV2aWV3ID0gbnVsbHB0cjsKICAgIE9yZ2FuaXplciAqbV9vcmdhbml6ZXIgPSBudWxscHRyOwogICAgSW1hZ2VDYWNoZSAqbV9pbWFnZXMgPSBudWxscHRyOwoKICAgIFFTdHJpbmcgbV9jdXJyZW50Rm9sZGVyOwogICAgUVN0cmluZyBtX3N0YXR1czsKICAgIFFTdHJpbmcgbV9sYXN0RXJyb3I7CiAgICBib29sIG1fc2Nhbm5pbmcgPSBmYWxzZTsKICAgIGludCBtX3NjYW5Qcm9ncmVzcyA9IDA7CiAgICBRVmFyaWFudE1hcCBtX29yZ2FuaXplUmVwb3J0Owp9OwoKfSAvLyBuYW1lc3BhY2UgcGl4b3JhCg==
+#pragma once
+
+#include "Error.h"
+#include "PixoraTypes.h"
+
+#include <QFutureWatcher>
+#include <QObject>
+#include <QVariant>
+#include <QVector>
+
+namespace pixora {
+
+class FileScanner;
+class FolderTreeModel;
+class PhotoLibrary;
+class FilterModel;
+class ReviewEngine;
+class Organizer;
+class ImageCache;
+
+// 应用层控制器：唯一暴露给 QML 的 C++ 门面。
+// QML 只调用这里的 Q_INVOKABLE 方法并绑定属性，不直接访问文件、数据库或业务状态。
+class AppController : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QString appName READ appName CONSTANT)
+    Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
+    Q_PROPERTY(QString platform READ platform CONSTANT)
+    Q_PROPERTY(QString currentFolder READ currentFolder NOTIFY currentFolderChanged)
+    Q_PROPERTY(QObject *folders READ folders CONSTANT)
+    Q_PROPERTY(QObject *photos READ photos CONSTANT)
+    Q_PROPERTY(QObject *filtered READ filtered CONSTANT)
+    Q_PROPERTY(QObject *review READ review CONSTANT)
+    Q_PROPERTY(bool scanning READ scanning NOTIFY scanningChanged)
+    Q_PROPERTY(int scanProgress READ scanProgress NOTIFY scanProgressChanged)
+    Q_PROPERTY(QString status READ status NOTIFY statusChanged)
+    Q_PROPERTY(QString modifier READ modifier CONSTANT)
+
+public:
+    explicit AppController(QObject *parent = nullptr);
+    ~AppController() override;
+
+    QString appName() const;
+    QString appVersion() const;
+    QString platform() const;
+    QString currentFolder() const;
+    QObject *folders() const;
+    QObject *photos() const;
+    QObject *filtered() const;
+    QObject *review() const;
+    bool scanning() const;
+    int scanProgress() const;
+    QString status() const;
+    QString modifier() const;
+
+    Q_INVOKABLE bool openFolder(const QString &path);
+    Q_INVOKABLE void refresh();
+    Q_INVOKABLE void navigateFolder(const QString &path);
+    Q_INVOKABLE bool enterReview(const QStringList &photoIds);
+    Q_INVOKABLE bool enterReviewAll();
+    Q_INVOKABLE bool resumeReview();
+    Q_INVOKABLE void requestThumbnail(const QString &photoId, int size);
+    Q_INVOKABLE void requestPreview(const QString &photoId);
+    Q_INVOKABLE QString thumbnailUrl(const QString &photoId) const;
+    Q_INVOKABLE QString imageUrl(const QString &path) const;
+    Q_INVOKABLE QVariantMap exif(const QString &photoId) const;
+    Q_INVOKABLE void revealInFileManager(const QString &path) const;
+
+    Q_INVOKABLE bool organize(int rule, const QString &baseDir, bool move, int conflictPolicy);
+    Q_INVOKABLE bool organizeCustom(const QString &category, const QString &baseDir,
+                                    bool move, int conflictPolicy);
+    Q_INVOKABLE QVariant previewOrganize(int rule, const QString &baseDir);
+    Q_INVOKABLE QVariant organizeHistory(int limit) const;
+
+    Q_INVOKABLE QVariantMap organizeReport() const;
+    Q_INVOKABLE QString lastError() const;
+    Q_INVOKABLE void clearError();
+
+signals:
+    void currentFolderChanged();
+    void scanningChanged();
+    void scanProgressChanged();
+    void statusChanged();
+    void errorOccurred(const QString &message);
+    void thumbnailsReady();
+    void reviewRequested();
+    void organizeFinished(const QVariantMap &report);
+    void organizePreviewReady(const QVariant &preview);
+
+private slots:
+    void onScanFinished(const QVector<PhotoRecord> &photos, const pixora::Error &error);
+    void onImageReady(const QString &photoId, const QImage &image, bool highRes);
+    void seedThumbnailsFromCache();
+
+private:
+    void setStatus(const QString &status);
+    void setError(const QString &message);
+    QVector<PhotoRecord> selectedPhotos() const;
+
+    FileScanner *m_scanner = nullptr;
+    FolderTreeModel *m_folderTree = nullptr;
+    PhotoLibrary *m_library = nullptr;
+    FilterModel *m_filter = nullptr;
+    ReviewEngine *m_review = nullptr;
+    Organizer *m_organizer = nullptr;
+    ImageCache *m_images = nullptr;
+
+    QString m_currentFolder;
+    QString m_status;
+    QString m_lastError;
+    bool m_scanning = false;
+    int m_scanProgress = 0;
+    QVariantMap m_organizeReport;
+};
+
+} // namespace pixora

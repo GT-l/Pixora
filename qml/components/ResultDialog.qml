@@ -1,1 +1,87 @@
-aW1wb3J0IFF0UXVpY2sgNi4yCmltcG9ydCBRdFF1aWNrLkNvbnRyb2xzIDYuMgppbXBvcnQgUXRRdWljay5MYXlvdXRzIDYuMgoKRGlhbG9nIHsKICAgIGlkOiByb290CiAgICB0aXRsZTogcXNUcigi5a6h6ZiF5a6M5oiQIikKICAgIG1vZGFsOiB0cnVlCiAgICB3aWR0aDogNTIwCiAgICBoZWlnaHQ6IDQwMAogICAgYW5jaG9ycy5jZW50ZXJJbjogcGFyZW50CiAgICBzdGFuZGFyZEJ1dHRvbnM6IERpYWxvZy5Ob0J1dHRvbgogICAgcHJvcGVydHkgdmFyIHRoZW1lOiBQaXhvcmFUaGVtZSB7fQogICAgcHJvcGVydHkgdmFyIHJlc3VsdDogKHt9KQogICAgc2lnbmFsIGFjdGlvblJlcXVlc3RlZChzdHJpbmcgYWN0aW9uKQoKICAgIENvbHVtbkxheW91dCB7CiAgICAgICAgYW5jaG9ycy5maWxsOiBwYXJlbnQKICAgICAgICBhbmNob3JzLm1hcmdpbnM6IDIwCiAgICAgICAgc3BhY2luZzogMTIKCiAgICAgICAgR3JpZExheW91dCB7CiAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgY29sdW1uczogMgogICAgICAgICAgICByb3dTcGFjaW5nOiA4CiAgICAgICAgICAgIExhYmVsIHsgdGV4dDogcXNUcigi5oC754Wn54mH5pWw6YePIik7IGNvbG9yOiByb290LnRoZW1lLnRleHRTdWI7IGZvbnQucGl4ZWxTaXplOiAxMiB9CiAgICAgICAgICAgIExhYmVsIHsgdGV4dDogU3RyaW5nKHJvb3QucmVzdWx0LnRvdGFsIHx8IDApOyBjb2xvcjogcm9vdC50aGVtZS50ZXh0OyBmb250LnBpeGVsU2l6ZTogMTI7IGZvbnQuYm9sZDogdHJ1ZSB9CiAgICAgICAgICAgIExhYmVsIHsgdGV4dDogcXNUcigi5bey5L+d55WZIik7IGNvbG9yOiByb290LnRoZW1lLnN1Y2Nlc3M7IGZvbnQucGl4ZWxTaXplOiAxMiB9CiAgICAgICAgICAgIExhYmVsIHsgdGV4dDogU3RyaW5nKHJvb3QucmVzdWx0LmtlcHQgfHwgMCk7IGNvbG9yOiByb290LnRoZW1lLnRleHQ7IGZvbnQucGl4ZWxTaXplOiAxMjsgZm9udC5ib2xkOiB0cnVlIH0KICAgICAgICAgICAgTGFiZWwgeyB0ZXh0OiBxc1RyKCLlt7LliZTpmaQiKTsgY29sb3I6IHJvb3QudGhlbWUuZGFuZ2VyOyBmb250LnBpeGVsU2l6ZTogMTIgfQogICAgICAgICAgICBMYWJlbCB7IHRleHQ6IFN0cmluZyhyb290LnJlc3VsdC5yZWplY3RlZCB8fCAwKTsgY29sb3I6IHJvb3QudGhlbWUudGV4dDsgZm9udC5waXhlbFNpemU6IDEyOyBmb250LmJvbGQ6IHRydWUgfQogICAgICAgICAgICBMYWJlbCB7IHRleHQ6IHFzVHIoIuW+heWuoemYhSIpOyBjb2xvcjogcm9vdC50aGVtZS50ZXh0U3ViOyBmb250LnBpeGVsU2l6ZTogMTIgfQogICAgICAgICAgICBMYWJlbCB7IHRleHQ6IFN0cmluZyhyb290LnJlc3VsdC5wZW5kaW5nIHx8IDApOyBjb2xvcjogcm9vdC50aGVtZS50ZXh0OyBmb250LnBpeGVsU2l6ZTogMTI7IGZvbnQuYm9sZDogdHJ1ZSB9CiAgICAgICAgfQoKICAgICAgICBSZWN0YW5nbGUgeyBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlOyBMYXlvdXQucHJlZmVycmVkSGVpZ2h0OiAxOyBjb2xvcjogcm9vdC50aGVtZS5ib3JkZXIgfQoKICAgICAgICBMYWJlbCB7IHRleHQ6IHFzVHIoIuS4i+S4gOatpSIpOyBjb2xvcjogcm9vdC50aGVtZS50ZXh0U3ViOyBmb250LnBpeGVsU2l6ZTogMTI7IGZvbnQuYm9sZDogdHJ1ZSB9CgogICAgICAgIENvbHVtbkxheW91dCB7CiAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgc3BhY2luZzogNgogICAgICAgICAgICBCdXR0b24gewogICAgICAgICAgICAgICAgTGF5b3V0LmZpbGxXaWR0aDogdHJ1ZQogICAgICAgICAgICAgICAgdGV4dDogcXNUcigi5Y+q5p+l55yL5bey5L+d55WZ54Wn54mHIikKICAgICAgICAgICAgICAgIG9uQ2xpY2tlZDogcm9vdC5hY3Rpb25SZXF1ZXN0ZWQoImtlcHQiKQogICAgICAgICAgICB9CiAgICAgICAgICAgIEJ1dHRvbiB7CiAgICAgICAgICAgICAgICBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlCiAgICAgICAgICAgICAgICB0ZXh0OiBxc1RyKCLlj6rmn6XnnIvlt7LliZTpmaTnhafniYciKQogICAgICAgICAgICAgICAgb25DbGlja2VkOiByb290LmFjdGlvblJlcXVlc3RlZCgicmVqZWN0ZWQiKQogICAgICAgICAgICB9CiAgICAgICAgICAgIEJ1dHRvbiB7CiAgICAgICAgICAgICAgICBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlCiAgICAgICAgICAgICAgICB0ZXh0OiBxc1RyKCLkuLrlt7Lkv53nlZnnhafniYfmibnph4/orr7nva7mmJ/nuqciKQogICAgICAgICAgICAgICAgb25DbGlja2VkOiByb290LmFjdGlvblJlcXVlc3RlZCgicmF0ZSIpCiAgICAgICAgICAgIH0KICAgICAgICAgICAgQnV0dG9uIHsKICAgICAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgICAgIHRleHQ6IHFzVHIoIuS4uuW3suS/neeVmeeFp+eJh+a3u+WKoOminOiJsuagh+etviIpCiAgICAgICAgICAgICAgICBvbkNsaWNrZWQ6IHJvb3QuYWN0aW9uUmVxdWVzdGVkKCJsYWJlbCIpCiAgICAgICAgICAgIH0KICAgICAgICAgICAgQnV0dG9uIHsKICAgICAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgICAgIHRleHQ6IHFzVHIoIuWvueW3suS/neeVmeeFp+eJh+aJp+ihjOWIhuexu+aVtOeQhiIpCiAgICAgICAgICAgICAgICBvbkNsaWNrZWQ6IHJvb3QuYWN0aW9uUmVxdWVzdGVkKCJvcmdhbml6ZSIpCiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIEl0ZW0geyBMYXlvdXQuZmlsbEhlaWdodDogdHJ1ZSB9CgogICAgICAgIFJvd0xheW91dCB7CiAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgQnV0dG9uIHsKICAgICAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgICAgIHRleHQ6IHFzVHIoIui/lOWbnuS4u+eVjOmdoiIpCiAgICAgICAgICAgICAgICBvbkNsaWNrZWQ6IHJvb3QuY2xvc2UoKQogICAgICAgICAgICB9CiAgICAgICAgICAgIEJ1dHRvbiB7CiAgICAgICAgICAgICAgICBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlCiAgICAgICAgICAgICAgICB0ZXh0OiBxc1RyKCLnu6fnu63lrqHpmIUiKQogICAgICAgICAgICAgICAgaGlnaGxpZ2h0ZWQ6IHRydWUKICAgICAgICAgICAgICAgIG9uQ2xpY2tlZDogeyByb290LmNsb3NlKCk7IHJvb3QuYWN0aW9uUmVxdWVzdGVkKCJjb250aW51ZSIpIH0KICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KfQo=
+import QtQuick 6.2
+import QtQuick.Controls 6.2
+import QtQuick.Layouts 6.2
+
+Dialog {
+    id: root
+    title: qsTr("审阅完成")
+    modal: true
+    width: 520
+    height: 400
+    anchors.centerIn: parent
+    standardButtons: Dialog.NoButton
+    property var theme: PixoraTheme {}
+    property var result: ({})
+    signal actionRequested(string action)
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 20
+        spacing: 12
+
+        GridLayout {
+            Layout.fillWidth: true
+            columns: 2
+            rowSpacing: 8
+            Label { text: qsTr("总照片数量"); color: root.theme.textSub; font.pixelSize: 12 }
+            Label { text: String(root.result.total || 0); color: root.theme.text; font.pixelSize: 12; font.bold: true }
+            Label { text: qsTr("已保留"); color: root.theme.success; font.pixelSize: 12 }
+            Label { text: String(root.result.kept || 0); color: root.theme.text; font.pixelSize: 12; font.bold: true }
+            Label { text: qsTr("已剔除"); color: root.theme.danger; font.pixelSize: 12 }
+            Label { text: String(root.result.rejected || 0); color: root.theme.text; font.pixelSize: 12; font.bold: true }
+            Label { text: qsTr("待审阅"); color: root.theme.textSub; font.pixelSize: 12 }
+            Label { text: String(root.result.pending || 0); color: root.theme.text; font.pixelSize: 12; font.bold: true }
+        }
+
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.theme.border }
+
+        Label { text: qsTr("下一步"); color: root.theme.textSub; font.pixelSize: 12; font.bold: true }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 6
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("只查看已保留照片")
+                onClicked: root.actionRequested("kept")
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("只查看已剔除照片")
+                onClicked: root.actionRequested("rejected")
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("为已保留照片批量设置星级")
+                onClicked: root.actionRequested("rate")
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("为已保留照片添加颜色标签")
+                onClicked: root.actionRequested("label")
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("对已保留照片执行分类整理")
+                onClicked: root.actionRequested("organize")
+            }
+        }
+
+        Item { Layout.fillHeight: true }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("返回主界面")
+                onClicked: root.close()
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("继续审阅")
+                highlighted: true
+                onClicked: { root.close(); root.actionRequested("continue") }
+            }
+        }
+    }
+}

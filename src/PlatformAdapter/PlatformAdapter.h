@@ -1,1 +1,36 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiRXJyb3IuaCIKCiNpbmNsdWRlIDxRT2JqZWN0PgojaW5jbHVkZSA8UVN0cmluZz4KI2luY2x1ZGUgPFFTdHJpbmdMaXN0PgoKbmFtZXNwYWNlIHBpeG9yYSB7CgovLyDlubPlj7Dlt67lvILpm4bkuK3lnKjmraTmjqXlj6PvvJrkuJrliqHmqKHlnZfkuI3lvpfnm7TmjqXkvp3otZbmn5DkuKrlubPlj7Dlrp7njrDjgIIKY2xhc3MgUGxhdGZvcm1BZGFwdGVyIDogcHVibGljIFFPYmplY3QKewogICAgUV9PQkpFQ1QKcHVibGljOgogICAgc3RhdGljIFBsYXRmb3JtQWRhcHRlciAmaW5zdGFuY2UoKTsKCiAgICB2aXJ0dWFsIFFTdHJpbmcgcGxhdGZvcm1OYW1lKCkgY29uc3QgPSAwOwogICAgdmlydHVhbCBRU3RyaW5nIGFwcERhdGFEaXIoKSBjb25zdCA9IDA7CiAgICB2aXJ0dWFsIFFTdHJpbmcgY2FjaGVEaXIoKSBjb25zdCA9IDA7CiAgICB2aXJ0dWFsIFFTdHJpbmcgZGF0YWJhc2VQYXRoKCkgY29uc3QgPSAwOwogICAgdmlydHVhbCBRU3RyaW5nIHRodW1ibmFpbERpcigpIGNvbnN0ID0gMDsKCiAgICB2aXJ0dWFsIEVycm9yIG1vdmVUb1RyYXNoKGNvbnN0IFFTdHJpbmcgJnBhdGgpIGNvbnN0ID0gMDsKICAgIHZpcnR1YWwgdm9pZCByZXZlYWxJbkZpbGVNYW5hZ2VyKGNvbnN0IFFTdHJpbmcgJnBhdGgpIGNvbnN0ID0gMDsKICAgIHZpcnR1YWwgUVN0cmluZyBmb2xkZXJQaWNrZXJUaXRsZSgpIGNvbnN0ID0gMDsKICAgIHZpcnR1YWwgUVN0cmluZyBrZXlNb2RpZmllck5hbWUoKSBjb25zdCA9IDA7ICAgLy8gQ21kIC8gQ3RybAoKICAgIHZpcnR1YWwgflBsYXRmb3JtQWRhcHRlcigpID0gZGVmYXVsdDsKCnByb3RlY3RlZDoKICAgIGV4cGxpY2l0IFBsYXRmb3JtQWRhcHRlcihRT2JqZWN0ICpwYXJlbnQgPSBudWxscHRyKSA6IFFPYmplY3QocGFyZW50KSB7fQogICAgUV9ESVNBQkxFX0NPUFkoUGxhdGZvcm1BZGFwdGVyKQp9OwoKfSAvLyBuYW1lc3BhY2UgcGl4b3JhCg==
+#pragma once
+
+#include "Error.h"
+
+#include <QObject>
+#include <QString>
+#include <QStringList>
+
+namespace pixora {
+
+// 平台差异集中在此接口：业务模块不得直接依赖某个平台实现。
+class PlatformAdapter : public QObject
+{
+    Q_OBJECT
+public:
+    static PlatformAdapter &instance();
+
+    virtual QString platformName() const = 0;
+    virtual QString appDataDir() const = 0;
+    virtual QString cacheDir() const = 0;
+    virtual QString databasePath() const = 0;
+    virtual QString thumbnailDir() const = 0;
+
+    virtual Error moveToTrash(const QString &path) const = 0;
+    virtual void revealInFileManager(const QString &path) const = 0;
+    virtual QString folderPickerTitle() const = 0;
+    virtual QString keyModifierName() const = 0;   // Cmd / Ctrl
+
+    virtual ~PlatformAdapter() = default;
+
+protected:
+    explicit PlatformAdapter(QObject *parent = nullptr) : QObject(parent) {}
+    Q_DISABLE_COPY(PlatformAdapter)
+};
+
+} // namespace pixora

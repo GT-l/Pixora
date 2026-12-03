@@ -1,1 +1,17 @@
-IyDljZXlhYPmtYvor5XvvJrlkIzkuIDlpZfkuJrliqHmtYvor5XlnKggbWFjT1Mg5LiOIFdpbmRvd3Mg5LiK6L+Q6KGM44CCCmFkZF9leGVjdXRhYmxlKHBpeG9yYS10ZXN0cwogICAgbWFpbi5jcHAKICAgIHRzdF9kYXRhYmFzZS5jcHAKICAgIHRzdF9yZXZpZXdlbmdpbmUuY3BwCiAgICB0c3RfZmlsZXN5c3RlbS5jcHAKICAgIHRzdF9pbWFnZWNhY2hlLmNwcAogICAgdHN0X3Bob3RvbWFuYWdlci5jcHAKICAgIHRzdF9vcmdhbml6ZXIuY3BwCikKCnRhcmdldF9saW5rX2xpYnJhcmllcyhwaXhvcmEtdGVzdHMgUFJJVkFURSBwaXhvcmFfY29yZSBRdDY6OlRlc3QpCmFkZF90ZXN0KE5BTUUgcGl4b3JhLXRlc3RzIENPTU1BTkQgcGl4b3JhLXRlc3RzKQpzZXRfdGVzdHNfcHJvcGVydGllcyhwaXhvcmEtdGVzdHMgUFJPUEVSVElFUyBUSU1FT1VUIDE4MCkKCiMg6L6T5Ye6IEpVbml0IFhNTO+8jOS+v+S6jiBDSSDlnKggYXJ0aWZhY3Qg5ZCN5Lit5qCH5rOoIFQvRi9FL1PvvIjmsr/nlKjlsJHoirHngrnlhL/mtYHnqIvvvIkKIyBRdCBUZXN0IOWOn+eUnyAtbyDovpPlh7ogWE1M77ya55SxIHdvcmtmbG93IOiwg+eUqOaXtuS8oOWFpQo=
+# 单元测试：同一套业务测试在 macOS 与 Windows 上运行。
+add_executable(pixora-tests
+    main.cpp
+    tst_database.cpp
+    tst_reviewengine.cpp
+    tst_filesystem.cpp
+    tst_imagecache.cpp
+    tst_photomanager.cpp
+    tst_organizer.cpp
+)
+
+target_link_libraries(pixora-tests PRIVATE pixora_core Qt6::Test)
+add_test(NAME pixora-tests COMMAND pixora-tests)
+set_tests_properties(pixora-tests PROPERTIES TIMEOUT 180)
+
+# 输出 JUnit XML，便于 CI 在 artifact 名中标注 T/F/E/S（沿用少花点儿流程）
+# Qt Test 原生 -o 输出 XML：由 workflow 调用时传入

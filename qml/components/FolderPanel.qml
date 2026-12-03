@@ -1,1 +1,81 @@
-aW1wb3J0IFF0UXVpY2sgNi4yCmltcG9ydCBRdFF1aWNrLkNvbnRyb2xzIDYuMgppbXBvcnQgUXRRdWljay5MYXlvdXRzIDYuMgoKUmVjdGFuZ2xlIHsKICAgIGlkOiByb290CiAgICBjb2xvcjogdGhlbWUuc3VyZmFjZQogICAgcHJvcGVydHkgdmFyIHRoZW1lOiBQaXhvcmFUaGVtZSB7fQogICAgc2lnbmFsIGZvbGRlclNlbGVjdGVkKHN0cmluZyBwYXRoKQoKICAgIENvbHVtbkxheW91dCB7CiAgICAgICAgYW5jaG9ycy5maWxsOiBwYXJlbnQKICAgICAgICBzcGFjaW5nOiAwCgogICAgICAgIFJlY3RhbmdsZSB7CiAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgTGF5b3V0LnByZWZlcnJlZEhlaWdodDogMzgKICAgICAgICAgICAgY29sb3I6ICJ0cmFuc3BhcmVudCIKICAgICAgICAgICAgTGFiZWwgewogICAgICAgICAgICAgICAgYW5jaG9ycy52ZXJ0aWNhbENlbnRlcjogcGFyZW50LnZlcnRpY2FsQ2VudGVyCiAgICAgICAgICAgICAgICBhbmNob3JzLmxlZnQ6IHBhcmVudC5sZWZ0CiAgICAgICAgICAgICAgICBhbmNob3JzLmxlZnRNYXJnaW46IDE0CiAgICAgICAgICAgICAgICB0ZXh0OiBxc1RyKCLmlofku7blpLkiKQogICAgICAgICAgICAgICAgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YgogICAgICAgICAgICAgICAgZm9udC5waXhlbFNpemU6IDEyCiAgICAgICAgICAgICAgICBmb250LmJvbGQ6IHRydWUKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgTGlzdFZpZXcgewogICAgICAgICAgICBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlCiAgICAgICAgICAgIExheW91dC5maWxsSGVpZ2h0OiB0cnVlCiAgICAgICAgICAgIGNsaXA6IHRydWUKICAgICAgICAgICAgbW9kZWw6IEFwcC5mb2xkZXJzCiAgICAgICAgICAgIGN1cnJlbnRJbmRleDogLTEKICAgICAgICAgICAgZGVsZWdhdGU6IEl0ZW0gewogICAgICAgICAgICAgICAgd2lkdGg6IExpc3RWaWV3LnZpZXcud2lkdGgKICAgICAgICAgICAgICAgIGhlaWdodDogMzQKICAgICAgICAgICAgICAgIFJlY3RhbmdsZSB7CiAgICAgICAgICAgICAgICAgICAgYW5jaG9ycy5maWxsOiBwYXJlbnQKICAgICAgICAgICAgICAgICAgICBjb2xvcjogbW91c2VBcmVhLmNvbnRhaW5zTW91c2UgPyByb290LnRoZW1lLnN1cmZhY2VMaWdodCA6ICJ0cmFuc3BhcmVudCIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIFJlY3RhbmdsZSB7CiAgICAgICAgICAgICAgICAgICAgd2lkdGg6IDMKICAgICAgICAgICAgICAgICAgICBoZWlnaHQ6IDIwCiAgICAgICAgICAgICAgICAgICAgYW5jaG9ycy5sZWZ0OiBwYXJlbnQubGVmdAogICAgICAgICAgICAgICAgICAgIGFuY2hvcnMudmVydGljYWxDZW50ZXI6IHBhcmVudC52ZXJ0aWNhbENlbnRlcgogICAgICAgICAgICAgICAgICAgIGNvbG9yOiByb290LnRoZW1lLmFjY2VudAogICAgICAgICAgICAgICAgICAgIHZpc2libGU6IG1vZGVsLmlzUm9vdAogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgTGFiZWwgewogICAgICAgICAgICAgICAgICAgIGFuY2hvcnMubGVmdDogcGFyZW50LmxlZnQKICAgICAgICAgICAgICAgICAgICBhbmNob3JzLmxlZnRNYXJnaW46IG1vZGVsLmlzUm9vdCA/IDE0IDogMjQKICAgICAgICAgICAgICAgICAgICBhbmNob3JzLnZlcnRpY2FsQ2VudGVyOiBwYXJlbnQudmVydGljYWxDZW50ZXIKICAgICAgICAgICAgICAgICAgICB0ZXh0OiBtb2RlbC5uYW1lCiAgICAgICAgICAgICAgICAgICAgY29sb3I6IHJvb3QudGhlbWUudGV4dAogICAgICAgICAgICAgICAgICAgIGZvbnQucGl4ZWxTaXplOiAxMwogICAgICAgICAgICAgICAgICAgIGVsaWRlOiBUZXh0LkVsaWRlUmlnaHQKICAgICAgICAgICAgICAgICAgICB3aWR0aDogcGFyZW50LndpZHRoIC0gNzAKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIExhYmVsIHsKICAgICAgICAgICAgICAgICAgICBhbmNob3JzLnJpZ2h0OiBwYXJlbnQucmlnaHQKICAgICAgICAgICAgICAgICAgICBhbmNob3JzLnJpZ2h0TWFyZ2luOiAxMgogICAgICAgICAgICAgICAgICAgIGFuY2hvcnMudmVydGljYWxDZW50ZXI6IHBhcmVudC52ZXJ0aWNhbENlbnRlcgogICAgICAgICAgICAgICAgICAgIHRleHQ6IG1vZGVsLnBob3RvQ291bnQgPiAwID8gbW9kZWwucGhvdG9Db3VudCA6ICIiCiAgICAgICAgICAgICAgICAgICAgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YgogICAgICAgICAgICAgICAgICAgIGZvbnQucGl4ZWxTaXplOiAxMQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgTW91c2VBcmVhIHsKICAgICAgICAgICAgICAgICAgICBpZDogbW91c2VBcmVhCiAgICAgICAgICAgICAgICAgICAgYW5jaG9ycy5maWxsOiBwYXJlbnQKICAgICAgICAgICAgICAgICAgICBob3ZlckVuYWJsZWQ6IHRydWUKICAgICAgICAgICAgICAgICAgICBvbkNsaWNrZWQ6IHsKICAgICAgICAgICAgICAgICAgICAgICAgTGlzdFZpZXcudmlldy5jdXJyZW50SW5kZXggPSBpbmRleAogICAgICAgICAgICAgICAgICAgICAgICByb290LmZvbGRlclNlbGVjdGVkKG1vZGVsLnBhdGgpCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQp9Cg==
+import QtQuick 6.2
+import QtQuick.Controls 6.2
+import QtQuick.Layouts 6.2
+
+Rectangle {
+    id: root
+    color: theme.surface
+    property var theme: PixoraTheme {}
+    signal folderSelected(string path)
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 38
+            color: "transparent"
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                text: qsTr("文件夹")
+                color: root.theme.textSub
+                font.pixelSize: 12
+                font.bold: true
+            }
+        }
+
+        ListView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            model: App.folders
+            currentIndex: -1
+            delegate: Item {
+                width: ListView.view.width
+                height: 34
+                Rectangle {
+                    anchors.fill: parent
+                    color: mouseArea.containsMouse ? root.theme.surfaceLight : "transparent"
+                }
+                Rectangle {
+                    width: 3
+                    height: 20
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: root.theme.accent
+                    visible: model.isRoot
+                }
+                Label {
+                    anchors.left: parent.left
+                    anchors.leftMargin: model.isRoot ? 14 : 24
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: model.name
+                    color: root.theme.text
+                    font.pixelSize: 13
+                    elide: Text.ElideRight
+                    width: parent.width - 70
+                }
+                Label {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: model.photoCount > 0 ? model.photoCount : ""
+                    color: root.theme.textSub
+                    font.pixelSize: 11
+                }
+                MouseArea {
+                    id: mouseArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        ListView.view.currentIndex = index
+                        root.folderSelected(model.path)
+                    }
+                }
+            }
+        }
+    }
+}

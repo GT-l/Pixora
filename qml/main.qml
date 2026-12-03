@@ -1,1 +1,475 @@
-aW1wb3J0IFF0UXVpY2sgNi4yCmltcG9ydCBRdFF1aWNrLkNvbnRyb2xzIDYuMgppbXBvcnQgUXRRdWljay5MYXlvdXRzIDYuMgppbXBvcnQgUXRRdWljay5EaWFsb2dzIDYuMgoKQXBwbGljYXRpb25XaW5kb3cgewogICAgaWQ6IHdpbmRvdwogICAgd2lkdGg6IDE0NDAKICAgIGhlaWdodDogOTAwCiAgICBtaW5pbXVtV2lkdGg6IDk4MAogICAgbWluaW11bUhlaWdodDogNjQwCiAgICB2aXNpYmxlOiB0cnVlCiAgICB0aXRsZTogcXNUcigiUGl4b3JhIOKAlCDkuJPkuJrnhafniYflrqHpmIXkuI7nrqHnkIYiKQogICAgY29sb3I6IHRoZW1lLmJnCgogICAgcHJvcGVydHkgdmFyIHRoZW1lOiBQaXhvcmFUaGVtZSB7fQogICAgcHJvcGVydHkgaW50IHZpZXdNb2RlOiAxICAgLy8gMT3liJfooaggMj3nvKnnlaXlm74KICAgIHByb3BlcnR5IHZhciBjdXJyZW50UGhvdG86ICh7fSkKICAgIHByb3BlcnR5IGludCBsYXN0U2VsZWN0ZWRSb3c6IC0xCgogICAgbWVudUJhcjogTWVudUJhciB7CiAgICAgICAgTWVudSB7CiAgICAgICAgICAgIHRpdGxlOiBxc1RyKCLmlofku7YiKQogICAgICAgICAgICBNZW51SXRlbSB7IHRleHQ6IHFzVHIoIuaJk+W8gOaWh+S7tuWkueKApiIpOyBzaG9ydGN1dDogIkN0cmwrTyI7IG9uVHJpZ2dlcmVkOiBmb2xkZXJEaWFsb2cub3BlbigpIH0KICAgICAgICAgICAgTWVudUl0ZW0geyB0ZXh0OiBxc1RyKCLliLfmlrAiKTsgb25UcmlnZ2VyZWQ6IEFwcC5yZWZyZXNoKCkgfQogICAgICAgICAgICBNZW51U2VwYXJhdG9yIHt9CiAgICAgICAgICAgIE1lbnVJdGVtIHsgdGV4dDogcXNUcigi6YCA5Ye6Iik7IG9uVHJpZ2dlcmVkOiB3aW5kb3cuY2xvc2UoKSB9CiAgICAgICAgfQogICAgICAgIE1lbnUgewogICAgICAgICAgICB0aXRsZTogcXNUcigi6KeG5Zu+IikKICAgICAgICAgICAgTWVudUl0ZW0geyB0ZXh0OiBxc1RyKCLliJfooajop4blm74iKTsgb25UcmlnZ2VyZWQ6IHZpZXdNb2RlID0gMSB9CiAgICAgICAgICAgIE1lbnVJdGVtIHsgdGV4dDogcXNUcigi57yp55Wl5Zu+6KeG5Zu+Iik7IG9uVHJpZ2dlcmVkOiB2aWV3TW9kZSA9IDIgfQogICAgICAgICAgICBNZW51U2VwYXJhdG9yIHt9CiAgICAgICAgICAgIE1lbnVJdGVtIHsgdGV4dDogcXNUcigi5Zyo5paH5Lu2566h55CG5Zmo5Lit5pi+56S6Iik7IG9uVHJpZ2dlcmVkOiBBcHAucmV2ZWFsSW5GaWxlTWFuYWdlcihjdXJyZW50UGhvdG8ucGF0aCB8fCAiIikgfQogICAgICAgIH0KICAgICAgICBNZW51IHsKICAgICAgICAgICAgdGl0bGU6IHFzVHIoIuWuoemYhSIpCiAgICAgICAgICAgIE1lbnVJdGVtIHsKICAgICAgICAgICAgICAgIHRleHQ6IHFzVHIoIui/m+WFpeWuoemYheaooeW8j++8iOaJgOmAieeFp+eJh++8iSIpCiAgICAgICAgICAgICAgICBlbmFibGVkOiBBcHAucGhvdG9zICYmIEFwcC5waG90b3Muc2VsZWN0ZWRJZHMoKS5sZW5ndGggPiAwCiAgICAgICAgICAgICAgICBvblRyaWdnZXJlZDogZW50ZXJSZXZpZXcoKQogICAgICAgICAgICB9CiAgICAgICAgICAgIE1lbnVJdGVtIHsgdGV4dDogcXNUcigi5a6h6ZiF5b2T5YmN5paH5Lu25aS55YWo6YOo54Wn54mHIik7IG9uVHJpZ2dlcmVkOiBBcHAuZW50ZXJSZXZpZXdBbGwoKSB9CiAgICAgICAgICAgIE1lbnVJdGVtIHsgdGV4dDogcXNUcigi5oGi5aSN5LiK5qyh5a6h6ZiF6L+b5bqmIik7IG9uVHJpZ2dlcmVkOiBBcHAucmVzdW1lUmV2aWV3KCkgfQogICAgICAgIH0KICAgICAgICBNZW51IHsKICAgICAgICAgICAgdGl0bGU6IHFzVHIoIuaVtOeQhiIpCiAgICAgICAgICAgIE1lbnVJdGVtIHsgdGV4dDogcXNUcigi5oyJ5qCH6K6w5YiG57G75pW055CG4oCmIik7IG9uVHJpZ2dlcmVkOiBvcGVuT3JnYW5pemUoKSB9CiAgICAgICAgICAgIE1lbnVJdGVtIHsgdGV4dDogcXNUcigi5p+l55yL5pON5L2c5Y6G5Y+yIik7IG9uVHJpZ2dlcmVkOiBoaXN0b3J5RGlhbG9nLm9wZW4oKSB9CiAgICAgICAgfQogICAgICAgIE1lbnUgewogICAgICAgICAgICB0aXRsZTogcXNUcigi5biu5YqpIikKICAgICAgICAgICAgTWVudUl0ZW0geyB0ZXh0OiBxc1RyKCLlhbPkuo4gUGl4b3JhIik7IG9uVHJpZ2dlcmVkOiBhYm91dERpYWxvZy5vcGVuKCkgfQogICAgICAgIH0KICAgIH0KCiAgICAvLyDpobbpg6jlt6XlhbfmoI8KICAgIFJlY3RhbmdsZSB7CiAgICAgICAgaWQ6IHRvb2xiYXIKICAgICAgICBhbmNob3JzLnRvcDogcGFyZW50LnRvcAogICAgICAgIGFuY2hvcnMubGVmdDogcGFyZW50LmxlZnQKICAgICAgICBhbmNob3JzLnJpZ2h0OiBwYXJlbnQucmlnaHQKICAgICAgICBoZWlnaHQ6IHRoZW1lLnRvb2xiYXJIZWlnaHQKICAgICAgICBjb2xvcjogdGhlbWUuc3VyZmFjZQogICAgICAgIHo6IDUKCiAgICAgICAgUm93TGF5b3V0IHsKICAgICAgICAgICAgYW5jaG9ycy5maWxsOiBwYXJlbnQKICAgICAgICAgICAgYW5jaG9ycy5sZWZ0TWFyZ2luOiAxNAogICAgICAgICAgICBhbmNob3JzLnJpZ2h0TWFyZ2luOiAxNAogICAgICAgICAgICBzcGFjaW5nOiA4CgogICAgICAgICAgICBCdXR0b24gewogICAgICAgICAgICAgICAgdGV4dDogcXNUcigi5omT5byA5paH5Lu25aS5IikKICAgICAgICAgICAgICAgIGhpZ2hsaWdodGVkOiB0cnVlCiAgICAgICAgICAgICAgICBvbkNsaWNrZWQ6IGZvbGRlckRpYWxvZy5vcGVuKCkKICAgICAgICAgICAgfQogICAgICAgICAgICBUb29sU2VwYXJhdG9yIHt9CiAgICAgICAgICAgIEJ1dHRvbiB7CiAgICAgICAgICAgICAgICB0ZXh0OiBxc1RyKCLliJfooagiKQogICAgICAgICAgICAgICAgY2hlY2tlZDogdmlld01vZGUgPT09IDEKICAgICAgICAgICAgICAgIGNoZWNrYWJsZTogdHJ1ZQogICAgICAgICAgICAgICAgb25DbGlja2VkOiB2aWV3TW9kZSA9IDEKICAgICAgICAgICAgfQogICAgICAgICAgICBCdXR0b24gewogICAgICAgICAgICAgICAgdGV4dDogcXNUcigi57yp55Wl5Zu+IikKICAgICAgICAgICAgICAgIGNoZWNrZWQ6IHZpZXdNb2RlID09PSAyCiAgICAgICAgICAgICAgICBjaGVja2FibGU6IHRydWUKICAgICAgICAgICAgICAgIG9uQ2xpY2tlZDogdmlld01vZGUgPSAyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgVG9vbFNlcGFyYXRvciB7fQoKICAgICAgICAgICAgVGV4dEZpZWxkIHsKICAgICAgICAgICAgICAgIGlkOiBzZWFyY2hGaWVsZAogICAgICAgICAgICAgICAgTGF5b3V0LnByZWZlcnJlZFdpZHRoOiAyMjAKICAgICAgICAgICAgICAgIHBsYWNlaG9sZGVyVGV4dDogcXNUcigi5pCc57Si5paH5Lu25ZCNIC8g6Lev5b6E4oCmIikKICAgICAgICAgICAgICAgIG9uVGV4dENoYW5nZWQ6IEFwcC5maWx0ZXJlZC5zZXRTZWFyY2hUZXh0KHRleHQpCiAgICAgICAgICAgIH0KICAgICAgICAgICAgQ29tYm9Cb3ggewogICAgICAgICAgICAgICAgaWQ6IHJhdGluZ0ZpbHRlcgogICAgICAgICAgICAgICAgbW9kZWw6IFtxc1RyKCLlhajpg6jmmJ/nuqciKSwgIuKYhSIsICLimIXimIUiLCAi4piF4piF4piFIiwgIuKYheKYheKYheKYhSIsICLimIXimIXimIXimIXimIUiXQogICAgICAgICAgICAgICAgb25DdXJyZW50SW5kZXhDaGFuZ2VkOiBBcHAuZmlsdGVyZWQuc2V0TWluUmF0aW5nKGN1cnJlbnRJbmRleCkKICAgICAgICAgICAgfQogICAgICAgICAgICBDb21ib0JveCB7CiAgICAgICAgICAgICAgICBpZDogY29sb3JGaWx0ZXIKICAgICAgICAgICAgICAgIG1vZGVsOiBbcXNUcigi5YWo6YOo6aKc6ImyIiksIHFzVHIoIue6ouiJsiIpLCBxc1RyKCLmqZnoibIiKSwgcXNUcigi6buE6ImyIiksIHFzVHIoIue7v+iJsiIpLCBxc1RyKCLok53oibIiKSwgcXNUcigi57Sr6ImyIildCiAgICAgICAgICAgICAgICBvbkN1cnJlbnRJbmRleENoYW5nZWQ6IEFwcC5maWx0ZXJlZC5zZXRDb2xvckxhYmVsKGN1cnJlbnRJbmRleCkKICAgICAgICAgICAgfQogICAgICAgICAgICBDb21ib0JveCB7CiAgICAgICAgICAgICAgICBpZDogc29ydENvbWJvCiAgICAgICAgICAgICAgICBtb2RlbDogW3FzVHIoIuaWh+S7tuWQjSIpLCBxc1RyKCLmlofku7blpKflsI8iKSwgcXNUcigi5L+u5pS55pe26Ze0IiksIHFzVHIoIuWwuuWvuCIpLCBxc1RyKCLmmJ/nuqciKSwgcXNUcigi5ouN5pGE5pe26Ze0IildCiAgICAgICAgICAgICAgICBvbkN1cnJlbnRJbmRleENoYW5nZWQ6IEFwcC5maWx0ZXJlZC5zZXRTb3J0S2V5KGN1cnJlbnRJbmRleCkKICAgICAgICAgICAgfQogICAgICAgICAgICBCdXR0b24gewogICAgICAgICAgICAgICAgdGV4dDogcXNUcigi5riF6Zmk562b6YCJIikKICAgICAgICAgICAgICAgIGVuYWJsZWQ6IEFwcC5maWx0ZXJlZC5hY3RpdmUKICAgICAgICAgICAgICAgIG9uQ2xpY2tlZDogewogICAgICAgICAgICAgICAgICAgIHNlYXJjaEZpZWxkLnRleHQgPSAiIgogICAgICAgICAgICAgICAgICAgIHJhdGluZ0ZpbHRlci5jdXJyZW50SW5kZXggPSAwCiAgICAgICAgICAgICAgICAgICAgY29sb3JGaWx0ZXIuY3VycmVudEluZGV4ID0gMAogICAgICAgICAgICAgICAgICAgIEFwcC5maWx0ZXJlZC5jbGVhcigpCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIEl0ZW0geyBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlIH0KCiAgICAgICAgICAgIEJ1dHRvbiB7CiAgICAgICAgICAgICAgICB0ZXh0OiBxc1RyKCLmibnph4/or4TnuqciKQogICAgICAgICAgICAgICAgZW5hYmxlZDogQXBwLnBob3Rvcy5zZWxlY3RlZElkcygpLmxlbmd0aCA+IDAKICAgICAgICAgICAgICAgIG9uQ2xpY2tlZDogcmF0aW5nTWVudS5vcGVuKCkKICAgICAgICAgICAgICAgIE1lbnUgewogICAgICAgICAgICAgICAgICAgIGlkOiByYXRpbmdNZW51CiAgICAgICAgICAgICAgICAgICAgTWVudUl0ZW0geyB0ZXh0OiBxc1RyKCI1IOaYnyIpOyBvblRyaWdnZXJlZDogQXBwLnBob3Rvcy5zZXRSYXRpbmdGb3JTZWxlY3Rpb24oNSkgfQogICAgICAgICAgICAgICAgICAgIE1lbnVJdGVtIHsgdGV4dDogcXNUcigiNCDmmJ8iKTsgb25UcmlnZ2VyZWQ6IEFwcC5waG90b3Muc2V0UmF0aW5nRm9yU2VsZWN0aW9uKDQpIH0KICAgICAgICAgICAgICAgICAgICBNZW51SXRlbSB7IHRleHQ6IHFzVHIoIjMg5pifIik7IG9uVHJpZ2dlcmVkOiBBcHAucGhvdG9zLnNldFJhdGluZ0ZvclNlbGVjdGlvbigzKSB9CiAgICAgICAgICAgICAgICAgICAgTWVudUl0ZW0geyB0ZXh0OiBxc1RyKCIyIOaYnyIpOyBvblRyaWdnZXJlZDogQXBwLnBob3Rvcy5zZXRSYXRpbmdGb3JTZWxlY3Rpb24oMikgfQogICAgICAgICAgICAgICAgICAgIE1lbnVJdGVtIHsgdGV4dDogcXNUcigiMSDmmJ8iKTsgb25UcmlnZ2VyZWQ6IEFwcC5waG90b3Muc2V0UmF0aW5nRm9yU2VsZWN0aW9uKDEpIH0KICAgICAgICAgICAgICAgICAgICBNZW51SXRlbSB7IHRleHQ6IHFzVHIoIuWPlua2iOivhOe6pyIpOyBvblRyaWdnZXJlZDogQXBwLnBob3Rvcy5zZXRSYXRpbmdGb3JTZWxlY3Rpb24oMCkgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICAgIEJ1dHRvbiB7CiAgICAgICAgICAgICAgICB0ZXh0OiBxc1RyKCLpopzoibLmoIfnrb4iKQogICAgICAgICAgICAgICAgZW5hYmxlZDogQXBwLnBob3Rvcy5zZWxlY3RlZElkcygpLmxlbmd0aCA+IDAKICAgICAgICAgICAgICAgIG9uQ2xpY2tlZDogbGFiZWxNZW51Lm9wZW4oKQogICAgICAgICAgICAgICAgTWVudSB7CiAgICAgICAgICAgICAgICAgICAgaWQ6IGxhYmVsTWVudQogICAgICAgICAgICAgICAgICAgIFJlcGVhdGVyIHsKICAgICAgICAgICAgICAgICAgICAgICAgbW9kZWw6IFtxc1RyKCLnuqLoibIiKSwgcXNUcigi5qmZ6ImyIiksIHFzVHIoIum7hOiJsiIpLCBxc1RyKCLnu7/oibIiKSwgcXNUcigi6JOd6ImyIiksIHFzVHIoIue0q+iJsiIpLCBxc1RyKCLmuIXpmaTmoIfnrb4iKV0KICAgICAgICAgICAgICAgICAgICAgICAgTWVudUl0ZW0gewogICAgICAgICAgICAgICAgICAgICAgICAgICAgdGV4dDogbW9kZWxEYXRhCiAgICAgICAgICAgICAgICAgICAgICAgICAgICBvblRyaWdnZXJlZDogQXBwLnBob3Rvcy5zZXRDb2xvckZvclNlbGVjdGlvbihpbmRleCA9PT0gNiA/IDAgOiBpbmRleCArIDEpCiAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICAgICAgQnV0dG9uIHsKICAgICAgICAgICAgICAgIHRleHQ6IHFzVHIoIuWIhuexu+aVtOeQhiIpCiAgICAgICAgICAgICAgICBlbmFibGVkOiBBcHAucGhvdG9zLnNlbGVjdGVkSWRzKCkubGVuZ3RoID4gMAogICAgICAgICAgICAgICAgb25DbGlja2VkOiBvcGVuT3JnYW5pemUoKQogICAgICAgICAgICB9CgogICAgICAgICAgICBSZWN0YW5nbGUgeyB3aWR0aDogMjsgaGVpZ2h0OiAzMDsgY29sb3I6IHRoZW1lLmJvcmRlciB9CgogICAgICAgICAgICBCdXR0b24gewogICAgICAgICAgICAgICAgaWQ6IHJldmlld0J1dHRvbgogICAgICAgICAgICAgICAgdGV4dDogIuKWtiAiICsgcXNUcigi5a6h6ZiF5qih5byPIikKICAgICAgICAgICAgICAgIGhpZ2hsaWdodGVkOiB0cnVlCiAgICAgICAgICAgICAgICBlbmFibGVkOiBBcHAucmV2aWV3LmNhblJlc3VtZSB8fCBBcHAucGhvdG9zLmNvdW50ID4gMAogICAgICAgICAgICAgICAgb25DbGlja2VkOiBlbnRlclJldmlldygpCiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kOiBSZWN0YW5nbGUgewogICAgICAgICAgICAgICAgICAgIHJhZGl1czogNgogICAgICAgICAgICAgICAgICAgIGNvbG9yOiByZXZpZXdCdXR0b24uaG92ZXJlZCA/IHRoZW1lLmFjY2VudEhvdmVyIDogdGhlbWUuYWNjZW50CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBjb250ZW50SXRlbTogVGV4dCB7CiAgICAgICAgICAgICAgICAgICAgdGV4dDogcmV2aWV3QnV0dG9uLnRleHQKICAgICAgICAgICAgICAgICAgICBjb2xvcjogIndoaXRlIgogICAgICAgICAgICAgICAgICAgIGZvbnQuYm9sZDogdHJ1ZQogICAgICAgICAgICAgICAgICAgIGZvbnQucGl4ZWxTaXplOiAxMwogICAgICAgICAgICAgICAgICAgIGhvcml6b250YWxBbGlnbm1lbnQ6IFRleHQuQWxpZ25IQ2VudGVyCiAgICAgICAgICAgICAgICAgICAgdmVydGljYWxBbGlnbm1lbnQ6IFRleHQuQWxpZ25WQ2VudGVyCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9CgogICAgLy8g5Li75L2T77ya5bem5paH5Lu25aS5IC8g5Lit54Wn54mHIC8g5Y+z6aKE6KeICiAgICBSb3dMYXlvdXQgewogICAgICAgIGFuY2hvcnMudG9wOiB0b29sYmFyLmJvdHRvbQogICAgICAgIGFuY2hvcnMubGVmdDogcGFyZW50LmxlZnQKICAgICAgICBhbmNob3JzLnJpZ2h0OiBwYXJlbnQucmlnaHQKICAgICAgICBhbmNob3JzLmJvdHRvbTogc3RhdHVzQmFyLnRvcAogICAgICAgIHNwYWNpbmc6IDAKCiAgICAgICAgUmVjdGFuZ2xlIHsKICAgICAgICAgICAgTGF5b3V0LnByZWZlcnJlZFdpZHRoOiB0aGVtZS5wYW5lbFdpZHRoCiAgICAgICAgICAgIExheW91dC5maWxsSGVpZ2h0OiB0cnVlCiAgICAgICAgICAgIGNvbG9yOiB0aGVtZS5zdXJmYWNlCiAgICAgICAgICAgIGJvcmRlci53aWR0aDogMAogICAgICAgICAgICBGb2xkZXJQYW5lbCB7CiAgICAgICAgICAgICAgICBhbmNob3JzLmZpbGw6IHBhcmVudAogICAgICAgICAgICAgICAgb25Gb2xkZXJTZWxlY3RlZDogZnVuY3Rpb24ocGF0aCkgeyBBcHAubmF2aWdhdGVGb2xkZXIocGF0aCkgfQogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBSZWN0YW5nbGUgeyBMYXlvdXQucHJlZmVycmVkV2lkdGg6IDE7IExheW91dC5maWxsSGVpZ2h0OiB0cnVlOyBjb2xvcjogdGhlbWUuYm9yZGVyIH0KCiAgICAgICAgUmVjdGFuZ2xlIHsKICAgICAgICAgICAgTGF5b3V0LmZpbGxXaWR0aDogdHJ1ZQogICAgICAgICAgICBMYXlvdXQuZmlsbEhlaWdodDogdHJ1ZQogICAgICAgICAgICBjb2xvcjogdGhlbWUuYmcKICAgICAgICAgICAgU3RhY2tMYXlvdXQgewogICAgICAgICAgICAgICAgYW5jaG9ycy5maWxsOiBwYXJlbnQKICAgICAgICAgICAgICAgIGN1cnJlbnRJbmRleDogd2luZG93LnZpZXdNb2RlIC0gMQogICAgICAgICAgICAgICAgUGhvdG9MaXN0IHsKICAgICAgICAgICAgICAgICAgICBvblBob3RvQ2xpY2tlZDogZnVuY3Rpb24ocm93LCBtb2RpZmllcnMpIHsKICAgICAgICAgICAgICAgICAgICAgICAgaWYgKG1vZGlmaWVycyAmIFF0LkNvbnRyb2xNb2RpZmllciB8fCBtb2RpZmllcnMgJiBRdC5TaGlmdE1vZGlmaWVyKSB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBBcHAucGhvdG9zLnRvZ2dsZVNlbGVjdGlvbihyb3cpCiAgICAgICAgICAgICAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBBcHAucGhvdG9zLmNsZWFyU2VsZWN0aW9uKCkKICAgICAgICAgICAgICAgICAgICAgICAgICAgIEFwcC5waG90b3MudG9nZ2xlU2VsZWN0aW9uKHJvdykKICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgICAgICB3aW5kb3cuY3VycmVudFBob3RvID0gQXBwLnBob3Rvcy5waG90b0F0KHJvdykKICAgICAgICAgICAgICAgICAgICAgICAgd2luZG93Lmxhc3RTZWxlY3RlZFJvdyA9IHJvdwogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICBvblBob3RvRG91YmxlQ2xpY2tlZDogZnVuY3Rpb24ocm93KSB7CiAgICAgICAgICAgICAgICAgICAgICAgIHdpbmRvdy5jdXJyZW50UGhvdG8gPSBBcHAucGhvdG9zLnBob3RvQXQocm93KQogICAgICAgICAgICAgICAgICAgICAgICBwcmV2aWV3UG9wdXAub3BlbigpCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgUGhvdG9HcmlkIHsKICAgICAgICAgICAgICAgICAgICBvblBob3RvQ2xpY2tlZDogZnVuY3Rpb24ocm93LCBtb2RpZmllcnMpIHsKICAgICAgICAgICAgICAgICAgICAgICAgaWYgKG1vZGlmaWVycyAmIFF0LkNvbnRyb2xNb2RpZmllciB8fCBtb2RpZmllcnMgJiBRdC5TaGlmdE1vZGlmaWVyKSB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBBcHAucGhvdG9zLnRvZ2dsZVNlbGVjdGlvbihyb3cpCiAgICAgICAgICAgICAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBBcHAucGhvdG9zLmNsZWFyU2VsZWN0aW9uKCkKICAgICAgICAgICAgICAgICAgICAgICAgICAgIEFwcC5waG90b3MudG9nZ2xlU2VsZWN0aW9uKHJvdykKICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgICAgICB3aW5kb3cuY3VycmVudFBob3RvID0gQXBwLnBob3Rvcy5waG90b0F0KHJvdykKICAgICAgICAgICAgICAgICAgICAgICAgd2luZG93Lmxhc3RTZWxlY3RlZFJvdyA9IHJvdwogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICBvblBob3RvRG91YmxlQ2xpY2tlZDogZnVuY3Rpb24ocm93KSB7CiAgICAgICAgICAgICAgICAgICAgICAgIHdpbmRvdy5jdXJyZW50UGhvdG8gPSBBcHAucGhvdG9zLnBob3RvQXQocm93KQogICAgICAgICAgICAgICAgICAgICAgICBwcmV2aWV3UG9wdXAub3BlbigpCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CgogICAgICAgICAgICBCdXN5SW5kaWNhdG9yIHsKICAgICAgICAgICAgICAgIGFuY2hvcnMuY2VudGVySW46IHBhcmVudAogICAgICAgICAgICAgICAgcnVubmluZzogQXBwLnNjYW5uaW5nCiAgICAgICAgICAgICAgICB2aXNpYmxlOiBBcHAuc2Nhbm5pbmcKICAgICAgICAgICAgICAgIHdpZHRoOiA2NAogICAgICAgICAgICAgICAgaGVpZ2h0OiA2NAogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBSZWN0YW5nbGUgeyBMYXlvdXQucHJlZmVycmVkV2lkdGg6IDE7IExheW91dC5maWxsSGVpZ2h0OiB0cnVlOyBjb2xvcjogdGhlbWUuYm9yZGVyIH0KCiAgICAgICAgUmVjdGFuZ2xlIHsKICAgICAgICAgICAgTGF5b3V0LnByZWZlcnJlZFdpZHRoOiB0aGVtZS5wcmV2aWV3V2lkdGgKICAgICAgICAgICAgTGF5b3V0LmZpbGxIZWlnaHQ6IHRydWUKICAgICAgICAgICAgUHJldmlld1BhbmUgewogICAgICAgICAgICAgICAgYW5jaG9ycy5maWxsOiBwYXJlbnQKICAgICAgICAgICAgICAgIHBob3RvOiB3aW5kb3cuY3VycmVudFBob3RvCiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9CgogICAgLy8g5bqV6YOo54q25oCB5qCPCiAgICBSZWN0YW5nbGUgewogICAgICAgIGlkOiBzdGF0dXNCYXIKICAgICAgICBhbmNob3JzLmJvdHRvbTogcGFyZW50LmJvdHRvbQogICAgICAgIGFuY2hvcnMubGVmdDogcGFyZW50LmxlZnQKICAgICAgICBhbmNob3JzLnJpZ2h0OiBwYXJlbnQucmlnaHQKICAgICAgICBoZWlnaHQ6IHRoZW1lLnN0YXR1c0hlaWdodAogICAgICAgIGNvbG9yOiB0aGVtZS5zdXJmYWNlCiAgICAgICAgUm93TGF5b3V0IHsKICAgICAgICAgICAgYW5jaG9ycy5maWxsOiBwYXJlbnQKICAgICAgICAgICAgYW5jaG9ycy5sZWZ0TWFyZ2luOiAxMgogICAgICAgICAgICBhbmNob3JzLnJpZ2h0TWFyZ2luOiAxMgogICAgICAgICAgICBMYWJlbCB7IHRleHQ6IEFwcC5zdGF0dXM7IGNvbG9yOiB0aGVtZS50ZXh0U3ViOyBmb250LnBpeGVsU2l6ZTogMTE7IExheW91dC5maWxsV2lkdGg6IHRydWU7IGVsaWRlOiBUZXh0LkVsaWRlUmlnaHQgfQogICAgICAgICAgICBMYWJlbCB7IHRleHQ6IHFzVHIoIuW3sumAiSAlMSDlvKAiKS5hcmcoQXBwLnBob3Rvcy5zZWxlY3RlZElkcygpLmxlbmd0aCk7IGNvbG9yOiB0aGVtZS50ZXh0U3ViOyBmb250LnBpeGVsU2l6ZTogMTEgfQogICAgICAgICAgICBMYWJlbCB7IHRleHQ6IEFwcC5wbGF0Zm9ybSArICIgwrcgUGl4b3JhICIgKyBBcHBWZXJzaW9uOyBjb2xvcjogdGhlbWUudGV4dFN1YjsgZm9udC5waXhlbFNpemU6IDExIH0KICAgICAgICB9CiAgICB9CgogICAgLy8g5a6h6ZiF5qih5byP6KaG55uW5bGCCiAgICBSZWN0YW5nbGUgewogICAgICAgIGlkOiByZXZpZXdPdmVybGF5CiAgICAgICAgYW5jaG9ycy5maWxsOiBwYXJlbnQKICAgICAgICB2aXNpYmxlOiBBcHAucmV2aWV3LmFjdGl2ZQogICAgICAgIHo6IDEwMAogICAgICAgIFJldmlld01vZGUgewogICAgICAgICAgICBhbmNob3JzLmZpbGw6IHBhcmVudAogICAgICAgICAgICBvbkV4aXRlZDogewogICAgICAgICAgICAgICAgQXBwLnJldmlldy5leGl0KCkKICAgICAgICAgICAgICAgIHdpbmRvdy5jdXJyZW50UGhvdG8gPSBBcHAucGhvdG9zLnBob3RvQXQod2luZG93Lmxhc3RTZWxlY3RlZFJvdykKICAgICAgICAgICAgfQogICAgICAgICAgICBDb25uZWN0aW9ucyB7CiAgICAgICAgICAgICAgICB0YXJnZXQ6IEFwcC5yZXZpZXcKICAgICAgICAgICAgICAgIGZ1bmN0aW9uIG9uUmV2aWV3Q29uZmlybWVkKHJlc3VsdCkgewogICAgICAgICAgICAgICAgICAgIHJlc3VsdERpYWxvZy5yZXN1bHQgPSByZXN1bHQKICAgICAgICAgICAgICAgICAgICByZXN1bHREaWFsb2cub3BlbigpCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9CgogICAgUmVzdWx0RGlhbG9nIHsKICAgICAgICBpZDogcmVzdWx0RGlhbG9nCiAgICAgICAgb25BY3Rpb25SZXF1ZXN0ZWQ6IGZ1bmN0aW9uKGFjdGlvbikgewogICAgICAgICAgICBpZiAoYWN0aW9uID09PSAia2VwdCIpIHsKICAgICAgICAgICAgICAgIEFwcC5yZXZpZXcuY2xvc2UoKQogICAgICAgICAgICAgICAgQXBwLnBob3Rvcy5zZWxlY3RCeVJldmlld1N0YXRlKDEpCiAgICAgICAgICAgICAgICBBcHAuZmlsdGVyZWQuc2V0UmV2aWV3U3RhdGUoMSkKICAgICAgICAgICAgfSBlbHNlIGlmIChhY3Rpb24gPT09ICJyZWplY3RlZCIpIHsKICAgICAgICAgICAgICAgIEFwcC5yZXZpZXcuY2xvc2UoKQogICAgICAgICAgICAgICAgQXBwLnBob3Rvcy5zZWxlY3RCeVJldmlld1N0YXRlKDIpCiAgICAgICAgICAgICAgICBBcHAuZmlsdGVyZWQuc2V0UmV2aWV3U3RhdGUoMikKICAgICAgICAgICAgfSBlbHNlIGlmIChhY3Rpb24gPT09ICJvcmdhbml6ZSIpIHsKICAgICAgICAgICAgICAgIEFwcC5yZXZpZXcuY2xvc2UoKQogICAgICAgICAgICAgICAgb3Blbk9yZ2FuaXplKCkKICAgICAgICAgICAgfSBlbHNlIGlmIChhY3Rpb24gPT09ICJyYXRlIikgewogICAgICAgICAgICAgICAgQXBwLnJldmlldy5jbG9zZSgpCiAgICAgICAgICAgICAgICBBcHAucGhvdG9zLnNlbGVjdEJ5UmV2aWV3U3RhdGUoMSkKICAgICAgICAgICAgfSBlbHNlIGlmIChhY3Rpb24gPT09ICJsYWJlbCIpIHsKICAgICAgICAgICAgICAgIEFwcC5yZXZpZXcuY2xvc2UoKQogICAgICAgICAgICAgICAgQXBwLnBob3Rvcy5zZWxlY3RCeVJldmlld1N0YXRlKDEpCiAgICAgICAgICAgIH0gZWxzZSBpZiAoYWN0aW9uID09PSAiY29udGludWUiKSB7CiAgICAgICAgICAgICAgICBBcHAucmV2aWV3LnJlc3VtZSgpCiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9CgogICAgT3JnYW5pemVEaWFsb2cgewogICAgICAgIGlkOiBvcmdhbml6ZURpYWxvZwogICAgICAgIG9uRXhlY3V0ZVJlcXVlc3RlZDogZnVuY3Rpb24ocnVsZSwgZGlyLCBtb3ZlLCBwb2xpY3kpIHsKICAgICAgICAgICAgQXBwLm9yZ2FuaXplKHJ1bGUsIGRpciwgbW92ZSwgcG9saWN5KQogICAgICAgIH0KICAgIH0KCiAgICBEaWFsb2cgewogICAgICAgIGlkOiBoaXN0b3J5RGlhbG9nCiAgICAgICAgdGl0bGU6IHFzVHIoIuaTjeS9nOWOhuWPsiIpCiAgICAgICAgd2lkdGg6IDYyMAogICAgICAgIGhlaWdodDogNDIwCiAgICAgICAgYW5jaG9ycy5jZW50ZXJJbjogcGFyZW50CiAgICAgICAgc3RhbmRhcmRCdXR0b25zOiBEaWFsb2cuQ2xvc2UKICAgICAgICBwcm9wZXJ0eSB2YXIgdGhlbWU6IFBpeG9yYVRoZW1lIHt9CiAgICAgICAgTGlzdFZpZXcgewogICAgICAgICAgICBhbmNob3JzLmZpbGw6IHBhcmVudAogICAgICAgICAgICBhbmNob3JzLm1hcmdpbnM6IDEyCiAgICAgICAgICAgIG1vZGVsOiBBcHAub3JnYW5pemVIaXN0b3J5KDUwKQogICAgICAgICAgICBkZWxlZ2F0ZTogSXRlbSB7CiAgICAgICAgICAgICAgICB3aWR0aDogTGlzdFZpZXcudmlldy53aWR0aAogICAgICAgICAgICAgICAgaGVpZ2h0OiA0MAogICAgICAgICAgICAgICAgQ29sdW1uIHsKICAgICAgICAgICAgICAgICAgICBhbmNob3JzLmxlZnQ6IHBhcmVudC5sZWZ0CiAgICAgICAgICAgICAgICAgICAgYW5jaG9ycy52ZXJ0aWNhbENlbnRlcjogcGFyZW50LnZlcnRpY2FsQ2VudGVyCiAgICAgICAgICAgICAgICAgICAgTGFiZWwgewogICAgICAgICAgICAgICAgICAgICAgICB0ZXh0OiBtb2RlbC5tb2RlbERhdGEua2luZCArICIgwrcgIiArIG1vZGVsLm1vZGVsRGF0YS50YXJnZXQKICAgICAgICAgICAgICAgICAgICAgICAgY29sb3I6IGhpc3RvcnlEaWFsb2cudGhlbWUudGV4dAogICAgICAgICAgICAgICAgICAgICAgICBmb250LnBpeGVsU2l6ZTogMTEKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgTGFiZWwgewogICAgICAgICAgICAgICAgICAgICAgICB0ZXh0OiBtb2RlbC5tb2RlbERhdGEuY3JlYXRlZEF0ICsgKG1vZGVsLm1vZGVsRGF0YS5zdWNjZXNzID8gIiIgOiAiIMK3IOWksei0pe+8miIgKyBtb2RlbC5tb2RlbERhdGEuZXJyb3IpCiAgICAgICAgICAgICAgICAgICAgICAgIGNvbG9yOiBtb2RlbC5tb2RlbERhdGEuc3VjY2VzcyA/IGhpc3RvcnlEaWFsb2cudGhlbWUudGV4dFN1YiA6IGhpc3RvcnlEaWFsb2cudGhlbWUuZGFuZ2VyCiAgICAgICAgICAgICAgICAgICAgICAgIGZvbnQucGl4ZWxTaXplOiAxMAogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KCiAgICBEaWFsb2cgewogICAgICAgIGlkOiBhYm91dERpYWxvZwogICAgICAgIHRpdGxlOiBxc1RyKCLlhbPkuo4gUGl4b3JhIikKICAgICAgICB3aWR0aDogMzgwCiAgICAgICAgaGVpZ2h0OiAyNDAKICAgICAgICBhbmNob3JzLmNlbnRlckluOiBwYXJlbnQKICAgICAgICBzdGFuZGFyZEJ1dHRvbnM6IERpYWxvZy5DbG9zZQogICAgICAgIENvbHVtbkxheW91dCB7CiAgICAgICAgICAgIGFuY2hvcnMuY2VudGVySW46IHBhcmVudAogICAgICAgICAgICBzcGFjaW5nOiAxMAogICAgICAgICAgICBMYWJlbCB7IHRleHQ6ICJQaXhvcmEgIiArIEFwcFZlcnNpb247IGZvbnQucGl4ZWxTaXplOiAyMDsgZm9udC5ib2xkOiB0cnVlOyBjb2xvcjogd2luZG93LnRoZW1lLnRleHQgfQogICAgICAgICAgICBMYWJlbCB7IHRleHQ6IHFzVHIoIui3qOW5s+WPsOS4k+S4mueFp+eJh+WuoemYheS4jueuoeeQhuW3peWFtyIpOyBjb2xvcjogd2luZG93LnRoZW1lLnRleHRTdWI7IGZvbnQucGl4ZWxTaXplOiAxMiB9CiAgICAgICAgICAgIExhYmVsIHsgdGV4dDogcXNUcigiQysrMTcgwrcgUXQgNiDCtyBRTUwgwrcgU1FMaXRlIik7IGNvbG9yOiB3aW5kb3cudGhlbWUudGV4dFN1YjsgZm9udC5waXhlbFNpemU6IDExIH0KICAgICAgICAgICAgTGFiZWwgeyB0ZXh0OiBxc1RyKCLljp/lp4vnhafniYfmsLjkuI3kv67mlLnvvJvlrqHpmIXliZTpmaTkuI3kvJrliKDpmaTmlofku7YiKTsgY29sb3I6IHdpbmRvdy50aGVtZS5zdWNjZXNzOyBmb250LnBpeGVsU2l6ZTogMTEgfQogICAgICAgIH0KICAgIH0KCiAgICBQb3B1cCB7CiAgICAgICAgaWQ6IHByZXZpZXdQb3B1cAogICAgICAgIGFuY2hvcnMuY2VudGVySW46IHBhcmVudAogICAgICAgIHdpZHRoOiBNYXRoLm1pbih3aW5kb3cud2lkdGggKiAwLjg2LCAxMjgwKQogICAgICAgIGhlaWdodDogTWF0aC5taW4od2luZG93LmhlaWdodCAqIDAuODgsIDkwMCkKICAgICAgICBtb2RhbDogdHJ1ZQogICAgICAgIHBhZGRpbmc6IDAKICAgICAgICBiYWNrZ3JvdW5kOiBSZWN0YW5nbGUgeyBjb2xvcjogIiMwQjBDMEYiOyByYWRpdXM6IDggfQoKICAgICAgICBJbWFnZSB7CiAgICAgICAgICAgIGFuY2hvcnMuZmlsbDogcGFyZW50CiAgICAgICAgICAgIGFuY2hvcnMubWFyZ2luczogMzAKICAgICAgICAgICAgZmlsbE1vZGU6IEltYWdlLlByZXNlcnZlQXNwZWN0Rml0CiAgICAgICAgICAgIGFzeW5jaHJvbm91czogdHJ1ZQogICAgICAgICAgICBzb3VyY2U6IEFwcC5pbWFnZVVybCh3aW5kb3cuY3VycmVudFBob3RvLnBhdGggfHwgIiIpCiAgICAgICAgfQogICAgICAgIEJ1dHRvbiB7CiAgICAgICAgICAgIGFuY2hvcnMudG9wOiBwYXJlbnQudG9wCiAgICAgICAgICAgIGFuY2hvcnMucmlnaHQ6IHBhcmVudC5yaWdodAogICAgICAgICAgICBhbmNob3JzLm1hcmdpbnM6IDgKICAgICAgICAgICAgdGV4dDogIuKclSIKICAgICAgICAgICAgb25DbGlja2VkOiBwcmV2aWV3UG9wdXAuY2xvc2UoKQogICAgICAgICAgICB6OiA1CiAgICAgICAgfQogICAgfQoKICAgIEZvbGRlckRpYWxvZyB7CiAgICAgICAgaWQ6IGZvbGRlckRpYWxvZwogICAgICAgIHRpdGxlOiBxc1RyKCLpgInmi6nnhafniYfmlofku7blpLkiKQogICAgICAgIG9uQWNjZXB0ZWQ6IHsKICAgICAgICAgICAgY29uc3QgcCA9IHNlbGVjdGVkRm9sZGVyLnRvU3RyaW5nKCkucmVwbGFjZSgvXmZpbGU6XC9cLy8sICIiKQogICAgICAgICAgICBBcHAub3BlbkZvbGRlcihkZWNvZGVVUklDb21wb25lbnQocCkpCiAgICAgICAgfQogICAgfQoKICAgIERpYWxvZyB7CiAgICAgICAgaWQ6IGVycm9yRGlhbG9nCiAgICAgICAgdGl0bGU6IHFzVHIoIuaPkOekuiIpCiAgICAgICAgd2lkdGg6IDQyMAogICAgICAgIGhlaWdodDogMTYwCiAgICAgICAgYW5jaG9ycy5jZW50ZXJJbjogcGFyZW50CiAgICAgICAgc3RhbmRhcmRCdXR0b25zOiBEaWFsb2cuT2sKICAgICAgICBMYWJlbCB7IGlkOiBlcnJvckxhYmVsOyBhbmNob3JzLmNlbnRlckluOiBwYXJlbnQ7IGNvbG9yOiB3aW5kb3cudGhlbWUudGV4dDsgZm9udC5waXhlbFNpemU6IDEzOyB3cmFwTW9kZTogVGV4dC5XcmFwIH0KICAgIH0KCiAgICBDb25uZWN0aW9ucyB7CiAgICAgICAgdGFyZ2V0OiBBcHAKICAgICAgICBmdW5jdGlvbiBvbkVycm9yT2NjdXJyZWQobWVzc2FnZSkgewogICAgICAgICAgICBlcnJvckxhYmVsLnRleHQgPSBtZXNzYWdlCiAgICAgICAgICAgIGVycm9yRGlhbG9nLm9wZW4oKQogICAgICAgIH0KICAgIH0KCiAgICBmdW5jdGlvbiBlbnRlclJldmlldygpIHsKICAgICAgICBjb25zdCBpZHMgPSBBcHAucGhvdG9zLnNlbGVjdGVkSWRzKCkKICAgICAgICBpZiAoaWRzLmxlbmd0aCA+IDApIHsKICAgICAgICAgICAgQXBwLmVudGVyUmV2aWV3KGlkcykKICAgICAgICB9IGVsc2UgaWYgKEFwcC5waG90b3MuY291bnQgPiAwKSB7CiAgICAgICAgICAgIEFwcC5lbnRlclJldmlld0FsbCgpCiAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgZXJyb3JMYWJlbC50ZXh0ID0gcXNUcigi6K+35YWI5omT5byA54Wn54mH5paH5Lu25aS5IikKICAgICAgICAgICAgZXJyb3JEaWFsb2cub3BlbigpCiAgICAgICAgfQogICAgfQoKICAgIGZ1bmN0aW9uIG9wZW5Pcmdhbml6ZSgpIHsKICAgICAgICBvcmdhbml6ZURpYWxvZy50YXJnZXREaXIgPSBBcHAuY3VycmVudEZvbGRlciA/IEFwcC5jdXJyZW50Rm9sZGVyICsgIi/mlbTnkIbnu5PmnpwiIDogIiIKICAgICAgICBvcmdhbml6ZURpYWxvZy5vcGVuKCkKICAgICAgICBvcmdhbml6ZURpYWxvZy5yZWZyZXNoUHJldmlldygpCiAgICB9CgogICAgLy8g5YWo5bGA5b+r5o236ZSuCiAgICBTaG9ydGN1dCB7IHNlcXVlbmNlOiAiQ3RybCtPIjsgb25BY3RpdmF0ZWQ6IGZvbGRlckRpYWxvZy5vcGVuKCkgfQogICAgU2hvcnRjdXQgeyBzZXF1ZW5jZTogIkN0cmwrRiI7IG9uQWN0aXZhdGVkOiBzZWFyY2hGaWVsZC5mb3JjZUFjdGl2ZUZvY3VzKCkgfQogICAgU2hvcnRjdXQgeyBzZXF1ZW5jZTogIkN0cmwrQSI7IG9uQWN0aXZhdGVkOiBBcHAucGhvdG9zLnNlbGVjdEFsbCgpIH0KICAgIFNob3J0Y3V0IHsgc2VxdWVuY2U6ICJDdHJsKzEiOyBvbkFjdGl2YXRlZDogdmlld01vZGUgPSAxIH0KICAgIFNob3J0Y3V0IHsgc2VxdWVuY2U6ICJDdHJsKzIiOyBvbkFjdGl2YXRlZDogdmlld01vZGUgPSAyIH0KICAgIFNob3J0Y3V0IHsKICAgICAgICBzZXF1ZW5jZTogIlIiCiAgICAgICAgb25BY3RpdmF0ZWQ6IHsKICAgICAgICAgICAgaWYgKCFBcHAucmV2aWV3LmFjdGl2ZSAmJiBBcHAucGhvdG9zLmNvdW50ID4gMCkgZW50ZXJSZXZpZXcoKQogICAgICAgIH0KICAgIH0KfQo=
+import QtQuick 6.2
+import QtQuick.Controls 6.2
+import QtQuick.Layouts 6.2
+import QtQuick.Dialogs 6.2
+
+ApplicationWindow {
+    id: window
+    width: 1440
+    height: 900
+    minimumWidth: 980
+    minimumHeight: 640
+    visible: true
+    title: qsTr("Pixora — 专业照片审阅与管理")
+    color: theme.bg
+
+    property var theme: PixoraTheme {}
+    property int viewMode: 1   // 1=列表 2=缩略图
+    property var currentPhoto: ({})
+    property int lastSelectedRow: -1
+
+    menuBar: MenuBar {
+        Menu {
+            title: qsTr("文件")
+            MenuItem { text: qsTr("打开文件夹…"); shortcut: "Ctrl+O"; onTriggered: folderDialog.open() }
+            MenuItem { text: qsTr("刷新"); onTriggered: App.refresh() }
+            MenuSeparator {}
+            MenuItem { text: qsTr("退出"); onTriggered: window.close() }
+        }
+        Menu {
+            title: qsTr("视图")
+            MenuItem { text: qsTr("列表视图"); onTriggered: viewMode = 1 }
+            MenuItem { text: qsTr("缩略图视图"); onTriggered: viewMode = 2 }
+            MenuSeparator {}
+            MenuItem { text: qsTr("在文件管理器中显示"); onTriggered: App.revealInFileManager(currentPhoto.path || "") }
+        }
+        Menu {
+            title: qsTr("审阅")
+            MenuItem {
+                text: qsTr("进入审阅模式（所选照片）")
+                enabled: App.photos && App.photos.selectedIds().length > 0
+                onTriggered: enterReview()
+            }
+            MenuItem { text: qsTr("审阅当前文件夹全部照片"); onTriggered: App.enterReviewAll() }
+            MenuItem { text: qsTr("恢复上次审阅进度"); onTriggered: App.resumeReview() }
+        }
+        Menu {
+            title: qsTr("整理")
+            MenuItem { text: qsTr("按标记分类整理…"); onTriggered: openOrganize() }
+            MenuItem { text: qsTr("查看操作历史"); onTriggered: historyDialog.open() }
+        }
+        Menu {
+            title: qsTr("帮助")
+            MenuItem { text: qsTr("关于 Pixora"); onTriggered: aboutDialog.open() }
+        }
+    }
+
+    // 顶部工具栏
+    Rectangle {
+        id: toolbar
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: theme.toolbarHeight
+        color: theme.surface
+        z: 5
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 14
+            anchors.rightMargin: 14
+            spacing: 8
+
+            Button {
+                text: qsTr("打开文件夹")
+                highlighted: true
+                onClicked: folderDialog.open()
+            }
+            ToolSeparator {}
+            Button {
+                text: qsTr("列表")
+                checked: viewMode === 1
+                checkable: true
+                onClicked: viewMode = 1
+            }
+            Button {
+                text: qsTr("缩略图")
+                checked: viewMode === 2
+                checkable: true
+                onClicked: viewMode = 2
+            }
+            ToolSeparator {}
+
+            TextField {
+                id: searchField
+                Layout.preferredWidth: 220
+                placeholderText: qsTr("搜索文件名 / 路径…")
+                onTextChanged: App.filtered.setSearchText(text)
+            }
+            ComboBox {
+                id: ratingFilter
+                model: [qsTr("全部星级"), "★", "★★", "★★★", "★★★★", "★★★★★"]
+                onCurrentIndexChanged: App.filtered.setMinRating(currentIndex)
+            }
+            ComboBox {
+                id: colorFilter
+                model: [qsTr("全部颜色"), qsTr("红色"), qsTr("橙色"), qsTr("黄色"), qsTr("绿色"), qsTr("蓝色"), qsTr("紫色")]
+                onCurrentIndexChanged: App.filtered.setColorLabel(currentIndex)
+            }
+            ComboBox {
+                id: sortCombo
+                model: [qsTr("文件名"), qsTr("文件大小"), qsTr("修改时间"), qsTr("尺寸"), qsTr("星级"), qsTr("拍摄时间")]
+                onCurrentIndexChanged: App.filtered.setSortKey(currentIndex)
+            }
+            Button {
+                text: qsTr("清除筛选")
+                enabled: App.filtered.active
+                onClicked: {
+                    searchField.text = ""
+                    ratingFilter.currentIndex = 0
+                    colorFilter.currentIndex = 0
+                    App.filtered.clear()
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            Button {
+                text: qsTr("批量评级")
+                enabled: App.photos.selectedIds().length > 0
+                onClicked: ratingMenu.open()
+                Menu {
+                    id: ratingMenu
+                    MenuItem { text: qsTr("5 星"); onTriggered: App.photos.setRatingForSelection(5) }
+                    MenuItem { text: qsTr("4 星"); onTriggered: App.photos.setRatingForSelection(4) }
+                    MenuItem { text: qsTr("3 星"); onTriggered: App.photos.setRatingForSelection(3) }
+                    MenuItem { text: qsTr("2 星"); onTriggered: App.photos.setRatingForSelection(2) }
+                    MenuItem { text: qsTr("1 星"); onTriggered: App.photos.setRatingForSelection(1) }
+                    MenuItem { text: qsTr("取消评级"); onTriggered: App.photos.setRatingForSelection(0) }
+                }
+            }
+            Button {
+                text: qsTr("颜色标签")
+                enabled: App.photos.selectedIds().length > 0
+                onClicked: labelMenu.open()
+                Menu {
+                    id: labelMenu
+                    Repeater {
+                        model: [qsTr("红色"), qsTr("橙色"), qsTr("黄色"), qsTr("绿色"), qsTr("蓝色"), qsTr("紫色"), qsTr("清除标签")]
+                        MenuItem {
+                            text: modelData
+                            onTriggered: App.photos.setColorForSelection(index === 6 ? 0 : index + 1)
+                        }
+                    }
+                }
+            }
+            Button {
+                text: qsTr("分类整理")
+                enabled: App.photos.selectedIds().length > 0
+                onClicked: openOrganize()
+            }
+
+            Rectangle { width: 2; height: 30; color: theme.border }
+
+            Button {
+                id: reviewButton
+                text: "▶ " + qsTr("审阅模式")
+                highlighted: true
+                enabled: App.review.canResume || App.photos.count > 0
+                onClicked: enterReview()
+                background: Rectangle {
+                    radius: 6
+                    color: reviewButton.hovered ? theme.accentHover : theme.accent
+                }
+                contentItem: Text {
+                    text: reviewButton.text
+                    color: "white"
+                    font.bold: true
+                    font.pixelSize: 13
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+        }
+    }
+
+    // 主体：左文件夹 / 中照片 / 右预览
+    RowLayout {
+        anchors.top: toolbar.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: statusBar.top
+        spacing: 0
+
+        Rectangle {
+            Layout.preferredWidth: theme.panelWidth
+            Layout.fillHeight: true
+            color: theme.surface
+            border.width: 0
+            FolderPanel {
+                anchors.fill: parent
+                onFolderSelected: function(path) { App.navigateFolder(path) }
+            }
+        }
+
+        Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: theme.border }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            color: theme.bg
+            StackLayout {
+                anchors.fill: parent
+                currentIndex: window.viewMode - 1
+                PhotoList {
+                    onPhotoClicked: function(row, modifiers) {
+                        if (modifiers & Qt.ControlModifier || modifiers & Qt.ShiftModifier) {
+                            App.photos.toggleSelection(row)
+                        } else {
+                            App.photos.clearSelection()
+                            App.photos.toggleSelection(row)
+                        }
+                        window.currentPhoto = App.photos.photoAt(row)
+                        window.lastSelectedRow = row
+                    }
+                    onPhotoDoubleClicked: function(row) {
+                        window.currentPhoto = App.photos.photoAt(row)
+                        previewPopup.open()
+                    }
+                }
+                PhotoGrid {
+                    onPhotoClicked: function(row, modifiers) {
+                        if (modifiers & Qt.ControlModifier || modifiers & Qt.ShiftModifier) {
+                            App.photos.toggleSelection(row)
+                        } else {
+                            App.photos.clearSelection()
+                            App.photos.toggleSelection(row)
+                        }
+                        window.currentPhoto = App.photos.photoAt(row)
+                        window.lastSelectedRow = row
+                    }
+                    onPhotoDoubleClicked: function(row) {
+                        window.currentPhoto = App.photos.photoAt(row)
+                        previewPopup.open()
+                    }
+                }
+            }
+
+            BusyIndicator {
+                anchors.centerIn: parent
+                running: App.scanning
+                visible: App.scanning
+                width: 64
+                height: 64
+            }
+        }
+
+        Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: theme.border }
+
+        Rectangle {
+            Layout.preferredWidth: theme.previewWidth
+            Layout.fillHeight: true
+            PreviewPane {
+                anchors.fill: parent
+                photo: window.currentPhoto
+            }
+        }
+    }
+
+    // 底部状态栏
+    Rectangle {
+        id: statusBar
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: theme.statusHeight
+        color: theme.surface
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 12
+            Label { text: App.status; color: theme.textSub; font.pixelSize: 11; Layout.fillWidth: true; elide: Text.ElideRight }
+            Label { text: qsTr("已选 %1 张").arg(App.photos.selectedIds().length); color: theme.textSub; font.pixelSize: 11 }
+            Label { text: App.platform + " · Pixora " + AppVersion; color: theme.textSub; font.pixelSize: 11 }
+        }
+    }
+
+    // 审阅模式覆盖层
+    Rectangle {
+        id: reviewOverlay
+        anchors.fill: parent
+        visible: App.review.active
+        z: 100
+        ReviewMode {
+            anchors.fill: parent
+            onExited: {
+                App.review.exit()
+                window.currentPhoto = App.photos.photoAt(window.lastSelectedRow)
+            }
+            Connections {
+                target: App.review
+                function onReviewConfirmed(result) {
+                    resultDialog.result = result
+                    resultDialog.open()
+                }
+            }
+        }
+    }
+
+    ResultDialog {
+        id: resultDialog
+        onActionRequested: function(action) {
+            if (action === "kept") {
+                App.review.close()
+                App.photos.selectByReviewState(1)
+                App.filtered.setReviewState(1)
+            } else if (action === "rejected") {
+                App.review.close()
+                App.photos.selectByReviewState(2)
+                App.filtered.setReviewState(2)
+            } else if (action === "organize") {
+                App.review.close()
+                openOrganize()
+            } else if (action === "rate") {
+                App.review.close()
+                App.photos.selectByReviewState(1)
+            } else if (action === "label") {
+                App.review.close()
+                App.photos.selectByReviewState(1)
+            } else if (action === "continue") {
+                App.review.resume()
+            }
+        }
+    }
+
+    OrganizeDialog {
+        id: organizeDialog
+        onExecuteRequested: function(rule, dir, move, policy) {
+            App.organize(rule, dir, move, policy)
+        }
+    }
+
+    Dialog {
+        id: historyDialog
+        title: qsTr("操作历史")
+        width: 620
+        height: 420
+        anchors.centerIn: parent
+        standardButtons: Dialog.Close
+        property var theme: PixoraTheme {}
+        ListView {
+            anchors.fill: parent
+            anchors.margins: 12
+            model: App.organizeHistory(50)
+            delegate: Item {
+                width: ListView.view.width
+                height: 40
+                Column {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    Label {
+                        text: model.modelData.kind + " · " + model.modelData.target
+                        color: historyDialog.theme.text
+                        font.pixelSize: 11
+                    }
+                    Label {
+                        text: model.modelData.createdAt + (model.modelData.success ? "" : " · 失败：" + model.modelData.error)
+                        color: model.modelData.success ? historyDialog.theme.textSub : historyDialog.theme.danger
+                        font.pixelSize: 10
+                    }
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: aboutDialog
+        title: qsTr("关于 Pixora")
+        width: 380
+        height: 240
+        anchors.centerIn: parent
+        standardButtons: Dialog.Close
+        ColumnLayout {
+            anchors.centerIn: parent
+            spacing: 10
+            Label { text: "Pixora " + AppVersion; font.pixelSize: 20; font.bold: true; color: window.theme.text }
+            Label { text: qsTr("跨平台专业照片审阅与管理工具"); color: window.theme.textSub; font.pixelSize: 12 }
+            Label { text: qsTr("C++17 · Qt 6 · QML · SQLite"); color: window.theme.textSub; font.pixelSize: 11 }
+            Label { text: qsTr("原始照片永不修改；审阅剔除不会删除文件"); color: window.theme.success; font.pixelSize: 11 }
+        }
+    }
+
+    Popup {
+        id: previewPopup
+        anchors.centerIn: parent
+        width: Math.min(window.width * 0.86, 1280)
+        height: Math.min(window.height * 0.88, 900)
+        modal: true
+        padding: 0
+        background: Rectangle { color: "#0B0C0F"; radius: 8 }
+
+        Image {
+            anchors.fill: parent
+            anchors.margins: 30
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+            source: App.imageUrl(window.currentPhoto.path || "")
+        }
+        Button {
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: 8
+            text: "✕"
+            onClicked: previewPopup.close()
+            z: 5
+        }
+    }
+
+    FolderDialog {
+        id: folderDialog
+        title: qsTr("选择照片文件夹")
+        onAccepted: {
+            const p = selectedFolder.toString().replace(/^file:\/\//, "")
+            App.openFolder(decodeURIComponent(p))
+        }
+    }
+
+    Dialog {
+        id: errorDialog
+        title: qsTr("提示")
+        width: 420
+        height: 160
+        anchors.centerIn: parent
+        standardButtons: Dialog.Ok
+        Label { id: errorLabel; anchors.centerIn: parent; color: window.theme.text; font.pixelSize: 13; wrapMode: Text.Wrap }
+    }
+
+    Connections {
+        target: App
+        function onErrorOccurred(message) {
+            errorLabel.text = message
+            errorDialog.open()
+        }
+    }
+
+    function enterReview() {
+        const ids = App.photos.selectedIds()
+        if (ids.length > 0) {
+            App.enterReview(ids)
+        } else if (App.photos.count > 0) {
+            App.enterReviewAll()
+        } else {
+            errorLabel.text = qsTr("请先打开照片文件夹")
+            errorDialog.open()
+        }
+    }
+
+    function openOrganize() {
+        organizeDialog.targetDir = App.currentFolder ? App.currentFolder + "/整理结果" : ""
+        organizeDialog.open()
+        organizeDialog.refreshPreview()
+    }
+
+    // 全局快捷键
+    Shortcut { sequence: "Ctrl+O"; onActivated: folderDialog.open() }
+    Shortcut { sequence: "Ctrl+F"; onActivated: searchField.forceActiveFocus() }
+    Shortcut { sequence: "Ctrl+A"; onActivated: App.photos.selectAll() }
+    Shortcut { sequence: "Ctrl+1"; onActivated: viewMode = 1 }
+    Shortcut { sequence: "Ctrl+2"; onActivated: viewMode = 2 }
+    Shortcut {
+        sequence: "R"
+        onActivated: {
+            if (!App.review.active && App.photos.count > 0) enterReview()
+        }
+    }
+}

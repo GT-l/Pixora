@@ -1,1 +1,34 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiRXJyb3IuaCIKI2luY2x1ZGUgIlBpeG9yYVR5cGVzLmgiCgojaW5jbHVkZSA8UVN0cmluZ0xpc3Q+CgpuYW1lc3BhY2UgcGl4b3JhIHsKCi8vIOeFp+eJh+WFg+aVsOaNriBSZXBvc2l0b3J577ya5omA5pyJ6K+E57qnL+agh+etvi/lrqHpmIXnirbmgIHnmoTmjIHkuYXljJbllK/kuIDlhaXlj6PjgIIKY2xhc3MgUGhvdG9SZXBvc2l0b3J5CnsKcHVibGljOgogICAgRXJyb3IgdXBzZXJ0KGNvbnN0IFBob3RvUmVjb3JkICZwaG90bykgY29uc3Q7CiAgICBFcnJvciB1cHNlcnRCYXRjaChjb25zdCBRVmVjdG9yPFBob3RvUmVjb3JkPiAmcGhvdG9zKSBjb25zdDsKCiAgICBQaG90b1JlY29yZCBmaW5kQnlJZChjb25zdCBRU3RyaW5nICZpZCkgY29uc3Q7CiAgICBQaG90b1JlY29yZCBmaW5kQnlQYXRoKGNvbnN0IFFTdHJpbmcgJnBhdGgpIGNvbnN0OwogICAgUVZlY3RvcjxQaG90b1JlY29yZD4gYWxsKCkgY29uc3Q7CiAgICBRVmVjdG9yPFBob3RvUmVjb3JkPiBieUZvbGRlcihjb25zdCBRU3RyaW5nICZmb2xkZXJQYXRoKSBjb25zdDsKICAgIFFTdHJpbmdMaXN0IGZvbGRlcnMoKSBjb25zdDsKCiAgICBFcnJvciBzZXRSYXRpbmcoY29uc3QgUVN0cmluZyAmaWQsIGludCByYXRpbmcpIGNvbnN0OwogICAgRXJyb3Igc2V0UmF0aW5nQmF0Y2goY29uc3QgUVN0cmluZ0xpc3QgJmlkcywgaW50IHJhdGluZykgY29uc3Q7CiAgICBFcnJvciBzZXRDb2xvckxhYmVsKGNvbnN0IFFTdHJpbmcgJmlkLCBDb2xvckxhYmVsIGxhYmVsKSBjb25zdDsKICAgIEVycm9yIHNldENvbG9yTGFiZWxCYXRjaChjb25zdCBRU3RyaW5nTGlzdCAmaWRzLCBDb2xvckxhYmVsIGxhYmVsKSBjb25zdDsKICAgIEVycm9yIHNldFJldmlld1N0YXRlKGNvbnN0IFFTdHJpbmcgJmlkLCBSZXZpZXdTdGF0ZSBzdGF0ZSkgY29uc3Q7CiAgICBFcnJvciBzZXRFeGlmSnNvbihjb25zdCBRU3RyaW5nICZpZCwgY29uc3QgUVN0cmluZyAmanNvbikgY29uc3Q7CgogICAgRXJyb3IgcmVtb3ZlTWlzc2luZyhjb25zdCBRU3RyaW5nTGlzdCAmZXhpc3RpbmdQYXRocykgY29uc3Q7CiAgICBpbnQgY291bnQoKSBjb25zdDsKfTsKCn0gLy8gbmFtZXNwYWNlIHBpeG9yYQo=
+#pragma once
+
+#include "Error.h"
+#include "PixoraTypes.h"
+
+#include <QStringList>
+
+namespace pixora {
+
+// 照片元数据 Repository：所有评级/标签/审阅状态的持久化唯一入口。
+class PhotoRepository
+{
+public:
+    Error upsert(const PhotoRecord &photo) const;
+    Error upsertBatch(const QVector<PhotoRecord> &photos) const;
+
+    PhotoRecord findById(const QString &id) const;
+    PhotoRecord findByPath(const QString &path) const;
+    QVector<PhotoRecord> all() const;
+    QVector<PhotoRecord> byFolder(const QString &folderPath) const;
+    QStringList folders() const;
+
+    Error setRating(const QString &id, int rating) const;
+    Error setRatingBatch(const QStringList &ids, int rating) const;
+    Error setColorLabel(const QString &id, ColorLabel label) const;
+    Error setColorLabelBatch(const QStringList &ids, ColorLabel label) const;
+    Error setReviewState(const QString &id, ReviewState state) const;
+    Error setExifJson(const QString &id, const QString &json) const;
+
+    Error removeMissing(const QStringList &existingPaths) const;
+    int count() const;
+};
+
+} // namespace pixora

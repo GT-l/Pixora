@@ -1,1 +1,40 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSA8UUFic3RyYWN0TGlzdE1vZGVsPgojaW5jbHVkZSA8UURpcj4KI2luY2x1ZGUgPFFTdHJpbmdMaXN0PgojaW5jbHVkZSA8UVZlY3Rvcj4KCm5hbWVzcGFjZSBwaXhvcmEgewoKLy8g5paH5Lu25aS55qCR5qih5Z6L77ya5omr5o+P5qC555uu5b2V55qE55u05o6l5a2Q55uu5b2V77yM54K55Ye75Y+v5YiH5o2i54Wn54mH5YiX6KGo44CCCmNsYXNzIEZvbGRlclRyZWVNb2RlbCA6IHB1YmxpYyBRQWJzdHJhY3RMaXN0TW9kZWwKewogICAgUV9PQkpFQ1QKcHVibGljOgogICAgZW51bSBSb2xlcyB7CiAgICAgICAgUGF0aFJvbGUgPSBRdDo6VXNlclJvbGUgKyAxLAogICAgICAgIE5hbWVSb2xlLAogICAgICAgIFBob3RvQ291bnRSb2xlLAogICAgICAgIElzUm9vdFJvbGUKICAgIH07CiAgICBRX0VOVU0oUm9sZXMpCgogICAgZXhwbGljaXQgRm9sZGVyVHJlZU1vZGVsKFFPYmplY3QgKnBhcmVudCA9IG51bGxwdHIpOwoKICAgIGludCByb3dDb3VudChjb25zdCBRTW9kZWxJbmRleCAmcGFyZW50ID0gUU1vZGVsSW5kZXgoKSkgY29uc3Qgb3ZlcnJpZGU7CiAgICBRVmFyaWFudCBkYXRhKGNvbnN0IFFNb2RlbEluZGV4ICZpbmRleCwgaW50IHJvbGUpIGNvbnN0IG92ZXJyaWRlOwogICAgUUhhc2g8aW50LCBRQnl0ZUFycmF5PiByb2xlTmFtZXMoKSBjb25zdCBvdmVycmlkZTsKCiAgICBRX0lOVk9LQUJMRSB2b2lkIHNldFJvb3QoY29uc3QgUVN0cmluZyAmcGF0aCk7CiAgICBRX0lOVk9LQUJMRSBRU3RyaW5nIHBhdGhBdChpbnQgcm93KSBjb25zdDsKICAgIFFfSU5WT0tBQkxFIHZvaWQgcmVmcmVzaENvdW50cygpOwogICAgUVN0cmluZyByb290KCkgY29uc3Q7Cgpwcml2YXRlOgogICAgc3RydWN0IEVudHJ5IHsgUVN0cmluZyBwYXRoOyBRU3RyaW5nIG5hbWU7IGludCBwaG90b0NvdW50ID0gMDsgYm9vbCBpc1Jvb3QgPSBmYWxzZTsgfTsKICAgIFFWZWN0b3I8RW50cnk+IG1fZW50cmllczsKICAgIFFTdHJpbmcgbV9yb290Owp9OwoKfSAvLyBuYW1lc3BhY2UgcGl4b3JhCg==
+#pragma once
+
+#include <QAbstractListModel>
+#include <QDir>
+#include <QStringList>
+#include <QVector>
+
+namespace pixora {
+
+// 文件夹树模型：扫描根目录的直接子目录，点击可切换照片列表。
+class FolderTreeModel : public QAbstractListModel
+{
+    Q_OBJECT
+public:
+    enum Roles {
+        PathRole = Qt::UserRole + 1,
+        NameRole,
+        PhotoCountRole,
+        IsRootRole
+    };
+    Q_ENUM(Roles)
+
+    explicit FolderTreeModel(QObject *parent = nullptr);
+
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex &index, int role) const override;
+    QHash<int, QByteArray> roleNames() const override;
+
+    Q_INVOKABLE void setRoot(const QString &path);
+    Q_INVOKABLE QString pathAt(int row) const;
+    Q_INVOKABLE void refreshCounts();
+    QString root() const;
+
+private:
+    struct Entry { QString path; QString name; int photoCount = 0; bool isRoot = false; };
+    QVector<Entry> m_entries;
+    QString m_root;
+};
+
+} // namespace pixora

@@ -1,1 +1,27 @@
-aW1wb3J0IFF0UXVpY2sgNi4yCgovLyDop4bop4nkuLvpopjluLjph4/jgILpnZ7ljZXkvovvvJrlkITnu4Tku7bmjInpnIDlrp7kvovljJbvvIzpgb/lhY0gUU1MIOaooeWdl+azqOWGjOS+nei1luOAggpRdE9iamVjdCB7CiAgICByZWFkb25seSBwcm9wZXJ0eSBjb2xvciBiZzogIiMxNjE3MUIiCiAgICByZWFkb25seSBwcm9wZXJ0eSBjb2xvciBzdXJmYWNlOiAiIzFFMjAyNiIKICAgIHJlYWRvbmx5IHByb3BlcnR5IGNvbG9yIHN1cmZhY2VMaWdodDogIiMyODJCMzMiCiAgICByZWFkb25seSBwcm9wZXJ0eSBjb2xvciBib3JkZXI6ICIjMzQzODQ0IgogICAgcmVhZG9ubHkgcHJvcGVydHkgY29sb3IgdGV4dDogIiNFREVFRjAiCiAgICByZWFkb25seSBwcm9wZXJ0eSBjb2xvciB0ZXh0U3ViOiAiIzlDQTBBQyIKICAgIHJlYWRvbmx5IHByb3BlcnR5IGNvbG9yIGFjY2VudDogIiM1QjhDRkYiCiAgICByZWFkb25seSBwcm9wZXJ0eSBjb2xvciBhY2NlbnRIb3ZlcjogIiM2RjlCRkYiCiAgICByZWFkb25seSBwcm9wZXJ0eSBjb2xvciBkYW5nZXI6ICIjRTU0ODREIgogICAgcmVhZG9ubHkgcHJvcGVydHkgY29sb3Igc3VjY2VzczogIiMzMEE0NkMiCgogICAgcmVhZG9ubHkgcHJvcGVydHkgaW50IHJhZGl1czogOAogICAgcmVhZG9ubHkgcHJvcGVydHkgaW50IHRvb2xiYXJIZWlnaHQ6IDUyCiAgICByZWFkb25seSBwcm9wZXJ0eSBpbnQgc3RhdHVzSGVpZ2h0OiAzMAogICAgcmVhZG9ubHkgcHJvcGVydHkgaW50IHBhbmVsV2lkdGg6IDIxMAogICAgcmVhZG9ubHkgcHJvcGVydHkgaW50IHByZXZpZXdXaWR0aDogMzAwCgogICAgcmVhZG9ubHkgcHJvcGVydHkgY29sb3Igc3RhcjogIiNGNUQ5MEEiCgogICAgcmVhZG9ubHkgcHJvcGVydHkgdmFyIGxhYmVsQ29sb3JzOiBbCiAgICAgICAgInRyYW5zcGFyZW50IiwgIiNFNTQ4NEQiLCAiI0Y3NkIxNSIsICIjRjVEOTBBIiwgIiMzMEE0NkMiLCAiIzAwOTBGRiIsICIjOEU0RUM2IgogICAgXQp9Cg==
+import QtQuick 6.2
+
+// 视觉主题常量。非单例：各组件按需实例化，避免 QML 模块注册依赖。
+QtObject {
+    readonly property color bg: "#16171B"
+    readonly property color surface: "#1E2026"
+    readonly property color surfaceLight: "#282B33"
+    readonly property color border: "#343844"
+    readonly property color text: "#EDEEF0"
+    readonly property color textSub: "#9CA0AC"
+    readonly property color accent: "#5B8CFF"
+    readonly property color accentHover: "#6F9BFF"
+    readonly property color danger: "#E5484D"
+    readonly property color success: "#30A46C"
+
+    readonly property int radius: 8
+    readonly property int toolbarHeight: 52
+    readonly property int statusHeight: 30
+    readonly property int panelWidth: 210
+    readonly property int previewWidth: 300
+
+    readonly property color star: "#F5D90A"
+
+    readonly property var labelColors: [
+        "transparent", "#E5484D", "#F76B15", "#F5D90A", "#30A46C", "#0090FF", "#8E4EC6"
+    ]
+}

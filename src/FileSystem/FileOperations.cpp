@@ -1,1 +1,156 @@
-I2luY2x1ZGUgIkZpbGVPcGVyYXRpb25zLmgiCiNpbmNsdWRlICJQbGF0Zm9ybUFkYXB0ZXIuaCIKCiNpbmNsdWRlIDxRRGlyPgojaW5jbHVkZSA8UUZpbGU+CiNpbmNsdWRlIDxRRmlsZUluZm8+CgpuYW1lc3BhY2UgcGl4b3JhIHsKCkZpbGVPcGVyYXRpb25zOjpGaWxlT3BlcmF0aW9ucyhRT2JqZWN0ICpwYXJlbnQpIDogUU9iamVjdChwYXJlbnQpIHt9CgpRU3RyaW5nIEZpbGVPcGVyYXRpb25zOjp1bmlxdWVQYXRoKGNvbnN0IFFTdHJpbmcgJnRhcmdldCkKewogICAgY29uc3QgUUZpbGVJbmZvIGZpKHRhcmdldCk7CiAgICBpZiAoIWZpLmV4aXN0cygpKSByZXR1cm4gdGFyZ2V0OwogICAgY29uc3QgUVN0cmluZyBkaXIgPSBmaS5hYnNvbHV0ZVBhdGgoKTsKICAgIGNvbnN0IFFTdHJpbmcgYmFzZSA9IGZpLmNvbXBsZXRlQmFzZU5hbWUoKTsKICAgIGNvbnN0IFFTdHJpbmcgc3VmZml4ID0gZmkuc3VmZml4KCkuaXNFbXB0eSgpID8gUVN0cmluZygpIDogUVN0cmluZ0xpdGVyYWwoIi4lMSIpLmFyZyhmaS5zdWZmaXgoKSk7CiAgICBmb3IgKGludCBpID0gMTsgaSA8IDEwMDAwOyArK2kpIHsKICAgICAgICBjb25zdCBRU3RyaW5nIGNhbmRpZGF0ZSA9IFFEaXIoZGlyKS5maWxlUGF0aChRU3RyaW5nTGl0ZXJhbCgiJTEgKCUyKSUzIikuYXJnKGJhc2UpLmFyZyhpKS5hcmcoc3VmZml4KSk7CiAgICAgICAgaWYgKCFRRmlsZTo6ZXhpc3RzKGNhbmRpZGF0ZSkpIHJldHVybiBjYW5kaWRhdGU7CiAgICB9CiAgICByZXR1cm4gdGFyZ2V0Owp9CgpRU3RyaW5nTGlzdCBGaWxlT3BlcmF0aW9uczo6Y29uZmxpY3RzKGNvbnN0IFFTdHJpbmdMaXN0ICZzb3VyY2VzLCBjb25zdCBRU3RyaW5nICZ0YXJnZXREaXIpCnsKICAgIFFTdHJpbmdMaXN0IHJlc3VsdDsKICAgIGZvciAoY29uc3QgUVN0cmluZyAmc3JjIDogc291cmNlcykgewogICAgICAgIGNvbnN0IFFTdHJpbmcgdGFyZ2V0ID0gUURpcih0YXJnZXREaXIpLmZpbGVQYXRoKFFGaWxlSW5mbyhzcmMpLmZpbGVOYW1lKCkpOwogICAgICAgIGlmIChRRmlsZTo6ZXhpc3RzKHRhcmdldCkpIHJlc3VsdCA8PCB0YXJnZXQ7CiAgICB9CiAgICByZXR1cm4gcmVzdWx0Owp9CgpGaWxlT3BSZXN1bHQgRmlsZU9wZXJhdGlvbnM6OmNvcHkoY29uc3QgUVN0cmluZyAmc291cmNlLCBjb25zdCBRU3RyaW5nICZ0YXJnZXRQYXRoLCBDb25mbGljdFBvbGljeSBwb2xpY3kpIGNvbnN0CnsKICAgIEZpbGVPcFJlc3VsdCByOwogICAgci5zb3VyY2UgPSBzb3VyY2U7CiAgICBjb25zdCBRRmlsZUluZm8gc3JjSW5mbyhzb3VyY2UpOwogICAgaWYgKCFzcmNJbmZvLmV4aXN0cygpIHx8ICFzcmNJbmZvLmlzRmlsZSgpKSB7CiAgICAgICAgci5lcnJvciA9IFFTdHJpbmdMaXRlcmFsKCLmupDmlofku7bkuI3lrZjlnKjvvJolMSIpLmFyZyhzb3VyY2UpOwogICAgICAgIHJldHVybiByOwogICAgfQoKICAgIFFTdHJpbmcgdGFyZ2V0ID0gdGFyZ2V0UGF0aDsKICAgIGlmIChRRmlsZTo6ZXhpc3RzKHRhcmdldCkpIHsKICAgICAgICBpZiAocG9saWN5ID09IENvbmZsaWN0UG9saWN5OjpTa2lwKSB7CiAgICAgICAgICAgIHIub2sgPSB0cnVlOwogICAgICAgICAgICByLnRhcmdldCA9IHRhcmdldDsKICAgICAgICAgICAgci5lcnJvciA9IFFTdHJpbmdMaXRlcmFsKCJza2lwcGVkOmV4aXN0cyIpOwogICAgICAgICAgICByZXR1cm4gcjsKICAgICAgICB9CiAgICAgICAgaWYgKHBvbGljeSA9PSBDb25mbGljdFBvbGljeTo6QXV0b1JlbmFtZSkgewogICAgICAgICAgICB0YXJnZXQgPSB1bmlxdWVQYXRoKHRhcmdldCk7CiAgICAgICAgfQogICAgICAgIC8vIE92ZXJ3cml0Ze+8muiwg+eUqOaWueW/hemhu+W3sue7j+S6jOasoeehruiupAogICAgfQoKICAgIFFEaXIoKS5ta3BhdGgoUUZpbGVJbmZvKHRhcmdldCkuYWJzb2x1dGVQYXRoKCkpOwogICAgaWYgKFFGaWxlOjpleGlzdHModGFyZ2V0KSAmJiAhUUZpbGU6OnJlbW92ZSh0YXJnZXQpKSB7CiAgICAgICAgci5lcnJvciA9IFFTdHJpbmdMaXRlcmFsKCLml6Dms5Xopobnm5bnm67moIfmlofku7bvvJolMSIpLmFyZyh0YXJnZXQpOwogICAgICAgIHJldHVybiByOwogICAgfQogICAgaWYgKCFRRmlsZTo6Y29weShzb3VyY2UsIHRhcmdldCkpIHsKICAgICAgICByLmVycm9yID0gUVN0cmluZ0xpdGVyYWwoIuWkjeWItuWksei0pe+8miUxIOKGkiAlMiIpLmFyZyhzb3VyY2UsIHRhcmdldCk7CiAgICAgICAgcmV0dXJuIHI7CiAgICB9CiAgICByLm9rID0gdHJ1ZTsKICAgIHIudGFyZ2V0ID0gdGFyZ2V0OwogICAgcmV0dXJuIHI7Cn0KCkZpbGVPcFJlc3VsdCBGaWxlT3BlcmF0aW9uczo6bW92ZShjb25zdCBRU3RyaW5nICZzb3VyY2UsIGNvbnN0IFFTdHJpbmcgJnRhcmdldFBhdGgsIENvbmZsaWN0UG9saWN5IHBvbGljeSkgY29uc3QKewogICAgRmlsZU9wUmVzdWx0IHI7CiAgICByLnNvdXJjZSA9IHNvdXJjZTsKICAgIGNvbnN0IFFGaWxlSW5mbyBzcmNJbmZvKHNvdXJjZSk7CiAgICBpZiAoIXNyY0luZm8uZXhpc3RzKCkgfHwgIXNyY0luZm8uaXNGaWxlKCkpIHsKICAgICAgICByLmVycm9yID0gUVN0cmluZ0xpdGVyYWwoIua6kOaWh+S7tuS4jeWtmOWcqO+8miUxIikuYXJnKHNvdXJjZSk7CiAgICAgICAgcmV0dXJuIHI7CiAgICB9CgogICAgUVN0cmluZyB0YXJnZXQgPSB0YXJnZXRQYXRoOwogICAgaWYgKFFGaWxlOjpleGlzdHModGFyZ2V0KSkgewogICAgICAgIGlmIChwb2xpY3kgPT0gQ29uZmxpY3RQb2xpY3k6OlNraXApIHsKICAgICAgICAgICAgci5vayA9IHRydWU7CiAgICAgICAgICAgIHIudGFyZ2V0ID0gdGFyZ2V0OwogICAgICAgICAgICByLmVycm9yID0gUVN0cmluZ0xpdGVyYWwoInNraXBwZWQ6ZXhpc3RzIik7CiAgICAgICAgICAgIHJldHVybiByOwogICAgICAgIH0KICAgICAgICBpZiAocG9saWN5ID09IENvbmZsaWN0UG9saWN5OjpBdXRvUmVuYW1lKQogICAgICAgICAgICB0YXJnZXQgPSB1bmlxdWVQYXRoKHRhcmdldCk7CiAgICB9CgogICAgUURpcigpLm1rcGF0aChRRmlsZUluZm8odGFyZ2V0KS5hYnNvbHV0ZVBhdGgoKSk7CiAgICBpZiAoUUZpbGU6OmV4aXN0cyh0YXJnZXQpICYmICFRRmlsZTo6cmVtb3ZlKHRhcmdldCkpIHsKICAgICAgICByLmVycm9yID0gUVN0cmluZ0xpdGVyYWwoIuaXoOazleimhuebluebruagh+aWh+S7tu+8miUxIikuYXJnKHRhcmdldCk7CiAgICAgICAgcmV0dXJuIHI7CiAgICB9CiAgICBpZiAoIVFGaWxlOjpyZW5hbWUoc291cmNlLCB0YXJnZXQpKSB7CiAgICAgICAgLy8g6Leo55uY56ym5pe2IHJlbmFtZSDlj6/og73lpLHotKXvvJrpgIDljJbkuLrlpI3liLYgKyDliKDpmaQKICAgICAgICBpZiAoUUZpbGU6OmNvcHkoc291cmNlLCB0YXJnZXQpICYmIFFGaWxlOjpyZW1vdmUoc291cmNlKSkgewogICAgICAgICAgICByLm9rID0gdHJ1ZTsKICAgICAgICAgICAgci50YXJnZXQgPSB0YXJnZXQ7CiAgICAgICAgICAgIHJldHVybiByOwogICAgICAgIH0KICAgICAgICByLmVycm9yID0gUVN0cmluZ0xpdGVyYWwoIuenu+WKqOWksei0pe+8miUxIOKGkiAlMiIpLmFyZyhzb3VyY2UsIHRhcmdldCk7CiAgICAgICAgcmV0dXJuIHI7CiAgICB9CiAgICByLm9rID0gdHJ1ZTsKICAgIHIudGFyZ2V0ID0gdGFyZ2V0OwogICAgcmV0dXJuIHI7Cn0KCkZpbGVPcFJlc3VsdCBGaWxlT3BlcmF0aW9uczo6cmVuYW1lKGNvbnN0IFFTdHJpbmcgJnNvdXJjZSwgY29uc3QgUVN0cmluZyAmbmV3TmFtZSkgY29uc3QKewogICAgRmlsZU9wUmVzdWx0IHI7CiAgICByLnNvdXJjZSA9IHNvdXJjZTsKICAgIGNvbnN0IFFGaWxlSW5mbyBmaShzb3VyY2UpOwogICAgaWYgKCFmaS5leGlzdHMoKSkgewogICAgICAgIHIuZXJyb3IgPSBRU3RyaW5nTGl0ZXJhbCgi5paH5Lu25LiN5a2Y5Zyo77yaJTEiKS5hcmcoc291cmNlKTsKICAgICAgICByZXR1cm4gcjsKICAgIH0KICAgIGNvbnN0IFFTdHJpbmcgdGFyZ2V0ID0gUURpcihmaS5hYnNvbHV0ZVBhdGgoKSkuZmlsZVBhdGgobmV3TmFtZSk7CiAgICBpZiAoUUZpbGU6OmV4aXN0cyh0YXJnZXQpKSB7CiAgICAgICAgci5lcnJvciA9IFFTdHJpbmdMaXRlcmFsKCLnm67moIfmlofku7blt7LlrZjlnKjvvIznpoHmraLpnZnpu5jopobnm5bvvJolMSIpLmFyZyh0YXJnZXQpOwogICAgICAgIHJldHVybiByOwogICAgfQogICAgaWYgKCFRRmlsZTo6cmVuYW1lKHNvdXJjZSwgdGFyZ2V0KSkgewogICAgICAgIHIuZXJyb3IgPSBRU3RyaW5nTGl0ZXJhbCgi6YeN5ZG95ZCN5aSx6LSl77yaJTEg4oaSICUyIikuYXJnKHNvdXJjZSwgdGFyZ2V0KTsKICAgICAgICByZXR1cm4gcjsKICAgIH0KICAgIHIub2sgPSB0cnVlOwogICAgci50YXJnZXQgPSB0YXJnZXQ7CiAgICByZXR1cm4gcjsKfQoKRmlsZU9wUmVzdWx0IEZpbGVPcGVyYXRpb25zOjp0cmFzaChjb25zdCBRU3RyaW5nICZwYXRoKSBjb25zdAp7CiAgICBGaWxlT3BSZXN1bHQgcjsKICAgIHIuc291cmNlID0gcGF0aDsKICAgIGlmICghUUZpbGU6OmV4aXN0cyhwYXRoKSkgewogICAgICAgIHIuZXJyb3IgPSBRU3RyaW5nTGl0ZXJhbCgi5paH5Lu25LiN5a2Y5Zyo77yaJTEiKS5hcmcocGF0aCk7CiAgICAgICAgcmV0dXJuIHI7CiAgICB9CiAgICBjb25zdCBFcnJvciBlcnIgPSBQbGF0Zm9ybUFkYXB0ZXI6Omluc3RhbmNlKCkubW92ZVRvVHJhc2gocGF0aCk7CiAgICBpZiAoZXJyKSB7CiAgICAgICAgci5lcnJvciA9IGVyci5tZXNzYWdlKCk7CiAgICAgICAgcmV0dXJuIHI7CiAgICB9CiAgICByLm9rID0gdHJ1ZTsKICAgIHJldHVybiByOwp9Cgp9IC8vIG5hbWVzcGFjZSBwaXhvcmEK
+#include "FileOperations.h"
+#include "PlatformAdapter.h"
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+
+namespace pixora {
+
+FileOperations::FileOperations(QObject *parent) : QObject(parent) {}
+
+QString FileOperations::uniquePath(const QString &target)
+{
+    const QFileInfo fi(target);
+    if (!fi.exists()) return target;
+    const QString dir = fi.absolutePath();
+    const QString base = fi.completeBaseName();
+    const QString suffix = fi.suffix().isEmpty() ? QString() : QStringLiteral(".%1").arg(fi.suffix());
+    for (int i = 1; i < 10000; ++i) {
+        const QString candidate = QDir(dir).filePath(QStringLiteral("%1 (%2)%3").arg(base).arg(i).arg(suffix));
+        if (!QFile::exists(candidate)) return candidate;
+    }
+    return target;
+}
+
+QStringList FileOperations::conflicts(const QStringList &sources, const QString &targetDir)
+{
+    QStringList result;
+    for (const QString &src : sources) {
+        const QString target = QDir(targetDir).filePath(QFileInfo(src).fileName());
+        if (QFile::exists(target)) result << target;
+    }
+    return result;
+}
+
+FileOpResult FileOperations::copy(const QString &source, const QString &targetPath, ConflictPolicy policy) const
+{
+    FileOpResult r;
+    r.source = source;
+    const QFileInfo srcInfo(source);
+    if (!srcInfo.exists() || !srcInfo.isFile()) {
+        r.error = QStringLiteral("源文件不存在：%1").arg(source);
+        return r;
+    }
+
+    QString target = targetPath;
+    if (QFile::exists(target)) {
+        if (policy == ConflictPolicy::Skip) {
+            r.ok = true;
+            r.target = target;
+            r.error = QStringLiteral("skipped:exists");
+            return r;
+        }
+        if (policy == ConflictPolicy::AutoRename) {
+            target = uniquePath(target);
+        }
+        // Overwrite：调用方必须已经二次确认
+    }
+
+    QDir().mkpath(QFileInfo(target).absolutePath());
+    if (QFile::exists(target) && !QFile::remove(target)) {
+        r.error = QStringLiteral("无法覆盖目标文件：%1").arg(target);
+        return r;
+    }
+    if (!QFile::copy(source, target)) {
+        r.error = QStringLiteral("复制失败：%1 → %2").arg(source, target);
+        return r;
+    }
+    r.ok = true;
+    r.target = target;
+    return r;
+}
+
+FileOpResult FileOperations::move(const QString &source, const QString &targetPath, ConflictPolicy policy) const
+{
+    FileOpResult r;
+    r.source = source;
+    const QFileInfo srcInfo(source);
+    if (!srcInfo.exists() || !srcInfo.isFile()) {
+        r.error = QStringLiteral("源文件不存在：%1").arg(source);
+        return r;
+    }
+
+    QString target = targetPath;
+    if (QFile::exists(target)) {
+        if (policy == ConflictPolicy::Skip) {
+            r.ok = true;
+            r.target = target;
+            r.error = QStringLiteral("skipped:exists");
+            return r;
+        }
+        if (policy == ConflictPolicy::AutoRename)
+            target = uniquePath(target);
+    }
+
+    QDir().mkpath(QFileInfo(target).absolutePath());
+    if (QFile::exists(target) && !QFile::remove(target)) {
+        r.error = QStringLiteral("无法覆盖目标文件：%1").arg(target);
+        return r;
+    }
+    if (!QFile::rename(source, target)) {
+        // 跨盘符时 rename 可能失败：退化为复制 + 删除
+        if (QFile::copy(source, target) && QFile::remove(source)) {
+            r.ok = true;
+            r.target = target;
+            return r;
+        }
+        r.error = QStringLiteral("移动失败：%1 → %2").arg(source, target);
+        return r;
+    }
+    r.ok = true;
+    r.target = target;
+    return r;
+}
+
+FileOpResult FileOperations::rename(const QString &source, const QString &newName) const
+{
+    FileOpResult r;
+    r.source = source;
+    const QFileInfo fi(source);
+    if (!fi.exists()) {
+        r.error = QStringLiteral("文件不存在：%1").arg(source);
+        return r;
+    }
+    const QString target = QDir(fi.absolutePath()).filePath(newName);
+    if (QFile::exists(target)) {
+        r.error = QStringLiteral("目标文件已存在，禁止静默覆盖：%1").arg(target);
+        return r;
+    }
+    if (!QFile::rename(source, target)) {
+        r.error = QStringLiteral("重命名失败：%1 → %2").arg(source, target);
+        return r;
+    }
+    r.ok = true;
+    r.target = target;
+    return r;
+}
+
+FileOpResult FileOperations::trash(const QString &path) const
+{
+    FileOpResult r;
+    r.source = path;
+    if (!QFile::exists(path)) {
+        r.error = QStringLiteral("文件不存在：%1").arg(path);
+        return r;
+    }
+    const Error err = PlatformAdapter::instance().moveToTrash(path);
+    if (err) {
+        r.error = err.message();
+        return r;
+    }
+    r.ok = true;
+    return r;
+}
+
+} // namespace pixora

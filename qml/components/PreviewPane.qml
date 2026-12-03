@@ -1,1 +1,153 @@
-aW1wb3J0IFF0UXVpY2sgNi4yCmltcG9ydCBRdFF1aWNrLkNvbnRyb2xzIDYuMgppbXBvcnQgUXRRdWljay5MYXlvdXRzIDYuMgoKUmVjdGFuZ2xlIHsKICAgIGlkOiByb290CiAgICBjb2xvcjogdGhlbWUuc3VyZmFjZQogICAgcHJvcGVydHkgdmFyIHRoZW1lOiBQaXhvcmFUaGVtZSB7fQogICAgcHJvcGVydHkgdmFyIHBob3RvOiAoe30pCgogICAgb25QaG90b0NoYW5nZWQ6IHsKICAgICAgICBpZiAocGhvdG8gJiYgcGhvdG8ucGhvdG9JZCkgewogICAgICAgICAgICBBcHAucmVxdWVzdFByZXZpZXcocGhvdG8ucGhvdG9JZCkKICAgICAgICB9CiAgICB9CgogICAgQ29sdW1uTGF5b3V0IHsKICAgICAgICBhbmNob3JzLmZpbGw6IHBhcmVudAogICAgICAgIGFuY2hvcnMubWFyZ2luczogMTAKICAgICAgICBzcGFjaW5nOiA4CgogICAgICAgIFJlY3RhbmdsZSB7CiAgICAgICAgICAgIExheW91dC5maWxsV2lkdGg6IHRydWUKICAgICAgICAgICAgTGF5b3V0LmZpbGxIZWlnaHQ6IHRydWUKICAgICAgICAgICAgY29sb3I6ICIjMTAxMTE1IgogICAgICAgICAgICByYWRpdXM6IDYKICAgICAgICAgICAgY2xpcDogdHJ1ZQoKICAgICAgICAgICAgSXRlbSB7CiAgICAgICAgICAgICAgICBpZDogdmlld3BvcnQKICAgICAgICAgICAgICAgIGFuY2hvcnMuZmlsbDogcGFyZW50CiAgICAgICAgICAgICAgICBwcm9wZXJ0eSByZWFsIHpvb206IDEuMAogICAgICAgICAgICAgICAgcHJvcGVydHkgYm9vbCBmaXRNb2RlOiB0cnVlCgogICAgICAgICAgICAgICAgSW1hZ2UgewogICAgICAgICAgICAgICAgICAgIGlkOiBwcmV2aWV3CiAgICAgICAgICAgICAgICAgICAgYW5jaG9ycy5jZW50ZXJJbjogcGFyZW50CiAgICAgICAgICAgICAgICAgICAgZmlsbE1vZGU6IEltYWdlLlByZXNlcnZlQXNwZWN0Rml0CiAgICAgICAgICAgICAgICAgICAgYXN5bmNocm9ub3VzOiB0cnVlCiAgICAgICAgICAgICAgICAgICAgY2FjaGU6IGZhbHNlCiAgICAgICAgICAgICAgICAgICAgc291cmNlOiBBcHAuaW1hZ2VVcmwocm9vdC5waG90byA/IHJvb3QucGhvdG8ucGF0aCA6ICIiKQogICAgICAgICAgICAgICAgICAgIHNjYWxlOiB2aWV3cG9ydC56b29tCiAgICAgICAgICAgICAgICAgICAgdHJhbnNmb3JtT3JpZ2luOiBJdGVtLkNlbnRlcgoKICAgICAgICAgICAgICAgICAgICBvblN0YXR1c0NoYW5nZWQ6IHsKICAgICAgICAgICAgICAgICAgICAgICAgaWYgKHN0YXR1cyA9PT0gSW1hZ2UuRXJyb3IpIGVycm9yTGFiZWwudmlzaWJsZSA9IHRydWUKICAgICAgICAgICAgICAgICAgICAgICAgZWxzZSBlcnJvckxhYmVsLnZpc2libGUgPSBmYWxzZQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICBUZXh0IHsKICAgICAgICAgICAgICAgICAgICBpZDogZXJyb3JMYWJlbAogICAgICAgICAgICAgICAgICAgIGFuY2hvcnMuY2VudGVySW46IHBhcmVudAogICAgICAgICAgICAgICAgICAgIHZpc2libGU6IGZhbHNlCiAgICAgICAgICAgICAgICAgICAgdGV4dDogcXNUcigi6K+l5qC85byP5peg5rOV6aKE6KeIXG7vvIjljp/mlofku7bmnKrooqvkv67mlLnvvIkiKQogICAgICAgICAgICAgICAgICAgIGNvbG9yOiByb290LnRoZW1lLnRleHRTdWIKICAgICAgICAgICAgICAgICAgICBmb250LnBpeGVsU2l6ZTogMTIKICAgICAgICAgICAgICAgICAgICBob3Jpem9udGFsQWxpZ25tZW50OiBUZXh0LkFsaWduSENlbnRlcgogICAgICAgICAgICAgICAgfQoKICAgICAgICAgICAgICAgIE1vdXNlQXJlYSB7CiAgICAgICAgICAgICAgICAgICAgYW5jaG9ycy5maWxsOiBwYXJlbnQKICAgICAgICAgICAgICAgICAgICBob3ZlckVuYWJsZWQ6IHRydWUKICAgICAgICAgICAgICAgICAgICBvbldoZWVsOiBmdW5jdGlvbihldmVudCkgewogICAgICAgICAgICAgICAgICAgICAgICB2aWV3cG9ydC5maXRNb2RlID0gZmFsc2UKICAgICAgICAgICAgICAgICAgICAgICAgdmlld3BvcnQuem9vbSA9IE1hdGgubWF4KDAuMSwgTWF0aC5taW4oOC4wLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgdmlld3BvcnQuem9vbSAqIChldmVudC5hbmdsZURlbHRhLnkgPiAwID8gMS4xNSA6IDAuODcpKSkKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgb25Eb3VibGVDbGlja2VkOiB7CiAgICAgICAgICAgICAgICAgICAgICAgIHZpZXdwb3J0LmZpdE1vZGUgPSAhdmlld3BvcnQuZml0TW9kZQogICAgICAgICAgICAgICAgICAgICAgICB2aWV3cG9ydC56b29tID0gMS4wCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBDb2x1bW4gewogICAgICAgICAgICBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlCiAgICAgICAgICAgIHNwYWNpbmc6IDQKICAgICAgICAgICAgTGFiZWwgewogICAgICAgICAgICAgICAgd2lkdGg6IHBhcmVudC53aWR0aAogICAgICAgICAgICAgICAgdGV4dDogcm9vdC5waG90byA/IChyb290LnBob3RvLmZpbGVOYW1lIHx8ICIiKSA6ICIiCiAgICAgICAgICAgICAgICBjb2xvcjogcm9vdC50aGVtZS50ZXh0CiAgICAgICAgICAgICAgICBmb250LnBpeGVsU2l6ZTogMTMKICAgICAgICAgICAgICAgIGZvbnQuYm9sZDogdHJ1ZQogICAgICAgICAgICAgICAgZWxpZGU6IFRleHQuRWxpZGVNaWRkbGUKICAgICAgICAgICAgfQogICAgICAgICAgICBMYWJlbCB7CiAgICAgICAgICAgICAgICB3aWR0aDogcGFyZW50LndpZHRoCiAgICAgICAgICAgICAgICB0ZXh0OiByb290LnBob3RvID8gKChyb290LnBob3RvLndpZHRoIHx8IDApICsgIiDDlyAiICsgKHJvb3QucGhvdG8uaGVpZ2h0IHx8IDApICsgIiDCtyAiICsgKHJvb3QucGhvdG8uZm9ybWF0IHx8ICIiKSkgOiAiIgogICAgICAgICAgICAgICAgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YgogICAgICAgICAgICAgICAgZm9udC5waXhlbFNpemU6IDExCiAgICAgICAgICAgIH0KICAgICAgICAgICAgUm93IHsKICAgICAgICAgICAgICAgIHNwYWNpbmc6IDgKICAgICAgICAgICAgICAgIFJlcGVhdGVyIHsKICAgICAgICAgICAgICAgICAgICBtb2RlbDogNQogICAgICAgICAgICAgICAgICAgIFRleHQgewogICAgICAgICAgICAgICAgICAgICAgICB0ZXh0OiByb290LnBob3RvICYmIGluZGV4IDwgKHJvb3QucGhvdG8ucmF0aW5nIHx8IDApID8gIuKYhSIgOiAi4piGIgogICAgICAgICAgICAgICAgICAgICAgICBjb2xvcjogcm9vdC50aGVtZS5zdGFyCiAgICAgICAgICAgICAgICAgICAgICAgIGZvbnQucGl4ZWxTaXplOiAxNgogICAgICAgICAgICAgICAgICAgICAgICBNb3VzZUFyZWEgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgYW5jaG9ycy5maWxsOiBwYXJlbnQKICAgICAgICAgICAgICAgICAgICAgICAgICAgIG9uQ2xpY2tlZDogewogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGlmICghcm9vdC5waG90bykgcmV0dXJuCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY29uc3Qgcm93ID0gcm9vdC5waG90by5yb3cKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBBcHAucGhvdG9zLnNldFJhdGluZ0ZvclJvdyhyb3csIGluZGV4ICsgMSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICByb290LnBob3RvID0gQXBwLnBob3Rvcy5waG90b0F0KHJvdykKICAgICAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQoKICAgICAgICAgICAgUmVjdGFuZ2xlIHsKICAgICAgICAgICAgICAgIHdpZHRoOiBwYXJlbnQud2lkdGgKICAgICAgICAgICAgICAgIGhlaWdodDogMQogICAgICAgICAgICAgICAgY29sb3I6IHJvb3QudGhlbWUuYm9yZGVyCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIExhYmVsIHsKICAgICAgICAgICAgICAgIHRleHQ6IHFzVHIoIkVYSUYg5L+h5oGvIikKICAgICAgICAgICAgICAgIGNvbG9yOiByb290LnRoZW1lLnRleHRTdWIKICAgICAgICAgICAgICAgIGZvbnQucGl4ZWxTaXplOiAxMQogICAgICAgICAgICAgICAgZm9udC5ib2xkOiB0cnVlCiAgICAgICAgICAgIH0KICAgICAgICAgICAgUmVwZWF0ZXIgewogICAgICAgICAgICAgICAgaWQ6IGV4aWZSZXBlYXRlcgogICAgICAgICAgICAgICAgbW9kZWw6IHJvb3QucGhvdG8gPyBPYmplY3Qua2V5cyhBcHAuZXhpZihyb290LnBob3RvLnBob3RvSWQgfHwgIiIpKSA6IFtdCiAgICAgICAgICAgICAgICBSb3cgewogICAgICAgICAgICAgICAgICAgIHNwYWNpbmc6IDYKICAgICAgICAgICAgICAgICAgICBMYWJlbCB7CiAgICAgICAgICAgICAgICAgICAgICAgIHdpZHRoOiA3OAogICAgICAgICAgICAgICAgICAgICAgICB0ZXh0OiBtb2RlbERhdGEucmVwbGFjZSgvKFtBLVpdKS9nLCAiICQxIikudHJpbSgpCiAgICAgICAgICAgICAgICAgICAgICAgIGNvbG9yOiByb290LnRoZW1lLnRleHRTdWIKICAgICAgICAgICAgICAgICAgICAgICAgZm9udC5waXhlbFNpemU6IDEwCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIExhYmVsIHsKICAgICAgICAgICAgICAgICAgICAgICAgd2lkdGg6IDE3MAogICAgICAgICAgICAgICAgICAgICAgICB0ZXh0OiB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBjb25zdCBkID0gQXBwLmV4aWYocm9vdC5waG90byA/IHJvb3QucGhvdG8ucGhvdG9JZCA6ICIiKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgY29uc3QgdiA9IGRbbW9kZWxEYXRhXQogICAgICAgICAgICAgICAgICAgICAgICAgICAgcmV0dXJuICh0eXBlb2YgdiA9PT0gImJvb2xlYW4iKSA/ICh2ID8gIuaYryIgOiAi5ZCmIikgOiBTdHJpbmcodikKICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgICAgICBjb2xvcjogcm9vdC50aGVtZS50ZXh0CiAgICAgICAgICAgICAgICAgICAgICAgIGZvbnQucGl4ZWxTaXplOiAxMAogICAgICAgICAgICAgICAgICAgICAgICBlbGlkZTogVGV4dC5FbGlkZVJpZ2h0CiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQp9Cg==
+import QtQuick 6.2
+import QtQuick.Controls 6.2
+import QtQuick.Layouts 6.2
+
+Rectangle {
+    id: root
+    color: theme.surface
+    property var theme: PixoraTheme {}
+    property var photo: ({})
+
+    onPhotoChanged: {
+        if (photo && photo.photoId) {
+            App.requestPreview(photo.photoId)
+        }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 10
+        spacing: 8
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            color: "#101115"
+            radius: 6
+            clip: true
+
+            Item {
+                id: viewport
+                anchors.fill: parent
+                property real zoom: 1.0
+                property bool fitMode: true
+
+                Image {
+                    id: preview
+                    anchors.centerIn: parent
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                    cache: false
+                    source: App.imageUrl(root.photo ? root.photo.path : "")
+                    scale: viewport.zoom
+                    transformOrigin: Item.Center
+
+                    onStatusChanged: {
+                        if (status === Image.Error) errorLabel.visible = true
+                        else errorLabel.visible = false
+                    }
+                }
+
+                Text {
+                    id: errorLabel
+                    anchors.centerIn: parent
+                    visible: false
+                    text: qsTr("该格式无法预览\n（原文件未被修改）")
+                    color: root.theme.textSub
+                    font.pixelSize: 12
+                    horizontalAlignment: Text.AlignHCenter
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onWheel: function(event) {
+                        viewport.fitMode = false
+                        viewport.zoom = Math.max(0.1, Math.min(8.0,
+                            viewport.zoom * (event.angleDelta.y > 0 ? 1.15 : 0.87)))
+                    }
+                    onDoubleClicked: {
+                        viewport.fitMode = !viewport.fitMode
+                        viewport.zoom = 1.0
+                    }
+                }
+            }
+        }
+
+        Column {
+            Layout.fillWidth: true
+            spacing: 4
+            Label {
+                width: parent.width
+                text: root.photo ? (root.photo.fileName || "") : ""
+                color: root.theme.text
+                font.pixelSize: 13
+                font.bold: true
+                elide: Text.ElideMiddle
+            }
+            Label {
+                width: parent.width
+                text: root.photo ? ((root.photo.width || 0) + " × " + (root.photo.height || 0) + " · " + (root.photo.format || "")) : ""
+                color: root.theme.textSub
+                font.pixelSize: 11
+            }
+            Row {
+                spacing: 8
+                Repeater {
+                    model: 5
+                    Text {
+                        text: root.photo && index < (root.photo.rating || 0) ? "★" : "☆"
+                        color: root.theme.star
+                        font.pixelSize: 16
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                if (!root.photo) return
+                                const row = root.photo.row
+                                App.photos.setRatingForRow(row, index + 1)
+                                root.photo = App.photos.photoAt(row)
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: parent.width
+                height: 1
+                color: root.theme.border
+            }
+
+            Label {
+                text: qsTr("EXIF 信息")
+                color: root.theme.textSub
+                font.pixelSize: 11
+                font.bold: true
+            }
+            Repeater {
+                id: exifRepeater
+                model: root.photo ? Object.keys(App.exif(root.photo.photoId || "")) : []
+                Row {
+                    spacing: 6
+                    Label {
+                        width: 78
+                        text: modelData.replace(/([A-Z])/g, " $1").trim()
+                        color: root.theme.textSub
+                        font.pixelSize: 10
+                    }
+                    Label {
+                        width: 170
+                        text: {
+                            const d = App.exif(root.photo ? root.photo.photoId : "")
+                            const v = d[modelData]
+                            return (typeof v === "boolean") ? (v ? "是" : "否") : String(v)
+                        }
+                        color: root.theme.text
+                        font.pixelSize: 10
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+        }
+    }
+}

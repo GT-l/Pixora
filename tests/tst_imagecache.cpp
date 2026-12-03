@@ -1,1 +1,80 @@
-I2luY2x1ZGUgIlRlc3RDbGFzc2VzLmgiCiNpbmNsdWRlICJJbWFnZUNhY2hlLmgiCgojaW5jbHVkZSA8UVRlc3Q+CiNpbmNsdWRlIDxRVGVtcG9yYXJ5RGlyPgojaW5jbHVkZSA8UUltYWdlPgoKdm9pZCBUZXN0SW1hZ2VDYWNoZTo6aW5pdFRlc3RDYXNlKCkge30Kdm9pZCBUZXN0SW1hZ2VDYWNoZTo6Y2xlYW51cFRlc3RDYXNlKCkge30KCnZvaWQgVGVzdEltYWdlQ2FjaGU6OmRlY29kZVBuZygpCnsKICAgIFFUZW1wb3JhcnlEaXIgZGlyOwogICAgY29uc3QgUVN0cmluZyBwYXRoID0gZGlyLnBhdGgoKSArIFFTdHJpbmdMaXRlcmFsKCIvc2FtcGxlLnBuZyIpOwogICAgUUltYWdlIHNvdXJjZSg4MCwgNjAsIFFJbWFnZTo6Rm9ybWF0X1JHQjMyKTsKICAgIHNvdXJjZS5maWxsKFFDb2xvcihRU3RyaW5nTGl0ZXJhbCgiIzMzNjZDQyIpKSk7CiAgICBRVkVSSUZZKHNvdXJjZS5zYXZlKHBhdGgpKTsKCiAgICBwaXhvcmE6OlBob3RvUmVjb3JkIHA7CiAgICBwLmlkID0gUVN0cmluZ0xpdGVyYWwoImltZy0xIik7CiAgICBwLnBhdGggPSBwYXRoOwogICAgcC5maWxlTmFtZSA9IFFTdHJpbmdMaXRlcmFsKCJzYW1wbGUucG5nIik7CgogICAgcGl4b3JhOjpJbWFnZUNhY2hlIGNhY2hlOwogICAgY2FjaGUuY29uZmlndXJlKGRpci5wYXRoKCkgKyBRU3RyaW5nTGl0ZXJhbCgiL2NhY2hlIikpOwogICAgUVNpZ25hbFNweSBzcHkoJmNhY2hlLCAmcGl4b3JhOjpJbWFnZUNhY2hlOjppbWFnZVJlYWR5KTsKICAgIGNhY2hlLnJlcXVlc3RUaHVtYm5haWwocCwgUVNpemUoNjQsIDY0KSk7CiAgICBRVFJZX1ZFUklGWSghc3B5LmlzRW1wdHkoKSk7CiAgICBRQ09NUEFSRShzcHkuZmlyc3QoKS5hdCgwKS50b1N0cmluZygpLCBwLmlkKTsKICAgIGNvbnN0IFFJbWFnZSBkZWNvZGVkID0gcXZhcmlhbnRfY2FzdDxRSW1hZ2U+KHNweS5maXJzdCgpLmF0KDEpKTsKICAgIFFWRVJJRlkoIWRlY29kZWQuaXNOdWxsKCkpOwogICAgUVZFUklGWShkZWNvZGVkLndpZHRoKCkgPD0gNjQpOwp9Cgp2b2lkIFRlc3RJbWFnZUNhY2hlOjptZW1vcnlDYWNoZSgpCnsKICAgIFFUZW1wb3JhcnlEaXIgZGlyOwogICAgY29uc3QgUVN0cmluZyBwYXRoID0gZGlyLnBhdGgoKSArIFFTdHJpbmdMaXRlcmFsKCIvbS5wbmciKTsKICAgIFFJbWFnZSBzb3VyY2UoNDAsIDQwLCBRSW1hZ2U6OkZvcm1hdF9SR0IzMik7CiAgICBzb3VyY2UuZmlsbChRdDo6cmVkKTsKICAgIHNvdXJjZS5zYXZlKHBhdGgpOwoKICAgIHBpeG9yYTo6UGhvdG9SZWNvcmQgcDsKICAgIHAuaWQgPSBRU3RyaW5nTGl0ZXJhbCgibWVtLTEiKTsKICAgIHAucGF0aCA9IHBhdGg7CgogICAgcGl4b3JhOjpJbWFnZUNhY2hlIGNhY2hlOwogICAgY2FjaGUuY29uZmlndXJlKGRpci5wYXRoKCkgKyBRU3RyaW5nTGl0ZXJhbCgiL2NhY2hlIiksIDE2LCA4KTsKICAgIFFTaWduYWxTcHkgc3B5KCZjYWNoZSwgJnBpeG9yYTo6SW1hZ2VDYWNoZTo6aW1hZ2VSZWFkeSk7CiAgICBjYWNoZS5yZXF1ZXN0VGh1bWJuYWlsKHAsIFFTaXplKDQwLCA0MCkpOwogICAgUVRSWV9WRVJJRlkoIXNweS5pc0VtcHR5KCkpOwogICAgUVZFUklGWShjYWNoZS5tZW1vcnlCeXRlcygpID4gMCk7CgogICAgc3B5LmNsZWFyKCk7CiAgICBjYWNoZS5yZXF1ZXN0VGh1bWJuYWlsKHAsIFFTaXplKDQwLCA0MCkpOwogICAgUVRSWV9WRVJJRlkoIXNweS5pc0VtcHR5KCkpOyAgIC8vIOesrOS6jOasoeW6lOWRveS4ree8k+WtmO+8iOWGheWtmOaIluejgeebmO+8iQp9Cgp2b2lkIFRlc3RJbWFnZUNhY2hlOjpkaXNrQ2FjaGUoKQp7CiAgICBRVGVtcG9yYXJ5RGlyIGRpcjsKICAgIGNvbnN0IFFTdHJpbmcgcGF0aCA9IGRpci5wYXRoKCkgKyBRU3RyaW5nTGl0ZXJhbCgiL2QucG5nIik7CiAgICBRSW1hZ2Ugc291cmNlKDUwLCAzMCwgUUltYWdlOjpGb3JtYXRfUkdCMzIpOwogICAgc291cmNlLmZpbGwoUXQ6OmdyZWVuKTsKICAgIHNvdXJjZS5zYXZlKHBhdGgpOwoKICAgIHBpeG9yYTo6UGhvdG9SZWNvcmQgcDsKICAgIHAuaWQgPSBRU3RyaW5nTGl0ZXJhbCgiZGlzay0xIik7CiAgICBwLnBhdGggPSBwYXRoOwoKICAgIHBpeG9yYTo6SW1hZ2VDYWNoZSBjYWNoZTsKICAgIGNhY2hlLmNvbmZpZ3VyZShkaXIucGF0aCgpICsgUVN0cmluZ0xpdGVyYWwoIi9jYWNoZSIpLCAxLCAxNik7CiAgICBRU2lnbmFsU3B5IHNweSgmY2FjaGUsICZwaXhvcmE6OkltYWdlQ2FjaGU6OmltYWdlUmVhZHkpOwogICAgY2FjaGUucmVxdWVzdFRodW1ibmFpbChwLCBRU2l6ZSg1MCwgNTApKTsKICAgIFFUUllfVkVSSUZZKCFzcHkuaXNFbXB0eSgpKTsKICAgIFFUUllfVkVSSUZZKGNhY2hlLmRpc2tDb3VudCgpID49IDEpOwogICAgUVZFUklGWShRRmlsZTo6ZXhpc3RzKGNhY2hlLnRodW1ibmFpbFBhdGgocC5pZCkpKTsKfQoKI2luY2x1ZGUgInRzdF9pbWFnZWNhY2hlLm1vYyIK
+#include "TestClasses.h"
+#include "ImageCache.h"
+
+#include <QTest>
+#include <QTemporaryDir>
+#include <QImage>
+
+void TestImageCache::initTestCase() {}
+void TestImageCache::cleanupTestCase() {}
+
+void TestImageCache::decodePng()
+{
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/sample.png");
+    QImage source(80, 60, QImage::Format_RGB32);
+    source.fill(QColor(QStringLiteral("#3366CC")));
+    QVERIFY(source.save(path));
+
+    pixora::PhotoRecord p;
+    p.id = QStringLiteral("img-1");
+    p.path = path;
+    p.fileName = QStringLiteral("sample.png");
+
+    pixora::ImageCache cache;
+    cache.configure(dir.path() + QStringLiteral("/cache"));
+    QSignalSpy spy(&cache, &pixora::ImageCache::imageReady);
+    cache.requestThumbnail(p, QSize(64, 64));
+    QTRY_VERIFY(!spy.isEmpty());
+    QCOMPARE(spy.first().at(0).toString(), p.id);
+    const QImage decoded = qvariant_cast<QImage>(spy.first().at(1));
+    QVERIFY(!decoded.isNull());
+    QVERIFY(decoded.width() <= 64);
+}
+
+void TestImageCache::memoryCache()
+{
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/m.png");
+    QImage source(40, 40, QImage::Format_RGB32);
+    source.fill(Qt::red);
+    source.save(path);
+
+    pixora::PhotoRecord p;
+    p.id = QStringLiteral("mem-1");
+    p.path = path;
+
+    pixora::ImageCache cache;
+    cache.configure(dir.path() + QStringLiteral("/cache"), 16, 8);
+    QSignalSpy spy(&cache, &pixora::ImageCache::imageReady);
+    cache.requestThumbnail(p, QSize(40, 40));
+    QTRY_VERIFY(!spy.isEmpty());
+    QVERIFY(cache.memoryBytes() > 0);
+
+    spy.clear();
+    cache.requestThumbnail(p, QSize(40, 40));
+    QTRY_VERIFY(!spy.isEmpty());   // 第二次应命中缓存（内存或磁盘）
+}
+
+void TestImageCache::diskCache()
+{
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/d.png");
+    QImage source(50, 30, QImage::Format_RGB32);
+    source.fill(Qt::green);
+    source.save(path);
+
+    pixora::PhotoRecord p;
+    p.id = QStringLiteral("disk-1");
+    p.path = path;
+
+    pixora::ImageCache cache;
+    cache.configure(dir.path() + QStringLiteral("/cache"), 1, 16);
+    QSignalSpy spy(&cache, &pixora::ImageCache::imageReady);
+    cache.requestThumbnail(p, QSize(50, 50));
+    QTRY_VERIFY(!spy.isEmpty());
+    QTRY_VERIFY(cache.diskCount() >= 1);
+    QVERIFY(QFile::exists(cache.thumbnailPath(p.id)));
+}
+
+#include "tst_imagecache.moc"

@@ -1,1 +1,55 @@
-I2luY2x1ZGUgIkltYWdlRGVjb2RlVGFzay5oIgoKI2luY2x1ZGUgPFFGaWxlSW5mbz4KI2luY2x1ZGUgPFFJbWFnZVJlYWRlcj4KCm5hbWVzcGFjZSBwaXhvcmEgewoKSW1hZ2VEZWNvZGVUYXNrOjpJbWFnZURlY29kZVRhc2soUVN0cmluZyBwaG90b0lkLCBRU3RyaW5nIHBhdGgsIFFTaXplIHJlcXVlc3RlZFNpemUsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGJvb2wgaGlnaFJlcywgcXVpbnQ2NCBnZW5lcmF0aW9uKQogICAgOiBtX3Bob3RvSWQoc3RkOjptb3ZlKHBob3RvSWQpKQogICAgLCBtX3BhdGgoc3RkOjptb3ZlKHBhdGgpKQogICAgLCBtX3JlcXVlc3RlZFNpemUocmVxdWVzdGVkU2l6ZSkKICAgICwgbV9oaWdoUmVzKGhpZ2hSZXMpCiAgICAsIG1fZ2VuZXJhdGlvbihnZW5lcmF0aW9uKQp7CiAgICBzZXRBdXRvRGVsZXRlKHRydWUpOwp9Cgp2b2lkIEltYWdlRGVjb2RlVGFzazo6cnVuKCkKewogICAgY29uc3QgUUZpbGVJbmZvIGZpKG1fcGF0aCk7CiAgICBpZiAoIWZpLmV4aXN0cygpIHx8ICFmaS5pc1JlYWRhYmxlKCkpIHsKICAgICAgICBlbWl0IGZhaWxlZChtX3Bob3RvSWQsIFFTdHJpbmdMaXRlcmFsKCLmlofku7bkuI3lrZjlnKjmiJbkuI3lj6/or7vvvJolMSIpLmFyZyhtX3BhdGgpLCBtX2dlbmVyYXRpb24pOwogICAgICAgIHJldHVybjsKICAgIH0KCiAgICBRSW1hZ2VSZWFkZXIgcmVhZGVyKG1fcGF0aCk7CiAgICAvLyDlv4XpobvlpITnkIYgRVhJRiBPcmllbnRhdGlvbu+8mmF1dG9UcmFuc2Zvcm0g5Zyo6Kej56CB5pe25oyJ5pa55ZCR5peL6L2sL+mVnOWDjwogICAgcmVhZGVyLnNldEF1dG9UcmFuc2Zvcm0odHJ1ZSk7CiAgICBpZiAoIW1faGlnaFJlcyAmJiBtX3JlcXVlc3RlZFNpemUuaXNWYWxpZCgpICYmIG1fcmVxdWVzdGVkU2l6ZS53aWR0aCgpID4gMCkgewogICAgICAgIC8vIOe8qeeVpeWbvu+8muWFiOivu+WPluWFg+aVsOaNrui/m+ihjOe8qeaUvuino+egge+8jOmBv+WFjeS4gOasoeaAp+WKoOi9veWujOaVtOWkp+WbvgogICAgICAgIGNvbnN0IFFTaXplIG5hdGl2ZSA9IHJlYWRlci5zaXplKCk7CiAgICAgICAgaWYgKG5hdGl2ZS5pc1ZhbGlkKCkgJiYgbmF0aXZlLndpZHRoKCkgPiBtX3JlcXVlc3RlZFNpemUud2lkdGgoKSkgewogICAgICAgICAgICBjb25zdCBRU2l6ZSBzY2FsZWQgPSBuYXRpdmUuc2NhbGVkKG1fcmVxdWVzdGVkU2l6ZSwgUXQ6OktlZXBBc3BlY3RSYXRpbyk7CiAgICAgICAgICAgIHJlYWRlci5zZXRTY2FsZWRTaXplKHNjYWxlZCk7CiAgICAgICAgfQogICAgfQoKICAgIFFJbWFnZSBpbWFnZSA9IHJlYWRlci5yZWFkKCk7CiAgICBpZiAoaW1hZ2UuaXNOdWxsKCkpIHsKICAgICAgICAvLyBIRUlDIC8gUkFXIOetieagvOW8j+iLpSBRdCDmj5Lku7bkuI3mlK/mjIHvvIznu5nlh7rmmI7noa7plJnor6/vvIzkuI3ltKnmuoPjgIHkuI3kvKrpgKDlm77niYcKICAgICAgICBlbWl0IGZhaWxlZChtX3Bob3RvSWQsCiAgICAgICAgICAgICAgICAgICAgUVN0cmluZ0xpdGVyYWwoIuaXoOazleino+eggSAlMe+8iCUy77yJ77yaJTMiKQogICAgICAgICAgICAgICAgICAgICAgICAuYXJnKGZpLmZpbGVOYW1lKCksIGZpLnN1ZmZpeCgpLCByZWFkZXIuZXJyb3JTdHJpbmcoKSksCiAgICAgICAgICAgICAgICAgICAgbV9nZW5lcmF0aW9uKTsKICAgICAgICByZXR1cm47CiAgICB9CgogICAgaWYgKCFtX2hpZ2hSZXMgJiYgbV9yZXF1ZXN0ZWRTaXplLmlzVmFsaWQoKSAmJiBpbWFnZS53aWR0aCgpID4gbV9yZXF1ZXN0ZWRTaXplLndpZHRoKCkpIHsKICAgICAgICBpbWFnZSA9IGltYWdlLnNjYWxlZChtX3JlcXVlc3RlZFNpemUsIFF0OjpLZWVwQXNwZWN0UmF0aW8sIFF0OjpTbW9vdGhUcmFuc2Zvcm1hdGlvbik7CiAgICB9CiAgICBlbWl0IGRlY29kZWQobV9waG90b0lkLCBpbWFnZSwgbV9oaWdoUmVzLCBtX2dlbmVyYXRpb24pOwp9Cgp9IC8vIG5hbWVzcGFjZSBwaXhvcmEK
+#include "ImageDecodeTask.h"
+
+#include <QFileInfo>
+#include <QImageReader>
+
+namespace pixora {
+
+ImageDecodeTask::ImageDecodeTask(QString photoId, QString path, QSize requestedSize,
+                                 bool highRes, quint64 generation)
+    : m_photoId(std::move(photoId))
+    , m_path(std::move(path))
+    , m_requestedSize(requestedSize)
+    , m_highRes(highRes)
+    , m_generation(generation)
+{
+    setAutoDelete(true);
+}
+
+void ImageDecodeTask::run()
+{
+    const QFileInfo fi(m_path);
+    if (!fi.exists() || !fi.isReadable()) {
+        emit failed(m_photoId, QStringLiteral("文件不存在或不可读：%1").arg(m_path), m_generation);
+        return;
+    }
+
+    QImageReader reader(m_path);
+    // 必须处理 EXIF Orientation：autoTransform 在解码时按方向旋转/镜像
+    reader.setAutoTransform(true);
+    if (!m_highRes && m_requestedSize.isValid() && m_requestedSize.width() > 0) {
+        // 缩略图：先读取元数据进行缩放解码，避免一次性加载完整大图
+        const QSize native = reader.size();
+        if (native.isValid() && native.width() > m_requestedSize.width()) {
+            const QSize scaled = native.scaled(m_requestedSize, Qt::KeepAspectRatio);
+            reader.setScaledSize(scaled);
+        }
+    }
+
+    QImage image = reader.read();
+    if (image.isNull()) {
+        // HEIC / RAW 等格式若 Qt 插件不支持，给出明确错误，不崩溃、不伪造图片
+        emit failed(m_photoId,
+                    QStringLiteral("无法解码 %1（%2）：%3")
+                        .arg(fi.fileName(), fi.suffix(), reader.errorString()),
+                    m_generation);
+        return;
+    }
+
+    if (!m_highRes && m_requestedSize.isValid() && image.width() > m_requestedSize.width()) {
+        image = image.scaled(m_requestedSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    }
+    emit decoded(m_photoId, image, m_highRes, m_generation);
+}
+
+} // namespace pixora

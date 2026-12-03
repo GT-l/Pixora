@@ -1,1 +1,87 @@
-IyBQaXhvcmEg5p6E5bu66K+05piOCgojIyAxLiDnjq/looPopoHmsYIKCnwg6aG5IHwg6KaB5rGCIHwKfC0tLXwtLS18Cnwg57yW6K+R5ZmoIHwgQysrMTfvvIhtYWNPUyBBcHBsZSBDbGFuZyAxNCsgLyBXaW5kb3dzIE1TVkMgMjAyMu+8iSB8CnwgUXQgfCA2LjkueO+8iENvcmUsIEd1aSwgUW1sLCBRdWljaywgUXVpY2tDb250cm9sczIsIFNxbCwgQ29uY3VycmVudCwgU3ZnLCBpbWFnZWZvcm1hdHMg5o+S5Lu277yJIHwKfCBDTWFrZSB8IOKJpSAzLjIxIHwKfCDmnoTlu7rlt6XlhbcgfCBOaW5qYe+8iOaOqOiNkO+8ieaIliBYY29kZSAvIFZpc3VhbCBTdHVkaW8gfAp8IOezu+e7nyB8IG1hY09TIDE0K++8iEFwcGxlIFNpbGljb27vvIkvIFdpbmRvd3MgMTAvMTEgeDY0IHwKCiMjIDIuIOWuieijhSBRdAoKIyMjIG1hY09T77yISG9tZWJyZXfvvIkKCmBgYGJhc2gKYnJldyBpbnN0YWxsIHF0QDYgY21ha2UgbmluamEKZXhwb3J0IENNQUtFX1BSRUZJWF9QQVRIPSIkKGJyZXcgLS1wcmVmaXggcXRANikiCmBgYAoKIyMjIFdpbmRvd3PvvIhRdCDlrpjmlrnlnKjnur/lronoo4XlmaggLyBhcXTvvIkKCmBgYHBvd2Vyc2hlbGwKcGlwIGluc3RhbGwgYXF0aW5zdGFsbAphcXQgaW5zdGFsbC1xdCB3aW5kb3dzIGRlc2t0b3AgNi45LjMgd2luNjRfbXN2YzIwMTlfNjQgLW0gcXRpbWFnZWZvcm1hdHMgcXRzdmcKYXF0IGluc3RhbGwtdG9vbCB3aW5kb3dzIGRlc2t0b3AgdG9vbHNfY21ha2UKc2V0IENNQUtFX1BSRUZJWF9QQVRIPUM6XFF0XDYuOS4zXG1zdmMyMDE5XzY0CmBgYAoKIyMgMy4g5p6E5bu6CgpgYGBiYXNoCmNtYWtlIC1TIC4gLUIgYnVpbGQgLUcgTmluamEgLURDTUFLRV9CVUlMRF9UWVBFPVJlbGVhc2UKY21ha2UgLS1idWlsZCBidWlsZCAtLXBhcmFsbGVsCmBgYAoKbWFjT1Mg5Lqn54mp77yaYGJ1aWxkL3NyYy9QaXhvcmEuYXBwYApXaW5kb3dzIOS6p+eJqe+8mmBidWlsZC9zcmMvUGl4b3JhLmV4ZWAKCiMjIDQuIOa1i+ivlQoKYGBgYmFzaApjdGVzdCAtLXRlc3QtZGlyIGJ1aWxkIC0tb3V0cHV0LW9uLWZhaWx1cmUKIyDmiJbnm7TmjqXov5DooYwKLi9idWlsZC90ZXN0cy9waXhvcmEtdGVzdHMKYGBgCgrlkIzkuIDlpZfkuJrliqHljZXlhYPmtYvor5XlnKggbWFjT1Mg5LiOIFdpbmRvd3Mg5LiK6L+Q6KGM77yb5LiN5YWB6K645Y+q5Zyo5LiA5Liq5bmz5Y+w5rWL6K+V5ZCO5a6j56ew6Leo5bmz5Y+w5a6M5oiQ44CCCgojIyA1LiDmiZPljIUKCiMjIyBtYWNPUwoKYGBgYmFzaAokKGJyZXcgLS1wcmVmaXggcXRANikvYmluL21hY2RlcGxveXF0IGJ1aWxkL3NyYy9QaXhvcmEuYXBwIC1kbWcgLXFtbGRpcj1xbWwKIyDihpIgYnVpbGQvc3JjL1BpeG9yYS5kbWcKYGBgCgojIyMgV2luZG93cwoK5ZyoIE1TVkMgRGV2ZWxvcGVyIFByb21wdCDkuK3vvJoKCmBgYHBvd2Vyc2hlbGwKd2luZGVwbG95cXQgLS1yZWxlYXNlIC0tcW1sZGlyIHFtbCAtLWRpciByZWxlYXNlXFBpeG9yYSBidWlsZFxzcmNcUGl4b3JhLmV4ZQo3eiBhIFBpeG9yYS0xLjAuMC1XaW5kb3dzLXg2NC56aXAgcmVsZWFzZVxQaXhvcmEKYGBgCgojIyA2LiBDSSDlj5HniYgKCnB1c2gg5YiwIGBtYWluYCDop6blj5EgYC5naXRodWIvd29ya2Zsb3dzL2J1aWxkLnltbGDvvJoKCi0gYHZlcmlmeWDvvJrpnZnmgIHkuIDoh7TmgKfmo4Dmn6XvvIhgc2NyaXB0cy92ZXJpZnlfdjFfMF8wLnB5YO+8iQotIGBidWlsZC1tYWNvc2DvvJpRdCA2LjkuMyBhcm02NCArIE5pbmphICsgY3Rlc3QgKyBtYWNkZXBsb3lxdCDihpIgYC5kbWdgCi0gYGJ1aWxkLXdpbmRvd3Ng77yaUXQgNi45LjMgTVNWQyArIE5pbmphICsgY3Rlc3QgKyB3aW5kZXBsb3lxdCDihpIgYC56aXBgCi0gYHJlbGVhc2Vg77ya5LiL6L295Y+M5bmz5Y+wIGFydGlmYWN077yM5Yib5bu6L+imhuebliBgdjEuMC4wYCBHaXRIdWIgUmVsZWFzZQoK5aSx6LSl5pe25LuOIEFjdGlvbnMgcnVuIOS4i+i9vSBgYnVpbGQtbG9nLW1hY29zYCAvIGBidWlsZC1sb2ctd2luZG93c2AgYXJ0aWZhY3TjgIIKCiMjIDcuIOaVsOaNruW6kwoK6aaW5qyh5ZCv5Yqo5pe25Zyo5bmz5Y+w5bqU55So5pWw5o2u55uu5b2V5Yib5bu6IGBwaXhvcmEuc3FsaXRlM2DvvJoKCi0gbWFjT1PvvJpgfi9MaWJyYXJ5L0FwcGxpY2F0aW9uIFN1cHBvcnQvUGl4b3JhL3BpeG9yYS5zcWxpdGUzYAotIFdpbmRvd3PvvJpgJUFQUERBVEElL1BpeG9yYS9waXhvcmEuc3FsaXRlM2AKCue8qeeVpeWbvue8k+WtmOS9jeS6juW5s+WPsOe8k+WtmOebruW9le+8jOWPr+eUqCBgQXBwYCDorr7nva7muIXpmaTvvIjlkI7nu63niYjmnKzmj5DkvpsgVUnvvInjgIIK
+# Pixora 构建说明
+
+## 1. 环境要求
+
+| 项 | 要求 |
+|---|---|
+| 编译器 | C++17（macOS Apple Clang 14+ / Windows MSVC 2022） |
+| Qt | 6.9.x（Core, Gui, Qml, Quick, QuickControls2, Sql, Concurrent, Svg, imageformats 插件） |
+| CMake | ≥ 3.21 |
+| 构建工具 | Ninja（推荐）或 Xcode / Visual Studio |
+| 系统 | macOS 14+（Apple Silicon）/ Windows 10/11 x64 |
+
+## 2. 安装 Qt
+
+### macOS（Homebrew）
+
+```bash
+brew install qt@6 cmake ninja
+export CMAKE_PREFIX_PATH="$(brew --prefix qt@6)"
+```
+
+### Windows（Qt 官方在线安装器 / aqt）
+
+```powershell
+pip install aqtinstall
+aqt install-qt windows desktop 6.9.3 win64_msvc2019_64 -m qtimageformats qtsvg
+aqt install-tool windows desktop tools_cmake
+set CMAKE_PREFIX_PATH=C:\Qt\6.9.3\msvc2019_64
+```
+
+## 3. 构建
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+```
+
+macOS 产物：`build/src/Pixora.app`
+Windows 产物：`build/src/Pixora.exe`
+
+## 4. 测试
+
+```bash
+ctest --test-dir build --output-on-failure
+# 或直接运行
+./build/tests/pixora-tests
+```
+
+同一套业务单元测试在 macOS 与 Windows 上运行；不允许只在一个平台测试后宣称跨平台完成。
+
+## 5. 打包
+
+### macOS
+
+```bash
+$(brew --prefix qt@6)/bin/macdeployqt build/src/Pixora.app -dmg -qmldir=qml
+# → build/src/Pixora.dmg
+```
+
+### Windows
+
+在 MSVC Developer Prompt 中：
+
+```powershell
+windeployqt --release --qmldir qml --dir release\Pixora build\src\Pixora.exe
+7z a Pixora-1.0.0-Windows-x64.zip release\Pixora
+```
+
+## 6. CI 发版
+
+push 到 `main` 触发 `.github/workflows/build.yml`：
+
+- `verify`：静态一致性检查（`scripts/verify_v1_0_0.py`）
+- `build-macos`：Qt 6.9.3 arm64 + Ninja + ctest + macdeployqt → `.dmg`
+- `build-windows`：Qt 6.9.3 MSVC + Ninja + ctest + windeployqt → `.zip`
+- `release`：下载双平台 artifact，创建/覆盖 `v1.0.0` GitHub Release
+
+失败时从 Actions run 下载 `build-log-macos` / `build-log-windows` artifact。
+
+## 7. 数据库
+
+首次启动时在平台应用数据目录创建 `pixora.sqlite3`：
+
+- macOS：`~/Library/Application Support/Pixora/pixora.sqlite3`
+- Windows：`%APPDATA%/Pixora/pixora.sqlite3`
+
+缩略图缓存位于平台缓存目录，可用 `App` 设置清除（后续版本提供 UI）。

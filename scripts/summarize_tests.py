@@ -1,1 +1,48 @@
-IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwojIC0qLSBjb2Rpbmc6IHV0Zi04IC0qLQoiIiLmsYfmgLsgY3Rlc3Qg57uT5p6c5YiwIEdJVEhVQl9FTlYgLyBHSVRIVUJfU1RFUF9TVU1NQVJZ77yMCuayv+eUqOOAjOWwkeiKseeCueWEv+OAjea1geeoi++8muaKiiBUL0YvRS9TIOWGmei/myBhcnRpZmFjdCDlkI3vvIzlhazlvIAgQVBJIOaXoOmcgOiupOivgeWNs+WPr+aguOWvueOAgiIiIgpmcm9tIF9fZnV0dXJlX18gaW1wb3J0IGFubm90YXRpb25zCgppbXBvcnQgZ2xvYgppbXBvcnQgb3MKaW1wb3J0IHhtbC5ldHJlZS5FbGVtZW50VHJlZSBhcyBFVAoKCmRlZiBtYWluKCkgLT4gaW50OgogICAgZmlsZXMgPSBnbG9iLmdsb2IoImJ1aWxkLyoqL1Rlc3RSZXN1bHRzLnhtbCIsIHJlY3Vyc2l2ZT1UcnVlKSArIGdsb2IuZ2xvYigKICAgICAgICAiYnVpbGQvKiovKlRlc3RSZXN1bHQqLnhtbCIsIHJlY3Vyc2l2ZT1UcnVlCiAgICApCiAgICB0ZXN0cyA9IGZhaWx1cmVzID0gZXJyb3JzID0gc2tpcHBlZCA9IDAKICAgIGZhaWxlZF9uYW1lczogbGlzdFtzdHJdID0gW10KICAgIGZvciBwYXRoIGluIGZpbGVzOgogICAgICAgIHRyeToKICAgICAgICAgICAgcm9vdCA9IEVULnBhcnNlKHBhdGgpLmdldHJvb3QoKQogICAgICAgIGV4Y2VwdCBFVC5QYXJzZUVycm9yOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHRlc3RzICs9IGludChyb290LmdldCgidGVzdHMiLCAwKSkKICAgICAgICBmYWlsdXJlcyArPSBpbnQocm9vdC5nZXQoImZhaWx1cmVzIiwgMCkpCiAgICAgICAgZXJyb3JzICs9IGludChyb290LmdldCgiZXJyb3JzIiwgMCkpCiAgICAgICAgc2tpcHBlZCArPSBpbnQocm9vdC5nZXQoInNraXBwZWQiLCAwKSkKICAgICAgICBmb3IgY2FzZSBpbiByb290Lml0ZXIoInRlc3RjYXNlIik6CiAgICAgICAgICAgIGlmIGNhc2UuZmluZCgiZmFpbHVyZSIpIGlzIG5vdCBOb25lIG9yIGNhc2UuZmluZCgiZXJyb3IiKSBpcyBub3QgTm9uZToKICAgICAgICAgICAgICAgIGZhaWxlZF9uYW1lcy5hcHBlbmQoY2FzZS5nZXQoIm5hbWUiLCAiPyIpKQoKICAgIHN1bW1hcnkgPSAiVCVkLUYlZC1FJWQtUyVkIiAlICh0ZXN0cywgZmFpbHVyZXMsIGVycm9ycywgc2tpcHBlZCkKICAgIGlmIGZhaWxlZF9uYW1lczoKICAgICAgICBzdW1tYXJ5ICs9ICItRkFJTF8iICsgIl8iLmpvaW4oZmFpbGVkX25hbWVzWzoyXSkucmVwbGFjZSgiICIsICIiKVs6NTBdCiAgICBwcmludCgiVU5JVCBURVNUIFNVTU1BUlk6Iiwgc3VtbWFyeSkKCiAgICBlbnYgPSBvcy5lbnZpcm9uLmdldCgiR0lUSFVCX0VOViIpCiAgICBpZiBlbnY6CiAgICAgICAgd2l0aCBvcGVuKGVudiwgImEiLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgICAgICBmLndyaXRlKCJURVNUX1NVTU1BUlk9JXNcbiIgJSBzdW1tYXJ5KQogICAgc3RlcCA9IG9zLmVudmlyb24uZ2V0KCJHSVRIVUJfU1RFUF9TVU1NQVJZIikKICAgIGlmIHN0ZXA6CiAgICAgICAgd2l0aCBvcGVuKHN0ZXAsICJhIiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgICAgICAgICAgZi53cml0ZSgiIyMjIFVuaXQgdGVzdHNcblxuYCVzYFxuIiAlIHN1bW1hcnkpCiAgICByZXR1cm4gMAoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICByYWlzZSBTeXN0ZW1FeGl0KG1haW4oKSkK
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""汇总 ctest 结果到 GITHUB_ENV / GITHUB_STEP_SUMMARY，
+沿用「少花点儿」流程：把 T/F/E/S 写进 artifact 名，公开 API 无需认证即可核对。"""
+from __future__ import annotations
+
+import glob
+import os
+import xml.etree.ElementTree as ET
+
+
+def main() -> int:
+    files = glob.glob("build/**/TestResults.xml", recursive=True) + glob.glob(
+        "build/**/*TestResult*.xml", recursive=True
+    )
+    tests = failures = errors = skipped = 0
+    failed_names: list[str] = []
+    for path in files:
+        try:
+            root = ET.parse(path).getroot()
+        except ET.ParseError:
+            continue
+        tests += int(root.get("tests", 0))
+        failures += int(root.get("failures", 0))
+        errors += int(root.get("errors", 0))
+        skipped += int(root.get("skipped", 0))
+        for case in root.iter("testcase"):
+            if case.find("failure") is not None or case.find("error") is not None:
+                failed_names.append(case.get("name", "?"))
+
+    summary = "T%d-F%d-E%d-S%d" % (tests, failures, errors, skipped)
+    if failed_names:
+        summary += "-FAIL_" + "_".join(failed_names[:2]).replace(" ", "")[:50]
+    print("UNIT TEST SUMMARY:", summary)
+
+    env = os.environ.get("GITHUB_ENV")
+    if env:
+        with open(env, "a", encoding="utf-8") as f:
+            f.write("TEST_SUMMARY=%s\n" % summary)
+    step = os.environ.get("GITHUB_STEP_SUMMARY")
+    if step:
+        with open(step, "a", encoding="utf-8") as f:
+            f.write("### Unit tests\n\n`%s`\n" % summary)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

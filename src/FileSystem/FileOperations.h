@@ -1,1 +1,32 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiRXJyb3IuaCIKI2luY2x1ZGUgIlBpeG9yYVR5cGVzLmgiCgojaW5jbHVkZSA8UU9iamVjdD4KCm5hbWVzcGFjZSBwaXhvcmEgewoKLy8g5paH5Lu25pON5L2c77ya5aSN5Yi2L+enu+WKqC/ph43lkb3lkI0v5Yig6Zmk5Yiw5bqf57q456+T44CCCi8vIOm7mOiupOWkjeWItuOAgeS4jemdmem7mOimhueblu+8m+iAl+aXtuaTjeS9nOW8guatpeaJp+ihjOOAggpjbGFzcyBGaWxlT3BlcmF0aW9ucyA6IHB1YmxpYyBRT2JqZWN0CnsKICAgIFFfT0JKRUNUCnB1YmxpYzoKICAgIGV4cGxpY2l0IEZpbGVPcGVyYXRpb25zKFFPYmplY3QgKnBhcmVudCA9IG51bGxwdHIpOwoKICAgIEZpbGVPcFJlc3VsdCBjb3B5KGNvbnN0IFFTdHJpbmcgJnNvdXJjZSwgY29uc3QgUVN0cmluZyAmdGFyZ2V0LAogICAgICAgICAgICAgICAgICAgICAgQ29uZmxpY3RQb2xpY3kgcG9saWN5ID0gQ29uZmxpY3RQb2xpY3k6OkF1dG9SZW5hbWUpIGNvbnN0OwogICAgRmlsZU9wUmVzdWx0IG1vdmUoY29uc3QgUVN0cmluZyAmc291cmNlLCBjb25zdCBRU3RyaW5nICZ0YXJnZXQsCiAgICAgICAgICAgICAgICAgICAgICBDb25mbGljdFBvbGljeSBwb2xpY3kgPSBDb25mbGljdFBvbGljeTo6QXV0b1JlbmFtZSkgY29uc3Q7CiAgICBGaWxlT3BSZXN1bHQgcmVuYW1lKGNvbnN0IFFTdHJpbmcgJnNvdXJjZSwgY29uc3QgUVN0cmluZyAmbmV3TmFtZSkgY29uc3Q7CiAgICBGaWxlT3BSZXN1bHQgdHJhc2goY29uc3QgUVN0cmluZyAmcGF0aCkgY29uc3Q7ICAgLy8g5bmz5Y+w6YCC6YWN5Zmo5Yaz5a6a5bqf57q456+T5a6e546wCgogICAgLy8g5Yay56qB5pe255Sf5oiQICJuYW1lICgxKS5leHQiIOW9ouW8j+eahOWUr+S4gOi3r+W+hAogICAgc3RhdGljIFFTdHJpbmcgdW5pcXVlUGF0aChjb25zdCBRU3RyaW5nICZ0YXJnZXQpOwoKICAgIC8vIOmihOa8lO+8mui/lOWbnuavj+S4quebruagh+i3r+W+hOaYr+WQpuS8muWGsueqgQogICAgc3RhdGljIFFTdHJpbmdMaXN0IGNvbmZsaWN0cyhjb25zdCBRU3RyaW5nTGlzdCAmc291cmNlcywgY29uc3QgUVN0cmluZyAmdGFyZ2V0RGlyKTsKfTsKCn0gLy8gbmFtZXNwYWNlIHBpeG9yYQo=
+#pragma once
+
+#include "Error.h"
+#include "PixoraTypes.h"
+
+#include <QObject>
+
+namespace pixora {
+
+// 文件操作：复制/移动/重命名/删除到废纸篓。
+// 默认复制、不静默覆盖；耗时操作异步执行。
+class FileOperations : public QObject
+{
+    Q_OBJECT
+public:
+    explicit FileOperations(QObject *parent = nullptr);
+
+    FileOpResult copy(const QString &source, const QString &target,
+                      ConflictPolicy policy = ConflictPolicy::AutoRename) const;
+    FileOpResult move(const QString &source, const QString &target,
+                      ConflictPolicy policy = ConflictPolicy::AutoRename) const;
+    FileOpResult rename(const QString &source, const QString &newName) const;
+    FileOpResult trash(const QString &path) const;   // 平台适配器决定废纸篓实现
+
+    // 冲突时生成 "name (1).ext" 形式的唯一路径
+    static QString uniquePath(const QString &target);
+
+    // 预演：返回每个目标路径是否会冲突
+    static QStringList conflicts(const QStringList &sources, const QString &targetDir);
+};
+
+} // namespace pixora

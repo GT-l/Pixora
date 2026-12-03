@@ -1,1 +1,18 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiRXJyb3IuaCIKI2luY2x1ZGUgIlBpeG9yYVR5cGVzLmgiCgpuYW1lc3BhY2UgcGl4b3JhIHsKCi8vIOaWh+S7tuaTjeS9nOiusOW9le+8mueUqOS6juaTjeS9nOWOhuWPsuS4juWksei0peS7u+WKoeaBouWkjeOAggpjbGFzcyBPcGVyYXRpb25SZXBvc2l0b3J5CnsKcHVibGljOgogICAgRXJyb3IgbG9nKGNvbnN0IFFTdHJpbmcgJmtpbmQsIGNvbnN0IFFTdHJpbmcgJnNvdXJjZSwgY29uc3QgUVN0cmluZyAmdGFyZ2V0LAogICAgICAgICAgICAgIGJvb2wgc3VjY2VzcywgY29uc3QgUVN0cmluZyAmZXJyb3IgPSBRU3RyaW5nKCkpIGNvbnN0OwogICAgUVZlY3RvcjxRSnNvbk9iamVjdD4gcmVjZW50KGludCBsaW1pdCA9IDUwKSBjb25zdDsKICAgIGludCBjb3VudCgpIGNvbnN0Owp9OwoKfSAvLyBuYW1lc3BhY2UgcGl4b3JhCg==
+#pragma once
+
+#include "Error.h"
+#include "PixoraTypes.h"
+
+namespace pixora {
+
+// 文件操作记录：用于操作历史与失败任务恢复。
+class OperationRepository
+{
+public:
+    Error log(const QString &kind, const QString &source, const QString &target,
+              bool success, const QString &error = QString()) const;
+    QVector<QJsonObject> recent(int limit = 50) const;
+    int count() const;
+};
+
+} // namespace pixora

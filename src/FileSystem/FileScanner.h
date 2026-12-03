@@ -1,1 +1,47 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiRXJyb3IuaCIKI2luY2x1ZGUgIlBpeG9yYVR5cGVzLmgiCgojaW5jbHVkZSA8UURpcj4KI2luY2x1ZGUgPFFGdXR1cmVXYXRjaGVyPgojaW5jbHVkZSA8UU9iamVjdD4KI2luY2x1ZGUgPFFTZXQ+CiNpbmNsdWRlIDxRU3RyaW5nTGlzdD4KCm5hbWVzcGFjZSBwaXhvcmEgewoKLy8g5paH5Lu25aS55omr5o+P77ya5a6M5YWo5byC5q2l77yIUXRDb25jdXJyZW5077yJ77yM5aSn55uu5b2V5LiN6Zi75aGeIFVJ44CCCi8vIOaJq+aPj+S7heaemuS4vuaWh+S7tuS4juivu+WPluWxnuaAp++8jOS4jeino+eggeWbvueJh++8m+WbvueJh+WwuuWvuOeUsSBJbWFnZUVuZ2luZSDlu7blkI7or7vlj5bjgIIKY2xhc3MgRmlsZVNjYW5uZXIgOiBwdWJsaWMgUU9iamVjdAp7CiAgICBRX09CSkVDVApwdWJsaWM6CiAgICBleHBsaWNpdCBGaWxlU2Nhbm5lcihRT2JqZWN0ICpwYXJlbnQgPSBudWxscHRyKTsKICAgIH5GaWxlU2Nhbm5lcigpIG92ZXJyaWRlOwoKICAgIC8vIOaUr+aMgeeahOmdmeaAgeWbvueJh+S4jiBSQVcg5qC85byP5ZCO57yA77yI5bCP5YaZ77yJCiAgICBzdGF0aWMgUVN0cmluZ0xpc3Qgc3VwcG9ydGVkRXh0ZW5zaW9ucygpOwogICAgc3RhdGljIFFTdHJpbmcgZXh0ZW5zaW9uRm9ybWF0KGNvbnN0IFFTdHJpbmcgJnN1ZmZpeCk7CgogICAgdm9pZCBzY2FuKGNvbnN0IFFTdHJpbmcgJmZvbGRlclBhdGgsIGJvb2wgcmVjdXJzaXZlID0gZmFsc2UpOwogICAgdm9pZCBjYW5jZWwoKTsKICAgIGJvb2wgaXNSdW5uaW5nKCkgY29uc3Q7CgogICAgLy8g6K6h566X56iz5a6a5paH5Lu26Lqr5Lu977ya6Lev5b6E6KeE6IyD5YyW77yI5Y676ZmkIC4vLi7jgIHnu5/kuIDlpKflsI/lhpnkuI7liIbpmpTnrKbvvIkrIOWkp+WwjyArIOS/ruaUueaXtumXtAogICAgc3RhdGljIFFTdHJpbmcgZmlsZUlkZW50aXR5KGNvbnN0IFFTdHJpbmcgJmFic29sdXRlUGF0aCk7CgpzaWduYWxzOgogICAgdm9pZCBwcm9ncmVzcyhpbnQgc2Nhbm5lZCwgaW50IHRvdGFsKTsKICAgIHZvaWQgZmluaXNoZWQoY29uc3QgUVZlY3RvcjxQaG90b1JlY29yZD4gJnBob3RvcywgY29uc3QgcGl4b3JhOjpFcnJvciAmZXJyb3IpOwogICAgdm9pZCBjYW5jZWxsZWQoKTsKCnByaXZhdGU6CiAgICBRVmVjdG9yPFBob3RvUmVjb3JkPiBkb1NjYW4oY29uc3QgUVN0cmluZyAmZm9sZGVyUGF0aCwgYm9vbCByZWN1cnNpdmUpIGNvbnN0OwogICAgdm9pZCBjb2xsZWN0KGNvbnN0IFFEaXIgJmRpciwgYm9vbCByZWN1cnNpdmUsIFFWZWN0b3I8UGhvdG9SZWNvcmQ+ICZvdXQsIFFTZXQ8UVN0cmluZz4gJnNlZW4pIGNvbnN0OwoKICAgIFFGdXR1cmVXYXRjaGVyPFFWZWN0b3I8UGhvdG9SZWNvcmQ+PiAqbV93YXRjaGVyID0gbnVsbHB0cjsKICAgIFFTdHJpbmcgbV9jdXJyZW50UGF0aDsKfTsKCn0gLy8gbmFtZXNwYWNlIHBpeG9yYQo=
+#pragma once
+
+#include "Error.h"
+#include "PixoraTypes.h"
+
+#include <QDir>
+#include <QFutureWatcher>
+#include <QObject>
+#include <QSet>
+#include <QStringList>
+
+namespace pixora {
+
+// 文件夹扫描：完全异步（QtConcurrent），大目录不阻塞 UI。
+// 扫描仅枚举文件与读取属性，不解码图片；图片尺寸由 ImageEngine 延后读取。
+class FileScanner : public QObject
+{
+    Q_OBJECT
+public:
+    explicit FileScanner(QObject *parent = nullptr);
+    ~FileScanner() override;
+
+    // 支持的静态图片与 RAW 格式后缀（小写）
+    static QStringList supportedExtensions();
+    static QString extensionFormat(const QString &suffix);
+
+    void scan(const QString &folderPath, bool recursive = false);
+    void cancel();
+    bool isRunning() const;
+
+    // 计算稳定文件身份：路径规范化（去除 ./..、统一大小写与分隔符）+ 大小 + 修改时间
+    static QString fileIdentity(const QString &absolutePath);
+
+signals:
+    void progress(int scanned, int total);
+    void finished(const QVector<PhotoRecord> &photos, const pixora::Error &error);
+    void cancelled();
+
+private:
+    QVector<PhotoRecord> doScan(const QString &folderPath, bool recursive) const;
+    void collect(const QDir &dir, bool recursive, QVector<PhotoRecord> &out, QSet<QString> &seen) const;
+
+    QFutureWatcher<QVector<PhotoRecord>> *m_watcher = nullptr;
+    QString m_currentPath;
+};
+
+} // namespace pixora

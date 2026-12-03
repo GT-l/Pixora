@@ -1,1 +1,93 @@
-I2luY2x1ZGUgIkV4aWZSZWFkZXIuaCIKCiNpbmNsdWRlIDxRRmlsZUluZm8+CiNpbmNsdWRlIDxRSW1hZ2VSZWFkZXI+CgpuYW1lc3BhY2UgcGl4b3JhIHsKClFKc29uT2JqZWN0IEV4aWZSZWFkZXI6OkRhdGE6OnRvSnNvbigpIGNvbnN0CnsKICAgIFFKc29uT2JqZWN0IG87CiAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgiY2FtZXJhTWFrZSIpLCBjYW1lcmFNYWtlKTsKICAgIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJjYW1lcmFNb2RlbCIpLCBjYW1lcmFNb2RlbCk7CiAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgibGVuc01vZGVsIiksIGxlbnNNb2RlbCk7CiAgICBvLmluc2VydChRU3RyaW5nTGl0ZXJhbCgiZm9jYWxMZW5ndGgiKSwgZm9jYWxMZW5ndGgpOwogICAgby5pbnNlcnQoUVN0cmluZ0xpdGVyYWwoImFwZXJ0dXJlIiksIGFwZXJ0dXJlKTsKICAgIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJzaHV0dGVyU3BlZWQiKSwgc2h1dHRlclNwZWVkKTsKICAgIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJpc28iKSwgaXNvKTsKICAgIGlmIChjYXB0dXJlZC5pc1ZhbGlkKCkpIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJjYXB0dXJlZCIpLCBjYXB0dXJlZC50b1N0cmluZyhRdDo6SVNPRGF0ZSkpOwogICAgby5pbnNlcnQoUVN0cmluZ0xpdGVyYWwoImhhc0dwcyIpLCBoYXNHcHMpOwogICAgaWYgKGhhc0dwcykgewogICAgICAgIG8uaW5zZXJ0KFFTdHJpbmdMaXRlcmFsKCJsYXRpdHVkZSIpLCBsYXRpdHVkZSk7CiAgICAgICAgby5pbnNlcnQoUVN0cmluZ0xpdGVyYWwoImxvbmdpdHVkZSIpLCBsb25naXR1ZGUpOwogICAgfQogICAgcmV0dXJuIG87Cn0KCmJvb2wgRXhpZlJlYWRlcjo6aGFzRXhpdjIoKQp7CiAgICAvLyDlvZPliY3mnoTlu7rkvb/nlKggUXQg5YaF572uIEltYWdlSU8v5YWD5pWw5o2u5o6l5Y+j77ybRXhpdjIg5L2c5Li65Y+v6YCJ5aKe5by677yM5oyJ57yW6K+R5pyf5byA5YWz5Yik5a6a44CCCiNpZmRlZiBQSVhPUkFfSEFTX0VYSVYyCiAgICByZXR1cm4gdHJ1ZTsKI2Vsc2UKICAgIHJldHVybiBmYWxzZTsKI2VuZGlmCn0KCkV4aWZSZWFkZXI6OkRhdGEgRXhpZlJlYWRlcjo6cmVhZChjb25zdCBRU3RyaW5nICZmaWxlUGF0aCkKewogICAgRGF0YSBkOwogICAgaWYgKGZpbGVQYXRoLmlzRW1wdHkoKSkgcmV0dXJuIGQ7CgogICAgLy8gUUltYWdlUmVhZGVyOjptZXRhRGF0YSgpIOWcqCBRdDYg5Lit6L+U5Zue57uf5LiA6ZSu5ZCN77yIRXhpZi5JbWFnZS5NYWtlIOetie+8ieOAggogICAgUUltYWdlUmVhZGVyIHJlYWRlcihmaWxlUGF0aCk7CiAgICByZWFkZXIuc2V0QXV0b1RyYW5zZm9ybShmYWxzZSk7ICAgLy8g5b+F6aG75L+d55WZ5Y6f5aeLIE9yaWVudGF0aW9uIOS/oeaBr+S+myBJbWFnZUVuZ2luZSDlpITnkIYKICAgIGNvbnN0IFFWYXJpYW50TWFwIG1ldGEgPSByZWFkZXIubWV0YURhdGEoKTsKCiAgICBhdXRvIHN0ciA9IFsmbWV0YV0oY29uc3QgUVN0cmluZyAma2V5KSB7CiAgICAgICAgY29uc3QgUVZhcmlhbnQgdiA9IG1ldGEudmFsdWUoa2V5KTsKICAgICAgICBpZiAoIXYuaXNWYWxpZCgpKSByZXR1cm4gUVN0cmluZygpOwogICAgICAgIGlmICh2LnVzZXJUeXBlKCkgPT0gUU1ldGFUeXBlOjpRU3RyaW5nTGlzdCkKICAgICAgICAgICAgcmV0dXJuIHYudG9TdHJpbmdMaXN0KCkudmFsdWUoMCkudHJpbW1lZCgpOwogICAgICAgIHJldHVybiB2LnRvU3RyaW5nKCkudHJpbW1lZCgpOwogICAgfTsKCiAgICBkLmNhbWVyYU1ha2UgID0gc3RyKFFTdHJpbmdMaXRlcmFsKCJFeGlmLkltYWdlLk1ha2UiKSk7CiAgICBkLmNhbWVyYU1vZGVsID0gc3RyKFFTdHJpbmdMaXRlcmFsKCJFeGlmLkltYWdlLk1vZGVsIikpOwogICAgZC5sZW5zTW9kZWwgICA9IHN0cihRU3RyaW5nTGl0ZXJhbCgiRXhpZi5QaG90by5MZW5zTW9kZWwiKSk7CiAgICBpZiAoZC5sZW5zTW9kZWwuaXNFbXB0eSgpKQogICAgICAgIGQubGVuc01vZGVsID0gc3RyKFFTdHJpbmdMaXRlcmFsKCJFeGlmLlBob3RvLkxlbnNTcGVjaWZpY2F0aW9uIikpOwoKICAgIGNvbnN0IFFTdHJpbmcgZm9jYWwgPSBzdHIoUVN0cmluZ0xpdGVyYWwoIkV4aWYuUGhvdG8uRm9jYWxMZW5ndGgiKSk7CiAgICBpZiAoIWZvY2FsLmlzRW1wdHkoKSkgZC5mb2NhbExlbmd0aCA9IGZvY2FsICsgUVN0cmluZ0xpdGVyYWwoIiBtbSIpOwogICAgY29uc3QgUVN0cmluZyBhcGVydHVyZSA9IHN0cihRU3RyaW5nTGl0ZXJhbCgiRXhpZi5QaG90by5GTnVtYmVyIikpOwogICAgaWYgKCFhcGVydHVyZS5pc0VtcHR5KCkpIGQuYXBlcnR1cmUgPSBRU3RyaW5nTGl0ZXJhbCgiZi8lMSIpLmFyZyhhcGVydHVyZSk7CgogICAgY29uc3QgUVZhcmlhbnQgZXhwb3N1cmVWYXIgPSBtZXRhLnZhbHVlKFFTdHJpbmdMaXRlcmFsKCJFeGlmLlBob3RvLkV4cG9zdXJlVGltZSIpKTsKICAgIGlmIChleHBvc3VyZVZhci5pc1ZhbGlkKCkpIHsKICAgICAgICBjb25zdCBkb3VibGUgc2VjID0gZXhwb3N1cmVWYXIudG9Eb3VibGUoKTsKICAgICAgICBpZiAoc2VjID4gMCAmJiBzZWMgPCAxKQogICAgICAgICAgICBkLnNodXR0ZXJTcGVlZCA9IFFTdHJpbmdMaXRlcmFsKCIxLyUxIHMiKS5hcmcocVJvdW5kKDEuMCAvIHNlYykpOwogICAgICAgIGVsc2UKICAgICAgICAgICAgZC5zaHV0dGVyU3BlZWQgPSBRU3RyaW5nTGl0ZXJhbCgiJTEgcyIpLmFyZyhzZWMsIDAsICdmJywgMSk7CiAgICB9CgogICAgY29uc3QgUVZhcmlhbnQgaXNvVmFyID0gbWV0YS52YWx1ZShRU3RyaW5nTGl0ZXJhbCgiRXhpZi5QaG90by5JU09TcGVlZFJhdGluZ3MiKSk7CiAgICBpZiAoaXNvVmFyLmlzVmFsaWQoKSkgZC5pc28gPSBpc29WYXIudG9JbnQoKTsKCiAgICBjb25zdCBRU3RyaW5nIGRhdGVTdHIgPSBzdHIoUVN0cmluZ0xpdGVyYWwoIkV4aWYuUGhvdG8uRGF0ZVRpbWVPcmlnaW5hbCIpKTsKICAgIGlmICghZGF0ZVN0ci5pc0VtcHR5KCkpCiAgICAgICAgZC5jYXB0dXJlZCA9IFFEYXRlVGltZTo6ZnJvbVN0cmluZyhkYXRlU3RyLCBRU3RyaW5nTGl0ZXJhbCgieXl5eTpNTTpkZCBISDptbTpzcyIpKTsKCiAgICBjb25zdCBRVmFyaWFudCBncHNMYXQgPSBtZXRhLnZhbHVlKFFTdHJpbmdMaXRlcmFsKCJFeGlmLkdQU0luZm8uR1BTTGF0aXR1ZGUiKSk7CiAgICBjb25zdCBRVmFyaWFudCBncHNMb24gPSBtZXRhLnZhbHVlKFFTdHJpbmdMaXRlcmFsKCJFeGlmLkdQU0luZm8uR1BTTG9uZ2l0dWRlIikpOwogICAgaWYgKGdwc0xhdC5pc1ZhbGlkKCkgJiYgZ3BzTG9uLmlzVmFsaWQoKSkgewogICAgICAgIGQuaGFzR3BzID0gdHJ1ZTsKICAgICAgICAvLyBRdCDlt7LlsIYgR1BTIOacieeQhuaVsOi9rOaNouS4uuW6puaVsOWtl+espuS4si/mta7ngrnmlbAKICAgICAgICBkLmxhdGl0dWRlID0gZ3BzTGF0LnRvRG91YmxlKCk7CiAgICAgICAgZC5sb25naXR1ZGUgPSBncHNMb24udG9Eb3VibGUoKTsKICAgIH0KICAgIHJldHVybiBkOwp9Cgp9IC8vIG5hbWVzcGFjZSBwaXhvcmEK
+#include "ExifReader.h"
+
+#include <QFileInfo>
+#include <QImageReader>
+
+namespace pixora {
+
+QJsonObject ExifReader::Data::toJson() const
+{
+    QJsonObject o;
+    o.insert(QStringLiteral("cameraMake"), cameraMake);
+    o.insert(QStringLiteral("cameraModel"), cameraModel);
+    o.insert(QStringLiteral("lensModel"), lensModel);
+    o.insert(QStringLiteral("focalLength"), focalLength);
+    o.insert(QStringLiteral("aperture"), aperture);
+    o.insert(QStringLiteral("shutterSpeed"), shutterSpeed);
+    o.insert(QStringLiteral("iso"), iso);
+    if (captured.isValid()) o.insert(QStringLiteral("captured"), captured.toString(Qt::ISODate));
+    o.insert(QStringLiteral("hasGps"), hasGps);
+    if (hasGps) {
+        o.insert(QStringLiteral("latitude"), latitude);
+        o.insert(QStringLiteral("longitude"), longitude);
+    }
+    return o;
+}
+
+bool ExifReader::hasExiv2()
+{
+    // 当前构建使用 Qt 内置 ImageIO/元数据接口；Exiv2 作为可选增强，按编译期开关判定。
+#ifdef PIXORA_HAS_EXIV2
+    return true;
+#else
+    return false;
+#endif
+}
+
+ExifReader::Data ExifReader::read(const QString &filePath)
+{
+    Data d;
+    if (filePath.isEmpty()) return d;
+
+    // QImageReader::metaData() 在 Qt6 中返回统一键名（Exif.Image.Make 等）。
+    QImageReader reader(filePath);
+    reader.setAutoTransform(false);   // 必须保留原始 Orientation 信息供 ImageEngine 处理
+    const QVariantMap meta = reader.metaData();
+
+    auto str = [&meta](const QString &key) {
+        const QVariant v = meta.value(key);
+        if (!v.isValid()) return QString();
+        if (v.userType() == QMetaType::QStringList)
+            return v.toStringList().value(0).trimmed();
+        return v.toString().trimmed();
+    };
+
+    d.cameraMake  = str(QStringLiteral("Exif.Image.Make"));
+    d.cameraModel = str(QStringLiteral("Exif.Image.Model"));
+    d.lensModel   = str(QStringLiteral("Exif.Photo.LensModel"));
+    if (d.lensModel.isEmpty())
+        d.lensModel = str(QStringLiteral("Exif.Photo.LensSpecification"));
+
+    const QString focal = str(QStringLiteral("Exif.Photo.FocalLength"));
+    if (!focal.isEmpty()) d.focalLength = focal + QStringLiteral(" mm");
+    const QString aperture = str(QStringLiteral("Exif.Photo.FNumber"));
+    if (!aperture.isEmpty()) d.aperture = QStringLiteral("f/%1").arg(aperture);
+
+    const QVariant exposureVar = meta.value(QStringLiteral("Exif.Photo.ExposureTime"));
+    if (exposureVar.isValid()) {
+        const double sec = exposureVar.toDouble();
+        if (sec > 0 && sec < 1)
+            d.shutterSpeed = QStringLiteral("1/%1 s").arg(qRound(1.0 / sec));
+        else
+            d.shutterSpeed = QStringLiteral("%1 s").arg(sec, 0, 'f', 1);
+    }
+
+    const QVariant isoVar = meta.value(QStringLiteral("Exif.Photo.ISOSpeedRatings"));
+    if (isoVar.isValid()) d.iso = isoVar.toInt();
+
+    const QString dateStr = str(QStringLiteral("Exif.Photo.DateTimeOriginal"));
+    if (!dateStr.isEmpty())
+        d.captured = QDateTime::fromString(dateStr, QStringLiteral("yyyy:MM:dd HH:mm:ss"));
+
+    const QVariant gpsLat = meta.value(QStringLiteral("Exif.GPSInfo.GPSLatitude"));
+    const QVariant gpsLon = meta.value(QStringLiteral("Exif.GPSInfo.GPSLongitude"));
+    if (gpsLat.isValid() && gpsLon.isValid()) {
+        d.hasGps = true;
+        // Qt 已将 GPS 有理数转换为度数字符串/浮点数
+        d.latitude = gpsLat.toDouble();
+        d.longitude = gpsLon.toDouble();
+    }
+    return d;
+}
+
+} // namespace pixora

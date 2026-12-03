@@ -1,1 +1,119 @@
-IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwojIC0qLSBjb2Rpbmc6IHV0Zi04IC0qLQoiIiJQaXhvcmEgdjEuMC4wIOmdmeaAgeS4gOiHtOaAp+ajgOafpeOAggoK5a+55qCH44CM5bCR6Iqx54K55YS/44CN55qEIHZlcmlmeV92MV80XzIucHnvvJpDSSDnrKzkuIDmraXov5DooYzvvIznoa7kv53lj4LkuI7nvJbor5HnmoTmupDnoIEK5bCx5piv5LuT5bqT5Lit5o+Q5Lqk55qE5rqQ56CB77yM6Ziy5q2i44CM57u/6Imy5L2G5LuA5LmI6YO95rKh5rWLIC8g5p6E5bu655qE5LiN5piv5pyA5paw5Luj56CB44CN44CCCiIiIgpmcm9tIF9fZnV0dXJlX18gaW1wb3J0IGFubm90YXRpb25zCgppbXBvcnQgcGF0aGxpYgppbXBvcnQgcmUKaW1wb3J0IHN5cwoKUk9PVCA9IHBhdGhsaWIuUGF0aChfX2ZpbGVfXykucmVzb2x2ZSgpLnBhcmVudHNbMV0KZXJyb3JzOiBsaXN0W3N0cl0gPSBbXQoKCmRlZiBjaGVjayhjb25kaXRpb246IGJvb2wsIG1lc3NhZ2U6IHN0cikgLT4gTm9uZToKICAgIGlmIG5vdCBjb25kaXRpb246CiAgICAgICAgZXJyb3JzLmFwcGVuZChtZXNzYWdlKQoKCmRlZiByZWFkKHJlbGF0aXZlOiBzdHIpIC0+IHN0cjoKICAgIHBhdGggPSBST09UIC8gcmVsYXRpdmUKICAgIGlmIG5vdCBwYXRoLmlzX2ZpbGUoKToKICAgICAgICBlcnJvcnMuYXBwZW5kKCLnvLrlsJHmlofku7Y6ICIgKyByZWxhdGl2ZSkKICAgICAgICByZXR1cm4gIiIKICAgIHJldHVybiBwYXRoLnJlYWRfdGV4dChlbmNvZGluZz0idXRmLTgiLCBlcnJvcnM9Imlnbm9yZSIpCgoKZGVmIG1haW4oKSAtPiBpbnQ6CiAgICAjIDEuIOW/hemcgOeahOaooeWdl+aWh+S7tumDveW/hemhu+WcqOS7k+W6k+S4rQogICAgcmVxdWlyZWRfc291cmNlcyA9IFsKICAgICAgICAic3JjL0NvcmUvUGl4b3JhVHlwZXMuY3BwIiwKICAgICAgICAic3JjL0RhdGFTdG9yYWdlL0RhdGFiYXNlLmNwcCIsCiAgICAgICAgInNyYy9EYXRhU3RvcmFnZS9QaG90b1JlcG9zaXRvcnkuY3BwIiwKICAgICAgICAic3JjL0RhdGFTdG9yYWdlL1Jldmlld1JlcG9zaXRvcnkuY3BwIiwKICAgICAgICAic3JjL0ZpbGVTeXN0ZW0vRmlsZVNjYW5uZXIuY3BwIiwKICAgICAgICAic3JjL0ZpbGVTeXN0ZW0vRmlsZU9wZXJhdGlvbnMuY3BwIiwKICAgICAgICAic3JjL0ltYWdlRW5naW5lL0ltYWdlQ2FjaGUuY3BwIiwKICAgICAgICAic3JjL0ltYWdlRW5naW5lL0ltYWdlRGVjb2RlVGFzay5jcHAiLAogICAgICAgICJzcmMvUmV2aWV3RW5naW5lL1Jldmlld0VuZ2luZS5jcHAiLAogICAgICAgICJzcmMvUGhvdG9NYW5hZ2VyL1Bob3RvTGlicmFyeS5jcHAiLAogICAgICAgICJzcmMvUGhvdG9NYW5hZ2VyL0ZpbHRlck1vZGVsLmNwcCIsCiAgICAgICAgInNyYy9Pcmdhbml6YXRpb24vT3JnYW5pemVyLmNwcCIsCiAgICAgICAgInNyYy9QbGF0Zm9ybUFkYXB0ZXIvUGxhdGZvcm1BZGFwdGVyLmNwcCIsCiAgICAgICAgInNyYy9QbGF0Zm9ybUFkYXB0ZXIvTWFjUGxhdGZvcm1BZGFwdGVyLmNwcCIsCiAgICAgICAgInNyYy9QbGF0Zm9ybUFkYXB0ZXIvV2luZG93c1BsYXRmb3JtQWRhcHRlci5jcHAiLAogICAgICAgICJzcmMvQXBwbGljYXRpb24vQXBwQ29udHJvbGxlci5jcHAiLAogICAgICAgICJzcmMvbWFpbi5jcHAiLAogICAgXQogICAgZm9yIHJlbGF0aXZlIGluIHJlcXVpcmVkX3NvdXJjZXM6CiAgICAgICAgY2hlY2soKFJPT1QgLyByZWxhdGl2ZSkuaXNfZmlsZSgpLCAi57y65bCR5rqQ5paH5Lu2OiAiICsgcmVsYXRpdmUpCgogICAgcW1sX2ZpbGVzID0gWwogICAgICAgICJxbWwvbWFpbi5xbWwiLAogICAgICAgICJxbWwvY29tcG9uZW50cy9SZXZpZXdNb2RlLnFtbCIsCiAgICAgICAgInFtbC9jb21wb25lbnRzL1Bob3RvR3JpZC5xbWwiLAogICAgICAgICJxbWwvY29tcG9uZW50cy9QaG90b0xpc3QucW1sIiwKICAgICAgICAicW1sL2NvbXBvbmVudHMvUHJldmlld1BhbmUucW1sIiwKICAgICAgICAicW1sL2NvbXBvbmVudHMvRm9sZGVyUGFuZWwucW1sIiwKICAgICAgICAicW1sL2NvbXBvbmVudHMvUmVzdWx0RGlhbG9nLnFtbCIsCiAgICAgICAgInFtbC9jb21wb25lbnRzL09yZ2FuaXplRGlhbG9nLnFtbCIsCiAgICBdCiAgICBmb3IgcmVsYXRpdmUgaW4gcW1sX2ZpbGVzOgogICAgICAgIGNoZWNrKChST09UIC8gcmVsYXRpdmUpLmlzX2ZpbGUoKSwgIue8uuWwkSBRTUw6ICIgKyByZWxhdGl2ZSkKCiAgICAjIDIuIENNYWtlIOW/hemhu+WMheWQq+WPjOW5s+WPsOebruagh+S4jua1i+ivleebruaghwogICAgc3JjX2NtYWtlID0gcmVhZCgic3JjL0NNYWtlTGlzdHMudHh0IikKICAgIHJvb3RfY21ha2UgPSByZWFkKCJDTWFrZUxpc3RzLnR4dCIpCiAgICBjaGVjaygiYWRkX2xpYnJhcnkocGl4b3JhX2NvcmUgU1RBVElDIiBpbiBzcmNfY21ha2UsICJzcmMvQ01ha2VMaXN0cy50eHQg57y65bCRIHBpeG9yYV9jb3JlIOW6kyIpCiAgICBjaGVjaygicXRfYWRkX2V4ZWN1dGFibGUoUGl4b3JhIiBpbiBzcmNfY21ha2UsICJzcmMvQ01ha2VMaXN0cy50eHQg57y65bCRIFBpeG9yYSDlj6/miafooYznm67moIciKQogICAgY2hlY2soIlBJWE9SQV9QTEFURk9STV9NQUNPUyIgaW4gc3JjX2NtYWtlLCAi57y65bCRIG1hY09TIOW5s+WPsOWIhuaUryIpCiAgICBjaGVjaygiUElYT1JBX1BMQVRGT1JNX1dJTkRPV1MiIGluIHNyY19jbWFrZSwgIue8uuWwkSBXaW5kb3dzIOW5s+WPsOWIhuaUryIpCiAgICBjaGVjaygiUElYT1JBX0JVSUxEX1RFU1RTIiBpbiByb290X2NtYWtlLCAiQ01ha2Ug57y65bCR5rWL6K+V5byA5YWzIikKCiAgICAjIDMuIOWuoemYheaooeW8j+aguOW/g+ivreS5ie+8muWJlOmZpOS4jeW+l+WIoOmZpOaWh+S7tu+8jEMrKyDmmK/llK/kuIDnirbmgIHmnaXmupAKICAgIHJldmlld19jcHAgPSByZWFkKCJzcmMvUmV2aWV3RW5naW5lL1Jldmlld0VuZ2luZS5jcHAiKQogICAgY2hlY2soInBlcnNpc3RTdGF0ZShpZCwgUmV2aWV3U3RhdGU6OlJlamVjdGVkKSIgaW4gcmV2aWV3X2NwcCwKICAgICAgICAgICJSZXZpZXdFbmdpbmUg5pyq5oyB5LmF5YyWIFJlamVjdGVkIOeKtuaAgSIpCiAgICBjaGVjaygibV9xdWV1ZS5yZW1vdmVBdChvbGRJbmRleCkiIGluIHJldmlld19jcHAsCiAgICAgICAgICAiUmV2aWV3RW5naW5lIOWJlOmZpOWQjuacquS7jumYn+WIl+enu+mZpCIpCiAgICBjaGVjayhub3QgcmUuc2VhcmNoKHIiUUZpbGU6OnJlbW92ZVxzKlwoXHMqcFwucGF0aCIsIHJldmlld19jcHApLAogICAgICAgICAgIlJldmlld0VuZ2luZSDkuK3lrZjlnKjliKDpmaTljp/lp4vmlofku7bnmoTosIPnlKjvvIjnpoHmraLvvIkiKQoKICAgICMgNC4g5paH5Lu25pON5L2c5LiN5b6X6buY6K6k6Z2Z6buY6KaG55uWCiAgICBmaWxlX29wcyA9IHJlYWQoInNyYy9GaWxlU3lzdGVtL0ZpbGVPcGVyYXRpb25zLmNwcCIpCiAgICBjaGVjaygiQ29uZmxpY3RQb2xpY3k6OkF1dG9SZW5hbWUiIGluIGZpbGVfb3BzLCAi5paH5Lu25pON5L2c57y65bCR6Ieq5Yqo6YeN5ZG95ZCN5Yay56qB562W55WlIikKICAgIGNoZWNrKCJza2lwcGVkOmV4aXN0cyIgaW4gZmlsZV9vcHMsICLmlofku7bmk43kvZznvLrlsJHot7Pov4fnrZbnlaUiKQoKICAgICMgNS4g5bel5L2c5rWB5b+F6aG75Y+M5bmz5Y+w5p6E5bu65bm25Y+R54mICiAgICB3b3JrZmxvdyA9IHJlYWQoIi5naXRodWIvd29ya2Zsb3dzL2J1aWxkLnltbCIpCiAgICBjaGVjaygicnVucy1vbjogbWFjb3MtMTQiIGluIHdvcmtmbG93LCAi5bel5L2c5rWB57y65bCRIG1hY09TIOaehOW7uiIpCiAgICBjaGVjaygicnVucy1vbjogd2luZG93cy0yMDIyIiBpbiB3b3JrZmxvdywgIuW3peS9nOa1gee8uuWwkSBXaW5kb3dzIOaehOW7uiIpCiAgICBjaGVjaygic29mdHByb3BzL2FjdGlvbi1naC1yZWxlYXNlQHYyIiBpbiB3b3JrZmxvdywgIuW3peS9nOa1gee8uuWwkSBHaXRIdWIgUmVsZWFzZSDmraXpqqQiKQogICAgY2hlY2soIm1hY09TLWFybTY0LmRtZyIgaW4gd29ya2Zsb3csICLlt6XkvZzmtYHnvLrlsJEgbWFjT1Mg5Lqn54mpIikKICAgIGNoZWNrKCJXaW5kb3dzLXg2NC56aXAiIGluIHdvcmtmbG93LCAi5bel5L2c5rWB57y65bCRIFdpbmRvd3Mg5Lqn54mpIikKCiAgICAjIDYuIFFNTCDkuI3lvpfnm7TmjqXorr/pl67mlbDmja7lupPmiJbnu7TmiqTnrKzkuozlpZflrqHpmIXnirbmgIEKICAgIGZvciByZWxhdGl2ZSBpbiBxbWxfZmlsZXM6CiAgICAgICAgY29udGVudCA9IHJlYWQocmVsYXRpdmUpCiAgICAgICAgY2hlY2soIlFTcWxEYXRhYmFzZSIgbm90IGluIGNvbnRlbnQsIHJlbGF0aXZlICsgIiDkuK3npoHmraLnm7TmjqXorr/pl67mlbDmja7lupMiKQogICAgICAgIGNoZWNrKCJQUkFHTUEiIG5vdCBpbiBjb250ZW50LCByZWxhdGl2ZSArICIg5Lit56aB5q2i5ou85o6lIFNRTCIpCgogICAgaWYgZXJyb3JzOgogICAgICAgIHByaW50KCJTVEFUSUMgVkVSSUZZIEZBSUxFRCAoJWQpOiIgJSBsZW4oZXJyb3JzKSkKICAgICAgICBmb3IgaXRlbSBpbiBlcnJvcnM6CiAgICAgICAgICAgIHByaW50KCIgIC0iLCBpdGVtKQogICAgICAgIHJldHVybiAxCgogICAgY3BwX2NvdW50ID0gbGVuKGxpc3QoKFJPT1QgLyAic3JjIikucmdsb2IoIiouY3BwIikpKQogICAgcW1sX2NvdW50ID0gbGVuKGxpc3QoKFJPT1QgLyAicW1sIikucmdsb2IoIioucW1sIikpKQogICAgcHJpbnQoIlNUQVRJQyBWRVJJRlkgT0s6ICVkIGNwcCBzb3VyY2VzLCAlZCBxbWwgZmlsZXMsIGR1YWwtcGxhdGZvcm0gcmVsZWFzZSB3b3JrZmxvdyBwcmVzZW50IgogICAgICAgICAgJSAoY3BwX2NvdW50LCBxbWxfY291bnQpKQogICAgcmV0dXJuIDAKCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgc3lzLmV4aXQobWFpbigpKQo=
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Pixora v1.0.0 静态一致性检查。
+
+对标「少花点儿」的 verify_v1_4_2.py：CI 第一步运行，确保参与编译的源码
+就是仓库中提交的源码，防止「绿色但什么都没测 / 构建的不是最新代码」。
+"""
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+errors: list[str] = []
+
+
+def check(condition: bool, message: str) -> None:
+    if not condition:
+        errors.append(message)
+
+
+def read(relative: str) -> str:
+    path = ROOT / relative
+    if not path.is_file():
+        errors.append("缺少文件: " + relative)
+        return ""
+    return path.read_text(encoding="utf-8", errors="ignore")
+
+
+def main() -> int:
+    # 1. 必需的模块文件都必须在仓库中
+    required_sources = [
+        "src/Core/PixoraTypes.cpp",
+        "src/DataStorage/Database.cpp",
+        "src/DataStorage/PhotoRepository.cpp",
+        "src/DataStorage/ReviewRepository.cpp",
+        "src/FileSystem/FileScanner.cpp",
+        "src/FileSystem/FileOperations.cpp",
+        "src/ImageEngine/ImageCache.cpp",
+        "src/ImageEngine/ImageDecodeTask.cpp",
+        "src/ReviewEngine/ReviewEngine.cpp",
+        "src/PhotoManager/PhotoLibrary.cpp",
+        "src/PhotoManager/FilterModel.cpp",
+        "src/Organization/Organizer.cpp",
+        "src/PlatformAdapter/PlatformAdapter.cpp",
+        "src/PlatformAdapter/MacPlatformAdapter.cpp",
+        "src/PlatformAdapter/WindowsPlatformAdapter.cpp",
+        "src/Application/AppController.cpp",
+        "src/main.cpp",
+    ]
+    for relative in required_sources:
+        check((ROOT / relative).is_file(), "缺少源文件: " + relative)
+
+    qml_files = [
+        "qml/main.qml",
+        "qml/components/ReviewMode.qml",
+        "qml/components/PhotoGrid.qml",
+        "qml/components/PhotoList.qml",
+        "qml/components/PreviewPane.qml",
+        "qml/components/FolderPanel.qml",
+        "qml/components/ResultDialog.qml",
+        "qml/components/OrganizeDialog.qml",
+    ]
+    for relative in qml_files:
+        check((ROOT / relative).is_file(), "缺少 QML: " + relative)
+
+    # 2. CMake 必须包含双平台目标与测试目标
+    src_cmake = read("src/CMakeLists.txt")
+    root_cmake = read("CMakeLists.txt")
+    check("add_library(pixora_core STATIC" in src_cmake, "src/CMakeLists.txt 缺少 pixora_core 库")
+    check("qt_add_executable(Pixora" in src_cmake, "src/CMakeLists.txt 缺少 Pixora 可执行目标")
+    check("PIXORA_PLATFORM_MACOS" in src_cmake, "缺少 macOS 平台分支")
+    check("PIXORA_PLATFORM_WINDOWS" in src_cmake, "缺少 Windows 平台分支")
+    check("PIXORA_BUILD_TESTS" in root_cmake, "CMake 缺少测试开关")
+
+    # 3. 审阅模式核心语义：剔除不得删除文件，C++ 是唯一状态来源
+    review_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
+    check("persistState(id, ReviewState::Rejected)" in review_cpp,
+          "ReviewEngine 未持久化 Rejected 状态")
+    check("m_queue.removeAt(oldIndex)" in review_cpp,
+          "ReviewEngine 剔除后未从队列移除")
+    check(not re.search(r"QFile::remove\s*\(\s*p\.path", review_cpp),
+          "ReviewEngine 中存在删除原始文件的调用（禁止）")
+
+    # 4. 文件操作不得默认静默覆盖
+    file_ops = read("src/FileSystem/FileOperations.cpp")
+    check("ConflictPolicy::AutoRename" in file_ops, "文件操作缺少自动重命名冲突策略")
+    check("skipped:exists" in file_ops, "文件操作缺少跳过策略")
+
+    # 5. 工作流必须双平台构建并发版
+    workflow = read(".github/workflows/build.yml")
+    check("runs-on: macos-14" in workflow, "工作流缺少 macOS 构建")
+    check("runs-on: windows-2022" in workflow, "工作流缺少 Windows 构建")
+    check("softprops/action-gh-release@v2" in workflow, "工作流缺少 GitHub Release 步骤")
+    check("macOS-arm64.dmg" in workflow, "工作流缺少 macOS 产物")
+    check("Windows-x64.zip" in workflow, "工作流缺少 Windows 产物")
+
+    # 6. QML 不得直接访问数据库或维护第二套审阅状态
+    for relative in qml_files:
+        content = read(relative)
+        check("QSqlDatabase" not in content, relative + " 中禁止直接访问数据库")
+        check("PRAGMA" not in content, relative + " 中禁止拼接 SQL")
+
+    if errors:
+        print("STATIC VERIFY FAILED (%d):" % len(errors))
+        for item in errors:
+            print("  -", item)
+        return 1
+
+    cpp_count = len(list((ROOT / "src").rglob("*.cpp")))
+    qml_count = len(list((ROOT / "qml").rglob("*.qml")))
+    print("STATIC VERIFY OK: %d cpp sources, %d qml files, dual-platform release workflow present"
+          % (cpp_count, qml_count))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

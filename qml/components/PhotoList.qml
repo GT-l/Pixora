@@ -1,1 +1,119 @@
-aW1wb3J0IFF0UXVpY2sgNi4yCmltcG9ydCBRdFF1aWNrLkNvbnRyb2xzIDYuMgoKUmVjdGFuZ2xlIHsKICAgIGlkOiByb290CiAgICBjb2xvcjogdGhlbWUuYmcKICAgIHByb3BlcnR5IHZhciB0aGVtZTogUGl4b3JhVGhlbWUge30KICAgIHNpZ25hbCBwaG90b0NsaWNrZWQoaW50IHJvdywgaW50IG1vZGlmaWVycykKICAgIHNpZ25hbCBwaG90b0RvdWJsZUNsaWNrZWQoaW50IHJvdykKCiAgICBDb2x1bW5MYXlvdXQgewogICAgICAgIGFuY2hvcnMuZmlsbDogcGFyZW50CiAgICAgICAgYW5jaG9ycy5tYXJnaW5zOiA4CiAgICAgICAgc3BhY2luZzogMAoKICAgICAgICBSb3dMYXlvdXQgewogICAgICAgICAgICBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlCiAgICAgICAgICAgIExheW91dC5wcmVmZXJyZWRIZWlnaHQ6IDMwCiAgICAgICAgICAgIFJlY3RhbmdsZSB7IExheW91dC5maWxsV2lkdGg6IHRydWU7IExheW91dC5wcmVmZXJyZWRXaWR0aDogNDA7IGNvbG9yOiAidHJhbnNwYXJlbnQiIH0KICAgICAgICAgICAgTGFiZWwgeyBMYXlvdXQucHJlZmVycmVkV2lkdGg6IDIyMDsgdGV4dDogcXNUcigi5paH5Lu25ZCNIik7IGNvbG9yOiByb290LnRoZW1lLnRleHRTdWI7IGZvbnQucGl4ZWxTaXplOiAxMTsgZm9udC5ib2xkOiB0cnVlIH0KICAgICAgICAgICAgTGFiZWwgeyBMYXlvdXQucHJlZmVycmVkV2lkdGg6IDgwOyB0ZXh0OiBxc1RyKCLmoLzlvI8iKTsgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YjsgZm9udC5waXhlbFNpemU6IDExOyBmb250LmJvbGQ6IHRydWUgfQogICAgICAgICAgICBMYWJlbCB7IExheW91dC5wcmVmZXJyZWRXaWR0aDogOTA7IHRleHQ6IHFzVHIoIuWwuuWvuCIpOyBjb2xvcjogcm9vdC50aGVtZS50ZXh0U3ViOyBmb250LnBpeGVsU2l6ZTogMTE7IGZvbnQuYm9sZDogdHJ1ZSB9CiAgICAgICAgICAgIExhYmVsIHsgTGF5b3V0LnByZWZlcnJlZFdpZHRoOiA5MDsgdGV4dDogcXNUcigi5aSn5bCPIik7IGNvbG9yOiByb290LnRoZW1lLnRleHRTdWI7IGZvbnQucGl4ZWxTaXplOiAxMTsgZm9udC5ib2xkOiB0cnVlIH0KICAgICAgICAgICAgTGFiZWwgeyBMYXlvdXQucHJlZmVycmVkV2lkdGg6IDE1MDsgdGV4dDogcXNUcigi5L+u5pS55pe26Ze0Iik7IGNvbG9yOiByb290LnRoZW1lLnRleHRTdWI7IGZvbnQucGl4ZWxTaXplOiAxMTsgZm9udC5ib2xkOiB0cnVlIH0KICAgICAgICAgICAgTGFiZWwgeyBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlOyB0ZXh0OiBxc1RyKCLmmJ/nuqcgLyDmoIfnrb4iKTsgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YjsgZm9udC5waXhlbFNpemU6IDExOyBmb250LmJvbGQ6IHRydWUgfQogICAgICAgIH0KCiAgICAgICAgUmVjdGFuZ2xlIHsKICAgICAgICAgICAgTGF5b3V0LmZpbGxXaWR0aDogdHJ1ZQogICAgICAgICAgICBMYXlvdXQucHJlZmVycmVkSGVpZ2h0OiAxCiAgICAgICAgICAgIGNvbG9yOiByb290LnRoZW1lLmJvcmRlcgogICAgICAgIH0KCiAgICAgICAgTGlzdFZpZXcgewogICAgICAgICAgICBpZDogbGlzdAogICAgICAgICAgICBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlCiAgICAgICAgICAgIExheW91dC5maWxsSGVpZ2h0OiB0cnVlCiAgICAgICAgICAgIGNsaXA6IHRydWUKICAgICAgICAgICAgbW9kZWw6IEFwcC5maWx0ZXJlZAogICAgICAgICAgICBjdXJyZW50SW5kZXg6IC0xCiAgICAgICAgICAgIGRlbGVnYXRlOiBJdGVtIHsKICAgICAgICAgICAgICAgIHdpZHRoOiBsaXN0LndpZHRoCiAgICAgICAgICAgICAgICBoZWlnaHQ6IDM2CgogICAgICAgICAgICAgICAgUmVjdGFuZ2xlIHsKICAgICAgICAgICAgICAgICAgICBhbmNob3JzLmZpbGw6IHBhcmVudAogICAgICAgICAgICAgICAgICAgIGNvbG9yOiBtb2RlbC5zZWxlY3RlZCA/IHJvb3QudGhlbWUuYWNjZW50IDogKG1vdXNlQXJlYS5jb250YWluc01vdXNlID8gcm9vdC50aGVtZS5zdXJmYWNlTGlnaHQgOiAoaW5kZXggJSAyID09PSAwID8gcm9vdC50aGVtZS5zdXJmYWNlIDogInRyYW5zcGFyZW50IikpCiAgICAgICAgICAgICAgICAgICAgb3BhY2l0eTogbW9kZWwuc2VsZWN0ZWQgPyAwLjM1IDogMS4wCiAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgUm93TGF5b3V0IHsKICAgICAgICAgICAgICAgICAgICBhbmNob3JzLmZpbGw6IHBhcmVudAogICAgICAgICAgICAgICAgICAgIGFuY2hvcnMubGVmdE1hcmdpbjogNgogICAgICAgICAgICAgICAgICAgIHNwYWNpbmc6IDAKICAgICAgICAgICAgICAgICAgICBJbWFnZSB7CiAgICAgICAgICAgICAgICAgICAgICAgIExheW91dC5wcmVmZXJyZWRXaWR0aDogMjgKICAgICAgICAgICAgICAgICAgICAgICAgTGF5b3V0LnByZWZlcnJlZEhlaWdodDogMjgKICAgICAgICAgICAgICAgICAgICAgICAgZmlsbE1vZGU6IEltYWdlLlByZXNlcnZlQXNwZWN0Rml0CiAgICAgICAgICAgICAgICAgICAgICAgIGFzeW5jaHJvbm91czogdHJ1ZQogICAgICAgICAgICAgICAgICAgICAgICBzb3VyY2U6IHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNvbnN0IGNhY2hlZCA9IEFwcC50aHVtYm5haWxVcmwobW9kZWwucGhvdG9JZCkKICAgICAgICAgICAgICAgICAgICAgICAgICAgIHJldHVybiBjYWNoZWQgIT09ICIiID8gY2FjaGVkIDogQXBwLmltYWdlVXJsKG1vZGVsLnBhdGgpCiAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICAgICAgQ29tcG9uZW50Lm9uQ29tcGxldGVkOiB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBpZiAoQXBwLnRodW1ibmFpbFVybChtb2RlbC5waG90b0lkKSA9PT0gIiIpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgQXBwLnJlcXVlc3RUaHVtYm5haWwobW9kZWwucGhvdG9JZCwgNjQpCiAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgTGFiZWwgewogICAgICAgICAgICAgICAgICAgICAgICBMYXlvdXQucHJlZmVycmVkV2lkdGg6IDIyMAogICAgICAgICAgICAgICAgICAgICAgICB0ZXh0OiBtb2RlbC5maWxlTmFtZQogICAgICAgICAgICAgICAgICAgICAgICBjb2xvcjogcm9vdC50aGVtZS50ZXh0CiAgICAgICAgICAgICAgICAgICAgICAgIGZvbnQucGl4ZWxTaXplOiAxMgogICAgICAgICAgICAgICAgICAgICAgICBlbGlkZTogVGV4dC5FbGlkZU1pZGRsZQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICBMYWJlbCB7IExheW91dC5wcmVmZXJyZWRXaWR0aDogODA7IHRleHQ6IG1vZGVsLmZvcm1hdDsgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YjsgZm9udC5waXhlbFNpemU6IDExIH0KICAgICAgICAgICAgICAgICAgICBMYWJlbCB7IExheW91dC5wcmVmZXJyZWRXaWR0aDogOTA7IHRleHQ6IG1vZGVsLndpZHRoICsgIsOXIiArIG1vZGVsLmhlaWdodDsgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YjsgZm9udC5waXhlbFNpemU6IDExIH0KICAgICAgICAgICAgICAgICAgICBMYWJlbCB7IExheW91dC5wcmVmZXJyZWRXaWR0aDogOTA7IHRleHQ6IGZvcm1hdEJ5dGVzKG1vZGVsLmZpbGVTaXplKTsgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YjsgZm9udC5waXhlbFNpemU6IDExIH0KICAgICAgICAgICAgICAgICAgICBMYWJlbCB7IExheW91dC5wcmVmZXJyZWRXaWR0aDogMTUwOyB0ZXh0OiBtb2RlbC5tb2RpZmllZDsgY29sb3I6IHJvb3QudGhlbWUudGV4dFN1YjsgZm9udC5waXhlbFNpemU6IDExIH0KICAgICAgICAgICAgICAgICAgICBSb3cgewogICAgICAgICAgICAgICAgICAgICAgICBMYXlvdXQuZmlsbFdpZHRoOiB0cnVlCiAgICAgICAgICAgICAgICAgICAgICAgIHNwYWNpbmc6IDgKICAgICAgICAgICAgICAgICAgICAgICAgVGV4dCB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICB0ZXh0OiB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgbGV0IHMgPSAiIgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGZvciAobGV0IGkgPSAwOyBpIDwgNTsgKytpKSBzICs9IChpIDwgbW9kZWwucmF0aW5nID8gIuKYhSIgOiAi4piGIikKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICByZXR1cm4gcwogICAgICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgY29sb3I6IHJvb3QudGhlbWUuc3RhcgogICAgICAgICAgICAgICAgICAgICAgICAgICAgZm9udC5waXhlbFNpemU6IDExCiAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICAgICAgUmVjdGFuZ2xlIHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIHdpZHRoOiAxMDsgaGVpZ2h0OiAxMDsgcmFkaXVzOiA1CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBjb2xvcjogcm9vdC50aGVtZS5sYWJlbENvbG9yc1ttb2RlbC5jb2xvckxhYmVsXQogICAgICAgICAgICAgICAgICAgICAgICAgICAgYm9yZGVyLndpZHRoOiBtb2RlbC5jb2xvckxhYmVsID09PSAwID8gMSA6IDAKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGJvcmRlci5jb2xvcjogcm9vdC50aGVtZS50ZXh0U3ViCiAgICAgICAgICAgICAgICAgICAgICAgICAgICBhbmNob3JzLnZlcnRpY2FsQ2VudGVyOiBwYXJlbnQudmVydGljYWxDZW50ZXIKICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICBNb3VzZUFyZWEgewogICAgICAgICAgICAgICAgICAgIGlkOiBtb3VzZUFyZWEKICAgICAgICAgICAgICAgICAgICBhbmNob3JzLmZpbGw6IHBhcmVudAogICAgICAgICAgICAgICAgICAgIGhvdmVyRW5hYmxlZDogdHJ1ZQogICAgICAgICAgICAgICAgICAgIG9uQ2xpY2tlZDogcm9vdC5waG90b0NsaWNrZWQoaW5kZXgsIG1vdXNlLm1vZGlmaWVycykKICAgICAgICAgICAgICAgICAgICBvbkRvdWJsZUNsaWNrZWQ6IHJvb3QucGhvdG9Eb3VibGVDbGlja2VkKGluZGV4KQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQoKICAgIGZ1bmN0aW9uIGZvcm1hdEJ5dGVzKGJ5dGVzKSB7CiAgICAgICAgaWYgKGJ5dGVzIDwgMTAyNCkgcmV0dXJuIGJ5dGVzICsgIiBCIgogICAgICAgIGlmIChieXRlcyA8IDEwNDg1NzYpIHJldHVybiAoYnl0ZXMgLyAxMDI0KS50b0ZpeGVkKDEpICsgIiBLQiIKICAgICAgICBpZiAoYnl0ZXMgPCAxMDczNzQxODI0KSByZXR1cm4gKGJ5dGVzIC8gMTA0ODU3NikudG9GaXhlZCgxKSArICIgTUIiCiAgICAgICAgcmV0dXJuIChieXRlcyAvIDEwNzM3NDE4MjQpLnRvRml4ZWQoMikgKyAiIEdCIgogICAgfQp9Cg==
+import QtQuick 6.2
+import QtQuick.Controls 6.2
+
+Rectangle {
+    id: root
+    color: theme.bg
+    property var theme: PixoraTheme {}
+    signal photoClicked(int row, int modifiers)
+    signal photoDoubleClicked(int row)
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 8
+        spacing: 0
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 30
+            Rectangle { Layout.fillWidth: true; Layout.preferredWidth: 40; color: "transparent" }
+            Label { Layout.preferredWidth: 220; text: qsTr("文件名"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
+            Label { Layout.preferredWidth: 80; text: qsTr("格式"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
+            Label { Layout.preferredWidth: 90; text: qsTr("尺寸"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
+            Label { Layout.preferredWidth: 90; text: qsTr("大小"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
+            Label { Layout.preferredWidth: 150; text: qsTr("修改时间"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
+            Label { Layout.fillWidth: true; text: qsTr("星级 / 标签"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            color: root.theme.border
+        }
+
+        ListView {
+            id: list
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            model: App.filtered
+            currentIndex: -1
+            delegate: Item {
+                width: list.width
+                height: 36
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: model.selected ? root.theme.accent : (mouseArea.containsMouse ? root.theme.surfaceLight : (index % 2 === 0 ? root.theme.surface : "transparent"))
+                    opacity: model.selected ? 0.35 : 1.0
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 6
+                    spacing: 0
+                    Image {
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
+                        source: {
+                            const cached = App.thumbnailUrl(model.photoId)
+                            return cached !== "" ? cached : App.imageUrl(model.path)
+                        }
+                        Component.onCompleted: {
+                            if (App.thumbnailUrl(model.photoId) === "")
+                                App.requestThumbnail(model.photoId, 64)
+                        }
+                    }
+                    Label {
+                        Layout.preferredWidth: 220
+                        text: model.fileName
+                        color: root.theme.text
+                        font.pixelSize: 12
+                        elide: Text.ElideMiddle
+                    }
+                    Label { Layout.preferredWidth: 80; text: model.format; color: root.theme.textSub; font.pixelSize: 11 }
+                    Label { Layout.preferredWidth: 90; text: model.width + "×" + model.height; color: root.theme.textSub; font.pixelSize: 11 }
+                    Label { Layout.preferredWidth: 90; text: formatBytes(model.fileSize); color: root.theme.textSub; font.pixelSize: 11 }
+                    Label { Layout.preferredWidth: 150; text: model.modified; color: root.theme.textSub; font.pixelSize: 11 }
+                    Row {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Text {
+                            text: {
+                                let s = ""
+                                for (let i = 0; i < 5; ++i) s += (i < model.rating ? "★" : "☆")
+                                return s
+                            }
+                            color: root.theme.star
+                            font.pixelSize: 11
+                        }
+                        Rectangle {
+                            width: 10; height: 10; radius: 5
+                            color: root.theme.labelColors[model.colorLabel]
+                            border.width: model.colorLabel === 0 ? 1 : 0
+                            border.color: root.theme.textSub
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                    }
+                }
+
+                MouseArea {
+                    id: mouseArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: root.photoClicked(index, mouse.modifiers)
+                    onDoubleClicked: root.photoDoubleClicked(index)
+                }
+            }
+        }
+    }
+
+    function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + " B"
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB"
+        if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + " MB"
+        return (bytes / 1073741824).toFixed(2) + " GB"
+    }
+}

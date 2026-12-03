@@ -1,1 +1,39 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSA8UVN0cmluZz4KCm5hbWVzcGFjZSBwaXhvcmEgewoKLy8g6L276YeP6ZSZ6K+v57uT5p6c77ya5omA5pyJIEMrKyDmqKHlnZfnu5/kuIDov5Tlm57vvIxVSSDlj6rlsZXnpLogZXJyb3IubWVzc2FnZeOAggpjbGFzcyBFcnJvciB7CnB1YmxpYzoKICAgIEVycm9yKCkgPSBkZWZhdWx0OwogICAgZXhwbGljaXQgRXJyb3IoUVN0cmluZyBtZXNzYWdlLCBRU3RyaW5nIGNvZGUgPSBRU3RyaW5nTGl0ZXJhbCgidW5rbm93biIpKQogICAgICAgIDogbV9tZXNzYWdlKHN0ZDo6bW92ZShtZXNzYWdlKSksIG1fY29kZShzdGQ6Om1vdmUoY29kZSkpIHt9CgogICAgYm9vbCBpc051bGwoKSBjb25zdCB7IHJldHVybiBtX21lc3NhZ2UuaXNFbXB0eSgpOyB9CiAgICBleHBsaWNpdCBvcGVyYXRvciBib29sKCkgY29uc3QgeyByZXR1cm4gIWlzTnVsbCgpOyB9CgogICAgY29uc3QgUVN0cmluZyAmbWVzc2FnZSgpIGNvbnN0IHsgcmV0dXJuIG1fbWVzc2FnZTsgfQogICAgY29uc3QgUVN0cmluZyAmY29kZSgpIGNvbnN0IHsgcmV0dXJuIG1fY29kZTsgfQoKICAgIHN0YXRpYyBFcnJvciBvaygpIHsgcmV0dXJuIEVycm9yKCk7IH0KICAgIHN0YXRpYyBFcnJvciBpbyhjb25zdCBRU3RyaW5nICZkZXRhaWwpIHsgcmV0dXJuIEVycm9yKGRldGFpbCwgUVN0cmluZ0xpdGVyYWwoImlvIikpOyB9CiAgICBzdGF0aWMgRXJyb3IgZGIoY29uc3QgUVN0cmluZyAmZGV0YWlsKSB7IHJldHVybiBFcnJvcihkZXRhaWwsIFFTdHJpbmdMaXRlcmFsKCJkYXRhYmFzZSIpKTsgfQogICAgc3RhdGljIEVycm9yIGRlY29kZShjb25zdCBRU3RyaW5nICZkZXRhaWwpIHsgcmV0dXJuIEVycm9yKGRldGFpbCwgUVN0cmluZ0xpdGVyYWwoImRlY29kZSIpKTsgfQoKcHJpdmF0ZToKICAgIFFTdHJpbmcgbV9tZXNzYWdlOwogICAgUVN0cmluZyBtX2NvZGU7Cn07Cgp0ZW1wbGF0ZSA8dHlwZW5hbWUgVD4Kc3RydWN0IFJlc3VsdCB7CiAgICBUIHZhbHVle307CiAgICBFcnJvciBlcnJvcjsKCiAgICBib29sIG9rKCkgY29uc3QgeyByZXR1cm4gZXJyb3IuaXNOdWxsKCk7IH0KICAgIGV4cGxpY2l0IG9wZXJhdG9yIGJvb2woKSBjb25zdCB7IHJldHVybiBvaygpOyB9Cn07Cgp9IC8vIG5hbWVzcGFjZSBwaXhvcmEK
+#pragma once
+
+#include <QString>
+
+namespace pixora {
+
+// 轻量错误结果：所有 C++ 模块统一返回，UI 只展示 error.message。
+class Error {
+public:
+    Error() = default;
+    explicit Error(QString message, QString code = QStringLiteral("unknown"))
+        : m_message(std::move(message)), m_code(std::move(code)) {}
+
+    bool isNull() const { return m_message.isEmpty(); }
+    explicit operator bool() const { return !isNull(); }
+
+    const QString &message() const { return m_message; }
+    const QString &code() const { return m_code; }
+
+    static Error ok() { return Error(); }
+    static Error io(const QString &detail) { return Error(detail, QStringLiteral("io")); }
+    static Error db(const QString &detail) { return Error(detail, QStringLiteral("database")); }
+    static Error decode(const QString &detail) { return Error(detail, QStringLiteral("decode")); }
+
+private:
+    QString m_message;
+    QString m_code;
+};
+
+template <typename T>
+struct Result {
+    T value{};
+    Error error;
+
+    bool ok() const { return error.isNull(); }
+    explicit operator bool() const { return ok(); }
+};
+
+} // namespace pixora

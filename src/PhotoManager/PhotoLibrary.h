@@ -1,1 +1,77 @@
-I3ByYWdtYSBvbmNlCgojaW5jbHVkZSAiRXJyb3IuaCIKI2luY2x1ZGUgIlBpeG9yYVR5cGVzLmgiCgojaW5jbHVkZSA8UUFic3RyYWN0TGlzdE1vZGVsPgojaW5jbHVkZSA8UUhhc2g+CiNpbmNsdWRlIDxRU2V0PgojaW5jbHVkZSA8UVZlY3Rvcj4KCm5hbWVzcGFjZSBwaXhvcmEgewoKLy8g54Wn54mH5YiX6KGo5qih5Z6L77ya5Li65YiX6KGo6KeG5Zu+L+e8qeeVpeWbvuinhuWbvuaPkOS+m+e7n+S4gOaVsOaNruOAggovLyDor4TnuqfjgIHpopzoibLmoIfnrb7pgJrov4cgUmVwb3NpdG9yeSDmjIHkuYXljJbvvJtDKysg57u05oqk5ZSv5LiA5Lia5Yqh54q25oCB44CCCmNsYXNzIFBob3RvTGlicmFyeSA6IHB1YmxpYyBRQWJzdHJhY3RMaXN0TW9kZWwKewogICAgUV9PQkpFQ1QKICAgIFFfUFJPUEVSVFkoaW50IGNvdW50IFJFQUQgcm93Q291bnQgTk9USUZZIHBob3Rvc0NoYW5nZWQpCgpwdWJsaWM6CiAgICBlbnVtIFJvbGVzIHsKICAgICAgICBJZFJvbGUgPSBRdDo6VXNlclJvbGUgKyAxLAogICAgICAgIFBhdGhSb2xlLAogICAgICAgIEZpbGVOYW1lUm9sZSwKICAgICAgICBGb3JtYXRSb2xlLAogICAgICAgIEZpbGVTaXplUm9sZSwKICAgICAgICBXaWR0aFJvbGUsCiAgICAgICAgSGVpZ2h0Um9sZSwKICAgICAgICBNb2RpZmllZFJvbGUsCiAgICAgICAgQ2FwdHVyZWRSb2xlLAogICAgICAgIFJhdGluZ1JvbGUsCiAgICAgICAgQ29sb3JSb2xlLAogICAgICAgIFJldmlld1N0YXRlUm9sZSwKICAgICAgICBTZWxlY3RlZFJvbGUKICAgIH07CiAgICBRX0VOVU0oUm9sZXMpCgogICAgZXhwbGljaXQgUGhvdG9MaWJyYXJ5KFFPYmplY3QgKnBhcmVudCA9IG51bGxwdHIpOwoKICAgIGludCByb3dDb3VudChjb25zdCBRTW9kZWxJbmRleCAmcGFyZW50ID0gUU1vZGVsSW5kZXgoKSkgY29uc3Qgb3ZlcnJpZGU7CiAgICBRVmFyaWFudCBkYXRhKGNvbnN0IFFNb2RlbEluZGV4ICZpbmRleCwgaW50IHJvbGUpIGNvbnN0IG92ZXJyaWRlOwogICAgYm9vbCBzZXREYXRhKGNvbnN0IFFNb2RlbEluZGV4ICZpbmRleCwgY29uc3QgUVZhcmlhbnQgJnZhbHVlLCBpbnQgcm9sZSkgb3ZlcnJpZGU7CiAgICBRSGFzaDxpbnQsIFFCeXRlQXJyYXk+IHJvbGVOYW1lcygpIGNvbnN0IG92ZXJyaWRlOwoKICAgIFFfSU5WT0tBQkxFIHZvaWQgc2V0UGhvdG9zKGNvbnN0IFFWZWN0b3I8UGhvdG9SZWNvcmQ+ICZwaG90b3MpOwogICAgUV9JTlZPS0FCTEUgUVZhcmlhbnRNYXAgcGhvdG9BdChpbnQgcm93KSBjb25zdDsKICAgIFFfSU5WT0tBQkxFIGludCByb3dGb3JJZChjb25zdCBRU3RyaW5nICZpZCkgY29uc3Q7CiAgICBRX0lOVk9LQUJMRSBRU3RyaW5nTGlzdCBzZWxlY3RlZElkcygpIGNvbnN0OwogICAgUV9JTlZPS0FCTEUgUVZlY3RvcjxpbnQ+IHNlbGVjdGVkUm93cygpIGNvbnN0OwogICAgUV9JTlZPS0FCTEUgdm9pZCBzZWxlY3RBbGwoKTsKICAgIFFfSU5WT0tBQkxFIHZvaWQgY2xlYXJTZWxlY3Rpb24oKTsKICAgIFFfSU5WT0tBQkxFIHZvaWQgdG9nZ2xlU2VsZWN0aW9uKGludCByb3cpOwogICAgUV9JTlZPS0FCTEUgdm9pZCBzZWxlY3RSYW5nZShpbnQgZnJvbVJvdywgaW50IHRvUm93KTsKICAgIFFfSU5WT0tBQkxFIGJvb2wgc2V0UmF0aW5nRm9yU2VsZWN0aW9uKGludCByYXRpbmcpOwogICAgUV9JTlZPS0FCTEUgYm9vbCBzZXRDb2xvckZvclNlbGVjdGlvbihpbnQgY29sb3IpOwogICAgUV9JTlZPS0FCTEUgYm9vbCBzZXRSYXRpbmdGb3JSb3coaW50IHJvdywgaW50IHJhdGluZyk7CiAgICBRX0lOVk9LQUJMRSBib29sIHNldENvbG9yRm9yUm93KGludCByb3csIGludCBjb2xvcik7CiAgICBRX0lOVk9LQUJMRSB2b2lkIHNlbGVjdEJ5UmV2aWV3U3RhdGUoaW50IHN0YXRlKTsKICAgIFFfSU5WT0tBQkxFIHZvaWQgcmVmcmVzaEZyb21EYXRhYmFzZSgpOwoKICAgIFFWZWN0b3I8UGhvdG9SZWNvcmQ+IHBob3RvcygpIGNvbnN0OwoKc2lnbmFsczoKICAgIHZvaWQgcGhvdG9zQ2hhbmdlZCgpOwogICAgdm9pZCBzZWxlY3Rpb25DaGFuZ2VkKCk7CiAgICB2b2lkIGVycm9yT2NjdXJyZWQoY29uc3QgUVN0cmluZyAmbWVzc2FnZSk7Cgpwcml2YXRlOgogICAgdm9pZCBhcHBseVJhdGluZyhpbnQgcm93LCBpbnQgcmF0aW5nKTsKICAgIHZvaWQgYXBwbHlDb2xvcihpbnQgcm93LCBpbnQgY29sb3IpOwoKICAgIFFWZWN0b3I8UGhvdG9SZWNvcmQ+IG1fcGhvdG9zOwogICAgUVNldDxpbnQ+IG1fc2VsZWN0ZWQ7CiAgICBpbnQgbV9sYXN0U2VsZWN0ZWRSb3cgPSAtMTsKfTsKCn0gLy8gbmFtZXNwYWNlIHBpeG9yYQo=
+#pragma once
+
+#include "Error.h"
+#include "PixoraTypes.h"
+
+#include <QAbstractListModel>
+#include <QHash>
+#include <QSet>
+#include <QVector>
+
+namespace pixora {
+
+// 照片列表模型：为列表视图/缩略图视图提供统一数据。
+// 评级、颜色标签通过 Repository 持久化；C++ 维护唯一业务状态。
+class PhotoLibrary : public QAbstractListModel
+{
+    Q_OBJECT
+    Q_PROPERTY(int count READ rowCount NOTIFY photosChanged)
+
+public:
+    enum Roles {
+        IdRole = Qt::UserRole + 1,
+        PathRole,
+        FileNameRole,
+        FormatRole,
+        FileSizeRole,
+        WidthRole,
+        HeightRole,
+        ModifiedRole,
+        CapturedRole,
+        RatingRole,
+        ColorRole,
+        ReviewStateRole,
+        SelectedRole
+    };
+    Q_ENUM(Roles)
+
+    explicit PhotoLibrary(QObject *parent = nullptr);
+
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex &index, int role) const override;
+    bool setData(const QModelIndex &index, const QVariant &value, int role) override;
+    QHash<int, QByteArray> roleNames() const override;
+
+    Q_INVOKABLE void setPhotos(const QVector<PhotoRecord> &photos);
+    Q_INVOKABLE QVariantMap photoAt(int row) const;
+    Q_INVOKABLE int rowForId(const QString &id) const;
+    Q_INVOKABLE QStringList selectedIds() const;
+    Q_INVOKABLE QVector<int> selectedRows() const;
+    Q_INVOKABLE void selectAll();
+    Q_INVOKABLE void clearSelection();
+    Q_INVOKABLE void toggleSelection(int row);
+    Q_INVOKABLE void selectRange(int fromRow, int toRow);
+    Q_INVOKABLE bool setRatingForSelection(int rating);
+    Q_INVOKABLE bool setColorForSelection(int color);
+    Q_INVOKABLE bool setRatingForRow(int row, int rating);
+    Q_INVOKABLE bool setColorForRow(int row, int color);
+    Q_INVOKABLE void selectByReviewState(int state);
+    Q_INVOKABLE void refreshFromDatabase();
+
+    QVector<PhotoRecord> photos() const;
+
+signals:
+    void photosChanged();
+    void selectionChanged();
+    void errorOccurred(const QString &message);
+
+private:
+    void applyRating(int row, int rating);
+    void applyColor(int row, int color);
+
+    QVector<PhotoRecord> m_photos;
+    QSet<int> m_selected;
+    int m_lastSelectedRow = -1;
+};
+
+} // namespace pixora

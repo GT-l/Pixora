@@ -1,1 +1,17 @@
-I2luY2x1ZGUgIlBsYXRmb3JtQWRhcHRlci5oIgojaW5jbHVkZSAiTWFjUGxhdGZvcm1BZGFwdGVyLmgiCiNpbmNsdWRlICJXaW5kb3dzUGxhdGZvcm1BZGFwdGVyLmgiCgpuYW1lc3BhY2UgcGl4b3JhIHsKClBsYXRmb3JtQWRhcHRlciAmUGxhdGZvcm1BZGFwdGVyOjppbnN0YW5jZSgpCnsKI2lmZGVmIFFfT1NfTUFDT1MKICAgIHN0YXRpYyBNYWNQbGF0Zm9ybUFkYXB0ZXIgYWRhcHRlcjsKI2Vsc2UKICAgIHN0YXRpYyBXaW5kb3dzUGxhdGZvcm1BZGFwdGVyIGFkYXB0ZXI7CiNlbmRpZgogICAgcmV0dXJuIGFkYXB0ZXI7Cn0KCn0gLy8gbmFtZXNwYWNlIHBpeG9yYQo=
+#include "PlatformAdapter.h"
+#include "MacPlatformAdapter.h"
+#include "WindowsPlatformAdapter.h"
+
+namespace pixora {
+
+PlatformAdapter &PlatformAdapter::instance()
+{
+#ifdef Q_OS_MACOS
+    static MacPlatformAdapter adapter;
+#else
+    static WindowsPlatformAdapter adapter;
+#endif
+    return adapter;
+}
+
+} // namespace pixora
