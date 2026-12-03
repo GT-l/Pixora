@@ -1,6 +1,8 @@
 // Windows 实现：对 Pixora 主窗口启用 DWM 深色标题栏（沉浸模式）。
 #include "SystemAppearance.h"
 
+#include <QtGlobal>   // Q_OS_WIN 必须先经 Qt 头定义，否则整段实现会被跳过
+
 #ifdef Q_OS_WIN
 #include <dwmapi.h>
 #include <windows.h>
