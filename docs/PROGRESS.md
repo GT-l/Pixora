@@ -1,7 +1,7 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-03 11:45 (GMT+8) — **全部完成**
+> 最近更新：2026-12-03 13:25 (GMT+8) — **修复「DMG 文件损坏」问题**
 
 ---
 
@@ -53,12 +53,39 @@
 
 ---
 
-## 4. 最终状态（2026-12-03 11:45）
+## 4. 最终状态（2026-12-03 13:25）
 
 - GitHub Release `v1.0.0`：`https://github.com/GT-l/Pixora/releases/tag/v1.0.0`
-  - `Pixora-1.0.0-macOS-arm64.dmg`（55.4MB）
+  - `Pixora-1.0.0-macOS-arm64.dmg`（**61.4MB，13:20 重新上传的修复版**）
+    - SHA256 `fc1e4c360fe83174e55b4abfbb3bf091dff4e700948adc73bea9c0226e5dac6a`
   - `Pixora-1.0.0-Windows-x64.zip`（66.2MB）
-- 最终 CI run `47028006812`：verify / build-macos / build-windows / release **全部 success**。
+- 历史 CI run `47028006812`：verify / build-macos / build-windows / release 全部 success。
+- **13:25 已推送修复**（commit `f844370`）：QML 兼容 + DMG 深度签名工作流；下次 CI run 会自动产出修复版 DMG。
+
+### 4.1 「双击 DMG 提示文件损坏」问题（2026-12-03 用户反馈）
+
+**症状**：双击 DMG 无反应 / 提示已损坏。
+
+**根因（两个独立问题叠加）**：
+1. **签名损坏**：`macdeployqt` 会把 Qt 框架/插件复制到 app 包并修改资源，破坏其原有签名；
+   app 本身只有 ad-hoc/linker-signed，无 Developer ID 签名与公证。
+   `codesign -v --deep` 实测报 `invalid resource directory`，Gatekeeper 因此拒绝并把 DMG 报成「已损坏」。
+2. **QML 运行期错误导致启动即崩**（旧版 DMG 内）：
+   - `FolderDialog` 需要 `import QtQuick.Dialogs.quickimpl`（Qt 6.9 拆分了模块）
+   - `PhotoList.qml` 缺 `import QtQuick.Layouts`
+   - Dialog 子类里 `property var theme` / `result` 与 Qt 6.9 的 FINAL 属性冲突 → 改名为 `ui` / `resultData`
+   - `MenuItem.shortcut` 在 Basic 风格不支持 → 移除
+   - `PhotoGrid` 的 `ScrollBar.vertical` 必须挂在 GridView 内
+
+**修复**：
+- QML 全部修正，本地从 DMG 内启动 app **零错误**。
+- DMG 生成流程改为：`macdeployqt`（不带 -dmg）→ 深度 ad-hoc 重签所有 framework/plugin/qml dylib → `codesign --force --deep` → `hdiutil create -volname Pixora -format UDZO`。
+- 已用此流程重建 DMG 并替换 Release 资产；`hdiutil verify` 校验通过，挂载为 `/Volumes/Pixora`。
+- CI workflow 的 macOS 打包步骤已同步该流程，下次构建自动带修复。
+
+**仍需告知用户**：ad-hoc 签名不是 Developer ID，Gatekeeper 仍可能拦截。
+应急打开方式：`xattr -cr /Applications/Pixora.app` 或 系统设置 → 隐私与安全性 → 仍要打开。
+彻底解决需要 Apple Developer Program（$99/年）做 Developer ID 签名 + 公证。
 - workflow 最终修复：
   - `runs-on: macos-latest`（macos-14 在本账号被瞬间取消）
   - `install-qt-action` 的 `host: mac`（不是 macos）
@@ -96,6 +123,8 @@
 | ReviewEngine 计数 | 剔除后照片移出队列，统计必须遍历 m_states（含已剔除）而非 m_queue |
 | macos-14 runner | 本账号被瞬间取消（无 runner_name），改用 macos-latest |
 | install-qt-action host | 必须写 `host: mac`，写 `macos` 会 TypeError |
+| DMG 提示「文件损坏」 | macdeployqt 破坏框架签名 + 无 Developer ID；需深度 ad-hoc 重签后再用 hdiutil 打包 |
+| Qt 6.9 QML 兼容 | FolderDialog 需 quickimpl import；Dialog 的 theme/result 是 FINAL 属性不能覆盖；ScrollBar 必须挂在 Flickable 内 |
 
 ---
 
