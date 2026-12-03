@@ -46,9 +46,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "quicklaunchicon"; Description: "{cm:CreateQuickLaunchIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-; Deploy the windeployqt output tree. "ignoreversion" keeps DLL versions updated in place,
-; which is exactly what the hot updater does later.
-Source: "release\Pixora\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion createallsubdirs
+; Deploy the windeployqt output tree (repo-root release\Pixora; path relative to this .iss).
+; "ignoreversion" keeps DLL versions updated in place, which is exactly what the hot updater does later.
+Source: "..\release\Pixora\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
