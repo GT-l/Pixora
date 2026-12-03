@@ -1,1 +1,291 @@
-IyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQojIFBpeG9yYSDigJQgR2l0SHViIEFjdGlvbnMg5LqR56uv5p6E5bu6ICsg5Y+M5bmz5Y+w5Y+R54mICiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyDmtYHnqIvlr7nmoIfjgIzlsJHoirHngrnlhL/jgI1BcHAg55qEIGFuZHJvaWQueW1s77yaCiMgICBwdXNoIG1haW4gLyB3b3JrZmxvd19kaXNwYXRjaCDihpIg6Z2Z5oCB5LiA6Ie05oCn5qOA5p+lIOKGkiDlj4zlubPlj7DmnoTlu7og4oaSIOWNleWFg+a1i+ivlQojICAg4oaSIEFydGlmYWN0c++8iOaehOW7uuWksei0peaXtuS4iuS8oOaXpeW/l++8ieKGkiDliJvlu7ogLyDopobnm5YgR2l0SHViIFJlbGVhc2Ug6ZmE5a6J6KOF5YyFCiMKIyDkuqfnianvvJoKIyAgIG1hY09TICDCtyBQaXhvcmEtMS4wLjAtbWFjT1MtYXJtNjQuZG1nCiMgICBXaW5kb3dzIMK3IFBpeG9yYS0xLjAuMC1XaW5kb3dzLXg2NC56aXDvvIjlkKsgd2luZGVwbG95cXQg6YOo572y55qE5L6d6LWW77yJCiMKIyDor7TmmI7vvJpRdCDkvb/nlKggUXQg5a6Y5pa55Zyo57q/5a6J6KOF5Zmo77yIYXF0aW5zdGFsbO+8ie+8jOeJiOacrCA2LjkuM++8jAojIOS4jumcgOaxguaWh+aho+OAjFF0IDYuOS5444CN5LiA6Ie077yb5Lik5Liq5bmz5Y+w5YWx5Lqr5ZCM5LiA5aWXIEMrKyDmupDnoIHkuI4gQ01ha2Ug5bel56iL44CCCiMgPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KbmFtZTogQnVpbGQgUGl4b3JhIChtYWNPUyArIFdpbmRvd3MpCgpvbjoKICBwdXNoOgogICAgYnJhbmNoZXM6IFttYWluXQogIHdvcmtmbG93X2Rpc3BhdGNoOgoKcGVybWlzc2lvbnM6CiAgY29udGVudHM6IHdyaXRlCgpjb25jdXJyZW5jeToKICBncm91cDogYnVpbGQtcGl4b3JhLSR7eyBnaXRodWIucmVmIH19CiAgY2FuY2VsLWluLXByb2dyZXNzOiB0cnVlCgplbnY6CiAgUElYT1JBX1ZFUlNJT046IDEuMC4wCiAgUVRfVkVSU0lPTjogNi45LjMKCmpvYnM6CiAgIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KICAjIOmdmeaAgeS4gOiHtOaAp+ajgOafpe+8muehruS/neS7k+W6k+mHjOeahOa6kOeggeWwseaYr+WPguS4jue8luivkeeahOa6kOegge+8jOmYsuatoiBDSSDkuI7mnKzlnLDkuI3kuIDoh7QKICAjIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQogIHZlcmlmeToKICAgIG5hbWU6IFZlcmlmeSBjaGVja2VkLW91dCBzb3VyY2VzCiAgICBydW5zLW9uOiB1YnVudHUtbGF0ZXN0CiAgICBzdGVwczoKICAgICAgLSB1c2VzOiBhY3Rpb25zL2NoZWNrb3V0QHY0CiAgICAgIC0gbmFtZTogU3RhdGljIGNvbnNpc3RlbmN5IGNoZWNrcwogICAgICAgIHJ1bjogcHl0aG9uMyBzY3JpcHRzL3ZlcmlmeV92MV8wXzAucHkKICAgICAgLSBuYW1lOiBQcmludCBzb3VyY2UgdHJlZQogICAgICAgIHJ1bjogfAogICAgICAgICAgZWNobyAiPT0gc291cmNlIHRyZWUgZnJvbSBnaXQgY2hlY2tvdXQgPT0iCiAgICAgICAgICBmaW5kIC4gLW1heGRlcHRoIDIgLW5vdCAtcGF0aCAnLi8uZ2l0LyonIHwgc29ydCB8IGhlYWQgLW4gNjAKICAgICAgICAgIGVjaG8gIj09IG1vZHVsZSBjb3VudCA9PSIKICAgICAgICAgIGZpbmQgc3JjIC1uYW1lICcqLmNwcCcgfCB3YyAtbAogICAgICAgICAgZmluZCBxbWwgLW5hbWUgJyoucW1sJyB8IHdjIC1sCgogICMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCiAgIyBtYWNPUyAoQXBwbGUgU2lsaWNvbikg5p6E5bu6ICsg5Y2V5YWD5rWL6K+VICsgLmRtZwogICMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCiAgYnVpbGQtbWFjb3M6CiAgICBuYW1lOiBCdWlsZCBtYWNPUyBhcm02NAogICAgbmVlZHM6IHZlcmlmeQogICAgcnVucy1vbjogbWFjb3MtMTQKICAgIHN0ZXBzOgogICAgICAtIHVzZXM6IGFjdGlvbnMvY2hlY2tvdXRAdjQKCiAgICAgIC0gbmFtZTogSW5zdGFsbCBRdCA2LjkuMyAobWFjT1MgYXJtNjQpCiAgICAgICAgdXNlczoganVycGxlbC9pbnN0YWxsLXF0LWFjdGlvbkB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICB2ZXJzaW9uOiAke3sgZW52LlFUX1ZFUlNJT04gfX0KICAgICAgICAgIGhvc3Q6IG1hY29zCiAgICAgICAgICB0YXJnZXQ6IGRlc2t0b3AKICAgICAgICAgIGFyY2g6IGNsYW5nX2FybTY0CiAgICAgICAgICBtb2R1bGVzOiBxdGltYWdlZm9ybWF0cyBxdHN2ZwogICAgICAgICAgY2FjaGU6IHRydWUKCiAgICAgIC0gbmFtZTogQ29uZmlndXJlIChSZWxlYXNlKQogICAgICAgIHJ1bjogfAogICAgICAgICAgY21ha2UgLVMgLiAtQiBidWlsZCAtRyBOaW5qYSBcCiAgICAgICAgICAgIC1EQ01BS0VfQlVJTERfVFlQRT1SZWxlYXNlIFwKICAgICAgICAgICAgLURDTUFLRV9PU1hfQVJDSElURUNUVVJFUz1hcm02NCBcCiAgICAgICAgICAgIC1EQ01BS0VfUFJFRklYX1BBVEg9IiRRdDZfRElSLy4uLy4uIgoKICAgICAgLSBuYW1lOiBCdWlsZAogICAgICAgIHJ1bjogY21ha2UgLS1idWlsZCBidWlsZCAtLXBhcmFsbGVsIDQgMj4mMSB8IHRlZSBidWlsZC1tYWNvcy5sb2cKCiAgICAgIC0gbmFtZTogUnVuIHVuaXQgdGVzdHMKICAgICAgICB3b3JraW5nLWRpcmVjdG9yeTogYnVpbGQKICAgICAgICBydW46IGN0ZXN0IC0tb3V0cHV0LW9uLWZhaWx1cmUKCiAgICAgIC0gbmFtZTogU3VtbWFyaXplIHVuaXQgdGVzdHMKICAgICAgICBpZjogYWx3YXlzKCkKICAgICAgICBzaGVsbDogYmFzaAogICAgICAgIHJ1bjogcHl0aG9uMyBzY3JpcHRzL3N1bW1hcml6ZV90ZXN0cy5weQoKICAgICAgLSBuYW1lOiBEZXBsb3kgUXQgZnJhbWV3b3JrcyArIGNyZWF0ZSBETUcKICAgICAgICBpZjogc3VjY2VzcygpCiAgICAgICAgcnVuOiB8CiAgICAgICAgICBzZXQgLWV1byBwaXBlZmFpbAogICAgICAgICAgbWFjZGVwbG95cXQgYnVpbGQvc3JjL1BpeG9yYS5hcHAgLWRtZyAtcW1sZGlyPXFtbAogICAgICAgICAgbHMgLWxoIGJ1aWxkL3NyYy9QaXhvcmEuZG1nCiAgICAgICAgICBta2RpciAtcCByZWxlYXNlLWFzc2V0CiAgICAgICAgICBjcCBidWlsZC9zcmMvUGl4b3JhLmRtZyAicmVsZWFzZS1hc3NldC9QaXhvcmEtJHt7IGVudi5QSVhPUkFfVkVSU0lPTiB9fS1tYWNPUy1hcm02NC5kbWciCgogICAgICAtIG5hbWU6IFVwbG9hZCBtYWNPUyBhcnRpZmFjdAogICAgICAgIGlmOiBzdWNjZXNzKCkKICAgICAgICB1c2VzOiBhY3Rpb25zL3VwbG9hZC1hcnRpZmFjdEB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBuYW1lOiBwaXhvcmEtbWFjb3MtYXJtNjQKICAgICAgICAgIHBhdGg6IHJlbGVhc2UtYXNzZXQvKi5kbWcKICAgICAgICAgIGlmLW5vLWZpbGVzLWZvdW5kOiBlcnJvcgoKICAgICAgLSBuYW1lOiBVcGxvYWQgbWFjT1MgYnVpbGQgbG9nCiAgICAgICAgaWY6IGFsd2F5cygpCiAgICAgICAgdXNlczogYWN0aW9ucy91cGxvYWQtYXJ0aWZhY3RAdjQKICAgICAgICB3aXRoOgogICAgICAgICAgbmFtZTogYnVpbGQtbG9nLW1hY29zCiAgICAgICAgICBwYXRoOiBidWlsZC1tYWNvcy5sb2cKICAgICAgICAgIGlmLW5vLWZpbGVzLWZvdW5kOiBpZ25vcmUKCiAgIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KICAjIFdpbmRvd3MgeDY0IOaehOW7uiArIOWNleWFg+a1i+ivlSArIOWPr+WIhuWPkSBaSVAKICAjIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQogIGJ1aWxkLXdpbmRvd3M6CiAgICBuYW1lOiBCdWlsZCBXaW5kb3dzIHg2NAogICAgbmVlZHM6IHZlcmlmeQogICAgcnVucy1vbjogd2luZG93cy0yMDIyCiAgICBzdGVwczoKICAgICAgLSB1c2VzOiBhY3Rpb25zL2NoZWNrb3V0QHY0CgogICAgICAtIG5hbWU6IEluc3RhbGwgUXQgNi45LjMgKFdpbmRvd3MgeDY0IE1TVkMpCiAgICAgICAgdXNlczoganVycGxlbC9pbnN0YWxsLXF0LWFjdGlvbkB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICB2ZXJzaW9uOiAke3sgZW52LlFUX1ZFUlNJT04gfX0KICAgICAgICAgIGhvc3Q6IHdpbmRvd3MKICAgICAgICAgIHRhcmdldDogZGVza3RvcAogICAgICAgICAgYXJjaDogd2luNjRfbXN2YzIwMTlfNjQKICAgICAgICAgIG1vZHVsZXM6IHF0aW1hZ2Vmb3JtYXRzIHF0c3ZnCiAgICAgICAgICBjYWNoZTogdHJ1ZQoKICAgICAgLSBuYW1lOiBTZXQgdXAgTVNWQyBkZXZlbG9wZXIgZW52aXJvbm1lbnQKICAgICAgICB1c2VzOiBpbGFtbXkvbXN2Yy1kZXYtY21kQHYxCgogICAgICAtIG5hbWU6IENvbmZpZ3VyZSAoUmVsZWFzZSkKICAgICAgICBzaGVsbDogYmFzaAogICAgICAgIHJ1bjogfAogICAgICAgICAgY21ha2UgLVMgLiAtQiBidWlsZCAtRyBOaW5qYSBcCiAgICAgICAgICAgIC1EQ01BS0VfQlVJTERfVFlQRT1SZWxlYXNlIFwKICAgICAgICAgICAgLURDTUFLRV9QUkVGSVhfUEFUSD0iJHtRVF9ST09UX0RJUjotJFJVTk5FUl9URU1QL1F0LyRRVF9WRVJTSU9OL21zdmMyMDE5XzY0fSIKCiAgICAgIC0gbmFtZTogQnVpbGQKICAgICAgICBzaGVsbDogYmFzaAogICAgICAgIHJ1bjogY21ha2UgLS1idWlsZCBidWlsZCAtLXBhcmFsbGVsIDQgMj4mMSB8IHRlZSBidWlsZC13aW5kb3dzLmxvZwoKICAgICAgLSBuYW1lOiBSdW4gdW5pdCB0ZXN0cwogICAgICAgIHdvcmtpbmctZGlyZWN0b3J5OiBidWlsZAogICAgICAgIHNoZWxsOiBiYXNoCiAgICAgICAgcnVuOiBjdGVzdCAtLW91dHB1dC1vbi1mYWlsdXJlCgogICAgICAtIG5hbWU6IERlcGxveSBRdCBETExzICsgcGFja2FnZSBaSVAKICAgICAgICBpZjogc3VjY2VzcygpCiAgICAgICAgc2hlbGw6IGJhc2gKICAgICAgICBydW46IHwKICAgICAgICAgIHNldCAtZXVvIHBpcGVmYWlsCiAgICAgICAgICBta2RpciAtcCByZWxlYXNlL1BpeG9yYQogICAgICAgICAgY3AgYnVpbGQvc3JjL1BpeG9yYS5leGUgcmVsZWFzZS9QaXhvcmEvCiAgICAgICAgICB3aW5kZXBsb3lxdCAtLXJlbGVhc2UgLS1xbWxkaXIgcW1sIC0tZGlyIHJlbGVhc2UvUGl4b3JhIGJ1aWxkL3NyYy9QaXhvcmEuZXhlCiAgICAgICAgICBjcCBSRUFETUUubWQgQlVJTEQubWQgcmVsZWFzZS9QaXhvcmEvCiAgICAgICAgICAoY2QgcmVsZWFzZSAmJiA3eiBhIC10emlwICIuLi9QaXhvcmEtJHt7IGVudi5QSVhPUkFfVkVSU0lPTiB9fS1XaW5kb3dzLXg2NC56aXAiIFBpeG9yYSkKICAgICAgICAgIGxzIC1saCAiUGl4b3JhLSR7eyBlbnYuUElYT1JBX1ZFUlNJT04gfX0tV2luZG93cy14NjQuemlwIgogICAgICAgICAgbWtkaXIgLXAgcmVsZWFzZS1hc3NldAogICAgICAgICAgY3AgIlBpeG9yYS0ke3sgZW52LlBJWE9SQV9WRVJTSU9OIH19LVdpbmRvd3MteDY0LnppcCIgcmVsZWFzZS1hc3NldC8KCiAgICAgIC0gbmFtZTogVXBsb2FkIFdpbmRvd3MgYXJ0aWZhY3QKICAgICAgICBpZjogc3VjY2VzcygpCiAgICAgICAgdXNlczogYWN0aW9ucy91cGxvYWQtYXJ0aWZhY3RAdjQKICAgICAgICB3aXRoOgogICAgICAgICAgbmFtZTogcGl4b3JhLXdpbmRvd3MteDY0CiAgICAgICAgICBwYXRoOiByZWxlYXNlLWFzc2V0LyouemlwCiAgICAgICAgICBpZi1uby1maWxlcy1mb3VuZDogZXJyb3IKCiAgICAgIC0gbmFtZTogVXBsb2FkIFdpbmRvd3MgYnVpbGQgbG9nCiAgICAgICAgaWY6IGFsd2F5cygpCiAgICAgICAgdXNlczogYWN0aW9ucy91cGxvYWQtYXJ0aWZhY3RAdjQKICAgICAgICB3aXRoOgogICAgICAgICAgbmFtZTogYnVpbGQtbG9nLXdpbmRvd3MKICAgICAgICAgIHBhdGg6IGJ1aWxkLXdpbmRvd3MubG9nCiAgICAgICAgICBpZi1uby1maWxlcy1mb3VuZDogaWdub3JlCgogICMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCiAgIyDlj5HluIPvvJrkuKTkuKrlubPlj7Dpg73miJDlip/lkI7liJvlu7ogLyDopobnm5YgUmVsZWFzZe+8iOayv+eUqOWwkeiKseeCueWEv+eahCByZWxlYXNlIG5vdGVzIOe7k+aehO+8iQogICMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCiAgcmVsZWFzZToKICAgIG5hbWU6IENyZWF0ZSBHaXRIdWIgUmVsZWFzZQogICAgbmVlZHM6IFtidWlsZC1tYWNvcywgYnVpbGQtd2luZG93c10KICAgIGlmOiBzdWNjZXNzKCkKICAgIHJ1bnMtb246IHVidW50dS1sYXRlc3QKICAgIHN0ZXBzOgogICAgICAtIHVzZXM6IGFjdGlvbnMvY2hlY2tvdXRAdjQKCiAgICAgIC0gbmFtZTogRG93bmxvYWQgcGxhdGZvcm0gYXJ0aWZhY3RzCiAgICAgICAgdXNlczogYWN0aW9ucy9kb3dubG9hZC1hcnRpZmFjdEB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBwYXRoOiByZWxlYXNlLWFzc2V0cwoKICAgICAgLSBuYW1lOiBMaXN0IHJlbGVhc2UgYXNzZXRzCiAgICAgICAgcnVuOiBmaW5kIHJlbGVhc2UtYXNzZXRzIC10eXBlIGYgLXByaW50ZiAnJXAgJXMgYnl0ZXNcbicKCiAgICAgIC0gbmFtZTogQ3JlYXRlIEdpdEh1YiBSZWxlYXNlIHdpdGggbWFjT1MgKyBXaW5kb3dzIGJ1aWxkcwogICAgICAgIHVzZXM6IHNvZnRwcm9wcy9hY3Rpb24tZ2gtcmVsZWFzZUB2MgogICAgICAgIHdpdGg6CiAgICAgICAgICB0YWdfbmFtZTogdiR7eyBlbnYuUElYT1JBX1ZFUlNJT04gfX0KICAgICAgICAgIG5hbWU6IFBpeG9yYSB2JHt7IGVudi5QSVhPUkFfVkVSU0lPTiB9fe+8iG1hY09TICsgV2luZG93cyDlj4zlubPlj7DvvIkKICAgICAgICAgIGJvZHk6IHwKICAgICAgICAgICAgIyBQaXhvcmEgdiR7eyBlbnYuUElYT1JBX1ZFUlNJT04gfX0KCiAgICAgICAgICAgIFBpeG9yYSDmmK/kuIDmrL7ot6jlubPlj7DkuJPkuJrnhafniYfnrqHnkIbova/ku7bvvIzmoLjlv4PmmK8gQWRvYmUgQnJpZGdlIOmjjuagvOeahCAqKlJldmlldyBNb2Rl77yI5a6h6ZiF5qih5byP77yJKirjgIIKICAgICAgICAgICAg5pys5qyh5Li66aaW5Liq5Y+M5bmz5Y+w5q2j5byP5Y+R54mI77yabWFjT1MgMTQr77yIQXBwbGUgU2lsaWNvbu+8ieS4jiBXaW5kb3dzIDEwLzEx77yIeDY077yJ5ZCM5pe25Y+R5biD44CCCgogICAgICAgICAgICAjIyDkuIvovb0KCiAgICAgICAgICAgIHwg5bmz5Y+wIHwg5a6J6KOF5YyFIHwg57O757uf6KaB5rGCIHwKICAgICAgICAgICAgfC0tLXwtLS18LS0tfAogICAgICAgICAgICB8IG1hY09TIHwgYFBpeG9yYS0ke3sgZW52LlBJWE9SQV9WRVJTSU9OIH19LW1hY09TLWFybTY0LmRtZ2AgfCBtYWNPUyAxNCvvvIxBcHBsZSBTaWxpY29uIHwKICAgICAgICAgICAgfCBXaW5kb3dzIHwgYFBpeG9yYS0ke3sgZW52LlBJWE9SQV9WRVJTSU9OIH19LVdpbmRvd3MteDY0LnppcGAgfCBXaW5kb3dzIDEwLzExIHg2NO+8jOino+WOi+WQjui/kOihjCBgUGl4b3JhL1BpeG9yYS5leGVgIHwKCiAgICAgICAgICAgIG1hY09TIOmmluasoeaJk+W8gOiLpeaPkOekuuOAjOaXoOazlemqjOivgeW8gOWPkeiAheOAje+8jOWPs+mUriDihpIg5omT5byA5Y2z5Y+v77yI5pys5qyh5p6E5bu65pyq5YGaIEFwcGxlIOetvuWQjeS4juWFrOivge+8ieOAggoKICAgICAgICAgICAgIyMg5paw5aKe5LqG5LuA5LmICgogICAgICAgICAgICAtIOWujOaVtOWIhuWxguaetuaehO+8mkFwcGxpY2F0aW9uIC8gRmlsZVN5c3RlbSAvIEltYWdlRW5naW5lIC8gUmV2aWV3RW5naW5lIC8gUGhvdG9NYW5hZ2VyIC8gT3JnYW5pemF0aW9uIC8gRGF0YVN0b3JhZ2UgLyBQbGF0Zm9ybUFkYXB0ZXIgLyBVSe+8jOWFqOmDqOS4muWKoemAu+i+keeUsSBDKysg5a6e546w77yMUU1MIOS7hei0n+i0o+WxleekuuS4juS6pOS6kuOAggogICAgICAgICAgICAtIOaWh+S7tuWkueaJq+aPj+S4jueFp+eJh+a1j+iniO+8muW8guatpeaemuS4vu+8iFF0Q29uY3VycmVudO+8ie+8jOWIl+ihqOinhuWbvuS4jue8qeeVpeWbvuinhuWbvuWIh+aNou+8jOaUr+aMgSAxNiDnp43lm77niYfmoLzlvI/vvIjlkKsgSEVJQyAvIFRJRkYgLyBXRUJQIC8gRE5HIC8gQ1IyIC8gQ1IzIC8gTkVGIC8gQVJXIC8gUkFG77yJ44CCCiAgICAgICAgICAgIC0gKipSZXZpZXcgTW9kZe+8iOWuoemYheaooeW8j++8iSoq77ya546v57uV5byP54Wn54mH5biD5bGA77yI5Lit5aSu5pyA5aSn44CB5Lik5L6n6YCS5YeP77yJ44CB5bmz5ruR56m66Ze05L2N56e75Yqo55S744CB6ZSu55uYIOKGkCDihpIg4oaRIOKGkyBFbnRlciBFc2Mg5YWo5rWB56iL77yb4oaQIOKGkiDliIfmjaLvvIzihpEg5YmU6Zmk77yM4oaTIOS/neeVme+8jEVudGVyIOehruiupO+8jEVzYyDpgIDlh7rlubbkv53nlZnov5vluqbjgIIKICAgICAgICAgICAgLSDliZTpmaTlj6rlvbHlk43lrqHpmIXpmJ/liJfvvIwqKue7neS4jeWIoOmZpOWOn+Wni+eFp+eJhyoq77yb5L+d55WZ5piv5pi+5byP54q25oCB77yM5LiO5b6F5a6h6ZiF5LiN5ZCM77yb6L+U5Zue5LiK5LiA5byg5Y+v5L+u5pS55a6h6ZiF57uT5p6c44CCCiAgICAgICAgICAgIC0g5a6h6ZiF5Lya6K+d5L+d5a2Y5LiO5oGi5aSN77yaU1FMaXRlIOaMgeS5heWMlumYn+WIl+OAgeavj+W8oOeFp+eJh+eKtuaAgeS4jui/m+W6pu+8jOivr+aMiSBFc2Mg5LiN5Lii5aSx5a6h6ZiF6L+H56iL44CCCiAgICAgICAgICAgIC0gMO+9njUg5pif6K+E57qn5LiOIDcg6Imy6aKc6Imy5qCH562+77ya5pSv5oyB5Y2V5byg44CB5aSa6YCJ5om56YeP44CB5a6h6ZiF57uT5p2f5ZCO5om56YeP5qCH6K6w77yM6K+E57qnL+agh+etvuS4juWuoemYheeKtuaAgeaYr+eLrOeri+Wtl+auteOAggogICAgICAgICAgICAtIOe7hOWQiOetm+mAie+8muaYn+e6p+OAgeminOiJsuOAgeagvOW8j+OAgeaWh+S7tuWQjeOAgeWuoemYheeKtuaAgeWkmuadoeS7tuWPluS6pOmbhu+8jOS4gOmUrua4hemZpOOAggogICAgICAgICAgICAtIOWIhuexu+aVtOeQhu+8muaMieaYn+e6pyAvIOminOiJsiAvIOWuoemYhee7k+aenOiHquWKqOW7uuaWh+S7tuWkue+8jOaJuemHj+WkjeWItu+8iOm7mOiupO+8ieaIluenu+WKqO+8jOWGsueqgeaUr+aMgeiHquWKqOmHjeWRveWQjSAvIOi3s+i/hyAvIOimhueblu+8iOS6jOasoeehruiupO+8ie+8jOS/neeVmeaTjeS9nOWOhuWPsuOAggogICAgICAgICAgICAtIOWbvueJh+W8leaTju+8muW8guatpeino+egge+8iFFUaHJlYWRQb29s77yJ44CBRVhJRiBPcmllbnRhdGlvbiDmraPnoa7lpITnkIbjgIHlhoXlrZggTFJVICsg56OB55uY57yp55Wl5Zu+57yT5a2Y44CB55u46YK754Wn54mH6aKE5Yqg6L2944CB6L+H5pyf5Lu75Yqh5Y+W5raI77yMVUkg57q/56iL5LiN6Kej56CB5aSn5Zu+44CCCiAgICAgICAgICAgIC0gRVhJRiDkv6Hmga/lsZXnpLrvvJrnm7jmnLrjgIHplZzlpLTjgIHnhKbot53jgIHlhYnlnIjjgIHlv6vpl6jjgIFJU0/jgIHmi43mkYTml7bpl7TjgIFHUFPvvJvkuI3lrZjlnKjnmoTlrZfmrrXkuI3lsZXnpLrjgIIKICAgICAgICAgICAgLSDlubPlj7DpgILphY3vvJptYWNPUyDkvb/nlKggRmluZGVyIOW6n+e6uOevk+S4jiDijJgg5b+r5o236ZSu77yMV2luZG93cyDkvb/nlKjlm57mlLbnq5nkuI4gQ3RybCDlv6vmjbfplK7vvJvmlbDmja7nm67lvZXjgIHnvJPlrZjnm67lvZXmjInlubPlj7DpmpTnprvjgIIKICAgICAgICAgICAgLSDljZXlhYPmtYvor5Xopobnm5bmlbDmja7lupPjgIHlrqHpmIXnirbmgIHmnLrjgIHmlofku7bmiavmj48v5aSN5Yi2L+WGsueqgeOAgeWbvueJh+e8k+WtmOOAgeivhOe6p+agh+etvuaMgeS5heWMluOAgee7hOWQiOetm+mAieS4juWIhuexu+aVtOeQhu+8m+WQjOS4gOWll+a1i+ivleWcqCBtYWNPUyDkuI4gV2luZG93cyDkuIrov5DooYzjgIIKCiAgICAgICAgICAgICMjIOS/ruaUueS6huS7gOS5iAoKICAgICAgICAgICAgLSDml6Dljoblj7LniYjmnKzvvIzmnKzmrKHkuLogdjEuMC4wIOmmluWPkeOAggoKICAgICAgICAgICAgIyMg5Yig6Zmk5LqG5LuA5LmICgogICAgICAgICAgICAtIOaXoOOAguacrOeJiOayoeacieWIoOmZpOS7u+S9leeUqOaIt+WKn+iDveOAggoKICAgICAgICAgICAgIyMg5LyY5YyW5LqG5LuA5LmICgogICAgICAgICAgICAtIOWuoemYheaooeW8j+WPquWIm+W7uuW9k+WJjeeFp+eJh+mZhOi/keeahCA1IOS4quinhuinieWvueixoe+8jOS4jeS4gOasoeaAp+WKoOi9veWFqOmDqOWOn+Wbvu+8m+W/q+mAn+WIh+aNouaXtuWPlua2iOi/h+acn+WKoOi9veS7u+WKoe+8jOS4jeWFgeiuuOaXp+eFp+eJh+e7k+aenOimhuebluW9k+WJjeeFp+eJh+OAggogICAgICAgICAgICAtIOmmluWxj+S7hemihOeDrSA2MCDlvKDnvKnnlaXlm77vvIzpgb/lhY3miZPlvIDlpKfnm67lvZXml7bkuIDmrKHmgKfop6PnoIHlhajpg6jlm77niYfjgIIKICAgICAgICAgICAgLSBTUUxpdGUg5L2/55SoIFdBTCDmqKHlvI/kuI7ntKLlvJXvvIjmmJ/nuqcgLyDpopzoibIgLyDlrqHpmIXnirbmgIEgLyDkvJror53kvY3nva7vvInvvIzlpKfmibnph4/nhafniYfmn6Xor6Lkv53mjIHmtYHnlYXjgIIKCiAgICAgICAgICAgICMjIOWIpOWumuinhOWImeS+neaNrgoKICAgICAgICAgICAgLSDlrqHpmIXliZTpmaQg4omgIOehrOebmOWIoOmZpO+8muWJlOmZpOWPquWGmSBgcmV2aWV3X3N0YXRlID0gUmVqZWN0ZWRgIOW5tuS7juacrOasoemYn+WIl+enu+mZpO+8jOWOn+Wni+aWh+S7tuS4jeWBmuS7u+S9leaUueWKqOOAggogICAgICAgICAgICAtIOm7mOiupOWkjeWItuOAgeemgeatoumdmem7mOimhueblu+8muWIhuexu+aVtOeQhum7mOiupCBgY29weWDvvIzph43lkI3pu5jorqQgYEF1dG9SZW5hbWVg77ybYE92ZXJ3cml0ZWAg5b+F6aG75LqM5qyh56Gu6K6k44CCCiAgICAgICAgICAgIC0g54q25oCB5ZSv5LiA5p2l5rqQ77ya6K+E57qn44CB6aKc6Imy5qCH562+44CB5a6h6ZiF54q25oCB5LuF5a2YIEMrKyDkuI4gU1FMaXRl77yMUU1MIOS4jee7tOaKpOesrOS6jOWll+S4muWKoeeKtuaAgeOAggogICAgICAgICAgICAtIOW5s+WPsOW3ruW8gumalOemu++8muW6n+e6uOevk+OAgeaWh+S7tueuoeeQhuWZqOOAgeW6lOeUqOaVsOaNruebruW9leOAgeW/q+aNt+mUruS/rumlsOmUruWFqOmDqOi1sCBQbGF0Zm9ybUFkYXB0ZXLvvIzkuJrliqHmqKHlnZfkuI3nm7TmjqXkvp3otZblubPlj7Dlrp7njrDjgIIKCiAgICAgICAgICAgICMjIOWuieWFqOi+ueeVjAoKICAgICAgICAgICAgLSDkuI3kv67mlLnljp/lp4vnhafniYflg4/ntKDkuI4gRVhJRu+8m+ivhOe6py/moIfnrb7ku4XlrZjmnKzlnLDmlbDmja7lupPjgIIKICAgICAgICAgICAgLSDliKDpmaTotbDns7vnu5/lup/nurjnr5MgLyDlm57mlLbnq5nvvIzkuI3msLjkuYXliKDpmaTjgIIKICAgICAgICAgICAgLSDkuI3mlK/mjIHnmoTmoLzlvI/mmL7npLrmmI7noa7plJnor6/vvIzkuI3ltKnmuoPjgIHkuI3kvKrpgKDlm77niYfjgIIKICAgICAgICAgICAgLSDmlbDmja7lupPkuI7ljp/lp4vnhafniYfliIbnprvvvIzkuI3kuIrkvKDku7vkvZXmlbDmja7jgIIKCiAgICAgICAgICAgICMjIOmqjOivgQoKICAgICAgICAgICAgLSDmnKwgUmVsZWFzZSDlhbPogZTnmoQgQWN0aW9ucyBydW4g5YyF5ZCr5Y+M5bmz5Y+w5p6E5bu65LiO5Y2V5YWD5rWL6K+V57uT5p6c77yb5aSx6LSl5pe2IGFydGlmYWN0IOS4reaPkOS+myBgYnVpbGQtbG9nLW1hY29zYCAvIGBidWlsZC1sb2ctd2luZG93c2DjgIIKICAgICAgICAgICAgLSDmnKzlnLDpqozor4HvvJptYWNPUyBhcm02NCDkvb/nlKggQ01ha2UgKyBOaW5qYSDmnoTlu7rmiJDlip/vvIzljZXlhYPmtYvor5XpgJrov4fjgIIKCiAgICAgICAgICAgICMjIOmakOengQoKICAgICAgICAgICAgLSDnhafniYfjgIHor4TnuqfjgIHmoIfnrb7jgIHlrqHpmIXkvJror53lhajpg6jlj6rlrZjmnKzmnLrvvJvlupTnlKjkuI3ogZTnvZHjgIHkuI3mlLbpm4bkv6Hmga/jgIIKCiAgICAgICAgICAgIOWPjemmiOivt+mZhO+8muezu+e7n+eJiOacrCArIOWkjeeOsOatpemqpCArIEFjdGlvbnMgcnVuIOmTvuaOpeOAggogICAgICAgICAgZmlsZXM6IHJlbGVhc2UtYXNzZXRzLyoqLyouZG1nCiAgICAgICAgICBmYWlsX29uX3VubWF0Y2hlZF9maWxlczogdHJ1ZQogICAgICAgICAgb3ZlcndyaXRlX2ZpbGVzOiB0cnVlCiAgICAgICAgZW52OgogICAgICAgICAgR0lUSFVCX1RPS0VOOiAke3sgc2VjcmV0cy5HSVRIVUJfVE9LRU4gfX0KCiAgICAgIC0gbmFtZTogQXBwZW5kIFdpbmRvd3MgYXNzZXQgdG8gdGhlIHNhbWUgcmVsZWFzZQogICAgICAgIHVzZXM6IHNvZnRwcm9wcy9hY3Rpb24tZ2gtcmVsZWFzZUB2MgogICAgICAgIHdpdGg6CiAgICAgICAgICB0YWdfbmFtZTogdiR7eyBlbnYuUElYT1JBX1ZFUlNJT04gfX0KICAgICAgICAgIGZpbGVzOiByZWxlYXNlLWFzc2V0cy8qKi8qLnppcAogICAgICAgICAgZmFpbF9vbl91bm1hdGNoZWRfZmlsZXM6IHRydWUKICAgICAgICAgIG92ZXJ3cml0ZV9maWxlczogdHJ1ZQogICAgICAgIGVudjoKICAgICAgICAgIEdJVEhVQl9UT0tFTjogJHt7IHNlY3JldHMuR0lUSFVCX1RPS0VOIH19Cg==
+# =============================================================================
+# Pixora — GitHub Actions 云端构建 + 双平台发版
+# -----------------------------------------------------------------------------
+# 流程对标「少花点儿」App 的 android.yml：
+#   push main / workflow_dispatch → 静态一致性检查 → 双平台构建 → 单元测试
+#   → Artifacts（构建失败时上传日志）→ 创建 / 覆盖 GitHub Release 附安装包
+#
+# 产物：
+#   macOS  · Pixora-1.0.0-macOS-arm64.dmg
+#   Windows · Pixora-1.0.0-Windows-x64.zip（含 windeployqt 部署的依赖）
+#
+# 说明：Qt 使用 Qt 官方在线安装器（aqtinstall），版本 6.9.3，
+# 与需求文档「Qt 6.9.x」一致；两个平台共享同一套 C++ 源码与 CMake 工程。
+# =============================================================================
+name: Build Pixora (macOS + Windows)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-pixora-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIXORA_VERSION: 1.0.0
+  QT_VERSION: 6.9.3
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 静态一致性检查：确保仓库里的源码就是参与编译的源码，防止 CI 与本地不一致
+  # ---------------------------------------------------------------------------
+  verify:
+    name: Verify checked-out sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static consistency checks
+        run: python3 scripts/verify_v1_0_0.py
+      - name: Print source tree
+        run: |
+          echo "== source tree from git checkout =="
+          find . -maxdepth 2 -not -path './.git/*' | sort | head -n 60
+          echo "== module count =="
+          find src -name '*.cpp' | wc -l
+          find qml -name '*.qml' | wc -l
+
+  # ---------------------------------------------------------------------------
+  # macOS (Apple Silicon) 构建 + 单元测试 + .dmg
+  # ---------------------------------------------------------------------------
+  build-macos:
+    name: Build macOS arm64
+    needs: verify
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt 6.9.3 (macOS arm64)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: macos
+          target: desktop
+          arch: clang_64
+          modules: qtimageformats
+          cache: true
+
+      - name: Configure (Release)
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_PREFIX_PATH="$Qt6_DIR/../.."
+
+      - name: Build
+        run: cmake --build build --parallel 4 2>&1 | tee build-macos.log
+
+      - name: Run unit tests
+        working-directory: build
+        run: ctest --output-on-failure
+
+      - name: Summarize unit tests
+        if: always()
+        shell: bash
+        run: python3 scripts/summarize_tests.py
+
+      - name: Deploy Qt frameworks + create DMG
+        if: success()
+        run: |
+          set -euo pipefail
+          macdeployqt build/src/Pixora.app -dmg -qmldir=qml
+          ls -lh build/src/Pixora.dmg
+          mkdir -p release-asset
+          cp build/src/Pixora.dmg "release-asset/Pixora-${{ env.PIXORA_VERSION }}-macOS-arm64.dmg"
+
+      - name: Upload macOS artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixora-macos-arm64
+          path: release-asset/*.dmg
+          if-no-files-found: error
+
+      - name: Upload macOS build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-macos
+          path: build-macos.log
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # Windows x64 构建 + 单元测试 + 可分发 ZIP
+  # ---------------------------------------------------------------------------
+  build-windows:
+    name: Build Windows x64
+    needs: verify
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt 6.9.3 (Windows x64 MSVC)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: qtimageformats
+          cache: true
+
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure (Release)
+        shell: bash
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+
+      - name: Build
+        shell: bash
+        run: cmake --build build --parallel 4 2>&1 | tee build-windows.log
+
+      - name: Run unit tests
+        working-directory: build
+        shell: bash
+        run: ctest --output-on-failure
+
+      - name: Deploy Qt DLLs + package ZIP
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release/Pixora
+          cp build/src/Pixora.exe release/Pixora/
+          windeployqt --release --qmldir qml --dir release/Pixora build/src/Pixora.exe
+          cp README.md BUILD.md release/Pixora/
+          (cd release && 7z a -tzip "../Pixora-${{ env.PIXORA_VERSION }}-Windows-x64.zip" Pixora)
+          ls -lh "Pixora-${{ env.PIXORA_VERSION }}-Windows-x64.zip"
+          mkdir -p release-asset
+          cp "Pixora-${{ env.PIXORA_VERSION }}-Windows-x64.zip" release-asset/
+
+      - name: Upload Windows artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixora-windows-x64
+          path: release-asset/*.zip
+          if-no-files-found: error
+
+      - name: Upload Windows build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-windows
+          path: build-windows.log
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # 发布：两个平台都成功后创建 / 覆盖 Release（沿用少花点儿的 release notes 结构）
+  # ---------------------------------------------------------------------------
+  release:
+    name: Create GitHub Release
+    needs: [build-macos, build-windows]
+    if: success()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+
+      - name: List release assets
+        run: find release-assets -type f -printf '%p %s bytes\n'
+
+      - name: Create GitHub Release with macOS + Windows builds
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.PIXORA_VERSION }}
+          name: Pixora v${{ env.PIXORA_VERSION }}（macOS + Windows 双平台）
+          body: |
+            # Pixora v${{ env.PIXORA_VERSION }}
+
+            Pixora 是一款跨平台专业照片管理软件，核心是 Adobe Bridge 风格的 **Review Mode（审阅模式）**。
+            本次为首个双平台正式发版：macOS 14+（Apple Silicon）与 Windows 10/11（x64）同时发布。
+
+            ## 下载
+
+            | 平台 | 安装包 | 系统要求 |
+            |---|---|---|
+            | macOS | `Pixora-${{ env.PIXORA_VERSION }}-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
+            | Windows | `Pixora-${{ env.PIXORA_VERSION }}-Windows-x64.zip` | Windows 10/11 x64，解压后运行 `Pixora/Pixora.exe` |
+
+            macOS 首次打开若提示「无法验证开发者」，右键 → 打开即可（本次构建未做 Apple 签名与公证）。
+
+            ## 新增了什么
+
+            - 完整分层架构：Application / FileSystem / ImageEngine / ReviewEngine / PhotoManager / Organization / DataStorage / PlatformAdapter / UI，全部业务逻辑由 C++ 实现，QML 仅负责展示与交互。
+            - 文件夹扫描与照片浏览：异步枚举（QtConcurrent），列表视图与缩略图视图切换，支持 16 种图片格式（含 HEIC / TIFF / WEBP / DNG / CR2 / CR3 / NEF / ARW / RAF）。
+            - **Review Mode（审阅模式）**：环绕式照片布局（中央最大、两侧递减）、平滑空间位移动画、键盘 ← → ↑ ↓ Enter Esc 全流程；← → 切换，↑ 剔除，↓ 保留，Enter 确认，Esc 退出并保留进度。
+            - 剔除只影响审阅队列，**绝不删除原始照片**；保留是显式状态，与待审阅不同；返回上一张可修改审阅结果。
+            - 审阅会话保存与恢复：SQLite 持久化队列、每张照片状态与进度，误按 Esc 不丢失审阅过程。
+            - 0～5 星评级与 7 色颜色标签：支持单张、多选批量、审阅结束后批量标记，评级/标签与审阅状态是独立字段。
+            - 组合筛选：星级、颜色、格式、文件名、审阅状态多条件取交集，一键清除。
+            - 分类整理：按星级 / 颜色 / 审阅结果自动建文件夹，批量复制（默认）或移动，冲突支持自动重命名 / 跳过 / 覆盖（二次确认），保留操作历史。
+            - 图片引擎：异步解码（QThreadPool）、EXIF Orientation 正确处理、内存 LRU + 磁盘缩略图缓存、相邻照片预加载、过期任务取消，UI 线程不解码大图。
+            - EXIF 信息展示：相机、镜头、焦距、光圈、快门、ISO、拍摄时间、GPS；不存在的字段不展示。
+            - 平台适配：macOS 使用 Finder 废纸篓与 ⌘ 快捷键，Windows 使用回收站与 Ctrl 快捷键；数据目录、缓存目录按平台隔离。
+            - 单元测试覆盖数据库、审阅状态机、文件扫描/复制/冲突、图片缓存、评级标签持久化、组合筛选与分类整理；同一套测试在 macOS 与 Windows 上运行。
+
+            ## 修改了什么
+
+            - 无历史版本，本次为 v1.0.0 首发。
+
+            ## 删除了什么
+
+            - 无。本版没有删除任何用户功能。
+
+            ## 优化了什么
+
+            - 审阅模式只创建当前照片附近的 5 个视觉对象，不一次性加载全部原图；快速切换时取消过期加载任务，不允许旧照片结果覆盖当前照片。
+            - 首屏仅预热 60 张缩略图，避免打开大目录时一次性解码全部图片。
+            - SQLite 使用 WAL 模式与索引（星级 / 颜色 / 审阅状态 / 会话位置），大批量照片查询保持流畅。
+
+            ## 判定规则依据
+
+            - 审阅剔除 ≠ 硬盘删除：剔除只写 `review_state = Rejected` 并从本次队列移除，原始文件不做任何改动。
+            - 默认复制、禁止静默覆盖：分类整理默认 `copy`，重名默认 `AutoRename`；`Overwrite` 必须二次确认。
+            - 状态唯一来源：评级、颜色标签、审阅状态仅存 C++ 与 SQLite，QML 不维护第二套业务状态。
+            - 平台差异隔离：废纸篓、文件管理器、应用数据目录、快捷键修饰键全部走 PlatformAdapter，业务模块不直接依赖平台实现。
+
+            ## 安全边界
+
+            - 不修改原始照片像素与 EXIF；评级/标签仅存本地数据库。
+            - 删除走系统废纸篓 / 回收站，不永久删除。
+            - 不支持的格式显示明确错误，不崩溃、不伪造图片。
+            - 数据库与原始照片分离，不上传任何数据。
+
+            ## 验证
+
+            - 本 Release 关联的 Actions run 包含双平台构建与单元测试结果；失败时 artifact 中提供 `build-log-macos` / `build-log-windows`。
+            - 本地验证：macOS arm64 使用 CMake + Ninja 构建成功，单元测试通过。
+
+            ## 隐私
+
+            - 照片、评级、标签、审阅会话全部只存本机；应用不联网、不收集信息。
+
+            反馈请附：系统版本 + 复现步骤 + Actions run 链接。
+          files: release-assets/**/*.dmg
+          fail_on_unmatched_files: true
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Append Windows asset to the same release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.PIXORA_VERSION }}
+          files: release-assets/**/*.zip
+          fail_on_unmatched_files: true
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
