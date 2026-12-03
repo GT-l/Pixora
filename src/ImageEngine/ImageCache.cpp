@@ -9,6 +9,9 @@
 
 namespace pixora {
 
+// 预览解码上限：长边 2560 足够 4K 屏幕全屏显示，同时把解码耗时控制住
+static constexpr int kPreviewMaxEdge = 2560;
+
 ImageCache::ImageCache(QObject *parent)
     : QObject(parent)
     , m_memory(256)
@@ -63,10 +66,50 @@ void ImageCache::requestPreview(const PhotoRecord &photo)
         if (QImage *cached = m_memory.object(QStringLiteral("full:") + photo.id)) {
             cachedImage = *cached;
             hit = true;
+        } else {
+            // 磁盘预览缓存：跨会话复用，避免「转一圈回来又转圈」
+            const QString diskPath = m_diskDir.isEmpty()
+                ? QString()
+                : QDir(m_diskDir).filePath(QStringLiteral("previews/")
+                                           + photo.id + QStringLiteral(".jpg"));
+            if (!diskPath.isEmpty() && QFile::exists(diskPath)) {
+                QImage img(diskPath);
+                if (!img.isNull()) {
+                    m_memory.insert(QStringLiteral("full:") + photo.id, new QImage(img),
+                                    static_cast<int>(img.sizeInBytes()));
+                    cachedImage = img;
+                    hit = true;
+                }
+            }
         }
+        // 同一张图已有解码任务在跑时不要重复提交
+        if (!hit && m_pending.contains(QStringLiteral("full:") + photo.id)) return;
     }
     if (hit) { emit imageReady(photo.id, cachedImage, true); return; }
-    submit(photo, QSize(), true, 0);
+    // 限幅解码（长边 2560）：既能满足屏幕显示，又把解码与内存成本降一个量级
+    submit(photo, QSize(kPreviewMaxEdge, kPreviewMaxEdge), true, 0);
+}
+
+QImage ImageCache::previewFor(const QString &photoId) const
+{
+    QMutexLocker locker(&m_mutex);
+    if (QImage *cached = m_memory.object(QStringLiteral("full:") + photoId)) return *cached;
+    if (m_diskDir.isEmpty()) return QImage();
+    const QString path = QDir(m_diskDir).filePath(QStringLiteral("previews/")
+                                                  + photoId + QStringLiteral(".jpg"));
+    if (!QFile::exists(path)) return QImage();
+    QImage img(path);
+    if (img.isNull()) return QImage();
+    m_memory.insert(QStringLiteral("full:") + photoId, new QImage(img),
+                    static_cast<int>(img.sizeInBytes()));
+    return img;
+}
+
+QString ImageCache::previewDiskPath(const QString &photoId) const
+{
+    QMutexLocker locker(&m_mutex);
+    if (m_diskDir.isEmpty()) return QString();
+    return QDir(m_diskDir).filePath(QStringLiteral("previews/") + photoId + QStringLiteral(".jpg"));
 }
 
 void ImageCache::preloadNeighbors(const QVector<PhotoRecord> &photos, int currentIndex, int radius)
@@ -84,8 +127,8 @@ void ImageCache::cancelPending()
 {
     QMutexLocker locker(&m_mutex);
     // 递增所有 pending 项的 generation，使过期任务结果被丢弃
-    for (const QString &id : m_pending)
-        m_generations[id] = ++m_counter;
+    for (const QString &key : m_pending)
+        m_generations[key] = ++m_counter;
     m_pending.clear();
 }
 
@@ -119,11 +162,12 @@ int ImageCache::diskCount() const
 void ImageCache::submit(const PhotoRecord &photo, const QSize &size, bool highRes, quint64)
 {
     quint64 generation;
+    const QString pendingKey = highRes ? QStringLiteral("full:") + photo.id : photo.id;
     {
         QMutexLocker locker(&m_mutex);
         generation = ++m_counter;
-        m_generations[photo.id] = generation;
-        m_pending.insert(photo.id);
+        m_generations[pendingKey] = generation;
+        m_pending.insert(pendingKey);
     }
 
     ImageDecodeTask *task = new ImageDecodeTask(photo.id, photo.path, size, highRes, generation);
@@ -136,11 +180,12 @@ void ImageCache::onDecoded(const QString &photoId, const QImage &image, bool hig
 {
     {
         QMutexLocker locker(&m_mutex);
-        if (m_generations.value(photoId, 0) != generation) return;   // 过期任务丢弃
-        m_pending.remove(photoId);
         const QString key = highRes ? QStringLiteral("full:") + photoId : photoId;
+        if (m_generations.value(key, 0) != generation) return;   // 过期任务丢弃
+        m_pending.remove(key);
         m_memory.insert(key, new QImage(image), static_cast<int>(image.sizeInBytes()));
-        if (!highRes) saveToDisk(photoId, image);
+        if (highRes) savePreviewToDisk(photoId, image);
+        else saveToDisk(photoId, image);
     }
     emit imageReady(photoId, image, highRes);
 }
@@ -149,8 +194,9 @@ void ImageCache::onFailed(const QString &photoId, const QString &error, quint64 
 {
     {
         QMutexLocker locker(&m_mutex);
-        if (m_generations.value(photoId, 0) != generation) return;
-        m_pending.remove(photoId);
+        const QString key = QStringLiteral("full:") + photoId;
+        if (m_generations.value(key, 0) != generation) return;
+        m_pending.remove(key);
     }
     emit imageFailed(photoId, error);
 }
@@ -186,11 +232,29 @@ void ImageCache::saveToDisk(const QString &photoId, const QImage &image)
     evictDiskIfNeeded();
 }
 
+void ImageCache::savePreviewToDisk(const QString &photoId, const QImage &image)
+{
+    // 调用者已持有 m_mutex
+    if (m_diskDir.isEmpty() || image.isNull()) return;
+    const QString dir = QDir(m_diskDir).filePath(QStringLiteral("previews"));
+    QDir().mkpath(dir);
+    const QString path = QDir(dir).filePath(photoId + QStringLiteral(".jpg"));
+    if (QFile::exists(path)) return;
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) return;
+    image.save(&file, "JPG", 88);
+    file.commit();
+    evictDiskIfNeeded();
+}
+
 void ImageCache::evictDiskIfNeeded()
 {
     // 调用者已持有 m_mutex；简单容量淘汰：超过上限时按修改时间删除最旧缓存
     const QDir dir(m_diskDir);
     QFileInfoList files = dir.entryInfoList({ QStringLiteral("*.png") }, QDir::Files, QDir::Time);
+    files += QFileInfoList();
+    const QDir previewsDir(dir.filePath(QStringLiteral("previews")));
+    files += previewsDir.entryInfoList({ QStringLiteral("*.jpg") }, QDir::Files, QDir::Time);
     qint64 total = 0;
     for (const QFileInfo &fi : files) total += fi.size();
     while (total > m_diskLimitBytes && !files.isEmpty()) {

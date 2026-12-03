@@ -6,8 +6,11 @@
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
+#include <QQmlEngine>
 #include <QQmlContext>
+#include <QNetworkProxyFactory>
 #include <QQuickStyle>
+#include <QQuickImageProvider>
 #include <QQuickWindow>
 #include <QUrl>
 
@@ -24,6 +27,9 @@ int main(int argc, char *argv[])
 
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
+    // 跟随系统代理：否则在需要代理的网络环境下，检查更新 / 下载更新全部失败
+    QNetworkProxyFactory::setUseSystemConfiguration(true);
+
     qRegisterMetaType<pixora::PhotoRecord>("PhotoRecord");
     qRegisterMetaType<QVector<pixora::PhotoRecord>>("QVector<PhotoRecord>");
     qRegisterMetaType<pixora::ReviewSession>("ReviewSession");
@@ -38,6 +44,9 @@ int main(int argc, char *argv[])
 
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      []() { qFatal("QML 加载失败：main.qml 无法创建"); }, Qt::QueuedConnection);
+
+    // 预览大图走 image provider：EXIF 方向已矫正、限幅解码 + 内存/磁盘缓存
+    engine.addImageProvider(QStringLiteral("pixora"), controller.previewProvider());
 
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
     if (engine.rootObjects().isEmpty())

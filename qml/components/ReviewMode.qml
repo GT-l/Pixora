@@ -78,8 +78,8 @@ Rectangle {
                 height: Math.min(root.height * 0.72, 620)
                 radius: 14
                 color: "#0E1118"
-                border.width: slot === 0 ? 2 : 1
-                border.color: slot === 0 ? root.theme.accent : "#242B3B"
+                border.width: slot === 0 ? 1 : 0
+                border.color: slot === 0 ? "#2A3244" : "transparent"
 
                 // 外围光晕（仅中心槽位）
                 Rectangle {
@@ -105,11 +105,13 @@ Rectangle {
                         const version = App.thumbnailVersion
                         return App.thumbnailUrl(photoData.photoId)
                     }
-                    // 中心槽位：读原图，保证画质。侧面槽位：用缩略图省内存。
+                    // 中心槽位：走预览 provider（EXIF 方向矫正 + 限幅解码 + 缓存）。
+                    // 侧面槽位：缩略图省内存。
                     source: {
                         if (!photoData || !photoData.photoId) return ""
                         if (slot === 0) {
-                            return App.imageUrl(photoData.path)
+                            const version = App.thumbnailVersion
+                            return App.previewUrl(photoData.photoId)
                         } else {
                             const version = App.thumbnailVersion
                             const cached = App.thumbnailUrl(photoData.photoId)
@@ -140,6 +142,18 @@ Rectangle {
                     text: qsTr("照片解码失败")
                     color: root.theme.textSub
                     font.pixelSize: 14
+                }
+
+                // 右键标星（仅中央槽位）
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: slot === 0
+                    acceptedButtons: Qt.RightButton
+                    onPressed: function(mouse) {
+                        if (mouse.button !== Qt.RightButton) return
+                        const p = photoCard.mapToItem(root, mouse.x, mouse.y)
+                        ratingPopup.showAt(p.x, p.y)
+                    }
                 }
 
                 // ===== 角标：审阅结果 =====
@@ -384,6 +398,66 @@ Rectangle {
                         color: root.theme.textMuted
                         font.pixelSize: 10
                         anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+            }
+        }
+    }
+
+    // ===== 右键标星菜单 =====
+    Popup {
+        id: ratingPopup
+        padding: 6
+        modal: false
+        function showAt(px, py) {
+            ratingPopup.x = Math.max(8, Math.min(px, root.width - width - 8))
+            ratingPopup.y = Math.max(8, Math.min(py, root.height - height - 8))
+            open()
+        }
+        background: Rectangle {
+            implicitWidth: 176
+            color: "#1B2029"
+            radius: 10
+            border.width: 1
+            border.color: "#333C50"
+        }
+        contentItem: Column {
+            spacing: 2
+            Repeater {
+                model: [
+                    { label: qsTr("★★★★★   5 星"), value: 5 },
+                    { label: qsTr("★★★★   4 星"), value: 4 },
+                    { label: qsTr("★★★   3 星"), value: 3 },
+                    { label: qsTr("★★   2 星"), value: 2 },
+                    { label: qsTr("★   1 星"), value: 1 },
+                    { label: qsTr("清除星级"), value: 0 }
+                ]
+                delegate: Rectangle {
+                    width: 164
+                    height: 30
+                    radius: 6
+                    color: itemHover.containsMouse ? "#2A3346" : "transparent"
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                        text: modelData.label
+                        color: modelData.value === 0 ? root.theme.textSub : root.theme.star
+                        font.pixelSize: 12
+                    }
+                    MouseArea {
+                        id: itemHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            const current = App.review.currentPhoto
+                            if (current && current.photoId) {
+                                const row = App.photos.rowForId(current.photoId)
+                                if (row >= 0) App.photos.setRatingForRow(row, modelData.value)
+                            }
+                            ratingPopup.close()
+                        }
                     }
                 }
             }

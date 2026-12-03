@@ -10,7 +10,6 @@
         <file alias="qml/components/OrganizeDialog.qml">qml/components/OrganizeDialog.qml</file>
         <file alias="qml/components/PixoraTheme.qml">qml/components/PixoraTheme.qml</file>
         <file alias="qml/components/PixoraComboBox.qml">qml/components/PixoraComboBox.qml</file>
-        <file alias="qml/components/OpenFolderDialog.qml">qml/components/OpenFolderDialog.qml</file>
         <file alias="qml/components/PixoraIcon.qml">qml/components/PixoraIcon.qml</file>
         <file alias="qml/components/CrossfadeImage.qml">qml/components/CrossfadeImage.qml</file>
         <file alias="images/AppIcon.svg">resources/AppIcon.svg</file>

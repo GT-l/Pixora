@@ -1,4 +1,5 @@
 #include "AppController.h"
+#include "PreviewImageProvider.h"
 #include "Database.h"
 #include "ExifReader.h"
 #include "FileScanner.h"
@@ -507,7 +508,31 @@ void AppController::requestPreview(const QString &photoId)
 {
     PhotoRepository repo;
     const PhotoRecord p = repo.findById(photoId);
-    if (!p.id.isEmpty()) m_images->requestPreview(p);
+    if (p.id.isEmpty()) return;
+    m_images->requestPreview(p);
+
+    // 预先解码相邻照片：向左/右切换时直接命中缓存，不再等待
+    const int row = m_library->rowForId(photoId);
+    if (row < 0) return;
+    const QVector<PhotoRecord> photos = m_library->photos();
+    for (const int delta : { 1, -1 }) {
+        const int r = row + delta;
+        if (r < 0 || r >= photos.size()) continue;
+        m_images->requestPreview(photos.at(r));
+    }
+}
+
+QString AppController::previewUrl(const QString &photoId) const
+{
+    if (photoId.isEmpty()) return QString();
+    // t= 随缩略图/预览版本号变化，触发 QML 重新取图（provider 会忽略查询串）
+    return QStringLiteral("image://pixora/%1?t=%2").arg(photoId).arg(m_thumbnailVersion);
+}
+
+QQuickImageProvider *AppController::previewProvider()
+{
+    // 引擎接管所有权；provider 只读 ImageCache，生命周期由引擎管理
+    return new PreviewImageProvider(m_images);
 }
 
 QString AppController::thumbnailUrl(const QString &photoId) const

@@ -10,6 +10,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkRequest>
+#include <QTimer>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrl>
@@ -116,6 +117,11 @@ void UpdateChecker::check()
                          QNetworkRequest::NoLessSafeRedirectPolicy);
     m_checkReply = m_manager.get(request);
     connect(m_checkReply, &QNetworkReply::finished, this, &UpdateChecker::onCheckFinished);
+
+    // 超时保护：网络被拦截时请求会长时间挂起，busy 一直为 true 会让按钮「点了没反应」
+    QTimer::singleShot(15000, this, [this]() {
+        if (m_checkReply) m_checkReply->abort();
+    });
 }
 
 void UpdateChecker::onCheckFinished()
@@ -129,7 +135,14 @@ void UpdateChecker::onCheckFinished()
     reply->deleteLater();
 
     if (error != QNetworkReply::NoError) {
-        setStatus(QStringLiteral("检查更新失败：%1").arg(reply->errorString()));
+        // 403 多为 GitHub API 限流（同一 IP 每小时 60 次）
+        const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (httpStatus == 403)
+            setStatus(QStringLiteral("检查更新失败：GitHub API 访问受限（稍后重试）"));
+        else if (error == QNetworkReply::OperationCanceledError)
+            setStatus(QStringLiteral("检查更新超时：请检查网络或系统代理设置"));
+        else
+            setStatus(QStringLiteral("检查更新失败：%1").arg(reply->errorString()));
         emit errorOccurred(status());
         return;
     }

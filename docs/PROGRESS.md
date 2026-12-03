@@ -1,7 +1,35 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-03 18:15 (GMT+8) — **v1.3.0 已发版：RAW 角标 + 协同处理 + 界面重设计**
+> 最近更新：2026-12-03 21:40 (GMT+8) — **v1.4.0：预览性能/方向/刷新修复 + 设置与菜单重做（进行中）**
+
+## -2. 2026-12-03 v1.4.0（本轮，进行中）
+
+### 11 条问题 → 修复
+
+| # | 问题 | 根因 | 修复 |
+|---|---|---|---|
+| 1 | Windows 装了新版还是旧版 | 旧进程占用 exe/DLL，Inno 跳过覆盖；旧文件残留 | `CloseApplications=yes` + `[InstallDelete] {app}\*` + `[Code] taskkill Pixora.exe` |
+| 2 | 预览慢、回头又转圈 | 预览全尺寸解码（几十 MP）；只缓存内存，LRU 一挤就重解 | 长边 2560 限幅解码 + 磁盘 `previews/<id>.jpg` + 内存 LRU + 相邻预取 |
+| 3 | 右键/数字键标星 | 只有审阅模式有数字键，预览面板没有 | 预览面板/审阅模式右键菜单；主界面 1–5/0 Shortcut |
+| 4 | 右侧预览换不了 | `Image cache:false + async` 源切换不刷新 | 改 `image://pixora/<id>?t=version` provider，切换必刷新 |
+| 5/11 | 竖拍照片显示成横的 | QML 直接读原文件不经 EXIF 方向；宽高未校正 | 统一走 provider（autoTransform）+ FileScanner 按 transformation 交换宽高 |
+| 6 | 预览外边框 | 预览容器 border + 审阅卡片 border | 去掉边框 |
+| 7 | 左下角拖拽提示冗余 | 窗口已有 DropArea | 删除提示块 |
+| 8 | 设置/菜单样式 | 视觉陈旧 | 设置弹窗重做（左导航+卡片）；菜单统一 232px/圆角/强调条 |
+| 9 | 本地检查更新失效 | Qt 默认不跟随系统代理；请求无超时会永久 busy | `setUseSystemConfiguration(true)` + 15s 超时 + 403 提示 |
+| 10 | 多余提示/废弃功能 | 历史遗留 | 删自绘路径对话框/菜单项、格式徽章、状态栏重复计数、过时文案 |
+
+### 关键实现
+
+- `PreviewImageProvider`（QQuickImageProvider）：QML `image://pixora/<id>?t=N`；未就绪返回 1×1 透明 → QML 低清缩略图兜底。
+- `ImageCache::previewFor/previewDiskPath`：内存 → 磁盘 → 限幅解码；`pending` key 用 `full:<id>` 去重。
+- `AppController::previewUrl` + `previewProvider()`；`requestPreview` 顺带预取 ±1。
+
+### 验证
+
+- 9 组测试 58 用例全过（新增 previewCacheHit / previewSurvivesRestart）
+- verify 脚本新增 13 项检查；版本 1.4.0。
 
 ## -1. 2026-12-03 v1.3.0（本轮，已发版）
 

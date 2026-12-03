@@ -33,13 +33,33 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\Pixora.exe
-; Do not force app close silently; the running app may hold locked files
-CloseApplications=no
+; 覆盖安装关键：旧版本仍在运行时文件被锁定，会导致「装完启动还是旧版」。
+; 安装器主动关闭所有 Pixora 进程，并在解压前清空安装目录，确保不留旧文件。
+CloseApplications=yes
+CloseApplicationsFilter=*.exe,*.dll
 RestartApplications=no
+UsePreviousAppDir=yes
+SetupLogging=yes
+
+[InstallDelete]
+; 清除上一版本残留文件：否则旧 DLL / QML 插件会覆盖新版行为
+Type: filesandordirs; Name: "{app}\*"
 
 [Languages]
 ; Choco 版 Inno Setup 不带 unofficial 语言包，只用内置英文
 Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Code]
+// 安装前结束所有运行中的 Pixora 进程（含托盘/后台实例），
+// 否则 exe 与 Qt DLL 处于锁定状态，安装器只能跳过覆盖 → 启动仍是旧版本。
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ResultCode: Integer;
+begin
+  Exec('taskkill.exe', '/F /IM Pixora.exe /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(800);
+  Result := '';
+end;
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

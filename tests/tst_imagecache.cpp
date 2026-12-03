@@ -78,5 +78,58 @@ void TestImageCache::diskCache()
     QVERIFY(QFile::exists(cache.thumbnailPath(p.id)));
 }
 
+void TestImageCache::previewCacheHit()
+{
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/big.png");
+    QImage source(1200, 900, QImage::Format_RGB32);
+    source.fill(QColor(QStringLiteral("#2255AA")));
+    QVERIFY(source.save(path));
+
+    pixora::PhotoRecord p;
+    p.id = QStringLiteral("preview-1");
+    p.path = path;
+    p.fileName = QStringLiteral("big.png");
+
+    pixora::ImageCache cache;
+    cache.configure(dir.path() + QStringLiteral("/cache"));
+    QSignalSpy spy(&cache, &pixora::ImageCache::imageReady);
+    cache.requestPreview(p);
+    QTRY_VERIFY(!spy.isEmpty());
+    QVERIFY(!cache.previewFor(p.id).isNull());          // 已进入缓存
+
+    // 二次请求：同步命中，不触发新的解码任务
+    spy.clear();
+    cache.requestPreview(p);
+    QCOMPARE(spy.count(), 1);
+}
+
+void TestImageCache::previewSurvivesRestart()
+{
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/persist.png");
+    QImage source(300, 200, QImage::Format_RGB32);
+    source.fill(Qt::darkCyan);
+    QVERIFY(source.save(path));
+
+    pixora::PhotoRecord p;
+    p.id = QStringLiteral("preview-2");
+    p.path = path;
+
+    {
+        pixora::ImageCache first;
+        first.configure(dir.path() + QStringLiteral("/cache"));
+        QSignalSpy spy(&first, &pixora::ImageCache::imageReady);
+        first.requestPreview(p);
+        QTRY_VERIFY(!spy.isEmpty());
+        QVERIFY(QFile::exists(first.previewDiskPath(p.id)));
+    }
+
+    // 新实例（模拟重启）：磁盘预览缓存直接可用
+    pixora::ImageCache second;
+    second.configure(dir.path() + QStringLiteral("/cache"));
+    QVERIFY(!second.previewFor(p.id).isNull());
+}
+
 #include "tst_imagecache.moc"
 using namespace pixora;

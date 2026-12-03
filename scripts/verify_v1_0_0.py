@@ -139,6 +139,32 @@ def main() -> int:
     check("applyPairing" in open("tests/tst_pairprocessing.cpp").read(),
           "缺少协同处理测试")
 
+    # 5.7 v1.4.0：预览图缓存/方向、右键标星、安装器覆盖升级、更新检查代理
+    cache_h = read("src/ImageEngine/ImageCache.h")
+    check("previewFor" in cache_h, "ImageCache 缺少预览缓存读取接口")
+    cache_cpp = read("src/ImageEngine/ImageCache.cpp")
+    check("previews/" in cache_cpp, "ImageCache 缺少磁盘预览缓存")
+    check("kPreviewMaxEdge" in cache_cpp, "预览解码未限幅")
+    app_cpp = read("src/Application/AppController.cpp")
+    check("previewUrl" in app_cpp, "AppController 缺少 previewUrl")
+    check("previewProvider" in app_cpp, "AppController 缺少 image provider")
+    main_cpp = read("src/main.cpp")
+    check("addImageProvider" in main_cpp, "main 未注册预览 image provider")
+    check("setUseSystemConfiguration" in main_cpp, "未启用系统代理（更新检查会失败）")
+    scanner = read("src/FileSystem/FileScanner.cpp")
+    check("transformation" in scanner, "扫描未按 EXIF 方向校正宽高")
+    preview_qml = read("qml/components/PreviewPane.qml")
+    check("ratingPopup" in preview_qml, "预览面板缺少右键标星")
+    check("previewUrl" in preview_qml, "预览面板未使用校准后的预览源")
+    review_qml = read("qml/components/ReviewMode.qml")
+    check("ratingPopup" in review_qml, "审阅模式缺少右键标星")
+    iss = read("installer/pixora.iss")
+    check("CloseApplications=yes" in iss, "安装器未处理运行中的旧版本（覆盖安装会失败）")
+    check("[InstallDelete]" in iss, "安装器未清理旧版本残留")
+    check("taskkill" in iss, "安装器未结束旧进程")
+    updater = read("src/Application/UpdateChecker.cpp")
+    check("singleShot" in updater, "更新检查缺少超时保护")
+
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")
     check("runs-on: macos-" in workflow, "工作流缺少 macOS 构建")

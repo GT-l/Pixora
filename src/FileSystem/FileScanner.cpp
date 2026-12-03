@@ -3,6 +3,7 @@
 #include <QCryptographicHash>
 #include <QDirIterator>
 #include <QFileInfo>
+#include <QImageIOHandler>
 #include <QImageReader>
 #include <QStandardPaths>
 #include <QtConcurrent/QtConcurrent>
@@ -159,8 +160,12 @@ void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> 
         QImageReader reader(fi.absoluteFilePath());
         const QSize size = reader.size();
         if (size.isValid()) {
-            p.width = size.width();
-            p.height = size.height();
+            // EXIF 方向为 90°/270° 时，显示尺寸需要交换宽高，否则竖拍照片会显示成横的
+            const QImageIOHandler::Transformations t = reader.transformation();
+            const bool rotated = t.testFlag(QImageIOHandler::TransformationRotate90)
+                              || t.testFlag(QImageIOHandler::TransformationRotate270);
+            p.width = rotated ? size.height() : size.width();
+            p.height = rotated ? size.width() : size.height();
         }
         out.push_back(p);
     }

@@ -19,7 +19,7 @@ static QImage quickLookFallback(const QString &path, const QSize &size, bool hig
     QTemporaryDir outDir;
     if (!outDir.isValid()) return QImage();
 
-    const int px = highRes ? 2048
+    const int px = highRes ? 2560
                            : qBound(128, size.isValid() ? qMax(size.width(), size.height()) : 512, 1024);
     QProcess proc;
     proc.start(QStringLiteral("/usr/bin/qlmanage"),
@@ -64,8 +64,9 @@ void ImageDecodeTask::run()
     QImageReader reader(m_path);
     // 必须处理 EXIF Orientation：autoTransform 在解码时按方向旋转/镜像
     reader.setAutoTransform(true);
-    if (!m_highRes && m_requestedSize.isValid() && m_requestedSize.width() > 0) {
-        // 缩略图：先读取元数据进行缩放解码，避免一次性加载完整大图
+    if (m_requestedSize.isValid() && m_requestedSize.width() > 0) {
+        // 缩略图 / 预览图都走「读元数据 → 缩放解码」，避免一次性解出完整大图。
+        // JPEG 的 scaledSize 由 libjpeg 直接 DCT 缩放，速度远快于全尺寸解码。
         const QSize native = reader.size();
         if (native.isValid() && native.width() > m_requestedSize.width()) {
             const QSize scaled = native.scaled(m_requestedSize, Qt::KeepAspectRatio);

@@ -40,6 +40,10 @@ public:
 
     QImage cachedThumbnail(const QString &photoId) const;
     QString thumbnailPath(const QString &photoId) const;
+
+    // 预览大图（已按 EXIF 方向矫正、限幅解码）：内存 → 磁盘预览缓存
+    QImage previewFor(const QString &photoId) const;
+    QString previewDiskPath(const QString &photoId) const;
     int memoryBytes() const;
     int diskCount() const;
 
@@ -55,10 +59,11 @@ private:
     void submit(const PhotoRecord &photo, const QSize &size, bool highRes, quint64 generation);
     bool loadFromDisk(const QString &photoId, const QSize &size, QImage &outImage);
     void saveToDisk(const QString &photoId, const QImage &image);
+    void savePreviewToDisk(const QString &photoId, const QImage &image);
     void evictDiskIfNeeded();
 
     mutable QMutex m_mutex;
-    QCache<QString, QImage> m_memory;
+    mutable QCache<QString, QImage> m_memory;   // previewFor() 为 const，命中时回填内存缓存
     QHash<QString, quint64> m_generations;
     QSet<QString> m_pending;
     QThreadPool m_pool;

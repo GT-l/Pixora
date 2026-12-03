@@ -258,31 +258,5 @@ Rectangle {
             ToolTip.text: qsTr("选中照片后进入环绕式审阅；未选中则审阅当前文件夹全部照片")
         }
 
-        // 拖拽提示
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 54
-            radius: theme.radius
-            color: "transparent"
-            border.width: 1
-            border.color: theme.border
-            Column {
-                anchors.centerIn: parent
-                spacing: 2
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("拖拽导入")
-                    color: theme.textSub
-                    font.pixelSize: 11
-                    font.bold: true
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("文件夹或照片直接拖进窗口")
-                    color: theme.textMuted
-                    font.pixelSize: 9
-                }
-            }
-        }
     }
 }

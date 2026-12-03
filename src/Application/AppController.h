@@ -5,6 +5,8 @@
 
 #include <QFutureWatcher>
 #include <QObject>
+
+class QQuickImageProvider;
 #include <QVariant>
 #include <QVector>
 
@@ -100,6 +102,10 @@ public:
     Q_INVOKABLE void requestPreview(const QString &photoId);
     Q_INVOKABLE QString thumbnailUrl(const QString &photoId) const;
     Q_INVOKABLE QString imageUrl(const QString &path) const;
+    // 预览大图 URL：走 image provider，已按 EXIF 方向矫正且限幅解码
+    Q_INVOKABLE QString previewUrl(const QString &photoId) const;
+    // 供 main.cpp 注册 image provider（引擎接管所有权）
+    QQuickImageProvider *previewProvider();
     Q_INVOKABLE QVariantMap exif(const QString &photoId) const;
     Q_INVOKABLE void revealInFileManager(const QString &path) const;
 

@@ -2,6 +2,10 @@ import QtQuick 6.2
 import QtQuick.Controls 6.2
 import QtQuick.Layouts 6.2
 
+// 右侧预览面板
+// - 预览图来自 image provider：已按 EXIF 方向矫正、限幅解码、内存 + 磁盘缓存
+// - 未就绪时先显示低清缩略图，原图淡入，不残留上一张
+// - 支持右键标星、滚轮缩放（双击复位）
 Rectangle {
     id: root
     color: theme.surface
@@ -11,89 +15,84 @@ Rectangle {
     readonly property bool hasPhoto: photo && photo.photoId !== undefined && photo.photoId !== ""
 
     onPhotoChanged: {
-        if (hasPhoto) {
-            App.requestPreview(photo.photoId)
-            // 低清占位：立即请求较大尺寸缩略图，原图解码期间先显示它
-            App.requestThumbnail(photo.photoId, 720)
-        }
+        if (!hasPhoto) return
+        // 预览解码 + 相邻照片预取，切换时直接命中缓存
+        App.requestPreview(photo.photoId)
+        App.requestThumbnail(photo.photoId, 720)
+    }
+
+    // 预览地址：读取 thumbnailVersion 建立依赖，缓存就绪后自动重取
+    function previewSource() {
+        if (!hasPhoto) return ""
+        const version = App.thumbnailVersion
+        return App.previewUrl(photo.photoId)
+    }
+
+    function lowResSource() {
+        if (!hasPhoto) return ""
+        const version = App.thumbnailVersion
+        return App.thumbnailUrl(photo.photoId)
     }
 
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 14
-        spacing: 10
+        spacing: 12
 
-        // 大图预览
+        // ===== 大图（无边框） =====
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 220
             color: theme.bgDeep
             radius: theme.radiusLg
-            border.width: 1
-            border.color: theme.border
             clip: true
 
             Item {
                 id: viewport
                 anchors.fill: parent
-                anchors.margins: 8
                 property real zoom: 1.0
 
-                // 低清占位：原图解码期间立即显示目标照片的缩略图
+                // 低清缩略图：原图未就绪时立即显示
                 Image {
-                    id: lowResPreview
+                    id: lowRes
                     anchors.centerIn: parent
                     width: viewport.width * viewport.zoom
                     height: viewport.height * viewport.zoom
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
                     cache: true
-                    visible: root.hasPhoto && preview.status !== Image.Ready
-                             && root.thumbnailUrl() !== ""
-                    source: root.hasPhoto ? root.thumbnailUrl() : ""
-                    opacity: visible ? 1.0 : 0.0
-                    Behavior on opacity { NumberAnimation { duration: 140 } }
+                    source: root.lowResSource()
+                    visible: root.hasPhoto && previewImage.status !== Image.Ready && source !== ""
                 }
 
+                // 预览大图（EXIF 方向已矫正）
                 Image {
-                    id: preview
+                    id: previewImage
                     anchors.centerIn: parent
                     width: viewport.width * viewport.zoom
                     height: viewport.height * viewport.zoom
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
-                    cache: false
-                    source: root.hasPhoto ? App.imageUrl(root.photo.path) : ""
-                    // 加载完成前完全透明：切换照片不残留上一张
+                    cache: true
+                    source: root.previewSource()
                     opacity: status === Image.Ready ? 1.0 : 0.0
-                    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                    onStatusChanged: errorLabel.visible = (status === Image.Error)
-                }
-
-                BusyIndicator {
-                    anchors.centerIn: parent
-                    running: root.hasPhoto && preview.status === Image.Loading
-                             && root.thumbnailUrl() === ""
-                    visible: running
-                    width: 42
-                    height: 42
+                    Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                 }
 
                 Text {
                     id: errorLabel
                     anchors.centerIn: parent
-                    visible: false
-                    text: qsTr("该格式暂无法预览\n原文件未被修改")
+                    visible: previewImage.status === Image.Error
+                    text: qsTr("该格式暂无法预览")
                     color: root.theme.textSub
                     font.pixelSize: 12
-                    horizontalAlignment: Text.AlignHCenter
                 }
 
                 Text {
                     visible: !root.hasPhoto
                     anchors.centerIn: parent
-                    text: qsTr("选择一张照片查看大图")
+                    text: qsTr("选择一张照片")
                     color: root.theme.textMuted
                     font.pixelSize: 12
                 }
@@ -101,29 +100,34 @@ Rectangle {
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onWheel: function(event) {
                         const factor = event.angleDelta.y > 0 ? 1.12 : 0.89
                         viewport.zoom = Math.max(1.0, Math.min(8.0, viewport.zoom * factor))
                     }
                     onDoubleClicked: viewport.zoom = 1.0
+                    onPressed: function(mouse) {
+                        if (mouse.button === Qt.RightButton && root.hasPhoto)
+                            ratingPopup.openAt(mouse.x, mouse.y)
+                    }
                 }
-            }
 
-            Label {
-                anchors.bottom: parent.bottom
-                anchors.right: parent.right
-                anchors.margins: 10
-                visible: root.hasPhoto
-                text: Math.round(viewport.zoom * 100) + "%"
-                color: root.theme.textMuted
-                font.pixelSize: 10
+                Label {
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    anchors.margins: 10
+                    visible: viewport.zoom > 1.01
+                    text: Math.round(viewport.zoom * 100) + "%"
+                    color: root.theme.textMuted
+                    font.pixelSize: 10
+                }
             }
         }
 
-        // 文件信息
+        // ===== 信息与标记 =====
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: 8
 
             Label {
                 Layout.fillWidth: true
@@ -136,10 +140,11 @@ Rectangle {
 
             Label {
                 Layout.fillWidth: true
+                visible: root.hasPhoto
                 text: root.hasPhoto
                       ? ((root.photo.width || 0) + " × " + (root.photo.height || 0) + " · "
                          + (root.photo.format || "") + " · " + formatBytes(root.photo.fileSize || 0))
-                      : qsTr("打开文件夹后，点击任意照片")
+                      : ""
                 color: root.theme.textSub
                 font.pixelSize: 11
                 elide: Text.ElideRight
@@ -147,16 +152,17 @@ Rectangle {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: 10
 
+                // 星级
                 Row {
-                    spacing: 3
+                    spacing: 2
                     Repeater {
                         model: 5
                         PixoraIcon {
                             name: root.hasPhoto && index < (root.photo.rating || 0)
                                   ? "star-filled" : "star-outline"
-                            size: 17
+                            size: 18
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
@@ -173,12 +179,11 @@ Rectangle {
 
                 Item { Layout.fillWidth: true }
 
+                // 颜色标签
                 Repeater {
                     model: 6
                     Rectangle {
-                        width: 14
-                        height: 14
-                        radius: 7
+                        width: 14; height: 14; radius: 7
                         color: root.theme.labelColors[index + 1]
                         border.width: root.hasPhoto && (root.photo.colorLabel || 0) === index + 1 ? 2 : 0
                         border.color: root.theme.text
@@ -196,61 +201,22 @@ Rectangle {
                     }
                 }
             }
-
-            Button {
-                id: revealButton
-                Layout.fillWidth: true
-                Layout.preferredHeight: 30
-                text: qsTr("在文件管理器中显示")
-                enabled: root.hasPhoto
-                onClicked: App.revealInFileManager(root.photo.path || "")
-                background: Rectangle {
-                    radius: root.theme.radiusSm
-                    color: parent.hovered ? root.theme.surfaceHover : root.theme.surfaceLight
-                    border.width: 1
-                    border.color: root.theme.border
-                }
-                contentItem: Item {
-                    implicitWidth: revealRow.implicitWidth
-                    implicitHeight: revealRow.implicitHeight
-                    Row {
-                        id: revealRow
-                        anchors.centerIn: parent
-                        spacing: 6
-                        PixoraIcon {
-                            name: "reveal"
-                            size: 13
-                            opacity: revealButton.enabled ? 0.8 : 0.35
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        Text {
-                            text: revealButton.text
-                            color: revealButton.enabled ? root.theme.textSub : root.theme.textMuted
-                            font.pixelSize: 11
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
-                }
-            }
         }
 
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            color: root.theme.border
-        }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.theme.border }
 
+        // ===== EXIF =====
         Label {
-            text: qsTr("EXIF 信息")
+            text: qsTr("EXIF")
             color: root.theme.textMuted
-            font.pixelSize: 10
+            font.pixelSize: 11
             font.bold: true
         }
 
         ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: 110
+            Layout.minimumHeight: 100
             clip: true
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
@@ -267,7 +233,7 @@ Rectangle {
                             width: 84
                             text: exifLabel(modelData)
                             color: root.theme.textMuted
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                             elide: Text.ElideRight
                         }
                         Label {
@@ -278,30 +244,73 @@ Rectangle {
                                 return (typeof v === "boolean") ? (v ? qsTr("是") : qsTr("否")) : String(v)
                             }
                             color: root.theme.textSub
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                             elide: Text.ElideRight
                         }
                     }
-                }
-
-                Text {
-                    visible: root.hasPhoto && Object.keys(App.exif(root.photo.photoId || "")).length === 0
-                    text: qsTr("没有可读取的 EXIF 信息")
-                    color: root.theme.textMuted
-                    font.pixelSize: 10
                 }
             }
         }
     }
 
-    function thumbnailUrl() {
-        if (!root.hasPhoto) return ""
-        const version = App.thumbnailVersion
-        if (version >= 0) {
-            const cached = App.thumbnailUrl(root.photo.photoId)
-            if (cached !== "") return cached
+    // ===== 右键标星菜单 =====
+    Popup {
+        id: ratingPopup
+        parent: viewport
+        padding: 6
+        modal: false
+        function openAt(x, y) {
+            ratingPopup.x = Math.min(x, viewport.width - width)
+            ratingPopup.y = Math.min(y, viewport.height - height)
+            open()
         }
-        return ""
+        background: Rectangle {
+            implicitWidth: 168
+            color: "#1C212D"
+            radius: 10
+            border.width: 1
+            border.color: root.theme.borderStrong
+        }
+        contentItem: Column {
+            spacing: 2
+            Repeater {
+                model: [
+                    { label: qsTr("★★★★★   5 星"), value: 5 },
+                    { label: qsTr("★★★★   4 星"), value: 4 },
+                    { label: qsTr("★★★   3 星"), value: 3 },
+                    { label: qsTr("★★   2 星"), value: 2 },
+                    { label: qsTr("★   1 星"), value: 1 },
+                    { label: qsTr("清除星级"), value: 0 }
+                ]
+                delegate: Rectangle {
+                    width: 156
+                    height: 28
+                    radius: 6
+                    color: itemMouse.containsMouse ? root.theme.surfaceHover : "transparent"
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                        text: modelData.label
+                        color: modelData.value === 0 ? root.theme.textSub : root.theme.star
+                        font.pixelSize: 12
+                    }
+                    MouseArea {
+                        id: itemMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (!root.hasPhoto) return
+                            const row = root.photo.row
+                            App.photos.setRatingForRow(row, modelData.value)
+                            root.photo = App.photos.photoAt(row)
+                            ratingPopup.close()
+                        }
+                    }
+                }
+            }
+        }
     }
 
     function exifLabel(key) {
