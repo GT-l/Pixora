@@ -1,11 +1,48 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-03 14:45 (GMT+8) — **v1.1.0：文件权限修复、审阅切换动画、末尾行为设置、全局图标**
+> 最近更新：2026-12-03 15:40 (GMT+8) — **v1.2.0：双平台热更新 + Windows Inno Setup 安装程序 + 热更新测试**
 
 ---
 
-## 0. 2026-12-03 v1.1.0（本轮，已发版）
+## 0. 2026-12-03 v1.2.0（本轮，进行中）
+
+### 0.1 本轮需求与实现
+
+| # | 需求 | 状态 | 实现位置 |
+|---|---|---|---|
+| 1 | 继续开发（热更新） | 已完成，待 CI | `UpdateChecker` 三态流程（check → download → restartToUpdate）；`PlatformAdapter::prepareHotUpdate/restartToUpdate/hotUpdateSupported`；macOS 用 ditto 解压+替换脚本（等退出→替换→ad-hoc 重签→清隔离→open 重启）；Windows 用 PowerShell 解压+覆盖安装目录脚本 |
+| 2 | Windows 安装程序（非裸 exe） | 已完成，待 CI | `installer/pixora.iss`：per-user 装到 `{localappdata}\Programs\Pixora`（无管理员权限 = 热更新前提）；CI `choco install innosetup` + `ISCC /DAPP_VERSION` |
+| 3 | 热更新 + 引导替换更新 | 已完成，待 CI | zip 资产成为热更新源（macOS job 新增 `ditto -c -k --keepParent` 产 zip；Release 增加 Setup.exe 资产）；QML 关于页按钮三态（检查更新/立即更新/重启并完成更新），不支持热更新时降级打开安装包 |
+| 4 | 补齐测试用例 | 已完成 | 新增 `TestSelfUpdater`（macOS 5 例：脚本生成/拒绝 dmg/拒绝裸目标/坏包/单引号转义；Windows 2 例平台分支；开发环境降级断言）+ `TestUpdateChecker::assetSelection`（zip 优先、跨平台不误选、DMG 兜底）；本机 49 个用例 100% 通过 |
+
+### 0.2 关键设计决策（交接重点）
+
+1. **热更新脚本由应用生成、detached 运行**：应用退出后脚本接管（等进程退出 → 替换 → 重启），脚本自删除。
+2. **macOS 用 `ditto` 不用 `unzip`**：unzip 会破坏 .app 的权限/符号链接/扩展属性。
+3. **替换后必须 ad-hoc 重签 + `xattr -cr`**：新包带 quarantine + 旧签名会再次触发 Gatekeeper「损坏」提示。
+4. **Windows 必须 per-user 安装**：`PrivilegesRequired=lowest` + `{localappdata}`，Program Files 不可写会让热更新失败。
+5. **脚本生成是静态方法 `buildUpdateScript`**：可单测（传任意 staging/包/目标路径），实例方法只推导运行时路径。
+6. **资产选择规则**：平台 zip 优先（热更新源），macOS DMG 兜底手动安装；`Setup.exe` 不用于热更新。
+
+### 0.3 验证
+
+- 本地 `cmake --build`：成功；`ctest`：**100% 通过（8 组测试类 49 用例）**。
+- `scripts/verify_v1_0_0.py`：STATIC VERIFY OK（新增热更新/安装器检查项）。
+- App 启动 QML 无报错。
+- 推送 commit `68f5111`；CI run `47060299784`（进行中）。
+- 版本 1.1.0 → **1.2.0**；Release 预期资产：macOS DMG + macOS ZIP + Windows ZIP + Windows Setup.exe。
+
+### 0.4 下次继续优先看
+
+- 热更新：`src/Application/UpdateChecker.cpp`、`src/PlatformAdapter/*PlatformAdapter.cpp`（`buildUpdateScript`）
+- 安装器：`installer/pixora.iss`、workflow 的 Inno Setup step
+- 测试：`tests/tst_selfupdater.cpp`
+- 若 CI 失败：先查 Inno Setup step（choco 安装位置 / ChineseSimplified.isl 是否存在）
+
+---
+
+## 0.5 2026-12-03 v1.1.0（上一轮，已发版）
 
 ### 0.1 用户四条需求与完成情况
 
