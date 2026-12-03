@@ -7,12 +7,16 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     int failures = 0;
-    const QStringList args = QCoreApplication::arguments();
+    // 每个类强制写独立结果文件：Windows 下 QtTest 的 stdout 会进
+    // OutputDebugString，CI 管道里看不到；写文件后由 CI cat 出来。
+    const QString program = QCoreApplication::arguments().value(0);
 
-    auto run = [&](QObject *testObject) {
-        // 只传程序名，避免 -o 等参数被多个测试类重复处理
-        QStringList single;
-        if (!args.isEmpty()) single << args.first();
+    auto run = [&](QObject *testObject, const QString &tag) {
+        const QStringList single{
+            program,
+            QStringLiteral("-o"),
+            QStringLiteral("TestResults-%1.txt,txt").arg(tag),
+        };
         failures += QTest::qExec(testObject, single);
     };
 
@@ -25,14 +29,14 @@ int main(int argc, char *argv[])
     auto *updater = new TestUpdateChecker();
     auto *selfUpdater = new TestSelfUpdater();
 
-    run(database);
-    run(review);
-    run(filesystem);
-    run(imageCache);
-    run(photoManager);
-    run(organizer);
-    run(updater);
-    run(selfUpdater);
+    run(database, QStringLiteral("database"));
+    run(review, QStringLiteral("review"));
+    run(filesystem, QStringLiteral("filesystem"));
+    run(imageCache, QStringLiteral("imagecache"));
+    run(photoManager, QStringLiteral("photomanager"));
+    run(organizer, QStringLiteral("organizer"));
+    run(updater, QStringLiteral("updatechecker"));
+    run(selfUpdater, QStringLiteral("selfupdater"));
 
     delete database;
     delete review;

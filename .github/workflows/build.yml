@@ -178,9 +178,9 @@ jobs:
           # Windows 下 QtTest 输出不走管道（进 OutputDebugString），
           # 必须用 -o 写文件再 cat，否则 CI 里看不到失败断言。
           set +e
-          ./tests/pixora-tests -o TestResults.txt,txt
+          ./tests/pixora-tests
           TEST_EXIT=$?
-          cat TestResults.txt
+          cat TestResults-*.txt
           ctest --output-on-failure
           exit $TEST_EXIT
 
