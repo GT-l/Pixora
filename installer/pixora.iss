@@ -38,8 +38,8 @@ CloseApplications=no
 RestartApplications=no
 
 [Languages]
+; Choco 版 Inno Setup 不带 unofficial 语言包，只用内置英文
 Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
