@@ -1,7 +1,7 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-03 13:25 (GMT+8) — **修复「DMG 文件损坏」问题**
+> 最近更新：2026-12-03 13:30 (GMT+8) — **DMG 损坏问题已修复；Gatekeeper 未公证提示说明**
 
 ---
 
@@ -84,8 +84,18 @@
 - CI workflow 的 macOS 打包步骤已同步该流程，下次构建自动带修复。
 
 **仍需告知用户**：ad-hoc 签名不是 Developer ID，Gatekeeper 仍可能拦截。
-应急打开方式：`xattr -cr /Applications/Pixora.app` 或 系统设置 → 隐私与安全性 → 仍要打开。
-彻底解决需要 Apple Developer Program（$99/年）做 Developer ID 签名 + 公证。
+用户 13:28 反馈遇到「Apple 无法验证 Pixora 是否包含恶意软件」——这是**未签名+未公证的正常 Gatekeeper 提示，不是损坏、不是病毒**。
+应急打开方式：
+1. 系统设置 → 隐私与安全性 → 找到 Pixora 被拦截的提示 → 「仍要打开」
+2. 或终端 `xattr -cr /Applications/Pixora.app`
+3. 或右键 app → 打开（第一次）
+彻底解决需要 Apple Developer Program（$99/年）做 Developer ID 签名 + 公证（notarization）。
+
+### 4.2 修复版 CI 验证（13:30）
+
+- CI run `47042065806`：verify / build-macos / build-windows / release **全部 success**。
+- Release DMG 被 CI 用修复后 workflow 自动重建：`62,988,369` 字节，sha256 `4453f21b...`。
+  CI 的 `codesign -v --deep` 步骤通过，说明深度签名有效。
 - workflow 最终修复：
   - `runs-on: macos-latest`（macos-14 在本账号被瞬间取消）
   - `install-qt-action` 的 `host: mac`（不是 macos）
