@@ -92,14 +92,30 @@ def main() -> int:
     # 5. 关于页自动更新：UpdateChecker + 平台安装 + QML 入口
     update_cpp = read("src/Application/UpdateChecker.cpp")
     check("releases/latest" in update_cpp, "UpdateChecker 未读取 GitHub Releases")
-    check("installUpdate" in update_cpp, "UpdateChecker 未调用平台安装")
+    check("prepareHotUpdate" in update_cpp, "UpdateChecker 未调用热更新准备")
     check("isNewer" in update_cpp, "UpdateChecker 缺少版本比较")
     main_qml = read("qml/main.qml")
     check("App.updater.check()" in main_qml, "关于页缺少检查更新按钮")
     check("App.updater.downloadAndInstall()" in main_qml, "关于页缺少自动更新入口")
+
+
+    # 5.5 热更新：adapter 协议、UpdateChecker 流程、Windows 安装器
+    adapter_h = read("src/PlatformAdapter/PlatformAdapter.h")
+    check("prepareHotUpdate" in adapter_h, "PlatformAdapter 缺少 prepareHotUpdate 接口")
+    check("restartToUpdate" in adapter_h, "PlatformAdapter 缺少 restartToUpdate 接口")
+    update_h = read("src/Application/UpdateChecker.h")
+    check("selectUpdateAsset" in update_h, "UpdateChecker 缺少资产选择（测试入口）")
+    check("hotUpdateReady" in update_h, "UpdateChecker 缺少热更新就绪状态")
+    update_cpp = read("src/Application/UpdateChecker.cpp")
+    check("selectUpdateAsset" in update_cpp, "UpdateChecker 未实现平台 zip 优先选择")
+    check("restartToUpdate" in update_cpp, "UpdateChecker 缺少重启应用更新入口")
     for platform in ("MacPlatformAdapter.cpp", "WindowsPlatformAdapter.cpp"):
-        check("installUpdate" in read("src/PlatformAdapter/" + platform),
-              platform + " 缺少 installUpdate 实现")
+        content = read("src/PlatformAdapter/" + platform)
+        check("buildUpdateScript" in content, platform + " 缺少热更新脚本生成")
+    installer = read("installer/pixora.iss")
+    check("PrivilegesRequired=lowest" in installer,
+          "安装器必须 per-user（热更新需要安装目录可写）")
+    check("localappdata" in installer, "安装器未安装到用户目录")
 
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")
@@ -108,6 +124,9 @@ def main() -> int:
     check("softprops/action-gh-release@v2" in workflow, "工作流缺少 GitHub Release 步骤")
     check("macOS-arm64.dmg" in workflow, "工作流缺少 macOS 产物")
     check("Windows-x64.zip" in workflow, "工作流缺少 Windows 产物")
+    check("macOS-arm64.zip" in workflow, "工作流缺少 macOS zip（热更新源）")
+    check("innosetup" in workflow, "工作流缺少 Inno Setup 安装器构建")
+    check("Setup.exe" in workflow, "工作流缺少安装器资产上传")
 
     # 7. QML 不得直接访问数据库或维护第二套审阅状态
     for relative in qml_files:

@@ -11,6 +11,7 @@ add_executable(pixora-tests
     tst_photomanager.cpp
     tst_organizer.cpp
     tst_updatechecker.cpp
+    tst_selfupdater.cpp
 )
 
 target_link_libraries(pixora-tests PRIVATE pixora_core Qt6::Test)

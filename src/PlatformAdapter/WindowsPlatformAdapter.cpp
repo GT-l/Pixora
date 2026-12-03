@@ -3,6 +3,8 @@
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
+#include <QDirIterator>
+#include <QFile>
 #include <QFileInfo>
 #include <QProcess>
 #include <QStandardPaths>
@@ -14,6 +16,23 @@
 #endif
 
 namespace pixora {
+namespace {
+QString hotUpdateRoot()
+{
+    const QString dir = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
+                            .filePath(QStringLiteral("hotupdate"));
+    QDir().mkpath(dir);
+    return dir;
+}
+
+// PowerShell 单引号转义：内部单引号写成两个单引号
+QString quotePs(const QString &path)
+{
+    QString escaped = QDir::toNativeSeparators(path);
+    escaped.replace(QLatin1Char('\''), QStringLiteral("''"));
+    return QStringLiteral("'") + escaped + QStringLiteral("'");
+}
+} // namespace
 
 QString WindowsPlatformAdapter::platformName() const { return QStringLiteral("Windows"); }
 
@@ -74,23 +93,109 @@ Error WindowsPlatformAdapter::moveToTrash(const QString &path) const
 #endif
 }
 
-Error WindowsPlatformAdapter::installUpdate(const QString &packagePath) const
+Error WindowsPlatformAdapter::prepareHotUpdate(const QString &packagePath) const
 {
-    // Windows：更新包是 zip。解压到应用旁的「更新」目录并用资源管理器打开，
-    // 用户关闭当前 Pixora 后把新文件复制到应用目录即可完成更新。
-    // 不静默覆盖正在运行的 exe（Windows 会锁定运行中的可执行文件）。
+    // 热更新：解压 zip 到 staging 并生成替换脚本。
+    // per-user 安装目录（{localappdata}\Programs\Pixora）无需管理员权限。
+    const QString appDir = QCoreApplication::applicationDirPath();
+    if (!QFileInfo(QDir(appDir).filePath(QStringLiteral("Pixora.exe"))).isFile())
+        return Error::io(QStringLiteral("未找到当前安装目录，热更新不可用"));
+
+    const QString stagingRoot = hotUpdateRoot();
+    QString stagedRoot;
+    return buildUpdateScript(stagingRoot, packagePath, appDir, &stagedRoot);
+}
+
+Error WindowsPlatformAdapter::buildUpdateScript(const QString &stagingRoot, const QString &packagePath,
+                                                const QString &appDirPath, QString *stagedRootOut)
+{
     const QFileInfo fi(packagePath);
     if (!fi.exists()) return Error::io(QStringLiteral("更新包不存在：%1").arg(packagePath));
-    const QString targetDir = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("PixoraUpdate"));
-    QDir().mkpath(targetDir);
-    const QString script = QStringLiteral(
-        "Expand-Archive -LiteralPath '%1' -DestinationPath '%2' -Force; "
-        "Start-Process explorer.exe '%2'")
-        .arg(QDir::toNativeSeparators(fi.absoluteFilePath()),
-             QDir::toNativeSeparators(targetDir));
-    QProcess::startDetached(QStringLiteral("powershell.exe"),
-                            { QStringLiteral("-NoProfile"), QStringLiteral("-Command"), script });
+    if (fi.suffix().compare(QStringLiteral("zip"), Qt::CaseInsensitive) != 0)
+        return Error::io(QStringLiteral("热更新需要 zip 更新包：%1").arg(packagePath));
+    if (!QFileInfo(QDir(appDirPath).filePath(QStringLiteral("Pixora.exe"))).isFile())
+        return Error::io(QStringLiteral("目标目录不含 Pixora.exe：%1").arg(appDirPath));
+
+    // staging 每次清空重建，避免残留旧版本文件
+    QDir(stagingRoot).removeRecursively();
+    const QString staging = QDir(stagingRoot).filePath(QStringLiteral("staging"));
+    if (!QDir().mkpath(staging))
+        return Error::io(QStringLiteral("无法创建更新目录：%1").arg(staging));
+
+    // 同步解压（zip 通常 60-70MB，等待上限 5 分钟）
+    QProcess proc;
+    proc.start(QStringLiteral("powershell.exe"),
+               { QStringLiteral("-NoProfile"), QStringLiteral("-NonInteractive"),
+                 QStringLiteral("-Command"),
+                 QStringLiteral("Expand-Archive -LiteralPath %1 -DestinationPath %2 -Force")
+                     .arg(quotePs(fi.absoluteFilePath()), quotePs(staging)) });
+    if (!proc.waitForStarted(10000) || !proc.waitForFinished(300000) ||
+        proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
+        return Error::io(QStringLiteral("解压更新包失败：%1")
+                             .arg(QString::fromUtf8(proc.readAllStandardError().left(200))));
+    }
+
+    // 递归定位解压出的 Pixora.exe，取其所在目录为新版根目录
+    QString stagedRoot;
+    QDirIterator it(staging, { QStringLiteral("Pixora.exe") }, QDir::Files,
+                    QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        stagedRoot = QFileInfo(it.next()).absolutePath();
+        break;
+    }
+    if (stagedRoot.isEmpty())
+        return Error::io(QStringLiteral("更新包内未找到 Pixora.exe，包可能已损坏"));
+
+    // 生成替换脚本：等待当前进程退出 → 覆盖安装目录 → 重启
+    const QString scriptPath = QDir(stagingRoot).filePath(QStringLiteral("apply-update.ps1"));
+    const QString logPath = QDir(stagingRoot).filePath(QStringLiteral("apply-update.log"));
+    QString script;
+    script += QStringLiteral("$appDir   = %1\n").arg(quotePs(appDirPath));
+    script += QStringLiteral("$staged   = %1\n").arg(quotePs(stagedRoot));
+    script += QStringLiteral("$log      = %1\n").arg(quotePs(logPath));
+    script += QStringLiteral("Start-Transcript -Path $log -Append | Out-Null\n");
+    script += QStringLiteral("Write-Output \"apply update start\"\n");
+    // 等待当前进程退出（最多 60 秒）
+    script += QStringLiteral("$proc = Get-Process -Name Pixora -ErrorAction SilentlyContinue\n");
+    script += QStringLiteral("if ($proc) { $proc.WaitForExit(60000) | Out-Null; Start-Sleep -Seconds 1 }\n");
+    // 覆盖安装目录
+    script += QStringLiteral("Copy-Item -Path (Join-Path $staged '*') -Destination $appDir -Recurse -Force\n");
+    script += QStringLiteral("Write-Output \"copied new files\"\n");
+    script += QStringLiteral("Start-Process (Join-Path $appDir 'Pixora.exe')\n");
+    script += QStringLiteral("Stop-Transcript | Out-Null\n");
+
+    QFile scriptFile(scriptPath);
+    if (!scriptFile.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return Error::io(QStringLiteral("无法写入更新脚本：%1").arg(scriptPath));
+    scriptFile.write(script.toUtf8());
+    scriptFile.close();
+
+    if (stagedRootOut) *stagedRootOut = stagedRoot;
     return Error::ok();
+}
+
+Error WindowsPlatformAdapter::restartToUpdate() const
+{
+    const QString scriptPath = QDir(hotUpdateRoot()).filePath(QStringLiteral("apply-update.ps1"));
+    if (!QFileInfo::exists(scriptPath))
+        return Error::io(QStringLiteral("更新尚未就绪"));
+    if (!QProcess::startDetached(QStringLiteral("powershell.exe"),
+                                 { QStringLiteral("-NoProfile"), QStringLiteral("-ExecutionPolicy"),
+                                   QStringLiteral("Bypass"), QStringLiteral("-File"),
+                                   QDir::toNativeSeparators(scriptPath) }))
+        return Error::io(QStringLiteral("无法启动更新脚本"));
+    return Error::ok();
+}
+
+bool WindowsPlatformAdapter::hotUpdateSupported() const
+{
+    // 安装目录可写即可热更新；per-user 安装（{localappdata}\Programs\Pixora）满足条件
+    const QString appDir = QCoreApplication::applicationDirPath();
+    const QString marker = QDir(appDir).filePath(QStringLiteral("pixora-write-test.tmp"));
+    QFile file(marker);
+    if (!file.open(QIODevice::WriteOnly)) return false;
+    file.remove();
+    return true;
 }
 
 void WindowsPlatformAdapter::revealInFileManager(const QString &path) const

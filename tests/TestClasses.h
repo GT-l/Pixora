@@ -12,4 +12,16 @@ class TestFileSystem : public QObject { Q_OBJECT private slots: void supportedFo
 class TestImageCache : public QObject { Q_OBJECT private slots: void initTestCase(); void decodePng(); void memoryCache(); void diskCache(); void cleanupTestCase(); };
 class TestPhotoManager : public QObject { Q_OBJECT private slots: void initTestCase(); void ratingPersist(); void colorPersist(); void combinedFilter(); void selection(); void cleanupTestCase(); };
 class TestOrganizer : public QObject { Q_OBJECT private slots: void initTestCase(); void previewCounts(); void copyByRating(); void conflictRename(); void noSilentOverwrite(); void cleanupTestCase(); };
-class TestUpdateChecker : public QObject { Q_OBJECT private slots: void versionCompare(); };
+class TestUpdateChecker : public QObject { Q_OBJECT private slots: void versionCompare(); void assetSelection(); };
+class TestSelfUpdater : public QObject {
+    Q_OBJECT
+private slots:
+    void macScriptGenerated();       // macOS：zip 解压 + 脚本生成 + staged app 定位
+    void macScriptRejectsDmg();      // macOS：非 zip 包被拒绝
+    void macScriptRejectsBadTarget(); // macOS：非 .app 目标被拒绝
+    void macScriptRejectsBrokenZip(); // macOS：包内无 Pixora.app 报错
+    void macScriptEscapePaths();     // macOS：路径含单引号正确转义
+    void winScriptGenerated();       // Windows：zip 解压 + 脚本生成（仅 Windows 运行）
+    void winScriptRejectsBadTarget(); // Windows：目标缺 Pixora.exe 报错
+    void devRunNotSupported();       // 开发目录运行时热更新不可用（macOS 断言）
+};

@@ -1,4 +1,19 @@
-# Pixora v1.1.0 发版说明
+# Pixora v1.2.0 发版说明
+
+> 本轮核心：**应用内热更新（双平台）**、**Windows 安装程序（Inno Setup）**、**热更新单元测试补齐**。
+
+## v1.2.0 新增
+
+- **应用内热更新**：关于页「检查更新 → 立即更新 → 重启并完成更新」三步完成，应用自动退出、替换自身并重启，全程无需拖拽安装包。
+  - macOS：下载 zip → `ditto` 解压校验 → 生成替换脚本（等进程退出 → 替换 .app → ad-hoc 重签 → 清隔离 → 自动重启）。
+  - Windows：下载 zip → PowerShell 解压校验 → 生成替换脚本（等进程退出 → 覆盖安装目录 → 自动重启）。
+  - 降级策略：不支持热更新的运行环境（开发目录 / 目录不可写）自动回退为打开安装包手动安装。
+- **Windows 安装程序**：`Pixora-1.2.0-Windows-x64-Setup.exe`（Inno Setup）。
+  - per-user 安装到 `%LOCALAPPDATA%\Programs\Pixora`，**不需要管理员权限**——这是热更新能自动替换文件的前提。
+  - 开始菜单 / 可选桌面快捷方式、完整卸载、自动清理热更新临时目录。
+  - 便携版 ZIP 继续提供。
+- **热更新测试**：新增 TestSelfUpdater（macOS 5 例 + Windows 2 例平台分支）与资产选择测试，覆盖脚本生成、路径转义、坏包拒绝、错误目标拒绝、开发环境降级。
+
 
 > 本版聚焦：macOS 文件权限、审阅切换动画、审阅末尾继续方式、全局专业图标。
 > 按标准结构组织：新增 / 修改 / 删除 / 优化 / 判定规则依据 / 安全边界 / 验证 / 隐私。
@@ -7,8 +22,8 @@
 
 | 平台 | 安装包 | 系统要求 |
 |---|---|---|
-| macOS | `Pixora-1.1.0-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
-| Windows | `Pixora-1.1.0-Windows-x64.zip` | Windows 10/11 x64，解压后运行 `Pixora/Pixora.exe` |
+| macOS | `Pixora-1.2.0-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
+| Windows | `Pixora-1.2.0-Windows-x64.zip` | Windows 10/11 x64，解压后运行 `Pixora/Pixora.exe` |
 
 > macOS 请先把 Pixora 拖入「应用程序」再打开，不要直接从 DMG 运行。从只读 DMG 运行会触发 Gatekeeper App Translocation（路径随机化），可能导致系统反复询问文件访问权限。
 > 首次打开若提示「无法验证开发者」，右键 → 打开即可；这是未做 Apple 公证的正常提示。
@@ -44,7 +59,7 @@
 
 - 主界面按钮、菜单、空状态、侧边栏、预览栏、审阅模式全部替换为新图标。
 - 审阅模式右键按钮在最后一张不再隐藏；`↓` 保留到末尾时同样按设置继续。
-- 版本号 1.0.0 → 1.1.0。
+- 版本号 1.1.0 → 1.2.0。
 
 ## 删除了什么
 

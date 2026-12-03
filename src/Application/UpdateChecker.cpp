@@ -1,6 +1,7 @@
 #include "UpdateChecker.h"
 #include "PlatformAdapter.h"
 
+#include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -56,13 +57,42 @@ bool UpdateChecker::isNewer(const QString &remote, const QString &local)
     return QVersionNumber::compare(r, l) > 0;
 }
 
-QString UpdateChecker::platformAssetName() const
+QString UpdateChecker::selectUpdateAsset(const QStringList &assetNames)
 {
+    // 优先 zip（热更新包），其次 DMG（macOS 手动安装兜底）。
+    // 通过平台标记精确匹配，避免误选其他平台的资产。
 #ifdef Q_OS_MACOS
-    return QStringLiteral("macOS-arm64.dmg");
+    const QString platformTag = QStringLiteral("macOS-arm64");
 #else
-    return QStringLiteral("Windows-x64.zip");
+    const QString platformTag = QStringLiteral("Windows-x64");
 #endif
+    QString zipAsset;
+    QString installerAsset;
+    for (const QString &name : assetNames) {
+        if (!name.contains(platformTag, Qt::CaseInsensitive)) continue;
+        if (name.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive) && zipAsset.isEmpty())
+            zipAsset = name;
+        // macOS 的热更新兜底是 DMG；Windows 的安装器（Setup.exe）不走热更新
+#ifdef Q_OS_MACOS
+        if (name.endsWith(QStringLiteral(".dmg"), Qt::CaseInsensitive) && installerAsset.isEmpty())
+            installerAsset = name;
+#endif
+    }
+    return zipAsset.isEmpty() ? installerAsset : zipAsset;
+}
+
+bool UpdateChecker::hotUpdateReady() const { return m_hotUpdateReady; }
+
+bool UpdateChecker::hotUpdateSupported() const
+{
+    return PlatformAdapter::instance().hotUpdateSupported();
+}
+
+void UpdateChecker::setHotUpdateReady(bool value)
+{
+    if (m_hotUpdateReady == value) return;
+    m_hotUpdateReady = value;
+    emit hotUpdateReadyChanged();
 }
 
 QString UpdateChecker::downloadDir() const
@@ -126,12 +156,15 @@ void UpdateChecker::onCheckFinished()
     m_updateAvailable = isNewer(version, kCurrentVersion);
     emit updateAvailableChanged();
 
-    const QString assetSuffix = platformAssetName();
+    QStringList assetNames;
     const QJsonArray assets = obj.value(QStringLiteral("assets")).toArray();
+    for (const QJsonValue &v : assets)
+        assetNames << v.toObject().value(QStringLiteral("name")).toString();
+    const QString selected = selectUpdateAsset(assetNames);
+    m_downloadUrl.clear();
     for (const QJsonValue &v : assets) {
         const QJsonObject asset = v.toObject();
-        const QString name = asset.value(QStringLiteral("name")).toString();
-        if (name.endsWith(assetSuffix, Qt::CaseInsensitive)) {
+        if (asset.value(QStringLiteral("name")).toString() == selected) {
             m_downloadUrl = asset.value(QStringLiteral("browser_download_url")).toString();
             break;
         }
@@ -139,8 +172,8 @@ void UpdateChecker::onCheckFinished()
 
     if (m_updateAvailable) {
         setStatus(m_downloadUrl.isEmpty()
-                      ? QStringLiteral("发现新版本 %1，但当前平台安装包暂不可用").arg(version)
-                      : QStringLiteral("发现新版本 %1，可下载安装").arg(version));
+                      ? QStringLiteral("发现新版本 %1，但当前平台更新包暂不可用").arg(version)
+                      : QStringLiteral("发现新版本 %1，可下载并自动更新").arg(version));
     } else {
         setStatus(QStringLiteral("已是最新版本（%1）").arg(kCurrentVersion));
     }
@@ -158,6 +191,7 @@ void UpdateChecker::downloadAndInstall()
     setBusy(true);
     m_downloaded = 0;
     m_total = 0;
+    setHotUpdateReady(false);
     emit downloadProgressChanged();
     setStatus(QStringLiteral("正在下载更新…"));
 
@@ -205,15 +239,43 @@ void UpdateChecker::onDownloadFinished()
         return;
     }
 
-    setStatus(QStringLiteral("更新包已下载，正在安装…"));
-    const Error installError = PlatformAdapter::instance().installUpdate(m_downloadPath);
-    if (installError) {
-        setStatus(installError.message());
+    const bool isZip = m_downloadPath.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive);
+    setStatus(QStringLiteral("更新包已下载，正在准备热更新…"));
+    const Error prepareError = PlatformAdapter::instance().prepareHotUpdate(m_downloadPath);
+    if (prepareError) {
+        // zip 热更新失败时，DMG/安装包兜底：直接打开让用户手动安装
+        if (!isZip) {
+            if (QDesktopServices::openUrl(QUrl::fromLocalFile(m_downloadPath))) {
+                setStatus(QStringLiteral("更新包已打开，请按提示手动完成安装"));
+                emit installed();
+                return;
+            }
+        }
+        setStatus(prepareError.message());
         emit errorOccurred(status());
         return;
     }
-    setStatus(QStringLiteral("更新已就绪，请按提示完成安装"));
+    setHotUpdateReady(true);
+    setStatus(QStringLiteral("更新已就绪，点击「重启并完成更新」自动替换并重启"));
     emit installed();
+}
+
+void UpdateChecker::restartToUpdate()
+{
+    if (!m_hotUpdateReady) {
+        setStatus(QStringLiteral("请先检查并下载更新"));
+        emit errorOccurred(status());
+        return;
+    }
+    const Error restartError = PlatformAdapter::instance().restartToUpdate();
+    if (restartError) {
+        setStatus(restartError.message());
+        emit errorOccurred(status());
+        return;
+    }
+    // 更新脚本已在后台运行（等待本进程退出后替换并重启），现在退出应用
+    setStatus(QStringLiteral("正在退出应用并应用更新…"));
+    QCoreApplication::exit(0);
 }
 
 void UpdateChecker::openReleasePage() const

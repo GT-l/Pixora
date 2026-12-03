@@ -7,7 +7,7 @@
 #
 # 产物：
 #   macOS  · Pixora-1.1.0-macOS-arm64.dmg
-#   Windows · Pixora-1.1.0-Windows-x64.zip（含 windeployqt 部署的依赖）
+#   Windows · Pixora-1.2.0-Windows-x64.zip（含 windeployqt 部署的依赖）
 #
 # 说明：Qt 使用 Qt 官方在线安装器（aqtinstall），版本 6.9.3，
 # 与需求文档「Qt 6.9.x」一致；两个平台共享同一套 C++ 源码与 CMake 工程。
@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.1.0
+  PIXORA_VERSION: 1.2.0
   QT_VERSION: 6.9.3
 
 jobs:
@@ -114,13 +114,19 @@ jobs:
           ls -lh build/src/Pixora.dmg
           mkdir -p release-asset
           cp build/src/Pixora.dmg "release-asset/Pixora-${{ env.PIXORA_VERSION }}-macOS-arm64.dmg"
+          # 热更新源 + 便携版：ditto 保留 bundle 权限/符号链接（unzip 会破坏 .app 结构）
+          ditto -c -k --sequesterRsrc --keepParent build/src/Pixora.app \
+            "release-asset/Pixora-${{ env.PIXORA_VERSION }}-macOS-arm64.zip"
+          ls -lh release-asset/
 
       - name: Upload macOS artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: pixora-macos-arm64
-          path: release-asset/*.dmg
+          path: |
+            release-asset/*.dmg
+            release-asset/*.zip
           if-no-files-found: error
 
       - name: Upload macOS build log
@@ -170,7 +176,7 @@ jobs:
         shell: bash
         run: ctest --output-on-failure
 
-      - name: Deploy Qt DLLs + package ZIP
+      - name: Deploy Qt DLLs + package ZIP + Inno Setup installer
         if: success()
         shell: bash
         run: |
@@ -184,12 +190,24 @@ jobs:
           mkdir -p release-asset
           cp "Pixora-${{ env.PIXORA_VERSION }}-Windows-x64.zip" release-asset/
 
+      - name: Build Inno Setup installer
+        if: success()
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
+          & $iscc /DAPP_VERSION=${{ env.PIXORA_VERSION }} installer\pixora.iss
+          Copy-Item "installer\release-asset\Pixora-${{ env.PIXORA_VERSION }}-Windows-x64-Setup.exe" release-asset\
+
       - name: Upload Windows artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: pixora-windows-x64
-          path: release-asset/*.zip
+          path: |
+            release-asset/*.zip
+            release-asset/*.exe
           if-no-files-found: error
 
       - name: Upload Windows build log
@@ -337,6 +355,7 @@ jobs:
           files: |
             release-assets/**/*.dmg
             release-assets/**/*.zip
+            release-assets/**/*-Setup.exe
           fail_on_unmatched_files: false
           overwrite_files: true
         env:

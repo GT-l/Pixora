@@ -1176,14 +1176,27 @@ ApplicationWindow {
                 }
                 Button {
                     Layout.fillWidth: true
-                    text: App.updater.updateAvailable ? qsTr("立即更新") : qsTr("打开发布页")
+                    // 三态：热更新就绪 → 重启并完成更新；有新版本 → 立即更新；否则 → 打开发布页
+                    text: App.updater.hotUpdateReady ? qsTr("重启并完成更新")
+                          : App.updater.updateAvailable ? qsTr("立即更新")
+                          : qsTr("打开发布页")
                     enabled: !App.updater.busy
-                    highlighted: App.updater.updateAvailable
+                    highlighted: App.updater.hotUpdateReady || App.updater.updateAvailable
                     onClicked: {
-                        if (App.updater.updateAvailable) App.updater.downloadAndInstall()
+                        if (App.updater.hotUpdateReady) App.updater.restartToUpdate()
+                        else if (App.updater.updateAvailable) App.updater.downloadAndInstall()
                         else App.updater.openReleasePage()
                     }
                 }
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: App.updater.updateAvailable && !App.updater.hotUpdateReady && !App.updater.hotUpdateSupported
+                text: qsTr("当前运行环境不支持自动替换，更新包将打开安装器，请手动完成安装")
+                color: aboutDialog.ui.textSub
+                font.pixelSize: 10
+                wrapMode: Text.WordWrap
             }
         }
     }
