@@ -1,13 +1,131 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-03 13:30 (GMT+8) — **DMG 损坏问题已修复；Gatekeeper 未公证提示说明**
+> 最近更新：2026-12-03 14:45 (GMT+8) — **v1.1.0：文件权限修复、审阅切换动画、末尾行为设置、全局图标**
+
+---
+
+## 0. 2026-12-03 v1.1.0（本轮，待发版）
+
+### 0.1 用户四条需求与完成情况
+
+| # | 需求 | 状态 | 实现位置 |
+|---|---|---|---|
+| 1 | 修复每次都要申请文件访问权限 | 已完成 | `resources/Info.plist.in`、`qml/main.qml`（原生 FolderDialog）、`MacPlatformAdapter.cpp`、`AppController::openFolder` |
+| 2 | 审阅模式图片切换加入过渡动画 | 已完成 | `qml/components/CrossfadeImage.qml`、`ReviewMode.qml` |
+| 3 | 到最后一张可选择循环 / 下一个文件夹 | 已完成 | `AppController::reviewEndAction/reviewNext/reviewKeep`、`ReviewEngine::nextWrapping`、`main.qml` 设置对话框 |
+| 4 | 全局专业图标 | 已完成 | `resources/icons/*.svg|png`、`qml/components/PixoraIcon.qml`，全部 QML 已替换 |
+
+### 0.2 权限问题的根因（已查清）
+
+1. 自定义路径选择器直接读受保护目录，绕过 NSOpenPanel 的用户意图授权。
+2. Info.plist 缺少 TCC 用途说明（桌面 / 文稿 / 下载 / 外置 / 网络卷）。
+3. 旧实现用 `osascript` 控制 Finder（废纸篓、显示文件），触发自动化授权。
+4. ad-hoc 签名 + 未公证 + 从 DMG 运行 → TCC 身份随构建/路径变化；此前也没有 bookmark 持久化。
+
+修复：原生 NSOpenPanel 主入口、Info.plist 用途说明、`QFile::moveToTrash` + `open -R`、不可读目录显式提示。仍无法消除的部分：无 Developer ID 时每次新构建可能重新确认一次权限；已写入 README。
+
+### 0.3 验证
+
+- `cmake --build build --parallel 6`：成功。
+- `ctest --test-dir build --output-on-failure`：100% 通过（新增 `nextWrapping` 用例）。
+- `python3 scripts/verify_v1_0_0.py`：STATIC VERIFY OK。
+- 已启动真实 HEIC 示例目录验证缩略图与主界面；Info.plist 已确认含 TCC 用途说明。
+
+### 0.4 下次继续时优先看
+
+- 权限：`resources/Info.plist.in`、`qml/main.qml`（`nativeFolderDialog`）、`MacPlatformAdapter.cpp`
+- 末尾行为：`src/Application/AppController.cpp`（`reviewNext/reviewKeep/advancePastReviewEnd`）
+- 过渡：`qml/components/CrossfadeImage.qml`、`ReviewMode.qml`
+- 图标：`resources/icons/`、`qml/components/PixoraIcon.qml`、`pixora.qrc`
+
+---
+
+## 0.5 2026-12-03 上一轮 UI/UX 迭代（已并入 v1.1.0）
+
+### 0.1 用户提出的 6 个问题与完成情况
+
+| # | 问题 | 状态 | 实现位置 |
+|---|---|---|---|
+| 1 | UI 太丑、没有软件图标 | 已完成 | `qml/components/PixoraTheme.qml`、`qml/main.qml`、全部 QML 组件；`resources/AppIcon.svg/png/icns` |
+| 2 | 导入文件不能粘贴路径、不能跨盘、跳转后被取消 | 已完成 | 新增 `qml/components/OpenFolderDialog.qml`；`AppController::places/folderEntries/parentPath/expandPath/pathIsDir` |
+| 3 | Mac 端缩略图没效果 | 已完成 | `App.thumbnailVersion` + QML 绑定刷新；`ImageDecodeTask` macOS Quick Look 兜底 |
+| 4 | 找不到审阅模式在哪开 | 已完成 | 顶部渐变 CTA、左侧边栏审阅卡、空状态引导、帮助菜单「审阅模式怎么用」 |
+| 5 | 不支持拖拽导入 | 已完成 | `main.qml` 全窗口 `DropArea` + `AppController::importDroppedPaths` |
+| 6 | 进度实时写入项目文档 | 已完成 | 本文件 |
+
+### 0.2 本轮关键改动（交接重点）
+
+1. **视觉主题**
+   - `PixoraTheme.qml` 重做：深色背景 `#0D0F14`、卡片 `#171C26`、蓝紫渐变强调色、统一圆角 / 间距。
+   - `main.qml` 重构为「品牌栏 + 左侧栏 + 筛选栏 + 网格/列表 + 右侧预览 + 状态栏」。
+   - 新增 `PixoraComboBox.qml` 统一筛选下拉框；批量操作改为底部浮动操作条。
+   - 空状态、拖拽悬停遮罩、选中卡片描边、悬停抬升等细节已补齐。
+
+2. **软件图标**
+   - 新图标源文件 `resources/AppIcon.svg`，导出 `AppIcon.png`（qrc + 运行期窗口图标）与 `AppIcon.icns`（macOS App 包图标）。
+   - `src/CMakeLists.txt`：`MACOSX_BUNDLE_ICON_FILE AppIcon.icns`，并 `MACOSX_PACKAGE_LOCATION Resources`。
+   - `src/main.cpp`：`app.setWindowIcon(QIcon(":/images/AppIcon.png"))`。
+   - 已验证 `build/src/Pixora.app/Contents/Info.plist` 的 `CFBundleIconFile => AppIcon.icns`，Resources 内存在 icns。
+
+3. **文件夹导入器（替代系统 FolderDialog）**
+   - `OpenFolderDialog.qml`：路径可直接粘贴 / 输入 + 回车跳转；左侧常用位置与磁盘卷宗；双击进入子文件夹不关闭；底部「打开」才确认。
+   - `AppController` 新增：
+     - `places()`：主目录 / 桌面 / 下载 / 图片 / 文稿 / 影片 + macOS `/Volumes`（过滤符号链接）/ Windows 盘符。
+     - `folderEntries(path)`：子文件夹 + 每个子目录照片数。
+     - `parentPath()` / `expandPath()`（支持 `~`、`file://`、相对路径）/ `pathIsDir()` / `photoCountInFolder()`。
+   - 修复「跳转后被取消」：对话框内部导航只更新列表，不触发关闭。
+
+4. **拖拽导入**
+   - `main.qml` 根级 `DropArea`：拖入文件夹 → 直接打开；拖入照片 → 打开所在文件夹并自动选中这些照片。
+   - `AppController::importDroppedPaths()`，配合 `m_pendingSelection` 在扫描完成后选中。
+   - 拖拽悬停时显示「松开即可导入」遮罩。
+
+5. **缩略图修复（Mac 重点）**
+   - 根因 1：QML `Image.source` 没有依赖缩略图生成信号，异步生成后界面不刷新。
+     - 新增 `AppController::thumbnailVersion`（`NOTIFY thumbnailsReady`），QML 绑定依赖该属性。
+     - 缩略图请求改为 `Qt.callLater`，修复 `PhotoGrid` 的 `source` 绑定循环警告。
+   - 根因 2：HEIC / RAW 等格式 Qt 插件可能无法解码。
+     - `ImageDecodeTask` 在解码失败时调用 macOS `qlmanage` Quick Look 兜底（仅 `Q_OS_MACOS`）。
+   - 另修复：`FileScanner` 扫描时用 `QImageReader::size()` 读取宽高，右侧预览与列表不再显示 `0 × 0`。
+   - 另修复：`ExifReader::toJson()` 过滤空值，EXIF 区不再显示一堆空行。
+
+6. **审阅模式入口与视觉**
+   - 顶部「审阅模式」渐变按钮始终可见；左侧边栏新增审阅卡；空状态写明「点击右上角审阅模式或按 R」。
+   - 新增「审阅模式怎么用」帮助对话框。
+   - `ReviewMode.qml` 重做视觉：渐变背景、卡片描边、进度条、左右鼠标切换按钮、顶栏计数、底部快捷键提示。
+
+7. **关键隐藏 Bug 修复（影响预览与审阅）**
+   - `PhotoRecord::toJson()` 之前只输出 `id`，而 QML 统一使用 `photoId`，导致：
+     - 右侧预览永远显示「未选择照片」；
+     - 审阅模式 5 个槽位 `opacity` 为 0（看起来像没反应）。
+   - 已在 `toJson()` 中同时输出 `id` 与 `photoId`，预览、审阅、缩略图全部恢复正常。
+
+### 0.3 本轮验证
+
+- `cmake --build build --parallel 6`：成功。
+- `ctest --test-dir build --output-on-failure`：100% 通过。
+- `python3 scripts/verify_v1_0_0.py`：STATIC VERIFY OK（22 cpp sources，11 qml files）。
+- 本地启动（带 `/tmp/pixora-photos` 示例照片）：无 QML 报错；已用窗口截图核对主界面、选中态、导入对话框、审阅模式。
+- 仍待做：确认无遗漏后提交 / push；本次未触发 GitHub Release（版本仍为 1.0.0）。
+
+### 0.4 下次继续时优先看
+
+- 主界面：`qml/main.qml`
+- 主题：`qml/components/PixoraTheme.qml`
+- 导入器：`qml/components/OpenFolderDialog.qml` + `src/Application/AppController.cpp` 的文件夹浏览方法
+- 缩略图：`src/Application/AppController.cpp`（`thumbnailVersion`）、`src/ImageEngine/ImageDecodeTask.cpp`
+- 审阅：`qml/components/ReviewMode.qml`
+- 图标：`resources/AppIcon.*`、`src/CMakeLists.txt`、`src/main.cpp`
+- 注意：Windows 目前只有运行期窗口图标，未嵌入 exe 的 `.ico` 资源；如需 Explorer 图标可后续补 `pixora.rc`。
 
 ---
 
 ## 1. 一句话现状
 
-**Pixora v1.0.0 已全量交付**：源码在 GitHub，GitHub Release `v1.0.0` 已同时提供 macOS DMG 与 Windows ZIP；GitHub Actions 全链路（静态检查 → 双平台构建 → 单元测试 → 打包 → Release）**双平台均 success**（run `47028006812`）。
+**Pixora v1.1.0（本轮）**：代码在工作区完成并通过本地构建/测试，待提交推送后由 GitHub Actions 生成 macOS DMG 与 Windows ZIP 并发布 Release。上一版 v1.0.0 的双平台流水线已验证可用（run `47028006812`）。
+
+> 2026-12-03 本轮四项需求 + 上一轮 UI/UX 改进一起纳入 v1.1.0，**尚未提交或推送**。下一步按第 7 节脚本推送并触发 CI。
 
 ---
 

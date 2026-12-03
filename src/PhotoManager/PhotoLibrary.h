@@ -16,6 +16,7 @@ class PhotoLibrary : public QAbstractListModel
 {
     Q_OBJECT
     Q_PROPERTY(int count READ rowCount NOTIFY photosChanged)
+    Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged)
 
 public:
     enum Roles {
@@ -47,6 +48,7 @@ public:
     Q_INVOKABLE int rowForId(const QString &id) const;
     Q_INVOKABLE QStringList selectedIds() const;
     Q_INVOKABLE QVector<int> selectedRows() const;
+    int selectedCount() const { return m_selected.size(); }
     Q_INVOKABLE void selectAll();
     Q_INVOKABLE void clearSelection();
     Q_INVOKABLE void toggleSelection(int row);

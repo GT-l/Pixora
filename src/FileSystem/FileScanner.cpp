@@ -3,6 +3,7 @@
 #include <QCryptographicHash>
 #include <QDirIterator>
 #include <QFileInfo>
+#include <QImageReader>
 #include <QtConcurrent/QtConcurrent>
 
 namespace pixora {
@@ -127,6 +128,13 @@ void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> 
         p.fileSize = fi.size();
         p.modified = fi.lastModified();
         p.captured = fi.birthTime().isValid() ? fi.birthTime() : fi.lastModified();
+        // 只读取图片头拿尺寸，不解码整张图；不支持的格式保持 0×0
+        QImageReader reader(fi.absoluteFilePath());
+        const QSize size = reader.size();
+        if (size.isValid()) {
+            p.width = size.width();
+            p.height = size.height();
+        }
         out.push_back(p);
     }
 }

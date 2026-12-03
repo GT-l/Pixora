@@ -6,8 +6,8 @@
 #   → Artifacts（构建失败时上传日志）→ 创建 / 覆盖 GitHub Release 附安装包
 #
 # 产物：
-#   macOS  · Pixora-1.0.0-macOS-arm64.dmg
-#   Windows · Pixora-1.0.0-Windows-x64.zip（含 windeployqt 部署的依赖）
+#   macOS  · Pixora-1.1.0-macOS-arm64.dmg
+#   Windows · Pixora-1.1.0-Windows-x64.zip（含 windeployqt 部署的依赖）
 #
 # 说明：Qt 使用 Qt 官方在线安装器（aqtinstall），版本 6.9.3，
 # 与需求文档「Qt 6.9.x」一致；两个平台共享同一套 C++ 源码与 CMake 工程。
@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.0.0
+  PIXORA_VERSION: 1.1.0
   QT_VERSION: 6.9.3
 
 jobs:
@@ -229,7 +229,8 @@ jobs:
             # Pixora v${{ env.PIXORA_VERSION }}
 
             Pixora 是一款跨平台专业照片管理软件，核心是 Adobe Bridge 风格的 **Review Mode（审阅模式）**。
-            本次为首个双平台正式发版：macOS 14+（Apple Silicon）与 Windows 10/11（x64）同时发布。
+
+            v1.1.0 聚焦四件事：**修掉 macOS 反复申请文件权限**、**审阅切换动画**、**到最后一张不再被限制**、**全局专业图标**。
 
             ## 下载
 
@@ -238,43 +239,81 @@ jobs:
             | macOS | `Pixora-${{ env.PIXORA_VERSION }}-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
             | Windows | `Pixora-${{ env.PIXORA_VERSION }}-Windows-x64.zip` | Windows 10/11 x64，解压后运行 `Pixora/Pixora.exe` |
 
-            macOS 首次打开若提示「无法验证开发者」，右键 → 打开即可（本次构建未做 Apple 签名与公证）。
+            > **macOS 请先把 Pixora 拖入「应用程序」再打开，不要直接从 DMG 运行。**
+            > 从只读 DMG 直接运行会触发 Gatekeeper 的 App Translocation（路径随机化），系统会把每次启动当成不同位置的应用，从而重复询问文件访问权限。
+            > 首次打开若提示「无法验证开发者」，右键 → 打开即可；这是未做 Apple 公证的正常提示，不是文件损坏。
 
-            ## 新增了什么
+            ## 本次重点
 
-            - 完整分层架构：Application / FileSystem / ImageEngine / ReviewEngine / PhotoManager / Organization / DataStorage / PlatformAdapter / UI，全部业务逻辑由 C++ 实现，QML 仅负责展示与交互。
-            - 文件夹扫描与照片浏览：异步枚举（QtConcurrent），列表视图与缩略图视图切换，支持 16 种图片格式（含 HEIC / TIFF / WEBP / DNG / CR2 / CR3 / NEF / ARW / RAF）。
-            - **Review Mode（审阅模式）**：环绕式照片布局（中央最大、两侧递减）、平滑空间位移动画、键盘 ← → ↑ ↓ Enter Esc 全流程；← → 切换，↑ 剔除，↓ 保留，Enter 确认，Esc 退出并保留进度。
-            - 剔除只影响审阅队列，**绝不删除原始照片**；保留是显式状态，与待审阅不同；返回上一张可修改审阅结果。
-            - 审阅会话保存与恢复：SQLite 持久化队列、每张照片状态与进度，误按 Esc 不丢失审阅过程。
-            - 0～5 星评级与 7 色颜色标签：支持单张、多选批量、审阅结束后批量标记，评级/标签与审阅状态是独立字段。
-            - 组合筛选：星级、颜色、格式、文件名、审阅状态多条件取交集，一键清除。
-            - 分类整理：按星级 / 颜色 / 审阅结果自动建文件夹，批量复制（默认）或移动，冲突支持自动重命名 / 跳过 / 覆盖（二次确认），保留操作历史。
-            - 图片引擎：异步解码（QThreadPool）、EXIF Orientation 正确处理、内存 LRU + 磁盘缩略图缓存、相邻照片预加载、过期任务取消，UI 线程不解码大图。
-            - EXIF 信息展示：相机、镜头、焦距、光圈、快门、ISO、拍摄时间、GPS；不存在的字段不展示。
-            - 平台适配：macOS 使用 Finder 废纸篓与 ⌘ 快捷键，Windows 使用回收站与 Ctrl 快捷键；数据目录、缓存目录按平台隔离。
-            - 单元测试覆盖数据库、审阅状态机、文件扫描/复制/冲突、图片缓存、评级标签持久化、组合筛选与分类整理；同一套测试在 macOS 与 Windows 上运行。
+            ### 1. 为什么每次都申请访问文件权限
 
-            ## 修改了什么
+            排查结论（四个原因叠加）：
 
-            - 无历史版本，本次为 v1.0.0 首发。
+            1. **自定义路径选择器绕过了 NSOpenPanel。** macOS 只对「用户亲自在系统面板中选择」的文件授予访问意图；直接拼接路径读取「桌面 / 文稿 / 下载」会触发 TCC 弹窗。
+            2. **Info.plist 没有用途说明。** 缺少 `NSDesktopFolderUsageDescription` / `NSDocumentsFolderUsageDescription` / `NSDownloadsFolderUsageDescription` 等字段，系统只能弹出没有解释的通用授权框。
+            3. **AppleScript 控制访达。** 旧版移入废纸篓和「在访达中显示」通过 `osascript` 调用 Finder，额外触发「自动化 / 控制访达」权限。
+            4. **ad-hoc 签名 + 未公证 + 从 DMG 运行。** 本地/发布包都是 ad-hoc 签名，没有 Developer ID；TCC 以代码签名/路径识别应用，重新构建或从 DMG 运行（App Translocation）都会让系统认为这是「新应用」，于是重新询问。项目此前也没有持久化 security-scoped bookmark。
+
+            本版修复：
+
+            - 「打开文件夹」主入口改为**系统原生 NSOpenPanel**（QML FolderDialog），由用户选择即授权；路径输入保留为「导入文件夹（输入路径）」，并在读取被拒绝时给出明确提示。
+            - Info.plist 补齐所有相关用途说明、`LSMinimumSystemVersion`、摄影分类、`NSHighResolutionCapable`。
+            - 移入废纸篓改用 `QFile::moveToTrash`（NSFileManager），「在访达中显示」改用 `open -R`（LaunchServices），**不再向 Finder 发送 AppleScript**，消除自动化授权弹窗。
+            - 打开不可读目录时提示使用系统选择器重新授权，而不是静默显示 0 张照片。
+
+            仍然存在的限制：没有 Apple Developer Program（$99/年）就无法做 Developer ID 签名与公证。每次发布新构建后，macOS 仍可能要求重新确认一次文件权限；这是 TCC 与签名机制的结果，不是应用重复申请。安装到「应用程序」后可避免路径随机化导致的重复询问。
+
+            ### 2. 审阅模式切换动画
+
+            - 新增 `CrossfadeImage` 双图层组件：新图片异步解码完成后再交叉淡入淡出，解决原图加载时闪白、硬切的问题。
+            - 中心大图 280ms、两侧缩略图 220ms，配合原有环绕位移动画，← → 切换更连贯。
+            - 加载中显示占位骨架；解码失败仍给出明确错误，不会显示旧图冒充当前照片。
+
+            ### 3. 到最后一张不再被限制
+
+            - 设置中新增「到达最后一个文件后」：
+              - **在文件中循环**：回到当前文件夹第一张继续审阅（默认）。
+              - **切换到下一个文件夹**：自动打开同级目录中下一个包含照片的文件夹并继续审阅。
+            - 右键按钮在最后一张不再隐藏；↓ 保留到末尾时同样按该设置继续。
+            - 设置立即写入本地配置（QSettings），下次启动保持。
+            - 如果已经是最后一个文件夹，会给出状态提示，不会卡死或误删照片。
+
+            ### 4. 全局专业图标
+
+            - 新增一套统一线性图标（搜索、网格/列表、文件夹、播放、设置、刷新、历史、帮助、定位、星级等），替换此前的字符/Emoji 图标。
+            - 图标以 SVG 源文件维护，并预渲染为 96px PNG 打包，避免 Windows 缺少 SVG 插件时图标丢失。
+            - 所有图标按主题色与透明度统一，菜单、工具栏、侧边栏、审阅模式、设置页保持一致。
+
+            ## 新增
+
+            - 审阅末尾行为设置（循环 / 下一个文件夹）与设置对话框（⌘,）。
+            - 系统原生文件夹选择器入口。
+            - 双图层淡入淡出图片组件与全局图标组件。
+            - 单元测试新增审阅队列循环（`nextWrapping`）用例。
+
+            ## 修改
+
+            - 主界面按钮、菜单、空状态与审阅模式的图标全部替换为统一图标集。
+            - macOS 权限声明、废纸篓与访达定位实现改为系统原生 API。
+            - 版本号 1.0.0 → 1.1.0。
 
             ## 删除了什么
 
-            - 无。本版没有删除任何用户功能。
+            - 移除了通过 AppleScript 控制 Finder 的实现（改为系统原生 API）。
+            - 未删除任何用户功能；原始照片仍永不修改、剔除仍不删除文件。
 
-            ## 优化了什么
+            ## 优化
 
-            - 审阅模式只创建当前照片附近的 5 个视觉对象，不一次性加载全部原图；快速切换时取消过期加载任务，不允许旧照片结果覆盖当前照片。
-            - 首屏仅预热 60 张缩略图，避免打开大目录时一次性解码全部图片。
-            - SQLite 使用 WAL 模式与索引（星级 / 颜色 / 审阅状态 / 会话位置），大批量照片查询保持流畅。
+            - 审阅模式仍只创建当前照片附近的 5 个视觉对象，切换时双图层复用，不新增全量加载。
+            - 首屏仅预热有限数量缩略图，避免大目录一次性解码。
+            - 图标资源统一为 PNG 预渲染，跨平台显示一致，不依赖字体图标。
 
             ## 判定规则依据
 
-            - 审阅剔除 ≠ 硬盘删除：剔除只写 `review_state = Rejected` 并从本次队列移除，原始文件不做任何改动。
-            - 默认复制、禁止静默覆盖：分类整理默认 `copy`，重名默认 `AutoRename`；`Overwrite` 必须二次确认。
-            - 状态唯一来源：评级、颜色标签、审阅状态仅存 C++ 与 SQLite，QML 不维护第二套业务状态。
-            - 平台差异隔离：废纸篓、文件管理器、应用数据目录、快捷键修饰键全部走 PlatformAdapter，业务模块不直接依赖平台实现。
+            - 审阅剔除 ≠ 硬盘删除：只写 `review_state = Rejected` 并从本次队列移除。
+            - 「循环」只改变当前位置，不改变队列与审阅状态；「下一个文件夹」只按同级目录名称顺序查找下一个包含照片的文件夹。
+            - 设置是全局偏好，由 C++ QSettings 持久化，QML 不维护第二套状态。
+            - 权限失败必须显式提示，不允许静默显示空列表。
 
             ## 安全边界
 
@@ -285,8 +324,9 @@ jobs:
 
             ## 验证
 
+            - 本地 macOS arm64：CMake + Ninja Release 构建成功，`ctest` 100% 通过，静态一致性检查通过。
+            - 已用真实 HEIC 照片验证文件夹扫描、缩略图、审阅模式加载；Info.plist 已确认包含 TCC 用途说明。
             - 本 Release 关联的 Actions run 包含双平台构建与单元测试结果；失败时 artifact 中提供 `build-log-macos` / `build-log-windows`。
-            - 本地验证：macOS arm64 使用 CMake + Ninja 构建成功，单元测试通过。
 
             ## 隐私
 

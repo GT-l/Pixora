@@ -8,15 +8,14 @@ namespace pixora {
 QJsonObject ExifReader::Data::toJson() const
 {
     QJsonObject o;
-    o.insert(QStringLiteral("cameraMake"), cameraMake);
-    o.insert(QStringLiteral("cameraModel"), cameraModel);
-    o.insert(QStringLiteral("lensModel"), lensModel);
-    o.insert(QStringLiteral("focalLength"), focalLength);
-    o.insert(QStringLiteral("aperture"), aperture);
-    o.insert(QStringLiteral("shutterSpeed"), shutterSpeed);
-    o.insert(QStringLiteral("iso"), iso);
+    if (!cameraMake.isEmpty()) o.insert(QStringLiteral("cameraMake"), cameraMake);
+    if (!cameraModel.isEmpty()) o.insert(QStringLiteral("cameraModel"), cameraModel);
+    if (!lensModel.isEmpty()) o.insert(QStringLiteral("lensModel"), lensModel);
+    if (!focalLength.isEmpty()) o.insert(QStringLiteral("focalLength"), focalLength);
+    if (!aperture.isEmpty()) o.insert(QStringLiteral("aperture"), aperture);
+    if (!shutterSpeed.isEmpty()) o.insert(QStringLiteral("shutterSpeed"), shutterSpeed);
+    if (iso > 0) o.insert(QStringLiteral("iso"), iso);
     if (captured.isValid()) o.insert(QStringLiteral("captured"), captured.toString(Qt::ISODate));
-    o.insert(QStringLiteral("hasGps"), hasGps);
     if (hasGps) {
         o.insert(QStringLiteral("latitude"), latitude);
         o.insert(QStringLiteral("longitude"), longitude);

@@ -107,6 +107,22 @@ void TestReviewEngine::removeProgress()
     QVERIFY(engine.currentIndex() <= index);
 }
 
+void TestReviewEngine::wrapAtEnd()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
+    const auto items = seedPhotos(3);
+    ReviewEngine engine;
+    QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
+
+    engine.next();
+    engine.next();
+    QCOMPARE(engine.currentIndex(), 2);
+    engine.nextWrapping();               // 末尾之后回到第一张
+    QCOMPARE(engine.currentIndex(), 0);
+    QCOMPARE(engine.total(), 3);         // 循环不改变队列
+}
+
 void TestReviewEngine::sessionPersist()
 {
     QTemporaryDir dir;

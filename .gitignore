@@ -21,6 +21,9 @@ compile_commands.json
 moc_*.cpp
 qrc_*.cpp
 
+# Agent / tooling metadata
+.trae/
+
 # IDE
 .idea/
 .vscode/

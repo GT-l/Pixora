@@ -8,6 +8,8 @@ QJsonObject PhotoRecord::toJson() const
 {
     QJsonObject o;
     o.insert(QStringLiteral("id"), id);
+    // QML 侧统一使用 photoId 作为照片标识；保留 id 兼容 C++ 读写
+    o.insert(QStringLiteral("photoId"), id);
     o.insert(QStringLiteral("path"), path);
     o.insert(QStringLiteral("fileName"), fileName);
     o.insert(QStringLiteral("format"), format);

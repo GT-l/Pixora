@@ -2,15 +2,21 @@ import QtQuick 6.2
 import QtQuick.Controls 6.2
 import QtQuick.Layouts 6.2
 
-// Adobe Bridge 风格环绕式审阅模式。
-// 核心原则：当前照片最大、两侧逐渐缩小、深色背景、平滑空间位移动画、
-// 只创建当前附近的有限视觉对象（5 个 slot），不一次性加载全部原图。
+// Bridge 风格审阅模式 v2：中心槽位读原图保证画质，淡入过渡 + 平滑位移动画。
+// 架构固定 5 槽位（-2,-1,0,1,2），切换只改数据不重建，QML 开销可控。
 Rectangle {
     id: root
-    color: "#0B0C0F"
+    color: "#08090D"
     property var theme: PixoraTheme {}
     property bool showHints: true
     signal exited()
+
+    gradient: Gradient {
+        orientation: Gradient.Vertical
+        GradientStop { position: 0.0; color: "#0B0D14" }
+        GradientStop { position: 0.5; color: "#08090D" }
+        GradientStop { position: 1.0; color: "#05060A" }
+    }
 
     function photoAtSlot(slot) {
         const idx = App.review.currentIndex + slot
@@ -19,192 +25,359 @@ Rectangle {
     }
 
     function slotX(slot) {
-        // 非线性间距：相邻近、远处远，形成环绕式透视
-        const base = Math.min(width * 0.30, 420)
+        const base = Math.min(width * 0.28, 400)
         if (slot === 0) return width / 2
         if (slot === -1) return width / 2 - base
         if (slot === 1) return width / 2 + base
-        if (slot === -2) return width / 2 - base * 1.75
-        return width / 2 + base * 1.75
+        if (slot === -2) return width / 2 - base * 1.82
+        return width / 2 + base * 1.82
     }
 
     function slotScale(slot) {
         const a = Math.abs(slot)
-        return a === 0 ? 1.0 : (a === 1 ? 0.68 : 0.46)
+        return a === 0 ? 1.0 : (a === 1 ? 0.62 : 0.38)
     }
 
     function slotOpacity(slot) {
         const a = Math.abs(slot)
-        return a === 0 ? 1.0 : (a === 1 ? 0.72 : 0.38)
+        return a === 0 ? 1.0 : (a === 1 ? 0.60 : 0.28)
     }
 
-    // 环绕式照片槽位：固定 5 个可复用视图，切换时只改数据不重建
+    // ===== 环绕式照片槽位 =====
     Repeater {
         id: carousel
         model: [-2, -1, 0, 1, 2]
         delegate: Item {
+            id: slotItem
             property int slot: modelData
-            property var photoData: root.photoAtSlot(slot)
+
+            // 关键：显式依赖 App.review.currentIndex 触发 photoAtSlot 重求值
+            property var photoData: {
+                const _idx = App.review.currentIndex   // 强制绑定依赖
+                return root.photoAtSlot(slot)
+            }
+
             property real targetX: root.slotX(slot)
             property real targetScale: root.slotScale(slot)
             property real targetOpacity: root.slotOpacity(slot)
 
             x: targetX
-            y: root.height / 2
+            y: root.height / 2 + 8
             scale: targetScale
             opacity: photoData && photoData.photoId ? targetOpacity : 0
             z: 10 - Math.abs(slot)
 
-            Behavior on x {
-                NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
-            }
-            Behavior on scale {
-                NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
-            }
-            Behavior on opacity {
-                NumberAnimation { duration: 200 }
-            }
+            Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: 180 } }
 
+            // ===== 照片卡 =====
             Rectangle {
+                id: photoCard
                 anchors.centerIn: parent
                 width: Math.min(root.width * 0.46, 760)
                 height: Math.min(root.height * 0.72, 620)
-                color: "#111216"
-                radius: 4
+                radius: 14
+                color: "#0E1118"
+                border.width: slot === 0 ? 2 : 1
+                border.color: slot === 0 ? root.theme.accent : "#242B3B"
 
-                Image {
+                // 外围光晕（仅中心槽位）
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: -8
+                    radius: 18
+                    color: "transparent"
+                    border.width: 1
+                    border.color: slot === 0 ? "#22FFFFFF" : "transparent"
+                }
+
+                // ===== 图片层（双图层淡入淡出，避免切换生硬）=====
+                CrossfadeImage {
                     id: slotImage
                     anchors.fill: parent
-                    anchors.margins: 6
-                    fillMode: Image.PreserveAspectFit
-                    asynchronous: true
-                    cache: true
+                    anchors.margins: 10
+                    duration: slot === 0 ? 280 : 220
+                    // 中心槽位：读原图，保证画质。侧面槽位：用缩略图省内存。
                     source: {
                         if (!photoData || !photoData.photoId) return ""
-                        const cached = App.thumbnailUrl(photoData.photoId)
-                        return cached !== "" ? cached : App.imageUrl(photoData.path)
+                        if (slot === 0) {
+                            // 原图路径，不经过缩略图压缩
+                            return App.imageUrl(photoData.path)
+                        } else {
+                            // 侧面槽位：优先缩略图缓存，回退原图
+                            const version = App.thumbnailVersion
+                            const cached = App.thumbnailUrl(photoData.photoId)
+                            return cached !== "" ? cached : App.imageUrl(photoData.path)
+                        }
                     }
-                    onStatusChanged: {
-                        if (status === Image.Error) decodeError.visible = true
-                        else decodeError.visible = false
+                }
+
+                // Loading 占位：等原图加载时显示骨架/进度
+                Rectangle {
+                    id: loadingOverlay
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    color: "#0A0D16"
+                    visible: slotImage.busy && !!(photoData && photoData.photoId)
+
+                    BusyIndicator {
+                        anchors.centerIn: parent
+                        width: 44; height: 44
+                        running: true
                     }
                 }
 
                 Text {
                     id: decodeError
                     anchors.centerIn: parent
-                    visible: false
+                    visible: slotImage.failed
                     text: qsTr("照片解码失败")
                     color: root.theme.textSub
                     font.pixelSize: 14
                 }
 
-                // 当前照片的审阅结果角标
+                // ===== 角标：审阅结果 =====
                 Rectangle {
                     anchors.top: parent.top
                     anchors.right: parent.right
-                    anchors.margins: 10
-                    width: 30
-                    height: 30
-                    radius: 15
-                    visible: photoData && photoData.state === 1 || photoData && photoData.state === 2
+                    anchors.margins: 14
+                    width: 32
+                    height: 32
+                    radius: 16
+                    visible: !!(photoData && (photoData.state === 1 || photoData.state === 2))
                     color: photoData && photoData.state === 1 ? root.theme.success : root.theme.danger
+                    opacity: slot === 0 ? 1.0 : 0.7
+                    PixoraIcon {
+                        anchors.centerIn: parent
+                        name: photoData && photoData.state === 1 ? "check-white" : "close-white"
+                        size: 15
+                    }
+                }
+
+                // ===== 角标：序号（仅中心槽位）=====
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.margins: 14
+                    height: 22
+                    width: indexLabel.implicitWidth + 16
+                    radius: 11
+                    color: "#99000000"
+                    visible: slot === 0 && root.photoDataValid(photoData)
+                    Text {
+                        id: indexLabel
+                        anchors.centerIn: parent
+                        text: qsTr("%1 / %2").arg(App.review.currentIndex + 1).arg(App.review.total)
+                        color: root.theme.textSub
+                        font.pixelSize: 10
+                    }
+                }
+
+                // ===== 文件名（底部，仅中心槽位）=====
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    height: 32
+                    color: "#00000088"
+                    visible: slot === 0 && root.photoDataValid(photoData)
                     Text {
                         anchors.centerIn: parent
-                        text: photoData && photoData.state === 1 ? "✓" : "×"
-                        color: "white"
-                        font.pixelSize: 18
-                        font.bold: true
+                        text: photoData ? photoData.fileName : ""
+                        color: root.theme.textSub
+                        font.pixelSize: 11
+                        elide: Text.ElideMiddle
                     }
                 }
             }
 
-            // 只预加载当前附近的少量照片
-            Component.onCompleted: {
-                if (photoData && photoData.photoId)
-                    App.requestThumbnail(photoData.photoId, slot === 0 ? 1024 : 480)
-            }
-            onPhotoDataChanged: {
-                if (photoData && photoData.photoId)
-                    App.requestThumbnail(photoData.photoId, slot === 0 ? 1024 : 480)
+            // ===== 预加载策略 =====
+            Component.onCompleted: { preloadForSlot() }
+            onPhotoDataChanged: { preloadForSlot() }
+
+            function preloadForSlot() {
+                if (!photoData || !photoData.photoId) return
+                if (slot === 0) {
+                    // 中心槽位：预热预览解码（requestPreview 解码完整分辨率）
+                    Qt.callLater(App.requestPreview, photoData.photoId)
+                    // 同时把当前图也写入缩略图缓存，后续侧面引用时直接命中
+                    Qt.callLater(App.requestThumbnail, photoData.photoId, 1600)
+                } else {
+                    // 侧面槽位：更大缩略图（比之前 480 清晰）
+                    Qt.callLater(App.requestThumbnail, photoData.photoId, slot === 1 || slot === -1 ? 800 : 560)
+                }
             }
         }
     }
 
-    // 顶部信息栏
+    function photoDataValid(p) { return p && p.photoId ? true : false }
+
+    // ===== 左右切换按钮 =====
+    Button {
+        anchors.left: parent.left
+        anchors.leftMargin: 26
+        anchors.verticalCenter: parent.verticalCenter
+        width: 46
+        height: 46
+        visible: App.review.currentIndex > 0
+        onClicked: App.reviewPrevious()
+        background: Rectangle {
+            radius: 23
+            color: parent.hovered ? "#33FFFFFF" : "#1AFFFFFF"
+            border.width: 1
+            border.color: "#33FFFFFF"
+        }
+        contentItem: PixoraIcon { name: "chevron-left-white"; size: 18 }
+    }
+    Button {
+        anchors.right: parent.right
+        anchors.rightMargin: 26
+        anchors.verticalCenter: parent.verticalCenter
+        width: 46
+        height: 46
+        // 到最后一张也不再禁用：按设置循环或进入下一个文件夹
+        visible: App.review.total > 1
+        onClicked: App.reviewNext()
+        background: Rectangle {
+            radius: 23
+            color: parent.hovered ? "#33FFFFFF" : "#1AFFFFFF"
+            border.width: 1
+            border.color: "#33FFFFFF"
+        }
+        contentItem: PixoraIcon { name: "chevron-right-white"; size: 18 }
+    }
+
+    // ===== 顶部信息栏 =====
     Rectangle {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 54
-        color: "#121318"
-        opacity: 0.94
+        height: 60
+        color: "#0C0E14"
+        opacity: 0.96
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: "#1F2533"
+        }
+
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 20
-            anchors.rightMargin: 20
+            anchors.leftMargin: 22
+            anchors.rightMargin: 22
+            spacing: 14
+
+            Image {
+                source: "qrc:/images/AppIcon.png"
+                Layout.preferredWidth: 26
+                Layout.preferredHeight: 26
+                fillMode: Image.PreserveAspectFit
+            }
             Label {
-                text: App.review.currentPhoto && App.review.currentPhoto.fileName
-                      ? App.review.currentPhoto.fileName : ""
+                text: qsTr("审阅模式")
                 color: root.theme.text
                 font.pixelSize: 14
                 font.bold: true
+            }
+            Rectangle { width: 1; height: 20; color: "#2A3142" }
+
+            Label {
                 Layout.fillWidth: true
+                text: App.review.currentPhoto && App.review.currentPhoto.fileName
+                      ? App.review.currentPhoto.fileName : ""
+                color: root.theme.textSub
+                font.pixelSize: 11
                 elide: Text.ElideMiddle
             }
-            Label {
-                text: qsTr("第 %1 / %2 张").arg(App.review.currentIndex + 1).arg(App.review.total)
-                color: root.theme.textSub
-                font.pixelSize: 12
+
+            Label { text: qsTr("保留 %1").arg(App.review.keptCount); color: root.theme.success; font.pixelSize: 11 }
+            Label { text: qsTr("剔除 %1").arg(App.review.rejectedCount); color: root.theme.danger; font.pixelSize: 11 }
+            Label { text: qsTr("待审 %1").arg(App.review.pendingCount); color: root.theme.textSub; font.pixelSize: 11 }
+
+            Button {
+                text: qsTr("退出")
+                Layout.preferredHeight: 28
+                onClicked: { App.review.exit(); root.exited() }
+                background: Rectangle {
+                    radius: 8
+                    color: parent.hovered ? "#2A3142" : "#1A1F2B"
+                    border.width: 1
+                    border.color: "#2A3142"
+                }
+                contentItem: Text {
+                    text: parent.text
+                    color: root.theme.textSub
+                    font.pixelSize: 11
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    leftPadding: 10
+                    rightPadding: 10
+                }
             }
-            Rectangle { width: 1; height: 20; color: root.theme.border }
-            Label { text: qsTr("保留 %1").arg(App.review.keptCount); color: root.theme.success; font.pixelSize: 12 }
-            Label { text: qsTr("剔除 %1").arg(App.review.rejectedCount); color: root.theme.danger; font.pixelSize: 12 }
-            Label { text: qsTr("待审 %1").arg(App.review.pendingCount); color: root.theme.textSub; font.pixelSize: 12 }
+        }
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width * (App.review.total > 0 ? (App.review.currentIndex + 1) / App.review.total : 0)
+            height: 2
+            color: root.theme.accent
+            Behavior on width { NumberAnimation { duration: 200 } }
         }
     }
 
-    // 底部快捷键提示
+    // ===== 底部快捷键提示 =====
     Rectangle {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 46
-        color: "#121318"
-        opacity: 0.94
+        height: 52
+        color: "#0C0E14"
+        opacity: 0.96
         visible: root.showHints
+
+        Rectangle {
+            anchors.top: parent.top
+            width: parent.width
+            height: 1
+            color: "#1F2533"
+        }
+
         RowLayout {
             anchors.centerIn: parent
-            spacing: 22
+            spacing: 16
             Repeater {
                 model: [
                     ["←", qsTr("上一张")],
                     ["→", qsTr("下一张")],
                     ["↑", qsTr("剔除")],
                     ["↓", qsTr("保留")],
-                    ["Enter", qsTr("确认结果")],
-                    ["Esc", qsTr("退出")]
+                    ["Enter", qsTr("确认")],
+                    ["Esc", qsTr("退出")],
+                    ["H", qsTr("隐藏")]
                 ]
                 Row {
                     spacing: 6
                     Rectangle {
-                        width: modelData[0].length > 2 ? 46 : 28
+                        width: modelData[0].length > 2 ? 44 : 26
                         height: 24
-                        radius: 4
-                        color: root.theme.surfaceLight
+                        radius: 6
+                        color: "#1A1F2B"
                         border.width: 1
-                        border.color: root.theme.border
-                        Label {
+                        border.color: "#2A3142"
+                        Text {
                             anchors.centerIn: parent
                             text: modelData[0]
                             color: root.theme.text
-                            font.pixelSize: 11
+                            font.pixelSize: 10
                         }
                     }
-                    Label {
+                    Text {
                         text: modelData[1]
-                        color: root.theme.textSub
-                        font.pixelSize: 11
+                        color: root.theme.textMuted
+                        font.pixelSize: 10
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -212,24 +385,27 @@ Rectangle {
         }
     }
 
-    // 键盘交互：审阅模式最重要的部分
-    focus: true
+    // ===== 键盘交互 =====
+    focus: visible
+    onVisibleChanged: if (visible) forceActiveFocus()
+    Component.onCompleted: if (visible) forceActiveFocus()
+
     Keys.onPressed: function(event) {
         switch (event.key) {
         case Qt.Key_Left:
-            App.review.previous()
+            App.reviewPrevious()
             event.accepted = true
             break
         case Qt.Key_Right:
-            App.review.next()
+            App.reviewNext()
             event.accepted = true
             break
         case Qt.Key_Up:
-            App.review.reject()   // 剔除只影响审阅队列，不删除原始文件
+            App.review.reject()   // 剔除只改状态，不删文件
             event.accepted = true
             break
         case Qt.Key_Down:
-            App.review.keep()     // 显式保留并前进
+            App.reviewKeep()      // 保留并前进；末尾按设置循环 / 切换文件夹
             event.accepted = true
             break
         case Qt.Key_Return:
@@ -247,11 +423,9 @@ Rectangle {
             event.accepted = true
             break
         default:
-            // 1~5 星级，0 取消评级（审阅结束后对保留照片生效）
             if (event.key >= Qt.Key_1 && event.key <= Qt.Key_5) {
                 const current = App.review.currentPhoto
                 if (current && current.photoId) {
-                    // 通过 photos 模型按 id 定位行并设置星级
                     const row = App.photos.rowForId(current.photoId)
                     if (row >= 0) App.photos.setRatingForRow(row, event.key - Qt.Key_0)
                 }
@@ -266,6 +440,4 @@ Rectangle {
             }
         }
     }
-
-    Component.onCompleted: root.forceActiveFocus()
 }

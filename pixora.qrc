@@ -9,6 +9,35 @@
         <file alias="qml/components/ResultDialog.qml">qml/components/ResultDialog.qml</file>
         <file alias="qml/components/OrganizeDialog.qml">qml/components/OrganizeDialog.qml</file>
         <file alias="qml/components/PixoraTheme.qml">qml/components/PixoraTheme.qml</file>
+        <file alias="qml/components/PixoraComboBox.qml">qml/components/PixoraComboBox.qml</file>
+        <file alias="qml/components/OpenFolderDialog.qml">qml/components/OpenFolderDialog.qml</file>
+        <file alias="qml/components/PixoraIcon.qml">qml/components/PixoraIcon.qml</file>
+        <file alias="qml/components/CrossfadeImage.qml">qml/components/CrossfadeImage.qml</file>
         <file alias="images/AppIcon.svg">resources/AppIcon.svg</file>
+        <file alias="images/AppIcon.png">resources/AppIcon.png</file>
+
+        <file alias="icons/search.png">resources/icons/search.png</file>
+        <file alias="icons/grid.png">resources/icons/grid.png</file>
+        <file alias="icons/list.png">resources/icons/list.png</file>
+        <file alias="icons/chevron-down.png">resources/icons/chevron-down.png</file>
+        <file alias="icons/chevron-left-white.png">resources/icons/chevron-left-white.png</file>
+        <file alias="icons/chevron-right-white.png">resources/icons/chevron-right-white.png</file>
+        <file alias="icons/play.png">resources/icons/play.png</file>
+        <file alias="icons/play-white.png">resources/icons/play-white.png</file>
+        <file alias="icons/plus-white.png">resources/icons/plus-white.png</file>
+        <file alias="icons/arrow-up.png">resources/icons/arrow-up.png</file>
+        <file alias="icons/folder.png">resources/icons/folder.png</file>
+        <file alias="icons/folder-open.png">resources/icons/folder-open.png</file>
+        <file alias="icons/close.png">resources/icons/close.png</file>
+        <file alias="icons/close-white.png">resources/icons/close-white.png</file>
+        <file alias="icons/check-white.png">resources/icons/check-white.png</file>
+        <file alias="icons/star-filled.png">resources/icons/star-filled.png</file>
+        <file alias="icons/star-outline.png">resources/icons/star-outline.png</file>
+        <file alias="icons/settings.png">resources/icons/settings.png</file>
+        <file alias="icons/refresh.png">resources/icons/refresh.png</file>
+        <file alias="icons/info.png">resources/icons/info.png</file>
+        <file alias="icons/help.png">resources/icons/help.png</file>
+        <file alias="icons/history.png">resources/icons/history.png</file>
+        <file alias="icons/reveal.png">resources/icons/reveal.png</file>
     </qresource>
 </RCC>

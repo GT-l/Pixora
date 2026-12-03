@@ -25,6 +25,9 @@ class AppController : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QString appName READ appName CONSTANT)
+    // 审阅到最后一张时的行为：0 = 在文件中循环，1 = 切换到下一个文件夹
+    Q_PROPERTY(int reviewEndAction READ reviewEndAction WRITE setReviewEndAction
+                   NOTIFY reviewEndActionChanged)
     Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
     Q_PROPERTY(QString platform READ platform CONSTANT)
     Q_PROPERTY(QString currentFolder READ currentFolder NOTIFY currentFolderChanged)
@@ -35,10 +38,18 @@ class AppController : public QObject
     Q_PROPERTY(QObject *updater READ updater CONSTANT)
     Q_PROPERTY(bool scanning READ scanning NOTIFY scanningChanged)
     Q_PROPERTY(int scanProgress READ scanProgress NOTIFY scanProgressChanged)
+    Q_PROPERTY(int thumbnailVersion READ thumbnailVersion NOTIFY thumbnailsReady)
     Q_PROPERTY(QString status READ status NOTIFY statusChanged)
     Q_PROPERTY(QString modifier READ modifier CONSTANT)
 
 public:
+    // 审阅到末尾后的动作
+    enum ReviewEndAction {
+        ReviewLoop = 0,       // 在文件中循环
+        ReviewNextFolder = 1  // 切换到下一个文件夹
+    };
+    Q_ENUM(ReviewEndAction)
+
     explicit AppController(QObject *parent = nullptr);
     ~AppController() override;
 
@@ -53,15 +64,33 @@ public:
     QObject *updater() const;
     bool scanning() const;
     int scanProgress() const;
+    int thumbnailVersion() const;
     QString status() const;
     QString modifier() const;
+    int reviewEndAction() const;
+    void setReviewEndAction(int action);
 
     Q_INVOKABLE bool openFolder(const QString &path);
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void navigateFolder(const QString &path);
+
+    // 文件夹浏览 / 导入（供自定义选择器与拖拽导入使用）
+    Q_INVOKABLE QVariantList places() const;
+    Q_INVOKABLE QVariantList folderEntries(const QString &path) const;
+    Q_INVOKABLE QString parentPath(const QString &path) const;
+    Q_INVOKABLE QString homePath() const;
+    Q_INVOKABLE QString expandPath(const QString &path) const;
+    Q_INVOKABLE bool pathIsDir(const QString &path) const;
+    Q_INVOKABLE int photoCountInFolder(const QString &path) const;
+    Q_INVOKABLE bool importDroppedPaths(const QStringList &paths);
+
     Q_INVOKABLE bool enterReview(const QStringList &photoIds);
     Q_INVOKABLE bool enterReviewAll();
     Q_INVOKABLE bool resumeReview();
+    // 审阅模式导航：到达末尾时按设置循环，或切换到下一个包含照片的文件夹
+    Q_INVOKABLE void reviewNext();
+    Q_INVOKABLE void reviewPrevious();
+    Q_INVOKABLE void reviewKeep();
     Q_INVOKABLE void requestThumbnail(const QString &photoId, int size);
     Q_INVOKABLE void requestPreview(const QString &photoId);
     Q_INVOKABLE QString thumbnailUrl(const QString &photoId) const;
@@ -87,6 +116,7 @@ signals:
     void errorOccurred(const QString &message);
     void thumbnailsReady();
     void reviewRequested();
+    void reviewEndActionChanged();
     void organizeFinished(const QVariantMap &report);
     void organizePreviewReady(const QVariant &preview);
 
@@ -99,6 +129,9 @@ private:
     void setStatus(const QString &status);
     void setError(const QString &message);
     QVector<PhotoRecord> selectedPhotos() const;
+    void applyPendingSelection();
+    void advancePastReviewEnd();
+    QString nextFolderWithPhotos(const QString &currentFolder) const;
 
     FileScanner *m_scanner = nullptr;
     FolderTreeModel *m_folderTree = nullptr;
@@ -110,10 +143,14 @@ private:
     UpdateChecker *m_updater = nullptr;
 
     QString m_currentFolder;
+    QStringList m_pendingSelection;
     QString m_status;
     QString m_lastError;
+    bool m_pendingReviewAll = false;
+    int m_reviewEndAction = ReviewLoop;
     bool m_scanning = false;
     int m_scanProgress = 0;
+    int m_thumbnailVersion = 0;
     QVariantMap m_organizeReport;
 };
 

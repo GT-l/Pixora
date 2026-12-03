@@ -8,6 +8,10 @@ FilterModel::FilterModel(QObject *parent)
 {
     setDynamicSortFilter(true);
     sort(0, Qt::AscendingOrder);
+    // 源模型重置 / 行数变化时同步刷新 count，QML 可安全绑定
+    connect(this, &QAbstractItemModel::modelReset, this, &FilterModel::filterChanged);
+    connect(this, &QAbstractItemModel::rowsInserted, this, &FilterModel::filterChanged);
+    connect(this, &QAbstractItemModel::rowsRemoved, this, &FilterModel::filterChanged);
 }
 
 int FilterModel::minRating() const { return m_minRating; }
@@ -20,6 +24,7 @@ bool FilterModel::active() const
     return m_minRating > 0 || m_colorLabel != 0 || m_reviewState >= 0 ||
            !m_format.isEmpty() || !m_searchText.isEmpty();
 }
+int FilterModel::count() const { return rowCount(); }
 SortKey FilterModel::sortKey() const { return m_sortKey; }
 int FilterModel::sortKeyInt() const { return static_cast<int>(m_sortKey); }
 bool FilterModel::ascending() const { return m_ascending; }

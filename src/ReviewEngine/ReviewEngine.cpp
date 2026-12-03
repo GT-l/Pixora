@@ -176,6 +176,14 @@ void ReviewEngine::next()
     emit cursorChanged();
 }
 
+void ReviewEngine::nextWrapping()
+{
+    if (m_queue.isEmpty()) return;
+    m_currentIndex = (m_currentIndex + 1) % m_queue.size();
+    ReviewRepository().updateProgress(m_sessionId, m_currentIndex);
+    emit cursorChanged();
+}
+
 void ReviewEngine::previous()
 {
     if (m_queue.isEmpty() || m_currentIndex <= 0) return;

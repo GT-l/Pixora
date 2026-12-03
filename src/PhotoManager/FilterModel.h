@@ -19,6 +19,7 @@ class FilterModel : public QSortFilterProxyModel
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY filterChanged)
     Q_PROPERTY(int reviewState READ reviewState WRITE setReviewState NOTIFY filterChanged)
     Q_PROPERTY(bool active READ active NOTIFY filterChanged)
+    Q_PROPERTY(int count READ count NOTIFY filterChanged)
     Q_PROPERTY(int sortKey READ sortKeyInt WRITE setSortKey NOTIFY sortChanged)
     Q_PROPERTY(bool ascending READ ascending WRITE setAscending NOTIFY sortChanged)
 
@@ -31,6 +32,7 @@ public:
     QString searchText() const;
     int reviewState() const;
     bool active() const;
+    int count() const;
     SortKey sortKey() const;
     int sortKeyInt() const;
     bool ascending() const;

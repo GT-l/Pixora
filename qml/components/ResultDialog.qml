@@ -74,7 +74,7 @@ Dialog {
             Button {
                 Layout.fillWidth: true
                 text: qsTr("返回主界面")
-                onClicked: root.close()
+                onClicked: { root.close(); root.actionRequested("home") }
             }
             Button {
                 Layout.fillWidth: true

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Pixora macOS 应用信息模板。
+  CMake 会用 MACOSX_BUNDLE_* 变量替换 ${...} 占位符。
+  这里的 xxxUsageDescription 是 macOS TCC 弹窗展示给用户的用途说明：
+  只有声明清楚用途，系统才会稳定地记录用户授权，而不是让用户反复面对不明所以的权限请求。
+-->
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>zh_CN</string>
+    <key>CFBundleExecutable</key>
+    <string>${MACOSX_BUNDLE_EXECUTABLE_NAME}</string>
+    <key>CFBundleIconFile</key>
+    <string>${MACOSX_BUNDLE_ICON_FILE}</string>
+    <key>CFBundleIdentifier</key>
+    <string>${MACOSX_BUNDLE_GUI_IDENTIFIER}</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>${MACOSX_BUNDLE_BUNDLE_NAME}</string>
+    <key>CFBundleDisplayName</key>
+    <string>${MACOSX_BUNDLE_BUNDLE_NAME}</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>${MACOSX_BUNDLE_SHORT_VERSION_STRING}</string>
+    <key>CFBundleVersion</key>
+    <string>${MACOSX_BUNDLE_BUNDLE_VERSION}</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.photography</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSSupportsAutomaticGraphicsSwitching</key>
+    <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>${MACOSX_BUNDLE_COPYRIGHT}</string>
+
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>Pixora 需要读取你在「桌面」中选择的照片文件夹，用于浏览、审阅、评级与整理。照片只在本机处理，不会上传。</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>Pixora 需要读取你在「文稿」中选择的照片文件夹，用于浏览、审阅、评级与整理。照片只在本机处理，不会上传。</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>Pixora 需要读取你在「下载」中选择的照片文件夹，用于浏览、审阅、评级与整理。照片只在本机处理，不会上传。</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>Pixora 需要读取你选择的外部磁盘 / 相机存储卡中的照片，用于浏览、审阅、评级与整理。</string>
+    <key>NSNetworkVolumesUsageDescription</key>
+    <string>Pixora 需要读取你选择的网络磁盘中的照片，用于浏览、审阅、评级与整理。</string>
+</dict>
+</plist>

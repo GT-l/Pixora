@@ -1,60 +1,82 @@
-# Pixora v1.0.0 发版说明
+# Pixora v1.1.0 发版说明
 
-> 双平台首发。按标准结构组织：新增 / 修改 / 删除 / 优化 / 判定规则依据 / 安全边界 / 验证 / 隐私。
+> 本版聚焦：macOS 文件权限、审阅切换动画、审阅末尾继续方式、全局专业图标。
+> 按标准结构组织：新增 / 修改 / 删除 / 优化 / 判定规则依据 / 安全边界 / 验证 / 隐私。
 
 ## 下载
 
 | 平台 | 安装包 | 系统要求 |
 |---|---|---|
-| macOS | `Pixora-1.0.0-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
-| Windows | `Pixora-1.0.0-Windows-x64.zip` | Windows 10/11 x64，解压后运行 `Pixora/Pixora.exe` |
+| macOS | `Pixora-1.1.0-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
+| Windows | `Pixora-1.1.0-Windows-x64.zip` | Windows 10/11 x64，解压后运行 `Pixora/Pixora.exe` |
+
+> macOS 请先把 Pixora 拖入「应用程序」再打开，不要直接从 DMG 运行。从只读 DMG 运行会触发 Gatekeeper App Translocation（路径随机化），可能导致系统反复询问文件访问权限。
+> 首次打开若提示「无法验证开发者」，右键 → 打开即可；这是未做 Apple 公证的正常提示。
+
+## 为什么每次都申请访问文件权限
+
+排查结论（四个原因叠加）：
+
+1. 自定义路径选择器直接拼接路径读取「桌面 / 文稿 / 下载」，绕过了 NSOpenPanel 的用户意图授权，触发 TCC 弹窗。
+2. Info.plist 缺少 `NSDesktopFolderUsageDescription` / `NSDocumentsFolderUsageDescription` / `NSDownloadsFolderUsageDescription` 等用途说明。
+3. 旧版移入废纸篓、「在访达中显示」通过 `osascript` 控制 Finder，额外触发「自动化 / 控制访达」授权。
+4. 发布包为 ad-hoc 签名、未公证；TCC 以签名 / 路径识别应用，重新构建或从 DMG 运行（App Translocation）会被当成「新应用」，从而重新询问。项目此前也没有持久化 security-scoped bookmark。
+
+本版修复：
+
+- 「打开文件夹」主入口改为系统原生 NSOpenPanel（QML FolderDialog），用户选择即授权。
+- 保留「导入文件夹（输入路径）」；读取被拒绝时给出明确提示，不再静默显示 0 张照片。
+- Info.plist 补齐 TCC 用途说明、最小系统版本、摄影分类、高分辨率支持。
+- 移入废纸篓改用 `QFile::moveToTrash`（NSFileManager），「在访达中显示」改用 `open -R`（LaunchServices），不再向 Finder 发送 AppleScript。
+- 文档说明安装到「应用程序」可避免路径随机化。
+
+仍存在的限制：没有 Apple Developer Program 就无法做 Developer ID 签名与公证，每次发布新构建后 macOS 仍可能要求重新确认一次权限。这是 TCC 与签名机制的结果。
 
 ## 新增了什么
 
-- 完整分层架构：Application / FileSystem / ImageEngine / ReviewEngine / PhotoManager / Organization / DataStorage / PlatformAdapter / UI。
-- 文件夹扫描与照片浏览：异步枚举，列表 / 缩略图视图，16 种图片格式。
-- **Review Mode（审阅模式）**：环绕式布局、平滑动画、键盘全流程、状态统计、会话保存与恢复。
-- 0～5 星评级与 7 色颜色标签，单张 / 批量 / 审阅后批量标记。
-- 组合筛选（星级 / 颜色 / 格式 / 文件名 / 审阅状态）与一键清除。
-- 分类整理（按星级 / 颜色 / 审阅结果）与冲突处理、操作历史。
-- 图片异步解码、EXIF Orientation、内存 LRU + 磁盘缩略图缓存、相邻预加载、过期任务取消。
-- EXIF 信息展示（相机、镜头、焦距、光圈、快门、ISO、时间、GPS）。
-- 双平台适配（Finder/回收站、应用目录、Cmd/Ctrl）。
-- GitHub Actions 双平台构建 + 单元测试 + Release 自动发版。
-- **自动更新**：关于页「检查更新 / 立即更新」按钮，读取公开 Releases、比较版本、下载当前平台安装包并引导安装。
+- 审阅末尾行为设置：「在文件中循环」（默认）或「切换到下一个文件夹」，入口为「文件 → 设置…」或 `⌘,`。
+- macOS 系统原生文件夹选择器入口。
+- `CrossfadeImage` 双图层淡入淡出组件（中心 280ms、两侧 220ms）。
+- 统一线性图标集（搜索、网格/列表、文件夹、播放、设置、刷新、历史、帮助、定位、星级等）。
+- 单元测试新增 `nextWrapping` 审阅队列循环用例。
 
 ## 修改了什么
 
-- 无历史版本，本次为 v1.0.0 首发。
+- 主界面按钮、菜单、空状态、侧边栏、预览栏、审阅模式全部替换为新图标。
+- 审阅模式右键按钮在最后一张不再隐藏；`↓` 保留到末尾时同样按设置继续。
+- 版本号 1.0.0 → 1.1.0。
 
 ## 删除了什么
 
-- 无。本版没有删除任何用户功能。
+- 移除通过 AppleScript 控制 Finder 的实现，改为系统原生 API。
+- 未删除任何用户功能；原始照片仍永不修改、剔除仍不删除文件。
 
 ## 优化了什么
 
-- 审阅模式只创建 5 个视觉对象，不一次性加载全部原图。
-- 首屏仅预热 60 张缩略图。
-- SQLite WAL + 索引。
+- 审阅模式仍只创建当前照片附近的 5 个视觉对象；双图层复用，不增加全量加载。
+- 新图片异步解码完成后再过渡，避免闪白与硬切。
+- 图标预渲染为 96px PNG 打包，不依赖字体图标或平台 SVG 插件。
 
 ## 判定规则依据
 
-- 审阅剔除 ≠ 硬盘删除：剔除只写 `review_state = Rejected` 并移出本次队列。
-- 默认复制、禁止静默覆盖：分类整理默认 `copy`，重名默认 `AutoRename`，`Overwrite` 需二次确认。
-- 状态唯一来源：评级 / 标签 / 审阅状态仅存 C++ + SQLite，QML 不维护第二套状态。
-- 平台差异隔离：全部走 PlatformAdapter。
+- 审阅剔除 ≠ 硬盘删除：只写 `review_state = Rejected` 并从本次队列移除。
+- 「循环」只改变当前位置，不改变队列与审阅状态。
+- 「下一个文件夹」按同级目录名称顺序查找下一个包含照片的文件夹；没有时给出状态提示。
+- 设置由 C++ QSettings 持久化，QML 不维护第二套状态。
+- 权限失败必须显式提示，不允许静默显示空列表。
 
 ## 安全边界
 
-- 不修改原始照片像素与 EXIF。
+- 不修改原始照片像素与 EXIF；评级 / 标签仅存本地数据库。
 - 删除走系统废纸篓 / 回收站，不永久删除。
 - 不支持的格式显示明确错误，不崩溃、不伪造图片。
 - 数据库与原始照片分离，不上传数据。
 
 ## 验证
 
-- 本 Release 关联的 Actions run 包含双平台构建与单元测试结果。
-- 失败时下载 `build-log-macos` / `build-log-windows` artifact。
+- 本地 macOS arm64：CMake + Ninja Release 构建成功，`ctest` 100% 通过，静态一致性检查通过。
+- 已用真实 HEIC 照片验证文件夹扫描、缩略图与审阅模式加载；Info.plist 已确认包含 TCC 用途说明。
+- 本 Release 关联的 Actions run 包含双平台构建与单元测试结果；失败时下载 `build-log-macos` / `build-log-windows` artifact。
 
 ## 隐私
 

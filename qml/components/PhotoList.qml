@@ -4,26 +4,28 @@ import QtQuick.Layouts 6.2
 
 Rectangle {
     id: root
-    color: theme.bg
+    color: "transparent"
     property var theme: PixoraTheme {}
     signal photoClicked(int row, int modifiers)
     signal photoDoubleClicked(int row)
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 8
+        anchors.margins: 14
         spacing: 0
 
         RowLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: 30
-            Rectangle { Layout.fillWidth: true; Layout.preferredWidth: 40; color: "transparent" }
-            Label { Layout.preferredWidth: 220; text: qsTr("文件名"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
-            Label { Layout.preferredWidth: 80; text: qsTr("格式"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
-            Label { Layout.preferredWidth: 90; text: qsTr("尺寸"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
-            Label { Layout.preferredWidth: 90; text: qsTr("大小"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
-            Label { Layout.preferredWidth: 150; text: qsTr("修改时间"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
-            Label { Layout.fillWidth: true; text: qsTr("星级 / 标签"); color: root.theme.textSub; font.pixelSize: 11; font.bold: true }
+            spacing: 0
+            Item { Layout.preferredWidth: 54 }
+            Label { Layout.preferredWidth: 240; text: qsTr("文件名"); color: root.theme.textMuted; font.pixelSize: 10; font.bold: true; leftPadding: 6 }
+            Label { Layout.preferredWidth: 70; text: qsTr("格式"); color: root.theme.textMuted; font.pixelSize: 10; font.bold: true }
+            Label { Layout.preferredWidth: 92; text: qsTr("尺寸"); color: root.theme.textMuted; font.pixelSize: 10; font.bold: true }
+            Label { Layout.preferredWidth: 84; text: qsTr("大小"); color: root.theme.textMuted; font.pixelSize: 10; font.bold: true }
+            Label { Layout.preferredWidth: 138; text: qsTr("修改时间"); color: root.theme.textMuted; font.pixelSize: 10; font.bold: true }
+            Label { Layout.preferredWidth: 66; text: qsTr("审阅"); color: root.theme.textMuted; font.pixelSize: 10; font.bold: true }
+            Label { Layout.fillWidth: true; text: qsTr("星级 / 标签"); color: root.theme.textMuted; font.pixelSize: 10; font.bold: true }
         }
 
         Rectangle {
@@ -39,69 +41,120 @@ Rectangle {
             clip: true
             model: App.filtered
             currentIndex: -1
+            spacing: 1
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
             delegate: Item {
+                id: rowItem
                 width: list.width
-                height: 36
+                height: 48
+                property string photoId: model.photoId
+
+                onPhotoIdChanged: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, 96)
+                Component.onCompleted: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, 96)
 
                 Rectangle {
                     anchors.fill: parent
-                    color: model.selected ? root.theme.accent : (mouseArea.containsMouse ? root.theme.surfaceLight : (index % 2 === 0 ? root.theme.surface : "transparent"))
-                    opacity: model.selected ? 0.35 : 1.0
+                    anchors.leftMargin: 2
+                    anchors.rightMargin: 2
+                    radius: root.theme.radiusSm
+                    color: {
+                        if (model.selected) return root.theme.accentSoft
+                        if (rowMouse.containsMouse) return root.theme.surfaceLight
+                        return index % 2 === 0 ? "transparent" : "#12151D"
+                    }
+                    border.width: model.selected ? 1 : 0
+                    border.color: root.theme.accent
                 }
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 6
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 10
                     spacing: 0
-                    Image {
-                        Layout.preferredWidth: 28
-                        Layout.preferredHeight: 28
-                        fillMode: Image.PreserveAspectFit
-                        asynchronous: true
-                        source: {
-                            const cached = App.thumbnailUrl(model.photoId)
-                            return cached !== "" ? cached : App.imageUrl(model.path)
-                        }
-                        Component.onCompleted: {
-                            if (App.thumbnailUrl(model.photoId) === "")
-                                App.requestThumbnail(model.photoId, 64)
+
+                    Rectangle {
+                        Layout.preferredWidth: 38
+                        Layout.preferredHeight: 38
+                        radius: 6
+                        color: root.theme.bgDeep
+                        clip: true
+                        Image {
+                            anchors.fill: parent
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            cache: true
+                            sourceSize.width: 96
+                            sourceSize.height: 96
+                            source: {
+                                const version = App.thumbnailVersion
+                                if (version >= 0) {
+                                    const cached = App.thumbnailUrl(rowItem.photoId)
+                                    if (cached !== "") return cached
+                                }
+                                return App.imageUrl(model.path)
+                            }
                         }
                     }
+
                     Label {
-                        Layout.preferredWidth: 220
+                        Layout.preferredWidth: 240
+                        Layout.leftMargin: 12
                         text: model.fileName
                         color: root.theme.text
                         font.pixelSize: 12
                         elide: Text.ElideMiddle
                     }
-                    Label { Layout.preferredWidth: 80; text: model.format; color: root.theme.textSub; font.pixelSize: 11 }
-                    Label { Layout.preferredWidth: 90; text: model.width + "×" + model.height; color: root.theme.textSub; font.pixelSize: 11 }
-                    Label { Layout.preferredWidth: 90; text: formatBytes(model.fileSize); color: root.theme.textSub; font.pixelSize: 11 }
-                    Label { Layout.preferredWidth: 150; text: model.modified; color: root.theme.textSub; font.pixelSize: 11 }
+                    Label { Layout.preferredWidth: 70; text: model.format; color: root.theme.textSub; font.pixelSize: 11 }
+                    Label { Layout.preferredWidth: 92; text: model.width + " × " + model.height; color: root.theme.textSub; font.pixelSize: 11 }
+                    Label { Layout.preferredWidth: 84; text: formatBytes(model.fileSize); color: root.theme.textSub; font.pixelSize: 11 }
+                    Label { Layout.preferredWidth: 138; text: model.modified; color: root.theme.textSub; font.pixelSize: 11 }
+
+                    Item {
+                        Layout.preferredWidth: 66
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 52; height: 20; radius: 10
+                            color: model.reviewState === 1 ? "#173A31"
+                                 : model.reviewState === 2 ? "#3A1C22" : root.theme.surfaceLight
+                            Text {
+                                anchors.centerIn: parent
+                                text: model.reviewState === 1 ? qsTr("已保留")
+                                    : model.reviewState === 2 ? qsTr("已剔除") : qsTr("待审阅")
+                                color: model.reviewState === 1 ? root.theme.success
+                                     : model.reviewState === 2 ? root.theme.danger : root.theme.textMuted
+                                font.pixelSize: 9
+                            }
+                        }
+                    }
+
                     Row {
                         Layout.fillWidth: true
                         spacing: 8
-                        Text {
-                            text: {
-                                let s = ""
-                                for (let i = 0; i < 5; ++i) s += (i < model.rating ? "★" : "☆")
-                                return s
+                        Row {
+                            spacing: 1
+                            anchors.verticalCenter: parent.verticalCenter
+                            Repeater {
+                                model: 5
+                                PixoraIcon {
+                                    name: index < model.rating ? "star-filled" : "star-outline"
+                                    size: 11
+                                }
                             }
-                            color: root.theme.star
-                            font.pixelSize: 11
                         }
                         Rectangle {
                             width: 10; height: 10; radius: 5
                             color: root.theme.labelColors[model.colorLabel]
                             border.width: model.colorLabel === 0 ? 1 : 0
-                            border.color: root.theme.textSub
+                            border.color: root.theme.textMuted
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
                 }
 
                 MouseArea {
-                    id: mouseArea
+                    id: rowMouse
                     anchors.fill: parent
                     hoverEnabled: true
                     onClicked: root.photoClicked(index, mouse.modifiers)

@@ -70,6 +70,7 @@ public:
     Q_INVOKABLE bool startAllFromFolder(const QString &folderPath);
     Q_INVOKABLE bool resume();
     Q_INVOKABLE void next();
+    Q_INVOKABLE void nextWrapping();   // 到最后一张后回到第一张（「在文件中循环」）
     Q_INVOKABLE void previous();
     Q_INVOKABLE void reject();     // ↑ 剔除当前照片（不删除原始文件）
     Q_INVOKABLE void keep();       // ↓ 明确保留当前照片并前进

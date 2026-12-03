@@ -1,27 +1,43 @@
 import QtQuick 6.2
 
-// 视觉主题常量。非单例：各组件按需实例化，避免 QML 模块注册依赖。
+// Pixora 视觉主题：深色、低饱和、蓝紫渐变强调色。
+// 非单例：各组件按需实例化，避免 QML 模块注册依赖。
 QtObject {
-    readonly property color bg: "#16171B"
-    readonly property color surface: "#1E2026"
-    readonly property color surfaceLight: "#282B33"
-    readonly property color border: "#343844"
-    readonly property color text: "#EDEEF0"
-    readonly property color textSub: "#9CA0AC"
-    readonly property color accent: "#5B8CFF"
-    readonly property color accentHover: "#6F9BFF"
-    readonly property color danger: "#E5484D"
-    readonly property color success: "#30A46C"
+    readonly property color bg: "#0D0F14"
+    readonly property color bgDeep: "#090B0F"
+    readonly property color surface: "#141821"
+    readonly property color surfaceLight: "#1C212D"
+    readonly property color surfaceHover: "#232937"
+    readonly property color card: "#171C26"
+    readonly property color cardHover: "#1E2431"
 
-    readonly property int radius: 8
-    readonly property int toolbarHeight: 52
+    readonly property color border: "#262D3C"
+    readonly property color borderStrong: "#364158"
+
+    readonly property color text: "#EEF2FA"
+    readonly property color textSub: "#96A2B8"
+    readonly property color textMuted: "#667187"
+
+    readonly property color accent: "#6C8CFF"
+    readonly property color accentHover: "#84A0FF"
+    readonly property color accentSoft: "#26345E"
+    readonly property color accent2: "#9A6BFF"
+    readonly property color danger: "#F87171"
+    readonly property color success: "#34D399"
+    readonly property color warning: "#FBBF24"
+
+    readonly property color star: "#FBBF24"
+
+    readonly property int radius: 10
+    readonly property int radiusSm: 7
+    readonly property int radiusLg: 16
+    readonly property int radiusXl: 22
+
+    readonly property int toolbarHeight: 64
+    readonly property int filterHeight: 52
     readonly property int statusHeight: 30
-    readonly property int panelWidth: 210
-    readonly property int previewWidth: 300
+    readonly property int panelWidth: 248
+    readonly property int previewWidth: 320
 
-    readonly property color star: "#F5D90A"
-
-    readonly property var labelColors: [
-        "transparent", "#E5484D", "#F76B15", "#F5D90A", "#30A46C", "#0090FF", "#8E4EC6"
-    ]
+    readonly property var labelColors: ["transparent", "#F87171", "#FB923C", "#FBBF24", "#34D399", "#38BDF8", "#A78BFA"]
 }

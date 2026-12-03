@@ -18,8 +18,43 @@
 #include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QSet>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QUrl>
 
 namespace pixora {
+
+namespace {
+
+// 把用户输入（含 ~、file:// URL、相对路径）统一成绝对目录路径。
+QString normalizeFolderText(QString text)
+{
+    text = text.trimmed();
+    if (text.isEmpty()) return QDir::homePath();
+    if (text.startsWith(QStringLiteral("file:"), Qt::CaseInsensitive)) {
+        const QUrl url(text);
+        if (url.isLocalFile()) text = url.toLocalFile();
+    }
+    if (text == QStringLiteral("~")) {
+        text = QDir::homePath();
+    } else if (text.startsWith(QStringLiteral("~/"))) {
+        text = QDir::homePath() + text.mid(1);
+    }
+    const QFileInfo fi(text);
+    if (!fi.isAbsolute()) text = QDir::home().filePath(text);
+    return QDir::cleanPath(QDir(text).absolutePath());
+}
+
+QStringList imageNameFilters()
+{
+    QStringList filters;
+    for (const QString &ext : FileScanner::supportedExtensions())
+        filters << QStringLiteral("*.%1").arg(ext);
+    return filters;
+}
+
+} // namespace
 
 AppController::AppController(QObject *parent)
     : QObject(parent)
@@ -38,6 +73,12 @@ AppController::AppController(QObject *parent)
 
     m_images->configure(PlatformAdapter::instance().thumbnailDir());
     m_filter->setSourceModel(m_library);
+
+    QSettings settings;
+    m_reviewEndAction = qBound(static_cast<int>(ReviewLoop),
+                               settings.value(QStringLiteral("review/endAction"),
+                                              static_cast<int>(ReviewLoop)).toInt(),
+                               static_cast<int>(ReviewNextFolder));
 
     connect(m_scanner, &FileScanner::finished, this, &AppController::onScanFinished);
     connect(m_scanner, &FileScanner::cancelled, this, [this]() {
@@ -71,8 +112,21 @@ QObject *AppController::review() const { return m_review; }
 QObject *AppController::updater() const { return m_updater; }
 bool AppController::scanning() const { return m_scanning; }
 int AppController::scanProgress() const { return m_scanProgress; }
+int AppController::thumbnailVersion() const { return m_thumbnailVersion; }
 QString AppController::status() const { return m_status; }
 QString AppController::modifier() const { return PlatformAdapter::instance().keyModifierName(); }
+int AppController::reviewEndAction() const { return m_reviewEndAction; }
+
+void AppController::setReviewEndAction(int action)
+{
+    const int value = qBound(static_cast<int>(ReviewLoop), action,
+                             static_cast<int>(ReviewNextFolder));
+    if (m_reviewEndAction == value) return;
+    m_reviewEndAction = value;
+    QSettings settings;
+    settings.setValue(QStringLiteral("review/endAction"), value);
+    emit reviewEndActionChanged();
+}
 
 void AppController::setStatus(const QString &status)
 {
@@ -89,11 +143,21 @@ void AppController::setError(const QString &message)
 
 bool AppController::openFolder(const QString &path)
 {
-    if (path.isEmpty() || !QDir(path).exists()) {
+    const QString folder = normalizeFolderText(path);
+    if (folder.isEmpty() || !QDir(folder).exists()) {
         setError(QStringLiteral("文件夹不存在：%1").arg(path));
         return false;
     }
-    m_currentFolder = QDir::cleanPath(path);
+    const QFileInfo folderInfo(folder);
+    if (!folderInfo.isReadable()) {
+        // macOS TCC：直接拼路径访问「桌面 / 文稿 / 下载」等受保护目录会被拒绝。
+        // 通过系统文件夹选择器（NSOpenPanel）选择可由用户意图授权，之后即可正常读取。
+        setError(QStringLiteral("macOS 拒绝访问该文件夹：%1\n"
+                                "请点击「打开文件夹」，在系统选择器中重新选择该目录以授权 Pixora。")
+                     .arg(folder));
+        return false;
+    }
+    m_currentFolder = folder;
     emit currentFolderChanged();
 
     m_folderTree->setRoot(m_currentFolder);
@@ -116,6 +180,125 @@ void AppController::refresh()
 void AppController::navigateFolder(const QString &path)
 {
     openFolder(path);
+}
+
+QVariantList AppController::places() const
+{
+    QVariantList result;
+    const auto appendPlace = [&result](const QString &name, const QString &path, const QString &kind) {
+        const QFileInfo fi(path);
+        if (path.isEmpty() || !fi.exists() || !fi.isDir()) return;
+        QVariantMap place;
+        place.insert(QStringLiteral("name"), name);
+        place.insert(QStringLiteral("path"), QDir::cleanPath(fi.absoluteFilePath()));
+        place.insert(QStringLiteral("kind"), kind);
+        result.append(place);
+    };
+
+    appendPlace(QStringLiteral("主目录"), QDir::homePath(), QStringLiteral("home"));
+    appendPlace(QStringLiteral("桌面"), QStandardPaths::writableLocation(QStandardPaths::DesktopLocation), QStringLiteral("desktop"));
+    appendPlace(QStringLiteral("下载"), QStandardPaths::writableLocation(QStandardPaths::DownloadLocation), QStringLiteral("download"));
+    appendPlace(QStringLiteral("图片"), QStandardPaths::writableLocation(QStandardPaths::PicturesLocation), QStringLiteral("pictures"));
+    appendPlace(QStringLiteral("文稿"), QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation), QStringLiteral("documents"));
+    appendPlace(QStringLiteral("影片"), QStandardPaths::writableLocation(QStandardPaths::MoviesLocation), QStringLiteral("movies"));
+
+#ifdef Q_OS_WIN
+    const QFileInfoList drives = QDir::drives();
+    for (const QFileInfo &drive : drives) {
+        const QString root = QDir::cleanPath(drive.absoluteFilePath());
+        appendPlace(QStringLiteral("本地磁盘 %1").arg(root.left(2)), root, QStringLiteral("drive"));
+    }
+#else
+    appendPlace(QStringLiteral("Macintosh HD"), QStringLiteral("/"), QStringLiteral("drive"));
+    const QDir volumes(QStringLiteral("/Volumes"));
+    const QStringList volumeNames = volumes.entryList(
+        QDir::Dirs | QDir::NoDotAndDotDot | QDir::Readable, QDir::Name | QDir::IgnoreCase);
+    for (const QString &name : volumeNames) {
+        const QFileInfo volumeInfo(volumes.filePath(name));
+        // /Volumes/Macintosh HD 之类只是根卷的符号链接，避免重复
+        if (volumeInfo.isSymLink()) continue;
+        appendPlace(name, volumeInfo.absoluteFilePath(), QStringLiteral("volume"));
+    }
+#endif
+    return result;
+}
+
+QVariantList AppController::folderEntries(const QString &path) const
+{
+    QVariantList result;
+    const QString folder = expandPath(path);
+    const QDir dir(folder);
+    if (!dir.exists()) return result;
+
+    const QFileInfoList subDirs = dir.entryInfoList(
+        QDir::Dirs | QDir::NoDotAndDotDot | QDir::Readable, QDir::Name | QDir::IgnoreCase);
+    const QStringList filters = imageNameFilters();
+    for (const QFileInfo &fi : subDirs) {
+        const QString subPath = QDir::cleanPath(fi.absoluteFilePath());
+        QVariantMap entry;
+        entry.insert(QStringLiteral("name"), fi.fileName());
+        entry.insert(QStringLiteral("path"), subPath);
+        entry.insert(QStringLiteral("photoCount"),
+                     QDir(subPath).entryList(filters, QDir::Files | QDir::Readable, QDir::NoSort).size());
+        result.append(entry);
+    }
+    return result;
+}
+
+QString AppController::parentPath(const QString &path) const
+{
+    const QString folder = expandPath(path);
+    QDir dir(folder);
+    if (!dir.cdUp()) return folder;
+    return QDir::cleanPath(dir.absolutePath());
+}
+
+QString AppController::homePath() const { return QDir::homePath(); }
+
+QString AppController::expandPath(const QString &path) const { return normalizeFolderText(path); }
+
+bool AppController::pathIsDir(const QString &path) const
+{
+    const QFileInfo fi(expandPath(path));
+    return fi.exists() && fi.isDir();
+}
+
+int AppController::photoCountInFolder(const QString &path) const
+{
+    const QDir dir(expandPath(path));
+    if (!dir.exists()) return 0;
+    return dir.entryList(imageNameFilters(), QDir::Files | QDir::Readable, QDir::NoSort).size();
+}
+
+bool AppController::importDroppedPaths(const QStringList &paths)
+{
+    QStringList folders;
+    QStringList files;
+    for (const QString &raw : paths) {
+        const QString path = expandPath(raw);
+        const QFileInfo fi(path);
+        if (fi.isDir()) folders << path;
+        else if (fi.isFile()) files << path;
+    }
+
+    if (!folders.isEmpty()) {
+        setStatus(QStringLiteral("正在导入拖入的文件夹…"));
+        return openFolder(folders.first());
+    }
+    if (files.isEmpty()) {
+        setError(QStringLiteral("没有识别到可导入的文件夹或照片"));
+        return false;
+    }
+
+    // 拖入图片文件：打开其所在文件夹，并自动选中这些照片
+    const QString targetDir = QFileInfo(files.first()).absolutePath();
+    m_pendingSelection.clear();
+    for (const QString &file : files) {
+        if (QFileInfo(file).absolutePath() == targetDir)
+            m_pendingSelection << QDir::cleanPath(file);
+    }
+    setStatus(QStringLiteral("正在导入拖入的 %1 张照片…").arg(m_pendingSelection.size()));
+    return openFolder(targetDir);
 }
 
 void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pixora::Error &error)
@@ -144,10 +327,35 @@ void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pix
     }
     repo.upsertBatch(merged);
     m_library->setPhotos(merged);
+    applyPendingSelection();
     m_scanProgress = merged.size();
     emit scanProgressChanged();
     setStatus(QStringLiteral("已加载 %1 张照片 · %2").arg(merged.size()).arg(m_currentFolder));
     seedThumbnailsFromCache();
+
+    // 审阅模式「切换到下一个文件夹」：扫描完成后自动进入新文件夹的审阅
+    if (m_pendingReviewAll) {
+        m_pendingReviewAll = false;
+        QStringList ids;
+        ids.reserve(merged.size());
+        for (const PhotoRecord &photo : merged) ids << photo.id;
+        if (!ids.isEmpty()) enterReview(ids);
+    }
+}
+
+void AppController::applyPendingSelection()
+{
+    if (m_pendingSelection.isEmpty()) return;
+    QSet<QString> wanted;
+    for (const QString &path : m_pendingSelection)
+        wanted.insert(QDir::cleanPath(path));
+    m_pendingSelection.clear();
+
+    const QVector<PhotoRecord> all = m_library->photos();
+    for (int row = 0; row < all.size(); ++row) {
+        if (wanted.contains(QDir::cleanPath(all.at(row).path)))
+            m_library->toggleSelection(row);
+    }
 }
 
 void AppController::seedThumbnailsFromCache()
@@ -164,7 +372,8 @@ void AppController::onImageReady(const QString &photoId, const QImage &image, bo
     Q_UNUSED(photoId)
     Q_UNUSED(image)
     Q_UNUSED(highRes)
-    // QML 侧 Image 元素直接从缓存文件加载；信号用于触发界面刷新
+    // QML 侧 Image 元素直接从缓存文件加载；版本号变化会重新求值图片地址
+    ++m_thumbnailVersion;
     emit thumbnailsReady();
 }
 
@@ -186,6 +395,72 @@ bool AppController::resumeReview()
     if (!m_review->resume()) return false;
     emit reviewRequested();
     return true;
+}
+
+void AppController::reviewNext()
+{
+    if (!m_review->active()) return;
+    if (m_review->currentIndex() < m_review->total() - 1) {
+        m_review->next();
+        return;
+    }
+    advancePastReviewEnd();
+}
+
+void AppController::reviewPrevious()
+{
+    if (!m_review->active()) return;
+    m_review->previous();
+}
+
+void AppController::reviewKeep()
+{
+    if (!m_review->active()) return;
+    const bool wasLast = m_review->currentIndex() >= m_review->total() - 1;
+    m_review->keep();
+    if (wasLast) advancePastReviewEnd();
+}
+
+void AppController::advancePastReviewEnd()
+{
+    if (m_reviewEndAction == ReviewLoop) {
+        m_review->nextWrapping();
+        return;
+    }
+
+    const QString next = nextFolderWithPhotos(m_currentFolder);
+    if (next.isEmpty()) {
+        setStatus(QStringLiteral("已经是最后一个包含照片的文件夹"));
+        return;
+    }
+    // 先保存当前审阅进度（exit 不会删除任何文件），再切换到下一个文件夹
+    m_review->exit();
+    m_pendingReviewAll = true;
+    if (!openFolder(next)) m_pendingReviewAll = false;
+}
+
+QString AppController::nextFolderWithPhotos(const QString &currentFolder) const
+{
+    if (currentFolder.isEmpty()) return QString();
+
+    const QFileInfo currentInfo(currentFolder);
+    QDir parent = currentInfo.dir();
+    if (!parent.exists()) return QString();
+
+    const QString current = QDir::cleanPath(currentInfo.absoluteFilePath());
+    const QFileInfoList siblings = parent.entryInfoList(
+        QDir::Dirs | QDir::NoDotAndDotDot | QDir::Readable, QDir::Name | QDir::IgnoreCase);
+
+    bool foundCurrent = false;
+    for (const QFileInfo &fi : siblings) {
+        const QString path = QDir::cleanPath(fi.absoluteFilePath());
+        if (!foundCurrent) {
+            if (path == current) foundCurrent = true;
+            continue;
+        }
+        if (photoCountInFolder(path) > 0) return path;
+    }
+    return QString();
 }
 
 void AppController::requestThumbnail(const QString &photoId, int size)

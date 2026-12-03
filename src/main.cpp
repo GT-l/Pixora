@@ -1,6 +1,7 @@
 #include "AppController.h"
 #include "PixoraTypes.h"
 
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
@@ -15,6 +16,9 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain(QStringLiteral("pixora.app"));
     QCoreApplication::setApplicationName(QStringLiteral("Pixora"));
     QCoreApplication::setApplicationVersion(QStringLiteral(PIXORA_VERSION_STRING));
+
+    // 应用图标：窗口 / 任务栏 / Dock 共用；macOS 打包后由 AppIcon.icns 提供 Finder 图标
+    app.setWindowIcon(QIcon(QStringLiteral(":/images/AppIcon.png")));
 
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
@@ -36,6 +40,14 @@ int main(int argc, char *argv[])
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
     if (engine.rootObjects().isEmpty())
         return -1;
+
+    // 支持从命令行 / 访达「打开方式」直接传入照片或文件夹
+    if (argc > 1) {
+        const QFileInfo arg(QString::fromLocal8Bit(argv[1]));
+        if (arg.exists()) {
+            controller.openFolder(arg.isDir() ? arg.absoluteFilePath() : arg.absolutePath());
+        }
+    }
 
     return app.exec();
 }
