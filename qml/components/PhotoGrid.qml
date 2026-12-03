@@ -18,6 +18,10 @@ Rectangle {
         cellWidth: root.cellSize + 12
         cellHeight: root.cellSize + 34
         cacheBuffer: 400
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            width: 10
+        }
 
         delegate: Item {
             width: grid.cellWidth
@@ -143,8 +147,4 @@ Rectangle {
         }
     }
 
-    ScrollBar.vertical: ScrollBar {
-        policy: ScrollBar.AsNeeded
-        width: 10
-    }
 }

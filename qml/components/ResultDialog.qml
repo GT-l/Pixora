@@ -10,8 +10,8 @@ Dialog {
     height: 400
     anchors.centerIn: parent
     standardButtons: Dialog.NoButton
-    property var theme: PixoraTheme {}
-    property var result: ({})
+    property var ui: PixoraTheme {}
+    property var resultData: ({})
     signal actionRequested(string action)
 
     ColumnLayout {
@@ -23,19 +23,19 @@ Dialog {
             Layout.fillWidth: true
             columns: 2
             rowSpacing: 8
-            Label { text: qsTr("总照片数量"); color: root.theme.textSub; font.pixelSize: 12 }
-            Label { text: String(root.result.total || 0); color: root.theme.text; font.pixelSize: 12; font.bold: true }
-            Label { text: qsTr("已保留"); color: root.theme.success; font.pixelSize: 12 }
-            Label { text: String(root.result.kept || 0); color: root.theme.text; font.pixelSize: 12; font.bold: true }
-            Label { text: qsTr("已剔除"); color: root.theme.danger; font.pixelSize: 12 }
-            Label { text: String(root.result.rejected || 0); color: root.theme.text; font.pixelSize: 12; font.bold: true }
-            Label { text: qsTr("待审阅"); color: root.theme.textSub; font.pixelSize: 12 }
-            Label { text: String(root.result.pending || 0); color: root.theme.text; font.pixelSize: 12; font.bold: true }
+            Label { text: qsTr("总照片数量"); color: root.ui.textSub; font.pixelSize: 12 }
+            Label { text: String(root.resultData.total || 0); color: root.ui.text; font.pixelSize: 12; font.bold: true }
+            Label { text: qsTr("已保留"); color: root.ui.success; font.pixelSize: 12 }
+            Label { text: String(root.resultData.kept || 0); color: root.ui.text; font.pixelSize: 12; font.bold: true }
+            Label { text: qsTr("已剔除"); color: root.ui.danger; font.pixelSize: 12 }
+            Label { text: String(root.resultData.rejected || 0); color: root.ui.text; font.pixelSize: 12; font.bold: true }
+            Label { text: qsTr("待审阅"); color: root.ui.textSub; font.pixelSize: 12 }
+            Label { text: String(root.resultData.pending || 0); color: root.ui.text; font.pixelSize: 12; font.bold: true }
         }
 
-        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.theme.border }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.ui.border }
 
-        Label { text: qsTr("下一步"); color: root.theme.textSub; font.pixelSize: 12; font.bold: true }
+        Label { text: qsTr("下一步"); color: root.ui.textSub; font.pixelSize: 12; font.bold: true }
 
         ColumnLayout {
             Layout.fillWidth: true

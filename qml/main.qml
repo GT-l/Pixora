@@ -2,6 +2,7 @@ import QtQuick 6.2
 import QtQuick.Controls 6.2
 import QtQuick.Layouts 6.2
 import QtQuick.Dialogs 6.2
+import QtQuick.Dialogs.quickimpl 6.2
 import "components"
 
 ApplicationWindow {
@@ -22,7 +23,7 @@ ApplicationWindow {
     menuBar: MenuBar {
         Menu {
             title: qsTr("文件")
-            MenuItem { text: qsTr("打开文件夹…"); shortcut: "Ctrl+O"; onTriggered: folderDialog.open() }
+            MenuItem { text: qsTr("打开文件夹…"); onTriggered: folderDialog.open() }
             MenuItem { text: qsTr("刷新"); onTriggered: App.refresh() }
             MenuSeparator {}
             MenuItem { text: qsTr("退出"); onTriggered: window.close() }
@@ -300,7 +301,7 @@ ApplicationWindow {
             Connections {
                 target: App.review
                 function onReviewConfirmed(result) {
-                    resultDialog.result = result
+                    resultDialog.resultData = result
                     resultDialog.open()
                 }
             }
@@ -347,7 +348,7 @@ ApplicationWindow {
         height: 420
         anchors.centerIn: parent
         standardButtons: Dialog.Close
-        property var theme: PixoraTheme {}
+        property var ui: PixoraTheme {}
         ListView {
             anchors.fill: parent
             anchors.margins: 12
@@ -360,12 +361,12 @@ ApplicationWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     Label {
                         text: model.modelData.kind + " · " + model.modelData.target
-                        color: historyDialog.theme.text
+                        color: historyDialog.ui.text
                         font.pixelSize: 11
                     }
                     Label {
                         text: model.modelData.createdAt + (model.modelData.success ? "" : " · 失败：" + model.modelData.error)
-                        color: model.modelData.success ? historyDialog.theme.textSub : historyDialog.theme.danger
+                        color: model.modelData.success ? historyDialog.ui.textSub : historyDialog.ui.danger
                         font.pixelSize: 10
                     }
                 }
@@ -380,25 +381,25 @@ ApplicationWindow {
         height: 480
         anchors.centerIn: parent
         standardButtons: Dialog.Close
-        property var theme: PixoraTheme {}
+        property var ui: PixoraTheme {}
 
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 20
             spacing: 10
 
-            Label { text: "Pixora " + AppVersion; font.pixelSize: 22; font.bold: true; color: aboutDialog.theme.text }
-            Label { text: qsTr("跨平台专业照片审阅与管理工具"); color: aboutDialog.theme.textSub; font.pixelSize: 12 }
-            Label { text: qsTr("C++17 · Qt 6 · QML · SQLite"); color: aboutDialog.theme.textSub; font.pixelSize: 11 }
-            Label { text: qsTr("原始照片永不修改；审阅剔除不会删除文件"); color: aboutDialog.theme.success; font.pixelSize: 11 }
+            Label { text: "Pixora " + AppVersion; font.pixelSize: 22; font.bold: true; color: aboutDialog.ui.text }
+            Label { text: qsTr("跨平台专业照片审阅与管理工具"); color: aboutDialog.ui.textSub; font.pixelSize: 12 }
+            Label { text: qsTr("C++17 · Qt 6 · QML · SQLite"); color: aboutDialog.ui.textSub; font.pixelSize: 11 }
+            Label { text: qsTr("原始照片永不修改；审阅剔除不会删除文件"); color: aboutDialog.ui.success; font.pixelSize: 11 }
 
-            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: aboutDialog.theme.border }
+            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: aboutDialog.ui.border }
 
-            Label { text: qsTr("自动更新"); font.pixelSize: 14; font.bold: true; color: aboutDialog.theme.text }
+            Label { text: qsTr("自动更新"); font.pixelSize: 14; font.bold: true; color: aboutDialog.ui.text }
             Label {
                 Layout.fillWidth: true
                 text: App.updater.status
-                color: App.updater.updateAvailable ? aboutDialog.theme.accent : aboutDialog.theme.textSub
+                color: App.updater.updateAvailable ? aboutDialog.ui.accent : aboutDialog.ui.textSub
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
             }
@@ -416,7 +417,7 @@ ApplicationWindow {
                 TextArea {
                     readOnly: true
                     text: App.updater.releaseNotes
-                    color: aboutDialog.theme.textSub
+                    color: aboutDialog.ui.textSub
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
                 }

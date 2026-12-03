@@ -89,11 +89,28 @@ jobs:
         shell: bash
         run: python3 scripts/summarize_tests.py
 
-      - name: Deploy Qt frameworks + create DMG
+      - name: Deploy Qt frameworks + deep sign + create DMG
         if: success()
         run: |
           set -euo pipefail
-          macdeployqt build/src/Pixora.app -dmg -qmldir=qml
+          # 1) 部署 Qt 框架（不直接用 -dmg，先签名再打包）
+          macdeployqt build/src/Pixora.app -qmldir=qml
+          # 2) 深度 ad-hoc 签名：macdeployqt 修改资源后会破坏框架原有签名，
+          #    不重签会导致 Gatekeeper 把 DMG 判定为「已损坏」
+          find build/src/Pixora.app/Contents/Frameworks -type f \( -name "*.dylib" -o -perm -111 \) -print0 \
+            | xargs -0 -P4 -I{} codesign --force --sign - --timestamp=none {} 2>/dev/null || true
+          find build/src/Pixora.app/Contents/PlugIns -type f -print0 \
+            | xargs -0 -P4 -I{} codesign --force --sign - --timestamp=none {} 2>/dev/null || true
+          find build/src/Pixora.app/Contents/Resources/qml -type f -name "*.dylib" -print0 \
+            | xargs -0 -P4 -I{} codesign --force --sign - --timestamp=none {} 2>/dev/null || true
+          codesign --force --deep --sign - --timestamp=none build/src/Pixora.app
+          codesign -v --deep build/src/Pixora.app
+          # 3) 用 hdiutil 创建干净卷名的 DMG
+          mkdir -p /tmp/pixora-dmgstage
+          cp -R build/src/Pixora.app /tmp/pixora-dmgstage/
+          hdiutil create -volname "Pixora" -srcfolder /tmp/pixora-dmgstage -ov -format UDZO \
+            build/src/Pixora.dmg
+          hdiutil verify build/src/Pixora.dmg
           ls -lh build/src/Pixora.dmg
           mkdir -p release-asset
           cp build/src/Pixora.dmg "release-asset/Pixora-${{ env.PIXORA_VERSION }}-macOS-arm64.dmg"

@@ -1,6 +1,8 @@
 import QtQuick 6.2
 import QtQuick.Controls 6.2
 import QtQuick.Layouts 6.2
+import QtQuick.Dialogs 6.2
+import QtQuick.Dialogs.quickimpl 6.2
 
 Dialog {
     id: root
@@ -10,7 +12,7 @@ Dialog {
     height: 520
     anchors.centerIn: parent
     standardButtons: Dialog.NoButton
-    property var theme: PixoraTheme {}
+    property var ui: PixoraTheme {}
     property var previewData: []
     property int selectedRule: 0
     property string targetDir: ""
@@ -22,7 +24,7 @@ Dialog {
         anchors.margins: 18
         spacing: 10
 
-        Label { text: qsTr("分类规则"); color: root.theme.textSub; font.pixelSize: 12; font.bold: true }
+        Label { text: qsTr("分类规则"); color: root.ui.textSub; font.pixelSize: 12; font.bold: true }
         ComboBox {
             id: ruleCombo
             Layout.fillWidth: true
@@ -33,7 +35,7 @@ Dialog {
             }
         }
 
-        Label { text: qsTr("目标文件夹（将在其中创建分类子文件夹）"); color: root.theme.textSub; font.pixelSize: 12; font.bold: true }
+        Label { text: qsTr("目标文件夹（将在其中创建分类子文件夹）"); color: root.ui.textSub; font.pixelSize: 12; font.bold: true }
         RowLayout {
             Layout.fillWidth: true
             TextField {
@@ -70,9 +72,9 @@ Dialog {
             }
         }
 
-        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.theme.border }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.ui.border }
 
-        Label { text: qsTr("操作预览"); color: root.theme.textSub; font.pixelSize: 12; font.bold: true }
+        Label { text: qsTr("操作预览"); color: root.ui.textSub; font.pixelSize: 12; font.bold: true }
         ListView {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -83,11 +85,11 @@ Dialog {
                 height: 34
                 RowLayout {
                     anchors.fill: parent
-                    Label { Layout.fillWidth: true; text: model.modelData.category; color: root.theme.text; font.pixelSize: 12 }
-                    Label { text: qsTr("%1 张").arg(model.modelData.count); color: root.theme.textSub; font.pixelSize: 11 }
+                    Label { Layout.fillWidth: true; text: model.modelData.category; color: root.ui.text; font.pixelSize: 12 }
+                    Label { text: qsTr("%1 张").arg(model.modelData.count); color: root.ui.textSub; font.pixelSize: 11 }
                     Label {
                         text: model.modelData.conflicts > 0 ? qsTr("重名 %1").arg(model.modelData.conflicts) : ""
-                        color: model.modelData.conflicts > 0 ? root.theme.danger : root.theme.textSub
+                        color: model.modelData.conflicts > 0 ? root.ui.danger : root.ui.textSub
                         font.pixelSize: 11
                     }
                 }
@@ -139,7 +141,7 @@ Dialog {
         Label {
             anchors.centerIn: parent
             text: qsTr("移动会改变原始文件位置，确定继续？\n（复制是默认且更安全的选择）")
-            color: root.theme.text
+            color: root.ui.text
             horizontalAlignment: Text.AlignHCenter
         }
         standardButtons: Dialog.Ok | Dialog.Cancel
@@ -157,7 +159,7 @@ Dialog {
         Label {
             anchors.centerIn: parent
             text: qsTr("覆盖会永久替换目标文件，无法撤销。\n请再次确认。")
-            color: root.theme.danger
+            color: root.ui.danger
             horizontalAlignment: Text.AlignHCenter
         }
         standardButtons: Dialog.Ok | Dialog.Cancel
