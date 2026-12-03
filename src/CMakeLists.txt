@@ -30,6 +30,7 @@ set(PIXORA_CORE_SOURCES
     PlatformAdapter/WindowsPlatformAdapter.cpp
 
     Application/AppController.cpp
+    Application/UpdateChecker.cpp
 )
 
 add_library(pixora_core STATIC ${PIXORA_CORE_SOURCES})
@@ -50,7 +51,7 @@ target_compile_definitions(pixora_core PUBLIC
     PIXORA_VERSION_STRING="${PROJECT_VERSION}")
 
 target_link_libraries(pixora_core PUBLIC
-    Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Sql Qt6::Concurrent)
+    Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Sql Qt6::Concurrent Qt6::Network)
 
 if(PIXORA_HAVE_SVG)
     target_link_libraries(pixora_core PUBLIC Qt6::Svg)

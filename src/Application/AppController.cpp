@@ -10,6 +10,7 @@
 #include "PhotoRepository.h"
 #include "PlatformAdapter.h"
 #include "ReviewEngine.h"
+#include "UpdateChecker.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -29,6 +30,7 @@ AppController::AppController(QObject *parent)
     , m_review(new ReviewEngine(this))
     , m_organizer(new Organizer(this))
     , m_images(new ImageCache(this))
+    , m_updater(new UpdateChecker(this))
 {
     // 初始化数据库
     const Error dbErr = Database::instance().open(PlatformAdapter::instance().databasePath());
@@ -47,6 +49,7 @@ AppController::AppController(QObject *parent)
         setStatus(error);
     });
     connect(m_library, &PhotoLibrary::errorOccurred, this, &AppController::setError);
+    connect(m_updater, &UpdateChecker::errorOccurred, this, &AppController::setError);
     connect(m_review, &ReviewEngine::errorOccurred, this, &AppController::setError);
     connect(m_organizer, &Organizer::progress, this, [this](int done, int total) {
         setStatus(QStringLiteral("整理中 %1/%2").arg(done).arg(total));
@@ -65,6 +68,7 @@ QObject *AppController::folders() const { return m_folderTree; }
 QObject *AppController::photos() const { return m_library; }
 QObject *AppController::filtered() const { return m_filter; }
 QObject *AppController::review() const { return m_review; }
+QObject *AppController::updater() const { return m_updater; }
 bool AppController::scanning() const { return m_scanning; }
 int AppController::scanProgress() const { return m_scanProgress; }
 QString AppController::status() const { return m_status; }

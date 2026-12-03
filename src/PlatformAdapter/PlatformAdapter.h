@@ -22,6 +22,7 @@ public:
     virtual QString thumbnailDir() const = 0;
 
     virtual Error moveToTrash(const QString &path) const = 0;
+    virtual Error installUpdate(const QString &packagePath) const = 0;
     virtual void revealInFileManager(const QString &path) const = 0;
     virtual QString folderPickerTitle() const = 0;
     virtual QString keyModifierName() const = 0;   // Cmd / Ctrl

@@ -13,6 +13,7 @@ public:
     QString databasePath() const override;
     QString thumbnailDir() const override;
     Error moveToTrash(const QString &path) const override;
+    Error installUpdate(const QString &packagePath) const override;
     void revealInFileManager(const QString &path) const override;
     QString folderPickerTitle() const override;
     QString keyModifierName() const override;

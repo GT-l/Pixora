@@ -102,7 +102,7 @@ build\src\Pixora.exe        # Windows
 
 ---
 
-## 5. 发版流程（对标「少花点儿」App）
+## 5. 发版流程
 
 1. 本地 `git commit` → `git push origin main`
 2. GitHub Actions 自动触发：静态一致性检查 → macOS/Windows 双平台构建 → 单元测试 → Artifacts → GitHub Release
@@ -114,7 +114,16 @@ build\src\Pixora.exe        # Windows
 
 ---
 
-## 6. 测试
+## 6. 自动更新
+
+「关于 Pixora」对话框提供自动更新：
+
+1. 点击 **检查更新** → 读取公开的 GitHub Releases（`releases/latest`）。
+2. 若有新版本，显示版本号与发布说明，点击 **立即更新** 下载当前平台的安装包。
+3. macOS 打开 `.dmg` 由用户拖入「应用程序」；Windows 解压 `.zip` 并打开目录，关闭旧版后复制新文件。
+4. 只在用户主动点击时联网；不后台偷偷上传任何数据。
+
+## 7. 测试
 
 ```bash
 ctest --test-dir build --output-on-failure
@@ -124,7 +133,7 @@ ctest --test-dir build --output-on-failure
 
 ---
 
-## 7. 隐私与安全
+## 8. 隐私与安全
 
 - 照片、评级、标签、审阅会话全部只存本机 SQLite，不联网、不上传。
 - 不修改原始照片像素与 EXIF；审阅剔除不删除原始文件。

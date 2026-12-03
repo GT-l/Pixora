@@ -17,6 +17,7 @@ class FilterModel;
 class ReviewEngine;
 class Organizer;
 class ImageCache;
+class UpdateChecker;
 
 // 应用层控制器：唯一暴露给 QML 的 C++ 门面。
 // QML 只调用这里的 Q_INVOKABLE 方法并绑定属性，不直接访问文件、数据库或业务状态。
@@ -31,6 +32,7 @@ class AppController : public QObject
     Q_PROPERTY(QObject *photos READ photos CONSTANT)
     Q_PROPERTY(QObject *filtered READ filtered CONSTANT)
     Q_PROPERTY(QObject *review READ review CONSTANT)
+    Q_PROPERTY(QObject *updater READ updater CONSTANT)
     Q_PROPERTY(bool scanning READ scanning NOTIFY scanningChanged)
     Q_PROPERTY(int scanProgress READ scanProgress NOTIFY scanProgressChanged)
     Q_PROPERTY(QString status READ status NOTIFY statusChanged)
@@ -48,6 +50,7 @@ public:
     QObject *photos() const;
     QObject *filtered() const;
     QObject *review() const;
+    QObject *updater() const;
     bool scanning() const;
     int scanProgress() const;
     QString status() const;
@@ -104,6 +107,7 @@ private:
     ReviewEngine *m_review = nullptr;
     Organizer *m_organizer = nullptr;
     ImageCache *m_images = nullptr;
+    UpdateChecker *m_updater = nullptr;
 
     QString m_currentFolder;
     QString m_status;

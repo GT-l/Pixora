@@ -1,8 +1,10 @@
 #include "WindowsPlatformAdapter.h"
 
+#include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QUrl>
 
@@ -70,6 +72,25 @@ Error WindowsPlatformAdapter::moveToTrash(const QString &path) const
     Q_UNUSED(path)
     return Error::io(QStringLiteral("当前平台不支持 Windows 回收站接口"));
 #endif
+}
+
+Error WindowsPlatformAdapter::installUpdate(const QString &packagePath) const
+{
+    // Windows：更新包是 zip。解压到应用旁的「更新」目录并用资源管理器打开，
+    // 用户关闭当前 Pixora 后把新文件复制到应用目录即可完成更新。
+    // 不静默覆盖正在运行的 exe（Windows 会锁定运行中的可执行文件）。
+    const QFileInfo fi(packagePath);
+    if (!fi.exists()) return Error::io(QStringLiteral("更新包不存在：%1").arg(packagePath));
+    const QString targetDir = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("PixoraUpdate"));
+    QDir().mkpath(targetDir);
+    const QString script = QStringLiteral(
+        "Expand-Archive -LiteralPath '%1' -DestinationPath '%2' -Force; "
+        "Start-Process explorer.exe '%2'")
+        .arg(QDir::toNativeSeparators(fi.absoluteFilePath()),
+             QDir::toNativeSeparators(targetDir));
+    QProcess::startDetached(QStringLiteral("powershell.exe"),
+                            { QStringLiteral("-NoProfile"), QStringLiteral("-Command"), script });
+    return Error::ok();
 }
 
 void WindowsPlatformAdapter::revealInFileManager(const QString &path) const

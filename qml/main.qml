@@ -375,17 +375,74 @@ ApplicationWindow {
     Dialog {
         id: aboutDialog
         title: qsTr("关于 Pixora")
-        width: 380
-        height: 240
+        width: 520
+        height: 480
         anchors.centerIn: parent
         standardButtons: Dialog.Close
+        property var theme: PixoraTheme {}
+
         ColumnLayout {
-            anchors.centerIn: parent
+            anchors.fill: parent
+            anchors.margins: 20
             spacing: 10
-            Label { text: "Pixora " + AppVersion; font.pixelSize: 20; font.bold: true; color: window.theme.text }
-            Label { text: qsTr("跨平台专业照片审阅与管理工具"); color: window.theme.textSub; font.pixelSize: 12 }
-            Label { text: qsTr("C++17 · Qt 6 · QML · SQLite"); color: window.theme.textSub; font.pixelSize: 11 }
-            Label { text: qsTr("原始照片永不修改；审阅剔除不会删除文件"); color: window.theme.success; font.pixelSize: 11 }
+
+            Label { text: "Pixora " + AppVersion; font.pixelSize: 22; font.bold: true; color: aboutDialog.theme.text }
+            Label { text: qsTr("跨平台专业照片审阅与管理工具"); color: aboutDialog.theme.textSub; font.pixelSize: 12 }
+            Label { text: qsTr("C++17 · Qt 6 · QML · SQLite"); color: aboutDialog.theme.textSub; font.pixelSize: 11 }
+            Label { text: qsTr("原始照片永不修改；审阅剔除不会删除文件"); color: aboutDialog.theme.success; font.pixelSize: 11 }
+
+            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: aboutDialog.theme.border }
+
+            Label { text: qsTr("自动更新"); font.pixelSize: 14; font.bold: true; color: aboutDialog.theme.text }
+            Label {
+                Layout.fillWidth: true
+                text: App.updater.status
+                color: App.updater.updateAvailable ? aboutDialog.theme.accent : aboutDialog.theme.textSub
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
+            ProgressBar {
+                Layout.fillWidth: true
+                visible: App.updater.busy && App.updater.totalBytes > 0
+                value: App.updater.totalBytes > 0 ? App.updater.downloadedBytes / App.updater.totalBytes : 0
+            }
+
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: App.updater.updateAvailable && App.updater.releaseNotes.length > 0
+                TextArea {
+                    readOnly: true
+                    text: App.updater.releaseNotes
+                    color: aboutDialog.theme.textSub
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                }
+            }
+
+            Item { Layout.fillHeight: true; visible: !App.updater.updateAvailable }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Button {
+                    Layout.fillWidth: true
+                    text: qsTr("检查更新")
+                    enabled: !App.updater.busy
+                    onClicked: App.updater.check()
+                }
+                Button {
+                    Layout.fillWidth: true
+                    text: App.updater.updateAvailable ? qsTr("立即更新") : qsTr("打开发布页")
+                    enabled: !App.updater.busy
+                    highlighted: App.updater.updateAvailable
+                    onClicked: {
+                        if (App.updater.updateAvailable) App.updater.downloadAndInstall()
+                        else App.updater.openReleasePage()
+                    }
+                }
+            }
         }
     }
 

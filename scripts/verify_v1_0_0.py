@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """Pixora v1.0.0 静态一致性检查。
 
-对标「少花点儿」的 verify_v1_4_2.py：CI 第一步运行，确保参与编译的源码
-就是仓库中提交的源码，防止「绿色但什么都没测 / 构建的不是最新代码」。
+CI 第一步运行，确保参与编译的源码就是仓库中提交的源码，
+防止「绿色但什么都没测 / 构建的不是最新代码」。
 """
 from __future__ import annotations
 
@@ -47,6 +47,7 @@ def main() -> int:
         "src/PlatformAdapter/MacPlatformAdapter.cpp",
         "src/PlatformAdapter/WindowsPlatformAdapter.cpp",
         "src/Application/AppController.cpp",
+        "src/Application/UpdateChecker.cpp",
         "src/main.cpp",
     ]
     for relative in required_sources:
@@ -88,7 +89,19 @@ def main() -> int:
     check("ConflictPolicy::AutoRename" in file_ops, "文件操作缺少自动重命名冲突策略")
     check("skipped:exists" in file_ops, "文件操作缺少跳过策略")
 
-    # 5. 工作流必须双平台构建并发版
+    # 5. 关于页自动更新：UpdateChecker + 平台安装 + QML 入口
+    update_cpp = read("src/Application/UpdateChecker.cpp")
+    check("releases/latest" in update_cpp, "UpdateChecker 未读取 GitHub Releases")
+    check("installUpdate" in update_cpp, "UpdateChecker 未调用平台安装")
+    check("isNewer" in update_cpp, "UpdateChecker 缺少版本比较")
+    main_qml = read("qml/main.qml")
+    check("App.updater.check()" in main_qml, "关于页缺少检查更新按钮")
+    check("App.updater.downloadAndInstall()" in main_qml, "关于页缺少自动更新入口")
+    for platform in ("MacPlatformAdapter.cpp", "WindowsPlatformAdapter.cpp"):
+        check("installUpdate" in read("src/PlatformAdapter/" + platform),
+              platform + " 缺少 installUpdate 实现")
+
+    # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")
     check("runs-on: macos-14" in workflow, "工作流缺少 macOS 构建")
     check("runs-on: windows-2022" in workflow, "工作流缺少 Windows 构建")
@@ -96,7 +109,7 @@ def main() -> int:
     check("macOS-arm64.dmg" in workflow, "工作流缺少 macOS 产物")
     check("Windows-x64.zip" in workflow, "工作流缺少 Windows 产物")
 
-    # 6. QML 不得直接访问数据库或维护第二套审阅状态
+    # 7. QML 不得直接访问数据库或维护第二套审阅状态
     for relative in qml_files:
         content = read(relative)
         check("QSqlDatabase" not in content, relative + " 中禁止直接访问数据库")

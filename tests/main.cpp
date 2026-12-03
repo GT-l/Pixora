@@ -22,6 +22,7 @@ int main(int argc, char *argv[])
     auto *imageCache = new TestImageCache();
     auto *photoManager = new TestPhotoManager();
     auto *organizer = new TestOrganizer();
+    auto *updater = new TestUpdateChecker();
 
     run(database);
     run(review);
@@ -29,6 +30,7 @@ int main(int argc, char *argv[])
     run(imageCache);
     run(photoManager);
     run(organizer);
+    run(updater);
 
     delete database;
     delete review;
@@ -36,6 +38,7 @@ int main(int argc, char *argv[])
     delete imageCache;
     delete photoManager;
     delete organizer;
+    delete updater;
 
     return failures == 0 ? 0 : 1;
 }

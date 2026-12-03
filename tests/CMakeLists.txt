@@ -7,11 +7,12 @@ add_executable(pixora-tests
     tst_imagecache.cpp
     tst_photomanager.cpp
     tst_organizer.cpp
+    tst_updatechecker.cpp
 )
 
 target_link_libraries(pixora-tests PRIVATE pixora_core Qt6::Test)
 add_test(NAME pixora-tests COMMAND pixora-tests)
 set_tests_properties(pixora-tests PROPERTIES TIMEOUT 180)
 
-# 输出 JUnit XML，便于 CI 在 artifact 名中标注 T/F/E/S（沿用少花点儿流程）
+# 输出 JUnit XML，便于 CI 在 artifact 名中标注 T/F/E/S
 # Qt Test 原生 -o 输出 XML：由 workflow 调用时传入

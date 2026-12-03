@@ -21,7 +21,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 find_package(Qt6 6.2 REQUIRED COMPONENTS
-    Core Gui Qml Quick Sql Concurrent Test)
+    Core Gui Qml Quick Sql Concurrent Network Test)
 find_package(Qt6 QUIET COMPONENTS QuickControls2 Svg)
 if(Qt6QuickControls2_FOUND)
     set(PIXORA_HAVE_QUICKCONTROLS2 TRUE)

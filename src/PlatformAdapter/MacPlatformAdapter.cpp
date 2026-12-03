@@ -54,6 +54,17 @@ Error MacPlatformAdapter::moveToTrash(const QString &path) const
     return Error::ok();
 }
 
+Error MacPlatformAdapter::installUpdate(const QString &packagePath) const
+{
+    // macOS：打开已下载的 .dmg，由用户将新版 Pixora 拖入「应用程序」完成安装。
+    // 不做静默替换正在运行的应用包，避免破坏沙盒签名与运行中的应用。
+    const QFileInfo fi(packagePath);
+    if (!fi.exists()) return Error::io(QStringLiteral("更新包不存在：%1").arg(packagePath));
+    if (!QDesktopServices::openUrl(QUrl::fromLocalFile(fi.absoluteFilePath())))
+        return Error::io(QStringLiteral("无法打开更新包：%1").arg(packagePath));
+    return Error::ok();
+}
+
 void MacPlatformAdapter::revealInFileManager(const QString &path) const
 {
     if (path.isEmpty()) return;

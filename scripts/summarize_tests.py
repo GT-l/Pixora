@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """汇总 ctest 结果到 GITHUB_ENV / GITHUB_STEP_SUMMARY，
-沿用「少花点儿」流程：把 T/F/E/S 写进 artifact 名，公开 API 无需认证即可核对。"""
+把 T/F/E/S 写进 artifact 名，公开 API 无需认证即可核对。"""
 from __future__ import annotations
 
 import glob
