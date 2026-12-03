@@ -47,9 +47,13 @@ public:
     int memoryBytes() const;
     int diskCount() const;
 
+    // 解码队列中仍在等待/执行的任务数（供界面显示加载进度）
+    int pendingTasks() const;
+
 signals:
     void imageReady(const QString &photoId, const QImage &image, bool highRes);
     void imageFailed(const QString &photoId, const QString &error);
+    void pendingTasksChanged(int pending);
 
 private slots:
     void onDecoded(const QString &photoId, const QImage &image, bool highRes, quint64 generation);
@@ -61,6 +65,7 @@ private:
     void saveToDisk(const QString &photoId, const QImage &image);
     void savePreviewToDisk(const QString &photoId, const QImage &image);
     void evictDiskIfNeeded();
+    void notifyPendingChangedLocked();
 
     mutable QMutex m_mutex;
     mutable QCache<QString, QImage> m_memory;   // previewFor() 为 const，命中时回填内存缓存
@@ -70,6 +75,7 @@ private:
     QString m_diskDir;
     qint64 m_diskLimitBytes = 512LL * 1024 * 1024;
     quint64 m_counter = 0;
+    int m_activeTasks = 0;   // 已提交未完成（含排队）的解码任务数
 };
 
 } // namespace pixora

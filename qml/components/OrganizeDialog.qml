@@ -4,13 +4,15 @@ import QtQuick.Layouts 6.2
 import QtQuick.Dialogs 6.2
 import QtQuick.Dialogs.quickimpl 6.2
 
+// 分类整理弹窗：与全局深色主题一致的完整重绘版
 Dialog {
     id: root
     title: qsTr("分类整理")
     modal: true
     width: 620
-    height: 520
+    height: 560
     anchors.centerIn: parent
+    padding: 0
     standardButtons: Dialog.NoButton
     property var ui: PixoraTheme {}
     property var previewData: []
@@ -19,42 +21,118 @@ Dialog {
     property bool moveFiles: false
     signal executeRequested(int rule, string dir, bool move, int policy)
 
-    component PixoraDialogFooter: DialogButtonBox {
+    background: Rectangle {
+        color: "#121822"
+        radius: 18
+        border.width: 1
+        border.color: "#2E3A52"
+    }
+
+    // 标题栏（含关闭按钮）
+    header: Rectangle {
+        implicitHeight: 54
+        color: "transparent"
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1
+            color: "#232C3E"
+        }
+        Label {
+            anchors.left: parent.left
+            anchors.leftMargin: 22
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTr("分类整理")
+            color: "#EEF2FA"
+            font.pixelSize: 15
+            font.bold: true
+        }
+        Button {
+            anchors.right: parent.right
+            anchors.rightMargin: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: 30
+            height: 30
+            onClicked: root.close()
+            background: Rectangle {
+                radius: 15
+                color: parent.hovered ? "#2A3346" : "transparent"
+                border.width: 1
+                border.color: parent.hovered ? "#3A465E" : "transparent"
+            }
+            contentItem: PixoraIcon { name: "close"; size: 12; opacity: 0.85; anchors.centerIn: parent }
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("关闭")
+        }
+    }
+
+    footer: DialogButtonBox {
         alignment: Qt.AlignRight
-        topPadding: 12
-        bottomPadding: 12
-        rightPadding: 8
-        leftPadding: 8
+        topPadding: 14
+        bottomPadding: 16
+        rightPadding: 20
+        leftPadding: 20
         spacing: 10
-        delegate: Button {
-            id: dlgButton
+        background: Rectangle { color: "transparent" }
+
+        component FooterButton: Button {
             height: 34
             implicitWidth: Math.max(88, implicitContentWidth + 32)
             background: Rectangle {
                 radius: 9
-                color: dlgButton.highlighted
-                       ? (dlgButton.hovered ? "#7E9BFF" : "#6C8CFF")
-                       : (dlgButton.hovered ? "#252D3E" : "#1B2230")
-                border.width: dlgButton.highlighted ? 0 : 1
+                color: parent.highlighted
+                       ? (parent.hovered ? "#7E9BFF" : "#6C8CFF")
+                       : (parent.hovered ? "#252D3E" : "#1B2230")
+                border.width: parent.highlighted ? 0 : 1
                 border.color: "#2E3A52"
             }
             contentItem: Text {
-                text: dlgButton.text
-                color: dlgButton.highlighted ? "#FFFFFF" : "#D6DEEA"
+                text: parent.text
+                color: parent.highlighted ? "#FFFFFF" : "#D6DEEA"
                 font.pixelSize: 12
+                font.bold: parent.highlighted
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
         }
+
+        FooterButton {
+            text: qsTr("取消")
+            DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+        }
+        FooterButton {
+            text: qsTr("刷新预览")
+            onClicked: root.refreshPreview()
+        }
+        FooterButton {
+            text: qsTr("执行整理")
+            highlighted: true
+            enabled: root.targetDir !== ""
+            onClicked: {
+                if (policyCombo.currentIndex === 2) {
+                    confirmOverwriteDialog.open()
+                } else {
+                    root.executeRequested(root.selectedRule, root.targetDir, root.moveFiles, policyCombo.currentIndex)
+                    root.close()
+                }
+            }
+        }
+    }
+
+    component FieldLabel: Label {
+        color: root.ui.textSub
+        font.pixelSize: 12
+        font.bold: true
     }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 18
+        anchors.margins: 20
         spacing: 10
 
-        Label { text: qsTr("分类规则"); color: root.ui.textSub; font.pixelSize: 12; font.bold: true }
-        ComboBox {
+        FieldLabel { text: qsTr("分类规则") }
+        PixoraComboBox {
             id: ruleCombo
             Layout.fillWidth: true
             model: [qsTr("按星级分类"), qsTr("按颜色标签分类"), qsTr("按审阅结果分类")]
@@ -64,24 +142,53 @@ Dialog {
             }
         }
 
-        Label { text: qsTr("目标文件夹（将在其中创建分类子文件夹）"); color: root.ui.textSub; font.pixelSize: 12; font.bold: true }
+        FieldLabel { text: qsTr("目标文件夹（将在其中创建分类子文件夹）") }
         RowLayout {
             Layout.fillWidth: true
+            spacing: 8
             TextField {
                 id: targetField
                 Layout.fillWidth: true
+                Layout.preferredHeight: 34
                 placeholderText: qsTr("选择目标文件夹路径")
                 text: root.targetDir
+                color: root.ui.text
+                font.pixelSize: 12
+                selectByMouse: true
                 onTextChanged: root.targetDir = text
+                background: Rectangle {
+                    radius: 9
+                    color: "#0E1420"
+                    border.width: 1
+                    border.color: targetField.activeFocus ? "#6C8CFF" : "#2E3A52"
+                }
             }
             Button {
+                Layout.preferredHeight: 34
                 text: qsTr("浏览…")
                 onClicked: folderDialog.open()
+                background: Rectangle {
+                    radius: 9
+                    color: parent.hovered ? "#252D3E" : "#1B2230"
+                    border.width: 1
+                    border.color: "#2E3A52"
+                }
+                contentItem: Text {
+                    text: parent.text
+                    color: "#D6DEEA"
+                    font.pixelSize: 12
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    leftPadding: 12
+                    rightPadding: 12
+                }
             }
         }
 
         RowLayout {
             Layout.fillWidth: true
+            spacing: 12
+
             CheckBox {
                 id: moveCheck
                 text: qsTr("移动文件（默认复制，移动需确认）")
@@ -93,17 +200,41 @@ Dialog {
                         root.moveFiles = false
                     }
                 }
+                contentItem: Text {
+                    text: moveCheck.text
+                    color: root.ui.textSub
+                    font.pixelSize: 12
+                    leftPadding: 26
+                    verticalAlignment: Text.AlignVCenter
+                }
+                indicator: Rectangle {
+                    implicitWidth: 18
+                    implicitHeight: 18
+                    radius: 5
+                    x: 0
+                    y: parent.height / 2 - height / 2
+                    color: moveCheck.checked ? "#6C8CFF" : "#0E1420"
+                    border.width: 1
+                    border.color: moveCheck.checked ? "#6C8CFF" : "#3A465E"
+                    PixoraIcon {
+                        name: "check-white"
+                        size: 11
+                        anchors.centerIn: parent
+                        visible: moveCheck.checked
+                    }
+                }
             }
-            ComboBox {
+
+            PixoraComboBox {
                 id: policyCombo
-                Layout.fillWidth: true
+                Layout.preferredWidth: 190
                 model: [qsTr("自动重命名（推荐）"), qsTr("跳过同名文件"), qsTr("覆盖（不推荐）")]
             }
         }
 
         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.ui.border }
 
-        Label { text: qsTr("操作预览"); color: root.ui.textSub; font.pixelSize: 12; font.bold: true }
+        FieldLabel { text: qsTr("操作预览") }
         ListView {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -112,38 +243,21 @@ Dialog {
             delegate: Item {
                 width: ListView.view.width
                 height: 34
+                Rectangle {
+                    anchors.fill: parent
+                    color: index % 2 === 0 ? "#151C29" : "transparent"
+                    radius: 6
+                }
                 RowLayout {
                     anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
                     Label { Layout.fillWidth: true; text: model.modelData.category; color: root.ui.text; font.pixelSize: 12 }
                     Label { text: qsTr("%1 张").arg(model.modelData.count); color: root.ui.textSub; font.pixelSize: 11 }
                     Label {
                         text: model.modelData.conflicts > 0 ? qsTr("重名 %1").arg(model.modelData.conflicts) : ""
                         color: model.modelData.conflicts > 0 ? root.ui.danger : root.ui.textSub
                         font.pixelSize: 11
-                    }
-                }
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            Button { Layout.fillWidth: true; text: qsTr("取消"); onClicked: root.close() }
-            Button {
-                Layout.fillWidth: true
-                text: qsTr("刷新预览")
-                onClicked: refreshPreview()
-            }
-            Button {
-                Layout.fillWidth: true
-                text: qsTr("执行整理")
-                highlighted: true
-                enabled: root.targetDir !== ""
-                onClicked: {
-                    if (policyCombo.currentIndex === 2) {
-                        confirmOverwriteDialog.open()
-                    } else {
-                        root.executeRequested(root.selectedRule, root.targetDir, root.moveFiles, policyCombo.currentIndex)
-                        root.close()
                     }
                 }
             }
@@ -165,15 +279,67 @@ Dialog {
         title: qsTr("确认移动文件")
         modal: true
         anchors.centerIn: parent
-        width: 360
-        height: 150
+        width: 380
+        height: 190
+        padding: 0
+        background: Rectangle {
+            color: "#121822"
+            radius: 16
+            border.width: 1
+            border.color: "#2E3A52"
+        }
         Label {
             anchors.centerIn: parent
+            width: parent.width - 48
             text: qsTr("移动会改变原始文件位置，确定继续？\n（复制是默认且更安全的选择）")
             color: root.ui.text
+            font.pixelSize: 12
+            wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
         }
-        footer: PixoraDialogFooter { standardButtons: Dialog.Ok | Dialog.Cancel }
+        footer: DialogButtonBox {
+            alignment: Qt.AlignRight
+            topPadding: 10
+            bottomPadding: 14
+            rightPadding: 18
+            leftPadding: 18
+            spacing: 10
+            background: Rectangle { color: "transparent" }
+            Button {
+                height: 32
+                implicitWidth: Math.max(80, implicitContentWidth + 28)
+                text: qsTr("取消")
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                background: Rectangle {
+                    radius: 8
+                    color: parent.hovered ? "#252D3E" : "#1B2230"
+                    border.width: 1
+                    border.color: "#2E3A52"
+                }
+                contentItem: Text {
+                    text: parent.text
+                    color: "#D6DEEA"
+                    font.pixelSize: 12
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+            Button {
+                height: 32
+                implicitWidth: Math.max(80, implicitContentWidth + 28)
+                text: qsTr("确定")
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                background: Rectangle { radius: 8; color: parent.hovered ? "#7E9BFF" : "#6C8CFF" }
+                contentItem: Text {
+                    text: parent.text
+                    color: "#FFFFFF"
+                    font.pixelSize: 12
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+        }
         onAccepted: root.moveFiles = true
         onRejected: { moveCheck.checked = false; root.moveFiles = false }
     }
@@ -183,15 +349,67 @@ Dialog {
         title: qsTr("确认覆盖同名文件")
         modal: true
         anchors.centerIn: parent
-        width: 360
-        height: 150
+        width: 380
+        height: 190
+        padding: 0
+        background: Rectangle {
+            color: "#121822"
+            radius: 16
+            border.width: 1
+            border.color: "#2E3A52"
+        }
         Label {
             anchors.centerIn: parent
+            width: parent.width - 48
             text: qsTr("覆盖会永久替换目标文件，无法撤销。\n请再次确认。")
             color: root.ui.danger
+            font.pixelSize: 12
+            wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
         }
-        footer: PixoraDialogFooter { standardButtons: Dialog.Ok | Dialog.Cancel }
+        footer: DialogButtonBox {
+            alignment: Qt.AlignRight
+            topPadding: 10
+            bottomPadding: 14
+            rightPadding: 18
+            leftPadding: 18
+            spacing: 10
+            background: Rectangle { color: "transparent" }
+            Button {
+                height: 32
+                implicitWidth: Math.max(80, implicitContentWidth + 28)
+                text: qsTr("取消")
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                background: Rectangle {
+                    radius: 8
+                    color: parent.hovered ? "#252D3E" : "#1B2230"
+                    border.width: 1
+                    border.color: "#2E3A52"
+                }
+                contentItem: Text {
+                    text: parent.text
+                    color: "#D6DEEA"
+                    font.pixelSize: 12
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+            Button {
+                height: 32
+                implicitWidth: Math.max(80, implicitContentWidth + 28)
+                text: qsTr("覆盖")
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                background: Rectangle { radius: 8; color: parent.hovered ? "#EF7A7A" : "#F87171" }
+                contentItem: Text {
+                    text: parent.text
+                    color: "#FFFFFF"
+                    font.pixelSize: 12
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+        }
         onAccepted: {
             root.executeRequested(root.selectedRule, root.targetDir, root.moveFiles, 2)
             root.close()

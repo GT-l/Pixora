@@ -46,6 +46,8 @@ class AppController : public QObject
     // 协同处理：同名 JPG+RAW 视为同一张（复制/移动同步、预览只显示一张）
     Q_PROPERTY(bool pairProcessing READ pairProcessing WRITE setPairProcessing
                    NOTIFY pairProcessingChanged)
+    // 缩略图/预览解码队列中剩余任务数（加载进度条）
+    Q_PROPERTY(int pendingImageTasks READ pendingImageTasks NOTIFY pendingImageTasksChanged)
 
 public:
     // 审阅到末尾后的动作
@@ -76,6 +78,11 @@ public:
     void setReviewEndAction(int action);
     bool pairProcessing() const;
     void setPairProcessing(bool enabled);
+    int pendingImageTasks() const;
+
+    // 审阅界面内改星级/颜色：同步审阅队列徽标与主界面网格
+    Q_INVOKABLE void reviewSetRating(int rating);
+    Q_INVOKABLE void reviewSetColor(int color);
 
     Q_INVOKABLE bool openFolder(const QString &path);
     Q_INVOKABLE void refresh();
@@ -129,6 +136,7 @@ signals:
     void reviewRequested();
     void reviewEndActionChanged();
     void pairProcessingChanged();
+    void pendingImageTasksChanged(int pending);
     void organizeFinished(const QVariantMap &report);
     void organizePreviewReady(const QVariant &preview);
 

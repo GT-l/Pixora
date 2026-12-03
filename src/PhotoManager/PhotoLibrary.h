@@ -62,6 +62,9 @@ public:
     Q_INVOKABLE void selectByReviewState(int state);
     Q_INVOKABLE void refreshFromDatabase();
 
+    // 审阅模式改状态（保留/剔除）后由 AppController 调用，同步主界面模型
+    void applyReviewState(const QString &photoId, int state);
+
     QVector<PhotoRecord> photos() const;
 
 signals:
@@ -69,9 +72,12 @@ signals:
     void selectionChanged();
     void errorOccurred(const QString &message);
 
-private:
+public:
+    // 供 AppController 在审阅联动时直接调用（行内更新 + 持久化 + dataChanged）
     void applyRating(int row, int rating);
     void applyColor(int row, int color);
+
+private:
 
     QVector<PhotoRecord> m_photos;
     QSet<int> m_selected;

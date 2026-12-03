@@ -183,6 +183,26 @@ def main() -> int:
     check("详细信息" in preview_qml2, "预览缺少详细信息")
     check("refreshFromModel" in preview_qml2, "预览星级未与模型联动")
 
+    # 5.9 v1.4.2：评审状态同步、审阅星标、RAW 元数据、弹窗主题、圆角图标
+    check((ROOT / "src/ImageEngine/RawMetadata.h").is_file(), "缺少 RawMetadata.h")
+    check((ROOT / "src/ImageEngine/RawMetadata.cpp").is_file(), "缺少 RawMetadata.cpp")
+    check("applyOrientation" in read("src/ImageEngine/RawMetadata.cpp"), "RawMetadata 缺少方向应用")
+    decode_cpp2 = read("src/ImageEngine/ImageDecodeTask.cpp")
+    check("scanJpegSegments" in decode_cpp2, "RAW 内嵌 JPEG 未流式扫描")
+    check("RawMetadata::orientation" in decode_cpp2, "RAW 解码未应用容器方向")
+    check("RawMetadata::quickInfo" in read("src/FileSystem/FileScanner.cpp"), "扫描未解析 RAW 尺寸/方向")
+    check("photoStateChanged" in read("src/ReviewEngine/ReviewEngine.h"), "ReviewEngine 缺少状态同步信号")
+    check("applyReviewState" in read("src/PhotoManager/PhotoLibrary.cpp"), "PhotoLibrary 缺少审阅状态同步")
+    check("reviewSetRating" in read("src/Application/AppController.cpp"), "AppController 缺少审阅内改星接口")
+    check("pendingImageTasks" in read("src/Application/AppController.h"), "AppController 缺少解码队列进度属性")
+    review_qml2 = read("qml/components/ReviewMode.qml")
+    check("App.reviewSetRating" in review_qml2, "审阅模式未走统一改星链路")
+    check("MultiEffect" in review_qml2, "审阅模式缺少虚化背景")
+    check("photoData.rating" in review_qml2, "审阅模式缺少星级徽章")
+    check("PixoraDialogHeader" in main_qml2, "弹窗缺少主题化标题栏（含关闭按钮）")
+    check("rx=\"228\"" in open(ROOT / "resources/AppIcon.svg").read(), "应用图标未做圆角")
+    check((ROOT / "tests/tst_rawmetadata.cpp").is_file(), "缺少 RawMetadata 测试")
+
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")
     check("runs-on: macos-" in workflow, "工作流缺少 macOS 构建")

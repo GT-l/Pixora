@@ -1,4 +1,5 @@
 #include "ImageDecodeTask.h"
+#include "RawMetadata.h"
 
 #include <QBuffer>
 #include <QDir>
@@ -44,42 +45,59 @@ static QImage quickLookFallback(const QString &path, const QSize &size, bool hig
 }
 #endif
 
+namespace {
 
-// RAW 文件通常内嵌一张 JPEG 预览图（相机生成）。Qt 没有通用 RAW 解码器，
-// 因此按 SOI(FFD8FF) / EOI(FFD9) 扫描、取最大的那段 JPEG 解码——
-// 这样 CR2/CR3/NEF/ARW/DNG/RAF 等格式在 Windows / macOS 上都能出图。
-static QImage extractEmbeddedJpeg(const QString &path, const QSize &maxSize, bool highRes)
+struct JpegSegment {
+    qint64 start = 0;
+    qint64 length = 0;
+};
+
+// 流式扫描文件内的 JPEG 段（SOI..EOI），只按块读取，不整文件驻留内存。
+// JPEG 熵编码区内 FF 后必跟 00 或 RST，因此 FFD8/FFD9 不会在扫描数据里误报。
+QVector<JpegSegment> scanJpegSegments(const QString &path, qint64 maxBytes)
 {
+    QVector<JpegSegment> segments;
     QFile file(path);
-    if (!file.open(QIODevice::ReadOnly)) return QImage();
-    // 常见 RAW 在 20–120MB；超过 512MB 不做扫描，避免内存峰值
-    if (file.size() <= 0 || file.size() > 512LL * 1024 * 1024) return QImage();
-    const QByteArray data = file.readAll();
-    file.close();
+    if (!file.open(QIODevice::ReadOnly)) return segments;
+    const qint64 limit = qMin<qint64>(file.size(), maxBytes);
 
-    int bestStart = -1;
-    int bestLength = 0;
-    int searchFrom = 0;
-    while (true) {
-        const int soi = data.indexOf("\xFF\xD8\xFF", searchFrom);
-        if (soi < 0) break;
-        const int eoi = data.indexOf("\xFF\xD9", soi + 3);
-        if (eoi < 0) break;
-        const int length = eoi - soi + 2;
-        if (length > bestLength) {
-            bestLength = length;
-            bestStart = soi;
+    static constexpr qint64 kChunk = 4 * 1024 * 1024;
+    QByteArray carry;
+    qint64 base = 0;             // 本块第一个字节的绝对偏移
+    bool inSegment = false;
+    qint64 segStart = -1;
+
+    while (base < limit) {
+        const qint64 readLen = qMin(kChunk, limit - base);
+        const QByteArray chunk = file.read(readLen);
+        if (chunk.isEmpty()) break;
+        const QByteArray data = carry + chunk;
+        const qint64 dataBase = base - carry.size();
+        for (int i = 0; i + 1 < data.size(); ++i) {
+            if (quint8(data[i]) != 0xFF) continue;
+            const quint8 next = quint8(data[i + 1]);
+            if (next == 0xD8) {
+                if (!inSegment) { inSegment = true; segStart = dataBase + i; }
+            } else if (next == 0xD9) {
+                if (inSegment) {
+                    segments.append({ segStart, dataBase + i + 2 - segStart });
+                    inSegment = false;
+                }
+            }
         }
-        searchFrom = eoi + 2;
+        carry = data.right(2);
+        base += chunk.size();
+        if (carry.size() < 2) break;
     }
-    if (bestStart < 0 || bestLength < 1024) return QImage();   // 过小片段不是有效预览
+    return segments;
+}
 
-    QByteArray jpeg = data.mid(bestStart, bestLength);
+QImage decodeJpegBytes(QByteArray jpeg, const QSize &maxSize, bool highRes)
+{
     QBuffer buffer(&jpeg);
     if (!buffer.open(QIODevice::ReadOnly)) return QImage();
-
     QImageReader reader(&buffer, "jpeg");
-    reader.setAutoTransform(true);   // 内嵌 JPEG 的 EXIF 方向同样要应用
+    reader.setAutoTransform(true);   // 内嵌 JPEG 自带 EXIF 方向时同样要应用
     if (maxSize.isValid() && maxSize.width() > 0) {
         const QSize native = reader.size();
         if (native.isValid() && native.width() > maxSize.width())
@@ -89,6 +107,68 @@ static QImage extractEmbeddedJpeg(const QString &path, const QSize &maxSize, boo
     if (image.isNull()) return QImage();
     if (!highRes && maxSize.isValid() && image.width() > maxSize.width())
         image = image.scaled(maxSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    return image;
+}
+
+} // namespace
+
+// RAW 文件通常内嵌一或多张 JPEG 预览图（相机生成的小图/中图/大图）。
+// Qt 没有通用 RAW 解码器，因此扫描 SOI(FFD8FF)/EOI(FFD9) 找出所有 JPEG 段：
+// - 预览（大图）取最大段，保证画质；
+// - 缩略图取「能覆盖所需分辨率的最小段」，避免解码几十 MP 的全尺寸预览，
+//   这是 RAW 首次加载慢的主因。
+// 覆盖 CR2/CR3/NEF/ARW/DNG/RAF/ORF/RW2 等格式（Windows / macOS 均可用）。
+static QImage extractEmbeddedJpeg(const QString &path, const QSize &maxSize, bool highRes)
+{
+    const QFileInfo fi(path);
+    if (!fi.exists() || fi.size() <= 0 || fi.size() > 512LL * 1024 * 1024)
+        return QImage();   // 常见 RAW 在 20–120MB；超过 512MB 不做扫描，避免内存峰值
+
+    const QVector<JpegSegment> segments = scanJpegSegments(path, fi.size());
+    if (segments.isEmpty()) return QImage();
+
+    // 选段：先过滤过小的噪声片段
+    QVector<JpegSegment> valid;
+    for (const JpegSegment &s : segments) {
+        if (s.length >= 1024) valid.append(s);
+    }
+    if (valid.isEmpty()) return QImage();
+
+    const JpegSegment chosen = [&]() {
+        JpegSegment best = valid.first();
+        for (const JpegSegment &s : valid) {
+            if (highRes) {
+                if (s.length > best.length) best = s;   // 预览：最大段
+            } else if (s.length < best.length) {
+                best = s;
+            }
+        }
+        // 缩略图优先用 ≥48KB 中最小的一段（排除 160×120 级小图，又不解码全尺寸预览）
+        if (!highRes) {
+            JpegSegment target;
+            bool found = false;
+            for (const JpegSegment &s : valid) {
+                if (s.length < 48 * 1024) continue;
+                if (!found || s.length < target.length) { target = s; found = true; }
+            }
+            if (found) return target;
+        }
+        return best;
+    }();
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) return QImage();
+    file.seek(chosen.start);
+    QByteArray jpeg = file.read(chosen.length);
+    file.close();
+
+    QImage image = decodeJpegBytes(jpeg, maxSize, highRes);
+    if (image.isNull()) return QImage();
+
+    // RAW 自身的 EXIF Orientation 才是权威方向（内嵌 JPEG 多半没有 EXIF），
+    // 按相机方向做镜像/旋转，保证与实际拍摄方向一致。
+    const int orientation = RawMetadata::orientation(path);
+    if (orientation > 1) image = RawMetadata::applyOrientation(image, orientation);
     return image;
 }
 

@@ -94,6 +94,13 @@ AppController::AppController(QObject *parent)
     connect(m_library, &PhotoLibrary::errorOccurred, this, &AppController::setError);
     connect(m_updater, &UpdateChecker::errorOccurred, this, &AppController::setError);
     connect(m_review, &ReviewEngine::errorOccurred, this, &AppController::setError);
+    // 审阅状态（保留/剔除）实时同步到主界面模型：网格徽标与预览状态即时刷新
+    connect(m_review, &ReviewEngine::photoStateChanged, this,
+            [this](const QString &photoId, int state) {
+                m_library->applyReviewState(photoId, state);
+            });
+    connect(m_images, &ImageCache::pendingTasksChanged, this,
+            [this](int pending) { emit pendingImageTasksChanged(pending); });
     connect(m_organizer, &Organizer::progress, this, [this](int done, int total) {
         setStatus(QStringLiteral("整理中 %1/%2").arg(done).arg(total));
     });
@@ -120,6 +127,27 @@ QString AppController::modifier() const { return PlatformAdapter::instance().key
 int AppController::reviewEndAction() const { return m_reviewEndAction; }
 
 bool AppController::pairProcessing() const { return m_pairProcessing; }
+
+int AppController::pendingImageTasks() const { return m_images->pendingTasks(); }
+
+void AppController::reviewSetRating(int rating)
+{
+    const QString id = m_review->currentPhotoId();
+    if (id.isEmpty()) return;
+    // 先更新审阅队列（当前照片星级徽标即时刷新），再同步主界面与数据库
+    m_review->setRatingForId(id, rating);
+    const int row = m_library->rowForId(id);
+    if (row >= 0) m_library->applyRating(row, rating);
+}
+
+void AppController::reviewSetColor(int color)
+{
+    const QString id = m_review->currentPhotoId();
+    if (id.isEmpty()) return;
+    m_review->setColorForId(id, color);
+    const int row = m_library->rowForId(id);
+    if (row >= 0) m_library->applyColor(row, color);
+}
 
 void AppController::setPairProcessing(bool enabled)
 {

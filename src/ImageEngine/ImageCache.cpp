@@ -168,18 +168,41 @@ void ImageCache::submit(const PhotoRecord &photo, const QSize &size, bool highRe
         generation = ++m_counter;
         m_generations[pendingKey] = generation;
         m_pending.insert(pendingKey);
+        ++m_activeTasks;
+        const int pending = m_activeTasks;
+        QMetaObject::invokeMethod(this, [this, pending]() { emit pendingTasksChanged(pending); },
+                                  Qt::QueuedConnection);
     }
 
     ImageDecodeTask *task = new ImageDecodeTask(photo.id, photo.path, size, highRes, generation);
     connect(task, &ImageDecodeTask::decoded, this, &ImageCache::onDecoded, Qt::QueuedConnection);
     connect(task, &ImageDecodeTask::failed, this, &ImageCache::onFailed, Qt::QueuedConnection);
-    m_pool.start(task);
+    // 解码优先级：预览 > 普通 JPEG 缩略图 > RAW 缩略图。
+    // RAW 内嵌预览解码最重，排到后面让普通照片先显示出来（渐进加载）。
+    const int priority = highRes ? 2 : (isRawFormat(photo.format) ? 0 : 1);
+    m_pool.start(task, priority);
+}
+
+int ImageCache::pendingTasks() const
+{
+    QMutexLocker locker(&m_mutex);
+    return m_activeTasks;
+}
+
+void ImageCache::notifyPendingChangedLocked()
+{
+    // 调用者已持有 m_mutex；异步发信号避免持锁回调
+    const int pending = m_activeTasks;
+    QMetaObject::invokeMethod(this, [this, pending]() { emit pendingTasksChanged(pending); },
+                              Qt::QueuedConnection);
 }
 
 void ImageCache::onDecoded(const QString &photoId, const QImage &image, bool highRes, quint64 generation)
 {
     {
         QMutexLocker locker(&m_mutex);
+        m_activeTasks = qMax(0, m_activeTasks - 1);
+        notifyPendingChangedLocked();
         const QString key = highRes ? QStringLiteral("full:") + photoId : photoId;
         if (m_generations.value(key, 0) != generation) return;   // 过期任务丢弃
         m_pending.remove(key);
@@ -194,6 +217,8 @@ void ImageCache::onFailed(const QString &photoId, const QString &error, quint64 
 {
     {
         QMutexLocker locker(&m_mutex);
+        m_activeTasks = qMax(0, m_activeTasks - 1);
+        notifyPendingChangedLocked();
         const QString key = QStringLiteral("full:") + photoId;
         if (m_generations.value(key, 0) != generation) return;
         m_pending.remove(key);

@@ -17,6 +17,7 @@ set(PIXORA_CORE_SOURCES
     ImageEngine/ImageCache.cpp
     ImageEngine/ExifReader.cpp
     ImageEngine/ImageDecodeTask.cpp
+    ImageEngine/RawMetadata.cpp
 
     ReviewEngine/ReviewEngine.cpp
 

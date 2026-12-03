@@ -138,7 +138,21 @@ constexpr quint16 kTagGpsLonRef = 0x0003;
 ExifReader::Data ExifReader::read(const QString &filePath)
 {
     Data d;
-    const QByteArray tiff = extractJpegExif(filePath);
+    QByteArray tiff = extractJpegExif(filePath);
+    if (tiff.size() < 8) {
+        // TIFF 系 RAW（DNG/CR2/NEF/ARW）：文件本身即 TIFF 容器；
+        // CR3 / RAF：EXIF 藏在前部的 "Exif\0\0" 块里。只读前 2MB 头信息。
+        QFile file(filePath);
+        if (!file.open(QIODevice::ReadOnly)) return d;
+        const QByteArray head = file.read(2 * 1024 * 1024);
+        file.close();
+        if (head.startsWith("II") || head.startsWith("MM")) {
+            tiff = head;
+        } else {
+            const int pos = head.indexOf("Exif\x00\x00");
+            if (pos >= 0) tiff = head.mid(pos + 6);
+        }
+    }
     if (tiff.size() < 8) return d;
     const TiffReader t(tiff);
 

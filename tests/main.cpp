@@ -29,6 +29,7 @@ int main(int argc, char *argv[])
     auto *updater = new TestUpdateChecker();
     auto *selfUpdater = new TestSelfUpdater();
     auto *pairProcessing = new TestPairProcessing();
+    auto *rawMetadata = new TestRawMetadata();
 
     run(database, QStringLiteral("database"));
     run(review, QStringLiteral("review"));
@@ -39,6 +40,7 @@ int main(int argc, char *argv[])
     run(updater, QStringLiteral("updatechecker"));
     run(selfUpdater, QStringLiteral("selfupdater"));
     run(pairProcessing, QStringLiteral("pairprocessing"));
+    run(rawMetadata, QStringLiteral("rawmetadata"));
 
     delete database;
     delete review;
@@ -49,6 +51,7 @@ int main(int argc, char *argv[])
     delete updater;
     delete selfUpdater;
     delete pairProcessing;
+    delete rawMetadata;
 
     return failures == 0 ? 0 : 1;
 }

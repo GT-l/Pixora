@@ -198,7 +198,45 @@ void ReviewEngine::persistState(const QString &photoId, ReviewState state)
     if (m_sessionId > 0) ReviewRepository().updateItemState(m_sessionId, photoId, state);
     // 状态变化实时持久化到 photos 表（剔除不删除文件，只改状态字段）
     PhotoRepository().setReviewState(photoId, state);
+    // 广播给主界面：PhotoLibrary 同步刷新，网格「待审核」徽标与预览状态即时更新
+    emit photoStateChanged(photoId, static_cast<int>(state));
     updateCounters();
+}
+
+QString ReviewEngine::currentPhotoId() const
+{
+    if (m_currentIndex < 0 || m_currentIndex >= m_queue.size()) return QString();
+    return m_queue.at(m_currentIndex).id;
+}
+
+void ReviewEngine::setRatingForId(const QString &photoId, int rating)
+{
+    if (photoId.isEmpty()) return;
+    const int value = qBound(0, rating, 5);
+    for (int row = 0; row < m_queue.size(); ++row) {
+        if (m_queue.at(row).id != photoId) continue;
+        if (m_queue[row].rating == value) return;
+        m_queue[row].rating = value;
+        emit dataChanged(index(row), index(row), { RatingRole });
+        break;
+    }
+    ++m_ratingsVersion;
+    emit ratingsVersionChanged();
+}
+
+void ReviewEngine::setColorForId(const QString &photoId, int color)
+{
+    if (photoId.isEmpty()) return;
+    const auto label = static_cast<ColorLabel>(qBound(0, color, 6));
+    for (int row = 0; row < m_queue.size(); ++row) {
+        if (m_queue.at(row).id != photoId) continue;
+        if (m_queue[row].colorLabel == label) return;
+        m_queue[row].colorLabel = label;
+        emit dataChanged(index(row), index(row), { ColorRole });
+        break;
+    }
+    ++m_ratingsVersion;
+    emit ratingsVersionChanged();
 }
 
 void ReviewEngine::emitStateChanged(const QModelIndex &index)

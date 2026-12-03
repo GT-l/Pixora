@@ -33,6 +33,15 @@ private slots:
     void rawWithoutJpegKeepsBadge();  // RAW 格式判定
     void pairingIdempotent();         // 重复配对不产生副作用
 };
+class TestRawMetadata : public QObject {
+    Q_OBJECT
+private slots:
+    void tiffOrientationAndSize();    // TIFF 系 RAW：IFD0 方向/尺寸解析
+    void jpegSofFallback();           // 非 TIFF 容器：内嵌 JPEG SOF 兜底
+    void orientationSwap();           // 方向 5-8 需要交换宽高
+    void applyOrientationRotates();   // 按 EXIF 方向旋转/镜像
+    void rawSuffix();                 // RAW 后缀判定
+};
 class TestSelfUpdater : public QObject {
     Q_OBJECT
 private slots:

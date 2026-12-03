@@ -1,7 +1,37 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-03 22:12 (GMT+8) — **v1.4.1 已发版（补丁版本）：Windows 图标/快捷方式 + RAW 预览 + 更新双通道 + 弹窗按钮主题**
+> 最近更新：2026-12-03 23:00 (GMT+8) — **v1.4.2 开发完成待发版：评审状态同步 + 审阅星标 + RAW 加载优化/方向/信息 + 审阅视觉重做 + 弹窗主题化 + 菜单精简 + 圆角新图标**
+
+## -4. 2026-12-03 v1.4.2（本轮，待发版）
+
+| # | 问题 | 根因 | 修复 |
+|---|---|---|---|
+| 1 | 评审状态未同步到预览（星未选/待审核标记不消失） | ReviewEngine 保留/剔除只写数据库，PhotoLibrary 模型不感知 | `photoStateChanged` 信号 → AppController → `PhotoLibrary::applyReviewState` → dataChanged(ReviewStateRole)；PreviewPane 比对扩展到 reviewState 并加状态徽章 |
+| 2 | 审阅模式星标无显示 | photoData 来自 ReviewEngine 队列副本，改星走的是 App.photos | ReviewEngine 加 `setRatingForId/setColorForId/ratingsVersion`；AppController 新增 `reviewSetRating`；ReviewMode 全槽位加星级徽章 |
+| 3 | RAW 首次加载非常慢 | 整文件 readAll + 总是解码最大内嵌 JPEG | `scanJpegSegments` 流式扫描（4MB 分块）；缩略图选 ≥48KB 最小段、预览取最大段；解码优先级 预览>JPEG缩略图>RAW缩略图；新增 `pendingImageTasks` 进度浮条 |
+| 4 | RAW 方向不对 + 丢文件信息 | 内嵌 JPEG 无 EXIF；Qt 插件读不出 RAW 尺寸 | 新增 `RawMetadata`（TIFF IFD0 / Exif 块搜索 / JPEG SOF 兜底）：方向 1–8 应用镜像旋转；FileScanner 用 quickInfo 补尺寸；ExifReader 支持 TIFF 系 RAW（读前 2MB） |
+| 5 | 审阅视觉：边框多/不像立体轮 | — | 全屏 MultiEffect 虚化背景 + 暗角；中心照片去边框/底框/文件名条；侧槽 Rotation(axis y) ±26°/±38° cover-flow |
+| 6 | 弹窗样式不统一/无关闭按钮/关于页下部白 | Basic 默认浅色背景 + DialogButtonBox 默认浅色底 | 全部弹窗加深色背景 + PixoraDialogHeader（标题+关闭 X）；footer 背景透明 + 明确按钮文字；OrganizeDialog/ResultDialog 全量主题化；关于页进度条/按钮主题化 |
+| 7 | 工具栏/菜单冗余 | 功能重复 | 删视图菜单（并入筛选栏）、审阅菜单两条重复项、帮助菜单重复项；「在访达中显示」移入文件菜单 |
+| 8 | 图标丑/缺图标 | — | AppIcon 重做：圆角 22% + 光圈徽标；重生成 icns/ico/png（Qt SVG 渲染小工具 /tmp/pixora-icon/svg2png）；菜单项/批量条/预览分区补图标 |
+
+### 关键坑
+
+- QML `Button` 没有 cursorShape 属性（写在 Button 上直接报错），已全部移除。
+- MultiEffect 没有 blurQuality 属性。
+- Qt SVG（Tiny 1.2）不支持 `<clipPath>`，图标叶片几何必须端点天然在环内（Feather aperture 几何 ×23）。
+- qlmanage 在沙箱内无法运行（sandbox init failed），SVG 转 PNG 用 Qt 小工具完成。
+- ICO 生成：手工拼 ICO 容器（PNG 条目），sips 出各尺寸。
+
+### 验证
+
+- 10 组测试类 64 用例全过（新增 TestRawMetadata 7 例：TIFF 方向/尺寸、JPEG SOF 兜底、方向交换、旋转、后缀判定）。
+- verify 脚本新增 5.9 共 16 项检查，STATIC VERIFY OK（24 cpp / 12 qml）。
+- App 启动 QML 零报错；新图标 16–1024px 渲染核验。
+- 版本 1.4.1 → 1.4.2（CMake + workflow）；release notes 已重写为 v1.4.2 详尽版。
+
+---
 
 ## -3. 2026-12-03 v1.4.1（本轮，已发版）
 

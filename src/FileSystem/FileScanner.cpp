@@ -1,4 +1,5 @@
 #include "FileScanner.h"
+#include "RawMetadata.h"
 
 #include <QCryptographicHash>
 #include <QDirIterator>
@@ -166,6 +167,14 @@ void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> 
                               || t.testFlag(QImageIOHandler::TransformationRotate270);
             p.width = rotated ? size.height() : size.width();
             p.height = rotated ? size.width() : size.height();
+        } else if (RawMetadata::isRawSuffix(fi.suffix())) {
+            // RAW：Qt 图像插件读不出尺寸/方向，走 RAW 头解析（IFD0 或内嵌 JPEG SOF）
+            const RawMetadata::QuickInfo info = RawMetadata::quickInfo(fi.absoluteFilePath());
+            if (info.pixelSize.isValid()) {
+                const bool rotated = RawMetadata::orientationSwapsDimensions(info.orientation);
+                p.width = rotated ? info.pixelSize.height() : info.pixelSize.width();
+                p.height = rotated ? info.pixelSize.width() : info.pixelSize.height();
+            }
         }
         out.push_back(p);
     }

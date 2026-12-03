@@ -33,9 +33,18 @@ Rectangle {
         if (row < 0) return
         const fresh = App.photos.photoAt(row)
         if ((fresh.rating || 0) === (photo.rating || 0)
-                && (fresh.colorLabel || 0) === (photo.colorLabel || 0)) return
+                && (fresh.colorLabel || 0) === (photo.colorLabel || 0)
+                && (fresh.reviewState || 0) === (photo.reviewState || 0)) return
         photo = fresh
     }
+
+    readonly property int reviewStateValue: hasPhoto ? (photo.reviewState || 0) : 0
+    readonly property string reviewStateText:
+        reviewStateValue === 1 ? qsTr("已保留")
+        : reviewStateValue === 2 ? qsTr("已剔除") : qsTr("待审核")
+    readonly property color reviewStateColor:
+        reviewStateValue === 1 ? theme.success
+        : reviewStateValue === 2 ? theme.danger : theme.textSub
 
     // 预览地址：读取 thumbnailVersion 建立依赖，缓存就绪后自动重取
     function previewSource() {
@@ -154,16 +163,40 @@ Rectangle {
                 elide: Text.ElideMiddle
             }
 
-            Label {
+            RowLayout {
                 Layout.fillWidth: true
-                visible: root.hasPhoto
-                text: root.hasPhoto
-                      ? ((root.photo.width || 0) + " × " + (root.photo.height || 0) + " · "
-                         + (root.photo.format || "") + " · " + formatBytes(root.photo.fileSize || 0))
-                      : ""
-                color: root.theme.textSub
-                font.pixelSize: 11
-                elide: Text.ElideRight
+                spacing: 8
+
+                // 审阅状态徽章：随审阅模式操作即时刷新
+                Rectangle {
+                    visible: root.hasPhoto
+                    height: 20
+                    width: stateBadgeText.implicitWidth + 18
+                    radius: 10
+                    color: root.reviewStateValue === 1 ? "#1F3D2E"
+                         : root.reviewStateValue === 2 ? "#3D1F22" : "#1C212D"
+                    border.width: 1
+                    border.color: root.reviewStateColor
+                    opacity: root.reviewStateValue === 0 ? 0.85 : 1.0
+                    Label {
+                        id: stateBadgeText
+                        anchors.centerIn: parent
+                        text: root.reviewStateText
+                        color: root.reviewStateColor
+                        font.pixelSize: 10
+                        font.bold: true
+                    }
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    visible: root.hasPhoto
+                    text: (root.photo.width || 0) + " × " + (root.photo.height || 0) + " · "
+                          + (root.photo.format || "") + " · " + formatBytes(root.photo.fileSize || 0)
+                    color: root.theme.textSub
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                }
             }
 
             RowLayout {
@@ -222,11 +255,16 @@ Rectangle {
         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.theme.border }
 
         // ===== 详细信息 =====
-        Label {
-            text: qsTr("详细信息")
-            color: root.theme.textMuted
-            font.pixelSize: 11
-            font.bold: true
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+            PixoraIcon { name: "info"; size: 12; opacity: 0.6 }
+            Label {
+                text: qsTr("详细信息")
+                color: root.theme.textMuted
+                font.pixelSize: 11
+                font.bold: true
+            }
         }
 
         GridLayout {
@@ -285,11 +323,16 @@ Rectangle {
         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.theme.border }
 
         // ===== EXIF =====
-        Label {
-            text: qsTr("EXIF")
-            color: root.theme.textMuted
-            font.pixelSize: 11
-            font.bold: true
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+            PixoraIcon { name: "search"; size: 12; opacity: 0.6 }
+            Label {
+                text: qsTr("EXIF")
+                color: root.theme.textMuted
+                font.pixelSize: 11
+                font.bold: true
+            }
         }
 
         ScrollView {

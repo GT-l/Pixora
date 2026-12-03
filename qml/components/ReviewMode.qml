@@ -1,9 +1,13 @@
 import QtQuick 6.2
 import QtQuick.Controls 6.2
 import QtQuick.Layouts 6.2
+import QtQuick.Effects
 
-// Bridge 风格审阅模式 v2：中心槽位读原图保证画质，淡入过渡 + 平滑位移动画。
-// 架构固定 5 槽位（-2,-1,0,1,2），切换只改数据不重建，QML 开销可控。
+// Bridge 风格审阅模式 v3：
+// - 全屏虚化背景：当前照片低清缩略图放大模糊铺满（音乐 App 式沉浸感）
+// - 中心槽位：纯净照片，无边框无底框；侧面照片做 Y 轴 3D 旋转，整体如立体前后旋转的圆
+// - 中心槽位读原图保证画质，低清先行淡入；切换只改数据不重建，QML 开销可控
+// - 星标/剔除状态即时显示在照片上
 Rectangle {
     id: root
     color: "#08090D"
@@ -25,22 +29,70 @@ Rectangle {
     }
 
     function slotX(slot) {
-        const base = Math.min(width * 0.28, 400)
+        const base = Math.min(width * 0.26, 380)
         if (slot === 0) return width / 2
         if (slot === -1) return width / 2 - base
         if (slot === 1) return width / 2 + base
-        if (slot === -2) return width / 2 - base * 1.82
-        return width / 2 + base * 1.82
+        if (slot === -2) return width / 2 - base * 1.80
+        return width / 2 + base * 1.80
     }
 
     function slotScale(slot) {
         const a = Math.abs(slot)
-        return a === 0 ? 1.0 : (a === 1 ? 0.62 : 0.38)
+        return a === 0 ? 1.0 : (a === 1 ? 0.66 : 0.42)
     }
 
     function slotOpacity(slot) {
         const a = Math.abs(slot)
-        return a === 0 ? 1.0 : (a === 1 ? 0.60 : 0.28)
+        return a === 0 ? 1.0 : (a === 1 ? 0.72 : 0.40)
+    }
+
+    function slotAngle(slot) {
+        // 3D 透视：左侧照片右缘朝向中心，右侧照片左缘朝向中心（cover-flow）
+        if (slot === 0) return 0
+        const a = Math.abs(slot)
+        const deg = a === 1 ? 26 : 38
+        return slot < 0 ? deg : -deg
+    }
+
+    // ===== 全屏虚化背景 =====
+    Image {
+        id: backdropSource
+        anchors.fill: parent
+        // 拉大裁切：只留氛围不留细节
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        cache: true
+        smooth: true
+        visible: false
+        source: {
+            const _v = App.review.ratingsVersion          // 星级变化时保持刷新链路
+            const _idx = App.review.currentIndex
+            const p = root.photoAtSlot(0)
+            return p && p.photoId ? App.thumbnailUrl(p.photoId) : ""
+        }
+        // 没有低清缓存时临时直接读原图（QML Image 自带异步解码）
+        sourceSize.width: 640
+    }
+    MultiEffect {
+        anchors.fill: parent
+        source: backdropSource
+        blurEnabled: true
+        blur: 1.0
+        blurMax: 96
+        brightness: -0.55
+        saturation: -0.45
+        autoPaddingEnabled: false
+    }
+    // 暗角：上下渐变压暗，突出中心照片
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            orientation: Gradient.Vertical
+            GradientStop { position: 0.0; color: "#66060A12" }
+            GradientStop { position: 0.45; color: "#11060A12" }
+            GradientStop { position: 1.0; color: "#9905060A" }
+        }
     }
 
     // ===== 环绕式照片槽位 =====
@@ -51,9 +103,10 @@ Rectangle {
             id: slotItem
             property int slot: modelData
 
-            // 关键：显式依赖 App.review.currentIndex 触发 photoAtSlot 重求值
+            // 关键：显式依赖 App.review.currentIndex / ratingsVersion 触发重求值
             property var photoData: {
-                const _idx = App.review.currentIndex   // 强制绑定依赖
+                const _idx = App.review.currentIndex      // 强制绑定依赖
+                const _v = App.review.ratingsVersion      // 星标徽章即时刷新
                 return root.photoAtSlot(slot)
             }
             property real targetX: root.slotX(slot)
@@ -70,32 +123,38 @@ Rectangle {
             Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
             Behavior on opacity { NumberAnimation { duration: 180 } }
 
-            // ===== 照片卡 =====
+            // ===== 照片（纯净：无边框、无底框，只保留圆角裁切）=====
             Rectangle {
                 id: photoCard
                 anchors.centerIn: parent
                 width: Math.min(root.width * 0.46, 760)
                 height: Math.min(root.height * 0.72, 620)
-                radius: 14
+                radius: 12
                 color: "#0E1118"
-                border.width: slot === 0 ? 1 : 0
-                border.color: slot === 0 ? "#2A3244" : "transparent"
+                clip: true
+                border.width: 0
 
-                // 外围光晕（仅中心槽位）
+                // 3D 旋转：侧面照片绕 Y 轴转向中心，营造「前后旋转的圆」
+                transform: Rotation {
+                    origin.x: photoCard.width / 2
+                    origin.y: photoCard.height / 2
+                    axis { x: 0; y: 1; z: 0 }
+                    angle: root.slotAngle(slot)
+                    Behavior on angle { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                }
+
+                // 侧面照片压暗，让视线聚焦中心
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: -8
-                    radius: 18
-                    color: "transparent"
-                    border.width: 1
-                    border.color: slot === 0 ? "#22FFFFFF" : "transparent"
+                    visible: slot !== 0
+                    color: slot === 1 || slot === -1 ? "#54000000" : "#8A000000"
+                    z: 100
                 }
 
                 // ===== 图片层（低清先行 + 双图层淡入淡出）=====
                 CrossfadeImage {
                     id: slotImage
                     anchors.fill: parent
-                    anchors.margins: 10
                     duration: slot === 0 ? 280 : 220
                     // 中心槽位：先显示目标照片的低清缩略图，再淡入原图；
                     // 切换时立即清掉上一张原图，不残留旧画面。
@@ -124,7 +183,6 @@ Rectangle {
                 Rectangle {
                     id: loadingOverlay
                     anchors.fill: parent
-                    anchors.margins: 10
                     color: "#0A0D16"
                     visible: slotImage.busy && !!(photoData && photoData.photoId)
 
@@ -156,57 +214,46 @@ Rectangle {
                     }
                 }
 
-                // ===== 角标：审阅结果 =====
+                // ===== 角标：审阅结果（保留/剔除）=====
                 Rectangle {
                     anchors.top: parent.top
                     anchors.right: parent.right
                     anchors.margins: 14
-                    width: 32
-                    height: 32
-                    radius: 16
+                    width: 30
+                    height: 30
+                    radius: 15
                     visible: !!(photoData && (photoData.state === 1 || photoData.state === 2))
                     color: photoData && photoData.state === 1 ? root.theme.success : root.theme.danger
                     opacity: slot === 0 ? 1.0 : 0.7
                     PixoraIcon {
                         anchors.centerIn: parent
                         name: photoData && photoData.state === 1 ? "check-white" : "close-white"
-                        size: 15
+                        size: 14
                     }
                 }
 
-                // ===== 角标：序号（仅中心槽位）=====
+                // ===== 徽标：星级（所有槽位可见，星标即亮）=====
                 Rectangle {
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.margins: 14
-                    height: 22
-                    width: indexLabel.implicitWidth + 16
-                    radius: 11
+                    height: 26
+                    width: ratingBadgeRow.implicitWidth + 20
+                    radius: 13
+                    visible: !!(photoData && (photoData.rating || 0) > 0)
                     color: "#99000000"
-                    visible: slot === 0 && root.photoDataValid(photoData)
-                    Text {
-                        id: indexLabel
+                    Row {
+                        id: ratingBadgeRow
                         anchors.centerIn: parent
-                        text: qsTr("%1 / %2").arg(App.review.currentIndex + 1).arg(App.review.total)
-                        color: root.theme.textSub
-                        font.pixelSize: 10
-                    }
-                }
-
-                // ===== 文件名（底部，仅中心槽位）=====
-                Rectangle {
-                    anchors.bottom: parent.bottom
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    height: 32
-                    color: "#00000088"
-                    visible: slot === 0 && root.photoDataValid(photoData)
-                    Text {
-                        anchors.centerIn: parent
-                        text: photoData ? photoData.fileName : ""
-                        color: root.theme.textSub
-                        font.pixelSize: 11
-                        elide: Text.ElideMiddle
+                        spacing: 5
+                        PixoraIcon { name: "star-filled"; size: 13; anchors.verticalCenter: parent.verticalCenter }
+                        Text {
+                            text: photoData ? String(photoData.rating || 0) : ""
+                            color: "#FFE9AE"
+                            font.pixelSize: 12
+                            font.bold: true
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
                     }
                 }
             }
@@ -273,8 +320,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         height: 60
-        color: "#0C0E14"
-        opacity: 0.96
+        color: "#990C0E14"
 
         Rectangle {
             anchors.bottom: parent.bottom
@@ -302,6 +348,25 @@ Rectangle {
                 font.bold: true
             }
             Rectangle { width: 1; height: 20; color: "#2A3142" }
+
+            // 当前序号
+            Rectangle {
+                height: 22
+                width: positionLabel.implicitWidth + 16
+                radius: 11
+                color: "#1A1F2B"
+                border.width: 1
+                border.color: "#2A3142"
+                Label {
+                    id: positionLabel
+                    anchors.centerIn: parent
+                    text: App.review.total > 0
+                          ? qsTr("%1 / %2").arg(App.review.currentIndex + 1).arg(App.review.total)
+                          : ""
+                    color: root.theme.textSub
+                    font.pixelSize: 11
+                }
+            }
 
             Label {
                 Layout.fillWidth: true
@@ -353,8 +418,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         height: 52
-        color: "#0C0E14"
-        opacity: 0.96
+        color: "#990C0E14"
         visible: root.showHints
 
         Rectangle {
@@ -449,13 +513,9 @@ Rectangle {
                         id: itemHover
                         anchors.fill: parent
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            const current = App.review.currentPhoto
-                            if (current && current.photoId) {
-                                const row = App.photos.rowForId(current.photoId)
-                                if (row >= 0) App.photos.setRatingForRow(row, modelData.value)
-                            }
+                            // 审阅内改星：同步审阅徽标 + 主界面 + 数据库
+                            App.reviewSetRating(modelData.value)
                             ratingPopup.close()
                         }
                     }
@@ -503,18 +563,10 @@ Rectangle {
             break
         default:
             if (event.key >= Qt.Key_1 && event.key <= Qt.Key_5) {
-                const current = App.review.currentPhoto
-                if (current && current.photoId) {
-                    const row = App.photos.rowForId(current.photoId)
-                    if (row >= 0) App.photos.setRatingForRow(row, event.key - Qt.Key_0)
-                }
+                App.reviewSetRating(event.key - Qt.Key_0)
                 event.accepted = true
             } else if (event.key === Qt.Key_0) {
-                const current0 = App.review.currentPhoto
-                if (current0 && current0.photoId) {
-                    const row0 = App.photos.rowForId(current0.photoId)
-                    if (row0 >= 0) App.photos.setRatingForRow(row0, 0)
-                }
+                App.reviewSetRating(0)
                 event.accepted = true
             }
         }

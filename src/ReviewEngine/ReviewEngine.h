@@ -33,6 +33,8 @@ class ReviewEngine : public QAbstractListModel
     Q_PROPERTY(QVariantMap currentPhoto READ currentPhoto NOTIFY cursorChanged)
     Q_PROPERTY(bool canResume READ canResume NOTIFY canResumeChanged)
     Q_PROPERTY(bool finished READ finished NOTIFY finishedChanged)
+    // 队列内星级/颜色被修改时递增，QML 绑定它强制刷新照片快照
+    Q_PROPERTY(int ratingsVersion READ ratingsVersion NOTIFY ratingsVersionChanged)
 
 public:
     enum Roles {
@@ -65,6 +67,12 @@ public:
     QVariantMap currentPhoto() const;
     bool canResume() const;
     bool finished() const;
+    int ratingsVersion() const { return m_ratingsVersion; }
+
+    Q_INVOKABLE QString currentPhotoId() const;
+    // 审阅界面内直接改星级/颜色：更新队列记录（当前照片徽标即时刷新）
+    Q_INVOKABLE void setRatingForId(const QString &photoId, int rating);
+    Q_INVOKABLE void setColorForId(const QString &photoId, int color);
 
     Q_INVOKABLE bool start(const QStringList &photoIds, const QString &sourceFolder);
     Q_INVOKABLE bool startAllFromFolder(const QString &folderPath);
@@ -99,6 +107,9 @@ signals:
     void errorOccurred(const QString &message);
     void reviewConfirmed(const QVariantMap &result);
     void photoRemovedFromQueue(int index);
+    // 审阅状态（保留/剔除）变化时广播，AppController 用来同步 PhotoLibrary 主界面
+    void photoStateChanged(const QString &photoId, int state);
+    void ratingsVersionChanged();
 
 private:
     void loadFromSession(const ReviewSession &session);
@@ -117,6 +128,7 @@ private:
     bool m_active = false;
     bool m_finished = false;
     int m_sessionId = 0;
+    int m_ratingsVersion = 0;
     QString m_sourceFolder;
 };
 

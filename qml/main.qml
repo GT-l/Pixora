@@ -60,6 +60,7 @@ ApplicationWindow {
         }
     }
     // 弹窗底部按钮：统一深色主题（替代 Basic 风格的浅色默认按钮行）
+    // 背景 transparent：跟随弹窗自身深色背景，消除底部白色条带
     component PixoraDialogFooter: DialogButtonBox {
         alignment: Qt.AlignRight
         topPadding: 14
@@ -67,6 +68,7 @@ ApplicationWindow {
         rightPadding: 20
         leftPadding: 20
         spacing: 10
+        background: Rectangle { color: "transparent" }
         delegate: Button {
             id: dlgButton
             height: 34
@@ -87,6 +89,51 @@ ApplicationWindow {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
+        }
+    }
+
+    // 弹窗标题栏：主题化标题 + 右上角关闭按钮（Basic 风格默认标题行是浅色且无关闭按钮）
+    component PixoraDialogHeader: Item {
+        id: headerRoot
+        property string titleText: ""
+        signal closeRequested()
+        implicitHeight: 54
+        Rectangle {
+            anchors.fill: parent
+            color: "transparent"
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 1
+                color: "#232C3E"
+            }
+        }
+        Label {
+            anchors.left: parent.left
+            anchors.leftMargin: 22
+            anchors.verticalCenter: parent.verticalCenter
+            text: headerRoot.titleText
+            color: "#EEF2FA"
+            font.pixelSize: 15
+            font.bold: true
+        }
+        Button {
+            anchors.right: parent.right
+            anchors.rightMargin: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: 30
+            height: 30
+            onClicked: headerRoot.closeRequested()
+            background: Rectangle {
+                radius: 15
+                color: parent.hovered ? "#2A3346" : "transparent"
+                border.width: 1
+                border.color: parent.hovered ? "#3A465E" : "transparent"
+            }
+            contentItem: PixoraIcon { name: "close"; size: 12; opacity: 0.85; anchors.centerIn: parent }
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("关闭")
         }
     }
 
@@ -131,81 +178,85 @@ ApplicationWindow {
         PixoraMenu {
             title: qsTr("文件")
             PixoraMenuItem {
+                icon.source: "qrc:/icons/folder-open.png"
+                icon.width: 14; icon.height: 14
                 text: qsTr("打开文件夹…")
                 onTriggered: nativeFolderDialog.open()
             }
             PixoraMenuItem {
+                icon.source: "qrc:/icons/refresh.png"
+                icon.width: 14; icon.height: 14
                 text: qsTr("刷新")
                 onTriggered: App.refresh()
             }
+            PixoraMenuItem {
+                icon.source: "qrc:/icons/reveal.png"
+                icon.width: 14; icon.height: 14
+                text: qsTr("在文件管理器中显示")
+                onTriggered: App.revealInFileManager(currentPhoto.path || "")
+            }
             PixoraMenuSeparator {}
             PixoraMenuItem {
+                icon.source: "qrc:/icons/settings.png"
+                icon.width: 14; icon.height: 14
                 text: qsTr("设置…")
                 onTriggered: settingsDialog.openTab(0)
             }
             PixoraMenuSeparator {}
             PixoraMenuItem {
+                icon.source: "qrc:/icons/close.png"
+                icon.width: 14; icon.height: 14
                 text: qsTr("退出")
                 onTriggered: window.close()
             }
         }
-        PixoraMenu {
-            title: qsTr("视图")
-            PixoraMenuItem {
-                text: qsTr("缩略图视图")
-                onTriggered: viewMode = 2
-            }
-            PixoraMenuItem {
-                text: qsTr("列表视图")
-                onTriggered: viewMode = 1
-            }
-            PixoraMenuSeparator {}
-            PixoraMenuItem {
-                text: qsTr("在文件管理器中显示")
-                onTriggered: App.revealInFileManager(currentPhoto.path || "")
-            }
-        }
+        // 视图菜单已删除：缩略图/列表切换在筛选栏右侧，功能重复
         PixoraMenu {
             title: qsTr("审阅")
             PixoraMenuItem {
+                icon.source: "qrc:/icons/play.png"
+                icon.width: 14; icon.height: 14
                 text: App.photos.selectedCount > 0
                       ? qsTr("审阅所选 %1 张照片").arg(App.photos.selectedCount)
                       : qsTr("审阅当前文件夹全部照片")
                 onTriggered: window.enterReview()
             }
+            // 「审阅当前文件夹全部照片」重复项已删除：上方无选中时即审阅全部
             PixoraMenuItem {
-                text: qsTr("审阅当前文件夹全部照片")
-                onTriggered: App.enterReviewAll()
-            }
-            PixoraMenuItem {
+                icon.source: "qrc:/icons/history.png"
+                icon.width: 14; icon.height: 14
                 text: qsTr("恢复上次审阅进度")
                 onTriggered: App.resumeReview()
             }
             PixoraMenuSeparator {}
             PixoraMenuItem {
-                text: qsTr("审阅设置…")
-                onTriggered: settingsDialog.openTab(0)
-            }
-            PixoraMenuItem {
+                icon.source: "qrc:/icons/help.png"
+                icon.width: 14; icon.height: 14
                 text: qsTr("审阅模式怎么用？")
                 onTriggered: reviewHelpDialog.open()
             }
         }
         PixoraMenu {
             title: qsTr("整理")
-            PixoraMenuItem { text: qsTr("按标记分类整理…"); onTriggered: openOrganize() }
             PixoraMenuItem {
+                icon.source: "qrc:/icons/folder.png"
+                icon.width: 14; icon.height: 14
+                text: qsTr("按标记分类整理…")
+                onTriggered: openOrganize()
+            }
+            PixoraMenuItem {
+                icon.source: "qrc:/icons/history.png"
+                icon.width: 14; icon.height: 14
                 text: qsTr("查看操作历史")
                 onTriggered: historyDialog.open()
             }
         }
+        // 帮助菜单精简：「审阅模式说明」与审阅菜单条目重复，仅保留「关于」
         PixoraMenu {
             title: qsTr("帮助")
             PixoraMenuItem {
-                text: qsTr("审阅模式说明")
-                onTriggered: reviewHelpDialog.open()
-            }
-            PixoraMenuItem {
+                icon.source: "qrc:/icons/info.png"
+                icon.width: 14; icon.height: 14
                 text: qsTr("关于 Pixora")
                 onTriggered: settingsDialog.openTab(2)
             }
@@ -433,6 +484,39 @@ ApplicationWindow {
                         height: 56
                     }
 
+                    // 缩略图解码进度浮条：普通照片先生成，RAW 大文件在后台慢慢补齐
+                    Rectangle {
+                        id: decodeProgressPill
+                        visible: App.pendingImageTasks > 0 && !App.scanning
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        anchors.leftMargin: 18
+                        anchors.bottomMargin: 18
+                        width: decodeProgressRow.implicitWidth + 24
+                        height: 34
+                        radius: 17
+                        color: theme.surface
+                        border.width: 1
+                        border.color: theme.borderStrong
+                        opacity: 0.96
+
+                        RowLayout {
+                            id: decodeProgressRow
+                            anchors.centerIn: parent
+                            spacing: 8
+                            BusyIndicator {
+                                Layout.preferredWidth: 16
+                                Layout.preferredHeight: 16
+                                running: decodeProgressPill.visible
+                            }
+                            Label {
+                                text: qsTr("正在生成缩略图 · 剩余 %1 张").arg(App.pendingImageTasks)
+                                color: theme.textSub
+                                font.pixelSize: 11
+                            }
+                        }
+                    }
+
                     // 空状态 / 拖拽引导
                     Item {
                         anchors.fill: parent
@@ -569,14 +653,17 @@ ApplicationWindow {
                                     radius: 17
                                     color: parent.hovered ? theme.surfaceHover : theme.surfaceLight
                                 }
-                                contentItem: Text {
-                                    text: parent.text
-                                    color: theme.text
-                                    font.pixelSize: 11
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
+                                contentItem: Row {
+                                    spacing: 6
                                     leftPadding: 12
                                     rightPadding: 12
+                                    PixoraIcon { name: "star-filled"; size: 12; anchors.verticalCenter: parent.verticalCenter }
+                                    Text {
+                                        text: qsTr("评级")
+                                        color: theme.text
+                                        font.pixelSize: 11
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
                                 }
                                 Menu {
                                     id: ratingMenu
@@ -597,14 +684,26 @@ ApplicationWindow {
                                     radius: 17
                                     color: parent.hovered ? theme.surfaceHover : theme.surfaceLight
                                 }
-                                contentItem: Text {
-                                    text: parent.text
-                                    color: theme.text
-                                    font.pixelSize: 11
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
+                                contentItem: Row {
+                                    spacing: 6
                                     leftPadding: 12
                                     rightPadding: 12
+                                    Rectangle {
+                                        width: 11; height: 11; radius: 5.5
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        gradient: Gradient {
+                                            orientation: Gradient.Horizontal
+                                            GradientStop { position: 0.0; color: "#F87171" }
+                                            GradientStop { position: 0.5; color: "#FBBF24" }
+                                            GradientStop { position: 1.0; color: "#38BDF8" }
+                                        }
+                                    }
+                                    Text {
+                                        text: qsTr("颜色")
+                                        color: theme.text
+                                        font.pixelSize: 11
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
                                 }
                                 Menu {
                                     id: labelMenu
@@ -626,14 +725,17 @@ ApplicationWindow {
                                     radius: 17
                                     color: parent.hovered ? theme.surfaceHover : theme.surfaceLight
                                 }
-                                contentItem: Text {
-                                    text: parent.text
-                                    color: theme.text
-                                    font.pixelSize: 11
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
+                                contentItem: Row {
+                                    spacing: 6
                                     leftPadding: 12
                                     rightPadding: 12
+                                    PixoraIcon { name: "folder-open"; size: 12; anchors.verticalCenter: parent.verticalCenter; opacity: 0.8 }
+                                    Text {
+                                        text: qsTr("分类整理")
+                                        color: theme.text
+                                        font.pixelSize: 11
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
                                 }
                             }
 
@@ -649,15 +751,18 @@ ApplicationWindow {
                                         GradientStop { position: 1.0; color: "#22D3EE" }
                                     }
                                 }
-                                contentItem: Text {
-                                    text: parent.text
-                                    color: "#FFFFFF"
-                                    font.pixelSize: 11
-                                    font.bold: true
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
+                                contentItem: Row {
+                                    spacing: 6
                                     leftPadding: 14
                                     rightPadding: 14
+                                    PixoraIcon { name: "play-white"; size: 11; anchors.verticalCenter: parent.verticalCenter }
+                                    Text {
+                                        text: qsTr("开始审阅")
+                                        color: "#FFFFFF"
+                                        font.pixelSize: 11
+                                        font.bold: true
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
                                 }
                             }
 
@@ -804,7 +909,16 @@ ApplicationWindow {
         height: 580
         anchors.centerIn: parent
         padding: 0
-        footer: PixoraDialogFooter { standardButtons: Dialog.Close }
+        header: PixoraDialogHeader {
+            titleText: qsTr("设置")
+            onCloseRequested: settingsDialog.close()
+        }
+        footer: PixoraDialogFooter {
+            Button {
+                text: qsTr("关 闭")
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
         property var ui: PixoraTheme {}
         property int activeTab: 0
         function openTab(i) { activeTab = i; open() }
@@ -921,7 +1035,6 @@ ApplicationWindow {
                                 id: navHover
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
                                 onClicked: settingsDialog.activeTab = index
                             }
                         }
@@ -1038,7 +1151,6 @@ ApplicationWindow {
                                 id: cardHover
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
                                 onClicked: App.reviewEndAction = modelData.action
                             }
                         }
@@ -1131,7 +1243,6 @@ ApplicationWindow {
                                 id: pairHover
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
                                 onClicked: App.pairProcessing = modelData.value
                             }
                         }
@@ -1243,12 +1354,27 @@ ApplicationWindow {
                                 wrapMode: Text.WordWrap
                             }
 
-                            ProgressBar {
+                            // 主题化进度条（Basic 默认样式是浅色，与深色弹窗不搭）
+                            Rectangle {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 4
+                                radius: 2
+                                color: "#232C3E"
                                 visible: App.updater.busy && App.updater.totalBytes > 0
-                                value: App.updater.totalBytes > 0
-                                       ? App.updater.downloadedBytes / App.updater.totalBytes : 0
+                                Rectangle {
+                                    anchors.top: parent.top
+                                    anchors.bottom: parent.bottom
+                                    anchors.left: parent.left
+                                    width: parent.width
+                                         * (App.updater.totalBytes > 0
+                                            ? App.updater.downloadedBytes / App.updater.totalBytes : 0)
+                                    radius: 2
+                                    gradient: Gradient {
+                                        orientation: Gradient.Horizontal
+                                        GradientStop { position: 0.0; color: "#6C8CFF" }
+                                        GradientStop { position: 1.0; color: "#22D3EE" }
+                                    }
+                                }
                             }
 
                             ScrollView {
@@ -1275,6 +1401,20 @@ ApplicationWindow {
                                     text: qsTr("检查更新")
                                     enabled: !App.updater.busy
                                     onClicked: App.updater.check()
+                                    background: Rectangle {
+                                        radius: 9
+                                        color: parent.enabled
+                                               ? (parent.hovered ? "#252D3E" : "#1B2230") : "#141A26"
+                                        border.width: 1
+                                        border.color: parent.enabled ? "#2E3A52" : "#20293A"
+                                    }
+                                    contentItem: Text {
+                                        text: parent.text
+                                        color: parent.enabled ? "#D6DEEA" : "#5E6779"
+                                        font.pixelSize: 12
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
                                 }
                                 Button {
                                     Layout.preferredHeight: 34
@@ -1283,11 +1423,35 @@ ApplicationWindow {
                                           : App.updater.updateAvailable ? qsTr("立即更新")
                                           : qsTr("打开发布页")
                                     enabled: !App.updater.busy
-                                    highlighted: App.updater.hotUpdateReady || App.updater.updateAvailable
                                     onClicked: {
                                         if (App.updater.hotUpdateReady) App.updater.restartToUpdate()
                                         else if (App.updater.updateAvailable) App.updater.downloadAndInstall()
                                         else App.updater.openReleasePage()
+                                    }
+                                    background: Rectangle {
+                                        radius: 9
+                                        gradient: (App.updater.hotUpdateReady || App.updater.updateAvailable)
+                                                  ? grad : null
+                                        color: (App.updater.hotUpdateReady || App.updater.updateAvailable)
+                                               ? "#6C8CFF" : (parent.hovered ? "#252D3E" : "#1B2230")
+                                        border.width: 1
+                                        border.color: (App.updater.hotUpdateReady || App.updater.updateAvailable)
+                                                      ? "transparent" : "#2E3A52"
+                                        Gradient {
+                                            id: grad
+                                            orientation: Gradient.Horizontal
+                                            GradientStop { position: 0.0; color: "#7C5CFF" }
+                                            GradientStop { position: 1.0; color: "#22D3EE" }
+                                        }
+                                    }
+                                    contentItem: Text {
+                                        text: parent.text
+                                        color: (App.updater.hotUpdateReady || App.updater.updateAvailable)
+                                               ? "#FFFFFF" : "#D6DEEA"
+                                        font.pixelSize: 12
+                                        font.bold: App.updater.hotUpdateReady || App.updater.updateAvailable
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
                                     }
                                 }
                             }
@@ -1304,8 +1468,24 @@ ApplicationWindow {
         width: 640
         height: 440
         anchors.centerIn: parent
-        footer: PixoraDialogFooter { standardButtons: Dialog.Close }
+        padding: 0
+        header: PixoraDialogHeader {
+            titleText: qsTr("操作历史")
+            onCloseRequested: historyDialog.close()
+        }
+        footer: PixoraDialogFooter {
+            Button {
+                text: qsTr("关 闭")
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
         property var ui: PixoraTheme {}
+        background: Rectangle {
+            color: "#121822"
+            radius: 18
+            border.width: 1
+            border.color: "#2E3A52"
+        }
         ListView {
             anchors.fill: parent
             anchors.margins: 14
@@ -1316,12 +1496,15 @@ ApplicationWindow {
                 height: 42
                 Column {
                     anchors.left: parent.left
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
                     Label {
                         text: model.modelData.kind + " · " + model.modelData.target
                         color: historyDialog.ui.text
                         font.pixelSize: 11
+                        elide: Text.ElideMiddle
+                        width: parent.width
                     }
                     Label {
                         text: model.modelData.createdAt + (model.modelData.success ? "" : " · 失败：" + model.modelData.error)
@@ -1339,8 +1522,24 @@ ApplicationWindow {
         width: 540
         height: 470
         anchors.centerIn: parent
-        footer: PixoraDialogFooter { standardButtons: Dialog.Close }
+        padding: 0
+        header: PixoraDialogHeader {
+            titleText: qsTr("审阅模式怎么用")
+            onCloseRequested: reviewHelpDialog.close()
+        }
+        footer: PixoraDialogFooter {
+            Button {
+                text: qsTr("知道了")
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
         property var ui: PixoraTheme {}
+        background: Rectangle {
+            color: "#121822"
+            radius: 18
+            border.width: 1
+            border.color: "#2E3A52"
+        }
 
         ColumnLayout {
             anchors.fill: parent
@@ -1437,13 +1636,29 @@ ApplicationWindow {
         id: errorDialog
         title: qsTr("提示")
         width: 440
-        height: 170
+        height: 190
         anchors.centerIn: parent
-        footer: PixoraDialogFooter { standardButtons: Dialog.Ok }
+        padding: 0
+        header: PixoraDialogHeader {
+            titleText: qsTr("提示")
+            onCloseRequested: errorDialog.close()
+        }
+        footer: PixoraDialogFooter {
+            Button {
+                text: qsTr("好")
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
+        background: Rectangle {
+            color: "#121822"
+            radius: 18
+            border.width: 1
+            border.color: "#2E3A52"
+        }
         Label {
             id: errorLabel
             anchors.centerIn: parent
-            width: parent.width - 40
+            width: parent.width - 56
             color: window.theme.text
             font.pixelSize: 13
             wrapMode: Text.Wrap

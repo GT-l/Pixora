@@ -1,85 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <!-- 品牌渐变：深紫 → 靛青 → 青 -->
+    <!-- 圆角背景渐变：深靛 → 品牌蓝 → 青 -->
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#5B3CE6"/>
-      <stop offset="0.45" stop-color="#4B6CF0"/>
-      <stop offset="1" stop-color="#1DB6D8"/>
+      <stop offset="0" stop-color="#4A36D8"/>
+      <stop offset="0.5" stop-color="#4B6CF0"/>
+      <stop offset="1" stop-color="#18B4D8"/>
     </linearGradient>
-    <!-- 镜头玻璃径向渐变 -->
-    <radialGradient id="lens" cx="0.42" cy="0.38" r="0.72">
-      <stop offset="0" stop-color="#C8E6FF" stop-opacity="0.95"/>
-      <stop offset="0.28" stop-color="#7BA8FF" stop-opacity="0.90"/>
-      <stop offset="0.65" stop-color="#2A3B8C" stop-opacity="0.88"/>
-      <stop offset="1" stop-color="#080B1A" stop-opacity="0.92"/>
-    </radialGradient>
-    <!-- 高光 -->
-    <radialGradient id="spec" cx="0.35" cy="0.25" r="0.55">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
-      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.25"/>
+    <!-- 顶部柔光 -->
+    <radialGradient id="sheen" cx="0.5" cy="0.08" r="0.9">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.06"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
-    <!-- 内环光泽 -->
-    <linearGradient id="ringTop" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
-      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.25"/>
-    </linearGradient>
+    <!-- 光圈中心微光 -->
+    <radialGradient id="core" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <!-- 叶片裁切：限制在光圈环内缘 -->
+    <clipPath id="barrel">
+      <circle cx="0" cy="0" r="234"/>
+    </clipPath>
   </defs>
 
-  <!-- 背景：完整方形，让 macOS 系统 squircle 裁切来处理圆角，杜绝白边 -->
-  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- ============ 圆角背景（squircle 视觉：radius ≈ 22%） ============ -->
+  <rect width="1024" height="1024" rx="228" ry="228" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="228" ry="228" fill="url(#sheen)"/>
 
-  <!-- 柔和顶光（增加层次，使图标不扁平） -->
-  <ellipse cx="512" cy="280" rx="380" ry="180" fill="url(#spec)"/>
+  <!-- 内描边：一圈极细高光，让圆角边缘更精致 -->
+  <rect x="18" y="18" width="988" height="988" rx="212" ry="212"
+        fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="4"/>
 
-  <!-- ===== 主体：几何化相机 ===== -->
-  <!-- 机身（梯形圆角） -->
-  <path d="M 180 380
-           L 230 330
-           L 794 330
-           L 844 380
-           L 844 740
-           Q 844 770 814 770
-           L 210 770
-           Q 180 770 180 740
-           Z"
-        fill="#0B0E18" fill-opacity="0.88"/>
-
-  <!-- 机身顶部高光条 -->
-  <path d="M 230 330 L 794 330 L 820 356 L 204 356 Z"
-        fill="#FFFFFF" fill-opacity="0.08"/>
-
-  <!-- 按钮（顶部右侧） -->
-  <rect x="680" y="298" width="96" height="36" rx="8" fill="#0B0E18" fill-opacity="0.92"/>
-  <rect x="692" y="306" width="72" height="20" rx="4" fill="#4B6CF0" fill-opacity="0.6"/>
-
-  <!-- 镜头外环 -->
-  <circle cx="512" cy="548" r="236" fill="#141826"/>
-  <circle cx="512" cy="548" r="236" fill="none" stroke="url(#ringTop)" stroke-width="4"/>
-
-  <!-- 镜头装饰环（细银圈） -->
-  <circle cx="512" cy="548" r="212" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3"/>
-
-  <!-- 镜头玻璃 -->
-  <circle cx="512" cy="548" r="184" fill="url(#lens)"/>
-
-  <!-- 镜头反光高光（左上） -->
-  <ellipse cx="440" cy="470" rx="64" ry="40" fill="#FFFFFF" fill-opacity="0.72"
-           transform="rotate(-28 440 470)"/>
-  <!-- 小反光点（右下） -->
-  <circle cx="592" cy="620" r="14" fill="#FFFFFF" fill-opacity="0.40"/>
-  <circle cx="614" cy="590" r="6" fill="#FFFFFF" fill-opacity="0.55"/>
-
-  <!-- 镜头最内层黑点 -->
-  <circle cx="512" cy="548" r="54" fill="#05070F" fill-opacity="0.90"/>
-
-  <!-- 品牌字母 P（低对比度水印，不抢视觉焦点） -->
-  <text x="512" y="680"
-        text-anchor="middle"
-        font-family="'SF Pro Display','Helvetica Neue',Arial,sans-serif"
-        font-weight="800"
-        font-size="96"
-        fill="#FFFFFF" fill-opacity="0.22"
-        letter-spacing="-2">P</text>
+  <!-- ============ 主体：光圈（Feather aperture 几何，等比放大） ============ -->
+  <g transform="translate(512 528)">
+    <!-- 光圈外环 -->
+    <circle cx="0" cy="0" r="252" fill="none" stroke="#FFFFFF" stroke-opacity="0.95"
+            stroke-width="34"/>
+    <!-- 六片光圈叶片：Feather aperture 几何 × 23，端点最大半径 230 ≤ 环内缘 235，不溢出 -->
+    <g stroke="#FFFFFF" stroke-opacity="0.96" stroke-width="42" stroke-linecap="round" fill="none">
+      <line x1="53.1"   y1="-92"    x2="185.2"  y2="136.6"/>
+      <line x1="-53.1"  y1="-92"    x2="211.1"  y2="-92"/>
+      <line x1="-106.3" y1="0"      x2="25.8"   y2="-230.5"/>
+      <line x1="-53.1"  y1="92"     x2="-185.2" y2="-136.6"/>
+      <line x1="53.1"   y1="92"     x2="-211.1" y2="92"/>
+      <line x1="106.3"  y1="0"      x2="-25.8"  y2="230.5"/>
+    </g>
+    <!-- 中心微光 -->
+    <circle cx="0" cy="0" r="90" fill="url(#core)"/>
+  </g>
 </svg>

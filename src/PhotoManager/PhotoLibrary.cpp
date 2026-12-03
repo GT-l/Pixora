@@ -207,6 +207,19 @@ void PhotoLibrary::selectByReviewState(int state)
     emit selectionChanged();
 }
 
+void PhotoLibrary::applyReviewState(const QString &photoId, int state)
+{
+    for (int row = 0; row < m_photos.size(); ++row) {
+        if (m_photos.at(row).id != photoId) continue;
+        const auto value = static_cast<ReviewState>(qBound(0, state, 2));
+        if (m_photos[row].reviewState == value) return;
+        m_photos[row].reviewState = value;
+        // 网格/列表/预览按 ReviewStateRole 绑定，dataChanged 后即时刷新
+        emit dataChanged(index(row), index(row), { ReviewStateRole });
+        return;
+    }
+}
+
 void PhotoLibrary::refreshFromDatabase()
 {
     PhotoRepository repo;
