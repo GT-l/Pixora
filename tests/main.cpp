@@ -1,10 +1,11 @@
 #include <QTest>
+#include <QGuiApplication>
 #include "TestClasses.h"
 
 // 所有测试类共享一个可执行文件；每个类独立 qExec，汇总失败数。
 int main(int argc, char *argv[])
 {
-    QApplication app(argc, argv);
+    QGuiApplication app(argc, argv);
     int failures = 0;
     const QStringList args = QCoreApplication::arguments();
 
