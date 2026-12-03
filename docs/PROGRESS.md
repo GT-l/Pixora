@@ -1,13 +1,13 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-03 11:25 (GMT+8)
+> 最近更新：2026-12-03 11:45 (GMT+8) — **全部完成**
 
 ---
 
 ## 1. 一句话现状
 
-Pixora v1.0.0 工程已完整实现并推送到 GitHub；**macOS 版已在本地构建+测试+打包成 DMG**，**Windows 版已在 GitHub Actions 构建成功**；两者尚未合并到同一个 GitHub Release（macOS runner 在本账号被取消，release job 被跳过，正在修复 workflow 使其按可用产物发布）。
+**Pixora v1.0.0 已全量交付**：源码在 GitHub，GitHub Release `v1.0.0` 已同时提供 macOS DMG 与 Windows ZIP；GitHub Actions 全链路（静态检查 → 双平台构建 → 单元测试 → 打包 → Release）**双平台均 success**（run `47028006812`）。
 
 ---
 
@@ -53,27 +53,27 @@ Pixora v1.0.0 工程已完整实现并推送到 GitHub；**macOS 版已在本地
 
 ---
 
-## 4. 未完成 / 进行中
+## 4. 最终状态（2026-12-03 11:45）
 
-1. **GitHub Release 未创建**：macOS job 在 runner 分配前被取消（连跑 5 次，非并发问题），release job 因 `needs` 未满足被跳过。
-2. 本轮已改 workflow 准备重新触发：
-   - `runs-on: macos-14` → `macos-latest`
-   - `cancel-in-progress: true` → `false`
-   - release job `if: always() && (needs.build-windows.result == 'success' || needs.build-macos.result == 'success')`
-   - DMG/ZIP 两个资产合并到一个 release step，`fail_on_unmatched_files: false`
-   - **这些改动尚未推送到 GitHub**（本地已改）。
-3. Windows 产物已确认存在于 CI artifacts（约 68MB），但**本地下载反复超时**；不必下载，让 CI 自己上传即可。
+- GitHub Release `v1.0.0`：`https://github.com/GT-l/Pixora/releases/tag/v1.0.0`
+  - `Pixora-1.0.0-macOS-arm64.dmg`（55.4MB）
+  - `Pixora-1.0.0-Windows-x64.zip`（66.2MB）
+- 最终 CI run `47028006812`：verify / build-macos / build-windows / release **全部 success**。
+- workflow 最终修复：
+  - `runs-on: macos-latest`（macos-14 在本账号被瞬间取消）
+  - `install-qt-action` 的 `host: mac`（不是 macos）
+  - `cancel-in-progress: false`
+  - release job `if: always() && (windows success || macos success)`
+  - DMG/ZIP 合并到一个 release step，`fail_on_unmatched_files: false`
 
 ---
 
-## 5. 下一步（按顺序）
+## 5. 如需再次发版
 
-1. 把本轮 workflow 改动推送到 GitHub（用 Git Data API，见 §7 脚本），触发新 run。
-2. 观察 release job 是否创建 `v1.0.0` Release：
-   - 若 macOS runner 恢复 → 自动上传 DMG + ZIP，任务完成。
-   - 若 macOS 仍被取消但 Windows 成功 → Release 只有 ZIP；此时手动把本地 DMG 上传到该 Release：
-     `POST https://uploads.github.com/repos/GT-l/Pixora/releases/<id>/assets?name=Pixora-1.0.0-macOS-arm64.dmg` with `Authorization: Bearer $TOKEN`, `Content-Type: application/octet-stream`, body = DMG 二进制。
-3. 更新本文件 §4/§5 状态，标记任务完成。
+1. 修改 `PIXORA_VERSION`（在 `.github/workflows/build.yml` 的 `env`）与源码版本。
+2. push 到 main 或 workflow_dispatch 触发。
+3. 到 Releases 页核对双平台资产是否更新。
+4. 更新本文件并记录 run id。
 
 ---
 
@@ -95,6 +95,7 @@ Pixora v1.0.0 工程已完整实现并推送到 GitHub；**macOS 版已在本地
 | 测试 fixture | `photos.format` 是 NOT NULL，测试造数据必须填 `format` |
 | ReviewEngine 计数 | 剔除后照片移出队列，统计必须遍历 m_states（含已剔除）而非 m_queue |
 | macos-14 runner | 本账号被瞬间取消（无 runner_name），改用 macos-latest |
+| install-qt-action host | 必须写 `host: mac`，写 `macos` 会 TypeError |
 
 ---
 
