@@ -228,8 +228,9 @@ void TestSelfUpdater::winScriptGenerated()
     QVERIFY(QFileInfo::exists(QDir(stagedRoot).filePath(QStringLiteral("Pixora.exe"))));
 
     // 3. 脚本内容：等待退出、覆盖安装目录、重启
-    const QString script = QString::fromUtf8(
-        QFile(QDir(stagingRoot).filePath(QStringLiteral("apply-update.ps1"))).readAll());
+    QFile winScriptRead(QDir(stagingRoot).filePath(QStringLiteral("apply-update.ps1")));
+    QVERIFY(winScriptRead.open(QIODevice::ReadOnly));
+    const QString script = QString::fromUtf8(winScriptRead.readAll());
     QVERIFY(script.contains(QStringLiteral("Get-Process -Name Pixora")));
     QVERIFY(script.contains(QStringLiteral("WaitForExit")));
     QVERIFY(script.contains(QStringLiteral("Copy-Item")));
