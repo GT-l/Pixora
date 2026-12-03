@@ -1,4 +1,4 @@
-# Pixora v1.5.0 发版说明
+# Pixora v1.4.1 发版说明
 
 > 本轮核心：**Windows 任务栏图标与桌面快捷方式**、**关于页与弹窗按钮行重做**、**更新检查双通道兜底**、**RAW 全格式预览**、**预览星标联动与详细信息恢复**、**交互冗余清理**。
 > 按标准结构组织：新增 / 修改 / 删除 / 优化 / 判定规则依据 / 安全边界 / 验证 / 隐私。
@@ -7,8 +7,8 @@
 
 | 平台 | 安装包 | 系统要求 |
 |---|---|---|
-| macOS | `Pixora-1.5.0-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
-| Windows | `Pixora-1.5.0-Windows-x64-Setup.exe`（推荐）或 `Pixora-1.5.0-Windows-x64.zip`（便携版） | Windows 10/11 x64 |
+| macOS | `Pixora-1.4.1-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
+| Windows | `Pixora-1.4.1-Windows-x64-Setup.exe`（推荐）或 `Pixora-1.4.1-Windows-x64.zip`（便携版） | Windows 10/11 x64 |
 
 ## 新增
 
