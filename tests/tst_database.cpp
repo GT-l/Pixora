@@ -6,6 +6,7 @@
 #include "FileScanner.h"
 
 #include <QTest>
+#include <QSqlQuery>
 #include <QTemporaryDir>
 
 static QString testDbPath(const QTemporaryDir &dir)
@@ -74,6 +75,7 @@ void TestDatabase::reviewSession()
         p.id = QStringLiteral("s%1").arg(i);
         p.path = QStringLiteral("/photos/s%1.jpg").arg(i);
         p.fileName = QStringLiteral("s%1.jpg").arg(i);
+        p.format = QStringLiteral("JPEG");
         photos.upsert(p);
         items.push_back(p);
     }
@@ -98,3 +100,4 @@ void TestDatabase::reviewSession()
 }
 
 #include "tst_database.moc"
+using namespace pixora;

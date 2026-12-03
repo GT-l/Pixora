@@ -3,6 +3,7 @@
 #include "FileScanner.h"
 
 #include <QTest>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QFile>
 #include <QTextStream>
@@ -97,4 +98,7 @@ void TestFileSystem::trashKeepsOriginal()
         QVERIFY(QFile::exists(p));
 }
 
+void TestFileSystem::cleanupTestCase() {}
+
 #include "tst_filesystem.moc"
+using namespace pixora;

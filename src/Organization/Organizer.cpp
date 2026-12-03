@@ -112,7 +112,7 @@ OrganizeReport Organizer::execute(OrganizeRule rule, const QVector<PhotoRecord> 
             history.log(move ? QStringLiteral("move") : QStringLiteral("copy"), p.path, target, false, r.error);
         }
         ++done;
-        emit progress(done, total);
+        emitProgress(done, total);
     }
     return report;
 }
@@ -142,9 +142,15 @@ OrganizeReport Organizer::organizeCustom(const QString &categoryName, const QVec
             report.failures << QStringLiteral("%1: %2").arg(p.fileName, r.error);
             history.log(QStringLiteral("custom"), p.path, target, false, r.error);
         }
-        emit progress(++done, photos.size());
+        emitProgress(++done, photos.size());
     }
     return report;
+}
+
+void Organizer::emitProgress(int done, int total) const
+{
+    // signal 在 const 成员中通过 const_cast 发出（signal 本身不改变对象状态）
+    const_cast<Organizer *>(this)->progress(done, total);
 }
 
 QJsonArray Organizer::history(int limit) const

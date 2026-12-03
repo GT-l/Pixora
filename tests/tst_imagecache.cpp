@@ -2,6 +2,7 @@
 #include "ImageCache.h"
 
 #include <QTest>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QImage>
 
@@ -78,3 +79,4 @@ void TestImageCache::diskCache()
 }
 
 #include "tst_imagecache.moc"
+using namespace pixora;

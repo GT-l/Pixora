@@ -14,3 +14,4 @@ void TestUpdateChecker::versionCompare()
 }
 
 #include "tst_updatechecker.moc"
+using namespace pixora;

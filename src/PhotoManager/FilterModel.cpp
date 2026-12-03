@@ -21,6 +21,7 @@ bool FilterModel::active() const
            !m_format.isEmpty() || !m_searchText.isEmpty();
 }
 SortKey FilterModel::sortKey() const { return m_sortKey; }
+int FilterModel::sortKeyInt() const { return static_cast<int>(m_sortKey); }
 bool FilterModel::ascending() const { return m_ascending; }
 
 void FilterModel::setMinRating(int value)

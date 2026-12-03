@@ -134,3 +134,4 @@ void TestReviewEngine::sessionPersist()
 }
 
 #include "tst_reviewengine.moc"
+using namespace pixora;

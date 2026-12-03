@@ -19,7 +19,7 @@ class FilterModel : public QSortFilterProxyModel
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY filterChanged)
     Q_PROPERTY(int reviewState READ reviewState WRITE setReviewState NOTIFY filterChanged)
     Q_PROPERTY(bool active READ active NOTIFY filterChanged)
-    Q_PROPERTY(SortKey sortKey READ sortKey WRITE setSortKey NOTIFY sortChanged)
+    Q_PROPERTY(int sortKey READ sortKeyInt WRITE setSortKey NOTIFY sortChanged)
     Q_PROPERTY(bool ascending READ ascending WRITE setAscending NOTIFY sortChanged)
 
 public:
@@ -32,6 +32,7 @@ public:
     int reviewState() const;
     bool active() const;
     SortKey sortKey() const;
+    int sortKeyInt() const;
     bool ascending() const;
 
     Q_INVOKABLE void setMinRating(int value);

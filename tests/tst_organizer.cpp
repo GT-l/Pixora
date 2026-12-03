@@ -2,10 +2,12 @@
 #include "Database.h"
 #include "Organizer.h"
 #include "PhotoRepository.h"
+#include "FileOperations.h"
 
 #include <QTest>
 #include <QTemporaryDir>
 #include <QFile>
+#include <QDir>
 #include <QJsonArray>
 
 void TestOrganizer::initTestCase() {}
@@ -108,3 +110,4 @@ void TestOrganizer::noSilentOverwrite()
 }
 
 #include "tst_organizer.moc"
+using namespace pixora;

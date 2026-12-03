@@ -65,6 +65,9 @@ elseif(WIN32)
 endif()
 
 # -----------------------------------------------------------------------------
+# qrc 必须在资源文件所在作用域调用，否则生成规则缺失
+qt_add_resources(PIXORA_QRC "${CMAKE_CURRENT_SOURCE_DIR}/../pixora.qrc")
+
 qt_add_executable(Pixora
     main.cpp
     ${PIXORA_QRC}

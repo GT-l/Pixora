@@ -16,11 +16,9 @@
 
 namespace pixora {
 namespace {
-constexpr auto kReleasesApi =
-    "https://api.github.com/repos/GT-l/Pixora/releases/latest";
-constexpr auto kReleasesPage =
-    "https://github.com/GT-l/Pixora/releases/latest";
-constexpr auto kCurrentVersion = PIXORA_VERSION_STRING;
+const QString kReleasesApi = QStringLiteral("https://api.github.com/repos/GT-l/Pixora/releases/latest");
+const QString kReleasesPage = QStringLiteral("https://github.com/GT-l/Pixora/releases/latest");
+const QString kCurrentVersion = QStringLiteral(PIXORA_VERSION_STRING);
 } // namespace
 
 UpdateChecker::UpdateChecker(QObject *parent) : QObject(parent)
@@ -82,7 +80,7 @@ void UpdateChecker::check()
     setBusy(true);
     setStatus(QStringLiteral("正在检查更新…"));
 
-    QNetworkRequest request(QUrl(QStringLiteral(kReleasesApi)));
+    QNetworkRequest request{QUrl{kReleasesApi}};
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Pixora-Updater/1.0"));
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
@@ -125,7 +123,7 @@ void UpdateChecker::onCheckFinished()
 
     m_latestVersion = version;
     m_releaseNotes = obj.value(QStringLiteral("body")).toString();
-    m_updateAvailable = isNewer(version, QStringLiteral(kCurrentVersion));
+    m_updateAvailable = isNewer(version, kCurrentVersion);
     emit updateAvailableChanged();
 
     const QString assetSuffix = platformAssetName();
@@ -144,7 +142,7 @@ void UpdateChecker::onCheckFinished()
                       ? QStringLiteral("发现新版本 %1，但当前平台安装包暂不可用").arg(version)
                       : QStringLiteral("发现新版本 %1，可下载安装").arg(version));
     } else {
-        setStatus(QStringLiteral("已是最新版本（%1）").arg(QStringLiteral(kCurrentVersion)));
+        setStatus(QStringLiteral("已是最新版本（%1）").arg(kCurrentVersion));
     }
 }
 
@@ -167,7 +165,7 @@ void UpdateChecker::downloadAndInstall()
     m_downloadPath = QDir(downloadDir()).filePath(fileName);
     if (QFile::exists(m_downloadPath)) QFile::remove(m_downloadPath);
 
-    QNetworkRequest request(QUrl(m_downloadUrl));
+    QNetworkRequest request{QUrl{m_downloadUrl}};
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
     m_downloadReply = m_manager.get(request);
@@ -220,7 +218,7 @@ void UpdateChecker::onDownloadFinished()
 
 void UpdateChecker::openReleasePage() const
 {
-    QDesktopServices::openUrl(QUrl(QStringLiteral(kReleasesPage)));
+    QDesktopServices::openUrl(QUrl(kReleasesPage));
 }
 
 } // namespace pixora

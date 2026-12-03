@@ -1,5 +1,8 @@
 # 单元测试：同一套业务测试在 macOS 与 Windows 上运行。
+qt_wrap_cpp(PIXORA_TEST_MOC TestClasses.h)
+
 add_executable(pixora-tests
+    ${PIXORA_TEST_MOC}
     main.cpp
     tst_database.cpp
     tst_reviewengine.cpp

@@ -64,7 +64,13 @@ void FileScanner::scan(const QString &folderPath, bool recursive)
 {
     cancel();
     m_currentPath = folderPath;
-    QFuture<QVector<PhotoRecord>> future = QtConcurrent::run(this, &FileScanner::doScan, folderPath, recursive);
+    // Qt 6 的 QtConcurrent::run 使用函子形式，捕获快照避免跨线程访问 this 状态
+    const QString capturedPath = folderPath;
+    const bool capturedRecursive = recursive;
+    QFuture<QVector<PhotoRecord>> future = QtConcurrent::run(
+        [this, capturedPath, capturedRecursive]() {
+            return doScan(capturedPath, capturedRecursive);
+        });
     m_watcher->setFuture(future);
 }
 

@@ -32,6 +32,8 @@ public:
 
     QJsonArray history(int limit = 50) const;
 
+    void emitProgress(int done, int total) const;
+
     static QString ruleFolderName(OrganizeRule rule, int bucket);
     static QVector<QPair<int, QString>> bucketsFor(OrganizeRule rule);
 

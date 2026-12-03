@@ -6,6 +6,7 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QVariant>
+#include <QLatin1String>
 
 namespace pixora {
 namespace {
@@ -85,7 +86,7 @@ Error PhotoRepository::upsertBatch(const QVector<PhotoRecord> &photos) const
 PhotoRecord PhotoRepository::findById(const QString &id) const
 {
     QSqlQuery q(Database::instance().database());
-    q.prepare(QStringLiteral("SELECT %1 FROM photos WHERE id = :id").arg(QStringLiteral(kSelectColumns)));
+    q.prepare(QStringLiteral("SELECT %1 FROM photos WHERE id = :id").arg(QLatin1String(kSelectColumns)));
     q.bindValue(QStringLiteral(":id"), id);
     PhotoRecord p;
     if (q.exec() && q.next()) p = recordFromQuery(q);
@@ -95,7 +96,7 @@ PhotoRecord PhotoRepository::findById(const QString &id) const
 PhotoRecord PhotoRepository::findByPath(const QString &path) const
 {
     QSqlQuery q(Database::instance().database());
-    q.prepare(QStringLiteral("SELECT %1 FROM photos WHERE path = :path").arg(QStringLiteral(kSelectColumns)));
+    q.prepare(QStringLiteral("SELECT %1 FROM photos WHERE path = :path").arg(QLatin1String(kSelectColumns)));
     q.bindValue(QStringLiteral(":path"), path);
     PhotoRecord p;
     if (q.exec() && q.next()) p = recordFromQuery(q);
@@ -106,7 +107,7 @@ QVector<PhotoRecord> PhotoRepository::all() const
 {
     QVector<PhotoRecord> result;
     QSqlQuery q(Database::instance().database());
-    if (q.exec(QStringLiteral("SELECT %1 FROM photos ORDER BY file_name").arg(QStringLiteral(kSelectColumns)))) {
+    if (q.exec(QStringLiteral("SELECT %1 FROM photos ORDER BY file_name").arg(QLatin1String(kSelectColumns)))) {
         while (q.next()) result.push_back(recordFromQuery(q));
     }
     return result;
@@ -117,7 +118,7 @@ QVector<PhotoRecord> PhotoRepository::byFolder(const QString &folderPath) const
     QVector<PhotoRecord> result;
     const QString prefix = normalizeFolder(folderPath) + QLatin1Char('/');
     QSqlQuery q(Database::instance().database());
-    q.prepare(QStringLiteral("SELECT %1 FROM photos WHERE path LIKE :prefix ORDER BY file_name").arg(QStringLiteral(kSelectColumns)));
+    q.prepare(QStringLiteral("SELECT %1 FROM photos WHERE path LIKE :prefix ORDER BY file_name").arg(QLatin1String(kSelectColumns)));
     q.bindValue(QStringLiteral(":prefix"), prefix + QStringLiteral("%"));
     if (q.exec()) {
         while (q.next()) result.push_back(recordFromQuery(q));

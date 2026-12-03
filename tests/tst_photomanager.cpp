@@ -96,3 +96,4 @@ void TestPhotoManager::selection()
 }
 
 #include "tst_photomanager.moc"
+using namespace pixora;

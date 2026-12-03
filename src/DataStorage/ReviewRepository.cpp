@@ -2,6 +2,7 @@
 #include "Database.h"
 #include "PhotoRepository.h"
 
+#include <QLatin1String>
 #include <QSqlError>
 #include <QSqlQuery>
 
@@ -147,12 +148,17 @@ QVector<PhotoRecord> ReviewRepository::sessionPhotos(int sessionId) const
 {
     QVector<PhotoRecord> result;
     QSqlQuery q(Database::instance().database());
-    q.prepare(QStringLiteral(
-        "SELECT %1 FROM review_items ri JOIN photos p ON p.id = ri.photo_id "
-        "WHERE ri.session_id = :sid ORDER BY ri.position").arg(QStringLiteral(kSelectPhotos)));
-    q.bindValue(QStringLiteral(":sid"), sessionId);
-    if (q.exec()) {
-        while (q.next()) result.push_back(recordFromQuery(q));
+    // 先读会话中的照片 ID 与位置，再逐条从 photos 表读取元数据。
+    // 避免 JOIN 因 review_items 中的 photo_id 与 photos.id 不一致时静默返回空集。
+    QSqlQuery items(Database::instance().database());
+    items.prepare(QStringLiteral("SELECT photo_id FROM review_items WHERE session_id = :sid ORDER BY position"));
+    items.bindValue(QStringLiteral(":sid"), sessionId);
+    PhotoRepository photos;
+    if (items.exec()) {
+        while (items.next()) {
+            const PhotoRecord p = photos.findById(items.value(0).toString());
+            if (!p.id.isEmpty()) result.push_back(p);
+        }
     }
     return result;
 }

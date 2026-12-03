@@ -78,9 +78,10 @@ void ReviewEngine::setActive(bool value)
 
 void ReviewEngine::updateCounters()
 {
+    // 统计基于全部状态（含已剔除并移出队列的照片），不能只遍历当前队列
     m_kept = m_rejected = m_pending = 0;
-    for (const PhotoRecord &p : m_queue) {
-        switch (m_states.value(p.id, ReviewState::Pending)) {
+    for (auto it = m_states.constBegin(); it != m_states.constEnd(); ++it) {
+        switch (it.value()) {
         case ReviewState::Kept: ++m_kept; break;
         case ReviewState::Rejected: ++m_rejected; break;
         case ReviewState::Pending: ++m_pending; break;
@@ -187,6 +188,8 @@ void ReviewEngine::persistState(const QString &photoId, ReviewState state)
 {
     m_states.insert(photoId, state);
     if (m_sessionId > 0) ReviewRepository().updateItemState(m_sessionId, photoId, state);
+    // 状态变化实时持久化到 photos 表（剔除不删除文件，只改状态字段）
+    PhotoRepository().setReviewState(photoId, state);
     updateCounters();
 }
 

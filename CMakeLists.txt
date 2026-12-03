@@ -36,8 +36,6 @@ endif()
 
 message(STATUS "Pixora ${PROJECT_VERSION} | Qt ${Qt6_VERSION} | QuickControls2=${PIXORA_HAVE_QUICKCONTROLS2}")
 
-qt_add_resources(PIXORA_QRC "${CMAKE_CURRENT_SOURCE_DIR}/pixora.qrc")
-
 option(PIXORA_BUILD_TESTS "Build Pixora unit tests" ON)
 
 add_subdirectory(src)

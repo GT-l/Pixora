@@ -2,6 +2,10 @@
 
 #include <QObject>
 
+// 所有业务类位于 pixora 命名空间；测试代码统一引入以简化书写。
+#include "PixoraTypes.h"
+using namespace pixora;
+
 class TestDatabase : public QObject { Q_OBJECT private slots: void initTestCase(); void schema(); void photoCrud(); void reviewSession(); void cleanupTestCase(); };
 class TestReviewEngine : public QObject { Q_OBJECT private slots: void initTestCase(); void keepAndReject(); void noPhysicalDelete(); void canReverseState(); void removeProgress(); void sessionPersist(); void cleanupTestCase(); };
 class TestFileSystem : public QObject { Q_OBJECT private slots: void supportedFormats(); void fileIdentityStable(); void scanFolder(); void copyAndConflict(); void trashKeepsOriginal(); void cleanupTestCase(); };
