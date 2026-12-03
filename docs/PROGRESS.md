@@ -1,7 +1,7 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-03 15:40 (GMT+8) — **v1.2.0：双平台热更新 + Windows Inno Setup 安装程序 + 热更新测试**
+> 最近更新：2026-12-03 16:20 (GMT+8) — **v1.2.0 已发版：热更新 + Windows 安装程序 + 测试全绿**
 
 ---
 
@@ -11,9 +11,9 @@
 
 | # | 需求 | 状态 | 实现位置 |
 |---|---|---|---|
-| 1 | 继续开发（热更新） | 已完成，待 CI | `UpdateChecker` 三态流程（check → download → restartToUpdate）；`PlatformAdapter::prepareHotUpdate/restartToUpdate/hotUpdateSupported`；macOS 用 ditto 解压+替换脚本（等退出→替换→ad-hoc 重签→清隔离→open 重启）；Windows 用 PowerShell 解压+覆盖安装目录脚本 |
-| 2 | Windows 安装程序（非裸 exe） | 已完成，待 CI | `installer/pixora.iss`：per-user 装到 `{localappdata}\Programs\Pixora`（无管理员权限 = 热更新前提）；CI `choco install innosetup` + `ISCC /DAPP_VERSION` |
-| 3 | 热更新 + 引导替换更新 | 已完成，待 CI | zip 资产成为热更新源（macOS job 新增 `ditto -c -k --keepParent` 产 zip；Release 增加 Setup.exe 资产）；QML 关于页按钮三态（检查更新/立即更新/重启并完成更新），不支持热更新时降级打开安装包 |
+| 1 | 继续开发（热更新） | 已完成，已发版 | `UpdateChecker` 三态流程（check → download → restartToUpdate）；`PlatformAdapter::prepareHotUpdate/restartToUpdate/hotUpdateSupported`；macOS 用 ditto 解压+替换脚本（等退出→替换→ad-hoc 重签→清隔离→open 重启）；Windows 用 PowerShell 解压+覆盖安装目录脚本 |
+| 2 | Windows 安装程序（非裸 exe） | 已完成，已发版 | `installer/pixora.iss`：per-user 装到 `{localappdata}\Programs\Pixora`（无管理员权限 = 热更新前提）；CI `choco install innosetup` + `ISCC /DAPP_VERSION` |
+| 3 | 热更新 + 引导替换更新 | 已完成，已发版 | zip 资产成为热更新源（macOS job 新增 `ditto -c -k --keepParent` 产 zip；Release 增加 Setup.exe 资产）；QML 关于页按钮三态（检查更新/立即更新/重启并完成更新），不支持热更新时降级打开安装包 |
 | 4 | 补齐测试用例 | 已完成 | 新增 `TestSelfUpdater`（macOS 5 例：脚本生成/拒绝 dmg/拒绝裸目标/坏包/单引号转义；Windows 2 例平台分支；开发环境降级断言）+ `TestUpdateChecker::assetSelection`（zip 优先、跨平台不误选、DMG 兜底）；本机 49 个用例 100% 通过 |
 
 ### 0.2 关键设计决策（交接重点）
@@ -30,8 +30,22 @@
 - 本地 `cmake --build`：成功；`ctest`：**100% 通过（8 组测试类 49 用例）**。
 - `scripts/verify_v1_0_0.py`：STATIC VERIFY OK（新增热更新/安装器检查项）。
 - App 启动 QML 无报错。
-- 推送 commit `68f5111`；CI run `47060299784`（进行中）。
-- 版本 1.1.0 → **1.2.0**；Release 预期资产：macOS DMG + macOS ZIP + Windows ZIP + Windows Setup.exe。
+- 版本 1.1.0 → **1.2.0**。
+- **CI run `47065969406`：verify / build-macos / build-windows / release 全部 success。**
+- Release `v1.2.0` 四资产齐全：
+  - `Pixora-1.2.0-macOS-arm64.dmg`（61.1MB，手动安装）
+  - `Pixora-1.2.0-macOS-arm64.zip`（52.1MB，**热更新源**）
+  - `Pixora-1.2.0-Windows-x64-Setup.exe`（52.5MB，**安装程序**）
+  - `Pixora-1.2.0-Windows-x64.zip`（67.1MB，热更新源/便携版）
+
+### 0.2.1 v1.2.0 调试过程中修复的问题（CI 循环 5 轮）
+
+1. **Windows 测试零输出**：QtTest 在 Windows 管道环境下输出进 OutputDebugString；
+   且自定义 main.cpp 把 `-o` 参数剥掉了。→ main.cpp 改为每个测试类写 `TestResults-<tag>.txt`，CI cat 出来。
+2. **测试 bug**：`QFile(path).readAll()` 未 open（macOS/Windows 各一处）——返回空串导致断言失败。
+3. **Windows 测试用非法 zip**：Expand-Archive 报错不含预期关键字。→ 改用合法 zip（有内容但缺主程序）。
+4. **Inno Setup 语言包**：choco 版 6.7.1 不带 `ChineseSimplified.isl`。→ 移除中文语言行。
+5. **Inno Setup Source 路径**：相对 .iss 文件解析；windeployqt 输出在仓库根。→ `Source: "..\release\Pixora\*"`。
 
 ### 0.4 下次继续优先看
 
