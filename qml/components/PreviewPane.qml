@@ -21,6 +21,22 @@ Rectangle {
         App.requestThumbnail(photo.photoId, 720)
     }
 
+    // 模型数据变化（评级 / 颜色标签在别处被修改）时同步刷新当前照片快照
+    Connections {
+        target: App.photos
+        function onDataChanged() { root.refreshFromModel() }
+    }
+
+    function refreshFromModel() {
+        if (!hasPhoto) return
+        const row = App.photos.rowForId(photo.photoId)
+        if (row < 0) return
+        const fresh = App.photos.photoAt(row)
+        if ((fresh.rating || 0) === (photo.rating || 0)
+                && (fresh.colorLabel || 0) === (photo.colorLabel || 0)) return
+        photo = fresh
+    }
+
     // 预览地址：读取 thumbnailVersion 建立依赖，缓存就绪后自动重取
     function previewSource() {
         if (!hasPhoto) return ""
@@ -200,6 +216,69 @@ Rectangle {
                         }
                     }
                 }
+            }
+        }
+
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.theme.border }
+
+        // ===== 详细信息 =====
+        Label {
+            text: qsTr("详细信息")
+            color: root.theme.textMuted
+            font.pixelSize: 11
+            font.bold: true
+        }
+
+        GridLayout {
+            Layout.fillWidth: true
+            columns: 2
+            columnSpacing: 8
+            rowSpacing: 3
+            visible: root.hasPhoto
+
+            Label { text: qsTr("尺寸"); color: root.theme.textMuted; font.pixelSize: 11 }
+            Label {
+                Layout.fillWidth: true
+                text: (root.photo.width || 0) + " × " + (root.photo.height || 0)
+                color: root.theme.textSub; font.pixelSize: 11
+            }
+            Label { text: qsTr("格式"); color: root.theme.textMuted; font.pixelSize: 11 }
+            Label {
+                Layout.fillWidth: true
+                text: (root.photo.format || "") + (root.photo.companionFormat ? "  + " + root.photo.companionFormat : "")
+                color: root.theme.textSub; font.pixelSize: 11
+            }
+            Label { text: qsTr("大小"); color: root.theme.textMuted; font.pixelSize: 11 }
+            Label {
+                Layout.fillWidth: true
+                text: formatBytes(root.photo.fileSize || 0)
+                color: root.theme.textSub; font.pixelSize: 11
+            }
+            Label { text: qsTr("修改时间"); color: root.theme.textMuted; font.pixelSize: 11 }
+            Label {
+                Layout.fillWidth: true
+                text: root.photo.modified || "—"
+                color: root.theme.textSub; font.pixelSize: 11
+                elide: Text.ElideRight
+            }
+            Label { text: qsTr("位置"); color: root.theme.textMuted; font.pixelSize: 11 }
+            Label {
+                Layout.fillWidth: true
+                text: root.photo.path || "—"
+                color: root.theme.textSub; font.pixelSize: 11
+                elide: Text.ElideMiddle
+            }
+            Label {
+                text: qsTr("伴生 RAW")
+                visible: (root.photo.companionPath || "") !== ""
+                color: root.theme.textMuted; font.pixelSize: 11
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: (root.photo.companionPath || "") !== ""
+                text: root.photo.companionPath || ""
+                color: root.theme.textSub; font.pixelSize: 11
+                elide: Text.ElideMiddle
             }
         }
 

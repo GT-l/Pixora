@@ -68,6 +68,8 @@ signals:
     void installed();
 
 private slots:
+    void onAtomFinished();
+    void tryAtomFeed();
     void onCheckFinished();
     void onDownloadProgress(qint64 received, qint64 total);
     void onDownloadFinished();
@@ -80,6 +82,8 @@ private:
 
     QNetworkAccessManager m_manager;
     QNetworkReply *m_checkReply = nullptr;
+    QNetworkReply *m_atomReply = nullptr;
+    bool m_triedAtom = false;
     QNetworkReply *m_downloadReply = nullptr;
     QString m_downloadUrl;
     QString m_downloadPath;

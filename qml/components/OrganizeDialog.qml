@@ -19,6 +19,35 @@ Dialog {
     property bool moveFiles: false
     signal executeRequested(int rule, string dir, bool move, int policy)
 
+    component PixoraDialogFooter: DialogButtonBox {
+        alignment: Qt.AlignRight
+        topPadding: 12
+        bottomPadding: 12
+        rightPadding: 8
+        leftPadding: 8
+        spacing: 10
+        delegate: Button {
+            id: dlgButton
+            height: 34
+            implicitWidth: Math.max(88, implicitContentWidth + 32)
+            background: Rectangle {
+                radius: 9
+                color: dlgButton.highlighted
+                       ? (dlgButton.hovered ? "#7E9BFF" : "#6C8CFF")
+                       : (dlgButton.hovered ? "#252D3E" : "#1B2230")
+                border.width: dlgButton.highlighted ? 0 : 1
+                border.color: "#2E3A52"
+            }
+            contentItem: Text {
+                text: dlgButton.text
+                color: dlgButton.highlighted ? "#FFFFFF" : "#D6DEEA"
+                font.pixelSize: 12
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 18
@@ -144,7 +173,7 @@ Dialog {
             color: root.ui.text
             horizontalAlignment: Text.AlignHCenter
         }
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        footer: PixoraDialogFooter { standardButtons: Dialog.Ok | Dialog.Cancel }
         onAccepted: root.moveFiles = true
         onRejected: { moveCheck.checked = false; root.moveFiles = false }
     }
@@ -162,7 +191,7 @@ Dialog {
             color: root.ui.danger
             horizontalAlignment: Text.AlignHCenter
         }
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        footer: PixoraDialogFooter { standardButtons: Dialog.Ok | Dialog.Cancel }
         onAccepted: {
             root.executeRequested(root.selectedRule, root.targetDir, root.moveFiles, 2)
             root.close()

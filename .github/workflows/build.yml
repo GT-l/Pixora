@@ -7,7 +7,7 @@
 #
 # 产物：
 #   macOS  · Pixora-1.1.0-macOS-arm64.dmg
-#   Windows · Pixora-1.4.0-Windows-x64.zip（含 windeployqt 部署的依赖）
+#   Windows · Pixora-1.5.0-Windows-x64.zip（含 windeployqt 部署的依赖）
 #
 # 说明：Qt 使用 Qt 官方在线安装器（aqtinstall），版本 6.9.3，
 # 与需求文档「Qt 6.9.x」一致；两个平台共享同一套 C++ 源码与 CMake 工程。
@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.4.0
+  PIXORA_VERSION: 1.5.0
   QT_VERSION: 6.9.3
 
 jobs:

@@ -115,9 +115,8 @@ Rectangle {
                         width: 12
                         height: 12
                         radius: 6
+                        visible: model.colorLabel !== 0
                         color: root.theme.labelColors[model.colorLabel]
-                        border.width: model.colorLabel === 0 ? 1 : 0
-                        border.color: root.theme.textMuted
                     }
 
                     // RAW 角标（右上角）

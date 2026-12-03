@@ -165,6 +165,24 @@ def main() -> int:
     updater = read("src/Application/UpdateChecker.cpp")
     check("singleShot" in updater, "更新检查缺少超时保护")
 
+    # 5.8 v1.5.0：Windows 图标资源、桌面快捷方式、RAW 内嵌预览、更新兜底、弹窗主题
+    check("IDI_ICON1" in open("resources/windows/pixora.rc").read(), "缺少 Windows 资源脚本（exe 图标）")
+    check(len(open("resources/windows/AppIcon.ico", "rb").read()) > 10000, "缺少 Windows .ico")
+    src_cmake = read("src/CMakeLists.txt")
+    check("pixora.rc" in src_cmake, "CMake 未编译 Windows 资源脚本")
+    iss2 = read("installer/pixora.iss")
+    check("userdesktop" in iss2, "安装器未创建用户桌面快捷方式")
+    check("SetupIconFile" in iss2, "安装器缺少图标")
+    decode_cpp = read("src/ImageEngine/ImageDecodeTask.cpp")
+    check("extractEmbeddedJpeg" in decode_cpp, "缺少 RAW 内嵌 JPEG 提取")
+    updater2 = read("src/Application/UpdateChecker.cpp")
+    check("tryAtomFeed" in updater2, "更新检查缺少 Atom 兜底")
+    main_qml2 = read("qml/main.qml")
+    check("PixoraDialogFooter" in main_qml2, "弹窗按钮行未主题化")
+    preview_qml2 = read("qml/components/PreviewPane.qml")
+    check("详细信息" in preview_qml2, "预览缺少详细信息")
+    check("refreshFromModel" in preview_qml2, "预览星级未与模型联动")
+
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")
     check("runs-on: macos-" in workflow, "工作流缺少 macOS 构建")

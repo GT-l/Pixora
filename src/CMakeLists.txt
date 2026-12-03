@@ -97,6 +97,12 @@ set_target_properties(Pixora PROPERTIES
     MACOSX_BUNDLE_COPYRIGHT "© 2026 Pixora"
 )
 
+if(WIN32)
+    # 嵌入 .ico 与版本信息：否则 exe / 任务栏 / 快捷方式显示默认空白图标
+    set(PIXORA_WIN_RC "${CMAKE_CURRENT_SOURCE_DIR}/../resources/windows/pixora.rc")
+    target_sources(Pixora PRIVATE ${PIXORA_WIN_RC})
+endif()
+
 if(APPLE)
     # 自定义 Info.plist：声明 TCC 用途说明、最小系统版本与摄影分类，
     # 避免 macOS 在每次访问「桌面 / 文稿 / 下载」时弹出无说明的权限请求。

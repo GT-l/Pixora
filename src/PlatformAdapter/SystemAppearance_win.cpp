@@ -6,6 +6,7 @@
 #ifdef Q_OS_WIN
 #include <dwmapi.h>
 #include <windows.h>
+#include <shobjidl_core.h>
 #include <QWindow>
 
 namespace pixora {
@@ -16,6 +17,9 @@ namespace pixora {
 
 void applyDarkAppearance(QWindow *window)
 {
+    // 任务栏使用应用程序显式 AppUserModelID 分组并显示 exe 内嵌图标，
+    // 不设置时 Windows 会用默认程序图标（空白页）。
+    SetCurrentProcessExplicitAppUserModelID(L"Pixora.PhotoManager");
     if (!window) return;
     HWND hwnd = reinterpret_cast<HWND>(window->winId());
     if (!hwnd) return;

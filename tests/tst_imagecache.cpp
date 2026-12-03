@@ -4,6 +4,8 @@
 #include <QTest>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QBuffer>
+#include <QFile>
 #include <QImage>
 
 void TestImageCache::initTestCase() {}
@@ -129,6 +131,49 @@ void TestImageCache::previewSurvivesRestart()
     pixora::ImageCache second;
     second.configure(dir.path() + QStringLiteral("/cache"));
     QVERIFY(!second.previewFor(p.id).isNull());
+}
+
+void TestImageCache::rawEmbeddedJpeg()
+{
+    QTemporaryDir dir;
+    // 构造「容器 + 内嵌 JPEG」的伪 RAW 文件（模拟 CR3/NEF 等结构）
+    QImage preview(400, 300, QImage::Format_RGB32);
+    // 加噪点让 JPEG 体积接近真实内嵌预览（纯色会被压缩到 2KB 以下）
+    for (int y = 0; y < preview.height(); ++y) {
+        for (int x = 0; x < preview.width(); ++x)
+            preview.setPixel(x, y, qRgb((x * 7 + y * 13) % 256,
+                                        (x * 29 + y * 3) % 256,
+                                        (x * 11 + y * 17) % 256));
+    }
+    QByteArray jpeg;
+    {
+        QBuffer buffer(&jpeg);
+        buffer.open(QIODevice::WriteOnly);
+        QVERIFY(preview.save(&buffer, "JPG", 90));
+    }
+    QVERIFY(jpeg.size() > 4096);
+
+    const QString path = dir.path() + QStringLiteral("/IMG_9001.cr3");
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(QByteArray(2048, '#'));   // 伪 RAW 文件头
+    file.write(jpeg);
+    file.write(QByteArray(1024, '#'));   // 尾部数据
+    file.close();
+
+    pixora::PhotoRecord p;
+    p.id = QStringLiteral("raw-1");
+    p.path = path;
+    p.format = QStringLiteral("CR3");
+
+    pixora::ImageCache cache;
+    cache.configure(dir.path() + QStringLiteral("/cache"));
+    QSignalSpy spy(&cache, &pixora::ImageCache::imageReady);
+    cache.requestThumbnail(p, QSize(200, 200));
+    QTRY_VERIFY_WITH_TIMEOUT(!spy.isEmpty(), 5000);
+    const QImage decoded = qvariant_cast<QImage>(spy.first().at(1));
+    QVERIFY(!decoded.isNull());
+    QCOMPARE(decoded.size(), QSize(200, 150));
 }
 
 #include "tst_imagecache.moc"

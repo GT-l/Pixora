@@ -10,6 +10,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkRequest>
+#include <QRegularExpression>
 #include <QTimer>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -108,6 +109,7 @@ QString UpdateChecker::downloadDir() const
 void UpdateChecker::check()
 {
     if (m_busy) return;
+    m_triedAtom = false;   // 每次检查都允许走备用通道
     setBusy(true);
     setStatus(QStringLiteral("正在检查更新…"));
 
@@ -135,10 +137,15 @@ void UpdateChecker::onCheckFinished()
     reply->deleteLater();
 
     if (error != QNetworkReply::NoError) {
-        // 403 多为 GitHub API 限流（同一 IP 每小时 60 次）
         const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        // API 限流 / 网络异常：改用无频率限制的 releases Atom 源兜底
+        if (!m_triedAtom) {
+            m_triedAtom = true;
+            tryAtomFeed();
+            return;
+        }
         if (httpStatus == 403)
-            setStatus(QStringLiteral("检查更新失败：GitHub API 访问受限（稍后重试）"));
+            setStatus(QStringLiteral("检查更新失败：GitHub 访问受限（API 与 Atom 均不可用）"));
         else if (error == QNetworkReply::OperationCanceledError)
             setStatus(QStringLiteral("检查更新超时：请检查网络或系统代理设置"));
         else
@@ -289,6 +296,90 @@ void UpdateChecker::restartToUpdate()
     // 更新脚本已在后台运行（等待本进程退出后替换并重启），现在退出应用
     setStatus(QStringLiteral("正在退出应用并应用更新…"));
     QCoreApplication::exit(0);
+}
+
+void UpdateChecker::tryAtomFeed()
+{
+    // GitHub Releases 的 Atom 源没有 API 频率限制，作为 API 403/超时的兜底。
+    // 只能拿到版本号与发布说明；下载地址按仓库既有资产命名规则推导。
+    setBusy(true);
+    setStatus(QStringLiteral("正在检查更新…"));
+    QNetworkRequest request{QUrl{QStringLiteral("https://github.com/GT-l/Pixora/releases.atom")}};
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Pixora-Updater/1.0"));
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                         QNetworkRequest::NoLessSafeRedirectPolicy);
+    m_atomReply = m_manager.get(request);
+    connect(m_atomReply, &QNetworkReply::finished, this, &UpdateChecker::onAtomFinished);
+    QTimer::singleShot(15000, this, [this]() {
+        if (m_atomReply) m_atomReply->abort();
+    });
+}
+
+void UpdateChecker::onAtomFinished()
+{
+    setBusy(false);
+    QNetworkReply *reply = m_atomReply;
+    m_atomReply = nullptr;
+    if (!reply) return;
+    const QByteArray body = reply->readAll();
+    const bool ok = reply->error() == QNetworkReply::NoError;
+    reply->deleteLater();
+
+    if (!ok) {
+        setStatus(QStringLiteral("检查更新失败：GitHub 访问受限，请检查网络或代理"));
+        emit errorOccurred(status());
+        return;
+    }
+
+    const QString xml = QString::fromUtf8(body);
+    // 取第一个 <entry> 里的 tag 链接（Atom 按时间倒序）
+    QRegularExpression tagRe(QStringLiteral("/releases/tag/v?([0-9][0-9A-Za-z.\\-]*)"));
+    const QRegularExpressionMatch tagMatch = tagRe.match(xml);
+    if (!tagMatch.hasMatch()) {
+        setStatus(QStringLiteral("检查更新失败：无法解析版本信息"));
+        emit errorOccurred(status());
+        return;
+    }
+    const QString version = tagMatch.captured(1);
+    if (version.isEmpty()) {
+        setStatus(QStringLiteral("更新信息缺少版本号"));
+        emit errorOccurred(status());
+        return;
+    }
+
+    // 发布说明：Atom 的 content 为 HTML，去标签后作为纯文本展示
+    QString notes;
+    const int contentStart = xml.indexOf(QStringLiteral("<content"));
+    if (contentStart >= 0) {
+        const int gt = xml.indexOf(QLatin1Char('>'), contentStart);
+        const int end = xml.indexOf(QStringLiteral("</content>"), gt);
+        if (gt > 0 && end > gt) {
+            notes = xml.mid(gt + 1, end - gt - 1);
+            notes.remove(QRegularExpression(QStringLiteral("<[^>]+>")));
+            notes.replace(QStringLiteral("&lt;"), QStringLiteral("<"));
+            notes.replace(QStringLiteral("&gt;"), QStringLiteral(">"));
+            notes.replace(QStringLiteral("&amp;"), QStringLiteral("&"));
+            notes = notes.trimmed();
+        }
+    }
+
+    m_latestVersion = version;
+    m_releaseNotes = notes;
+    m_updateAvailable = isNewer(version, kCurrentVersion);
+    emit updateAvailableChanged();
+
+#ifdef Q_OS_MACOS
+    const QString assetName = QStringLiteral("Pixora-%1-macOS-arm64.zip").arg(version);
+#else
+    const QString assetName = QStringLiteral("Pixora-%1-Windows-x64.zip").arg(version);
+#endif
+    m_downloadUrl = QStringLiteral("https://github.com/GT-l/Pixora/releases/download/v%1/%2")
+                        .arg(version, assetName);
+
+    if (m_updateAvailable)
+        setStatus(QStringLiteral("发现新版本 %1，可下载并自动更新").arg(version));
+    else
+        setStatus(QStringLiteral("已是最新版本（%1）").arg(kCurrentVersion));
 }
 
 void UpdateChecker::openReleasePage() const

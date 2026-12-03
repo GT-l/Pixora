@@ -1,7 +1,24 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-03 22:05 (GMT+8) — **v1.4.0 已发版：预览链路重写 + 安装升级修复 + 设置/菜单重做**
+> 最近更新：2026-12-03 22:40 (GMT+8) — **v1.5.0：Windows 图标/快捷方式 + RAW 预览 + 更新双通道 + 弹窗按钮主题（进行中）**
+
+## -3. 2026-12-03 v1.5.0（本轮，进行中）
+
+| # | 问题 | 修复 |
+|---|---|---|
+| 1 | 任务栏无图标 / 桌面无快捷方式 | 生成 6 尺寸 `.ico` + `resources/windows/pixora.rc` 编译进 exe（含版本信息）；`SetCurrentProcessExplicitAppUserModelID`；iss：`SetupIconFile`、desktopicon 默认勾选、`{userdesktop}` + IconFilename |
+| 2 | 关于页/弹窗按钮行不搭 | 四个弹窗 + OrganizeDialog 两个子弹窗改用 `PixoraDialogFooter`（主题化 DialogButtonBox delegate） |
+| 3 | 检查更新 403 | API 失败自动切 `releases.atom`（无频率限制）解析版本 + 按资产命名规则推导下载地址 |
+| 4 | 文件菜单样式不一致 | 文件菜单遗漏未换 `PixoraMenu`，已统一 |
+| 5 | 预览星标不亮 | PreviewPane 增加 `Connections { target: App.photos; onDataChanged }` → refreshFromModel |
+| 6 | 左上角空心圆 | 未设置颜色标签时不显示圆点 |
+| 7 | RAW 不能预览 | `extractEmbeddedJpeg`：扫描 SOI/EOI 取最大 JPEG 片段 + autoTransform；QuickLook 仍兜底 |
+| 8 | 只剩 EXIF | 恢复「详细信息」（尺寸/格式/大小/修改时间/路径/伴生 RAW） |
+| 9 | 左下角审阅按钮无用 | 删除该按钮及信号处理 |
+| 10 | 不允许零选中 | 审阅菜单去掉 enabled 限制，零选中=审阅整个文件夹；Esc 清空选择 |
+
+- 测试：新增 RAW 内嵌 JPEG 用例；**59 用例全过**；verify 新增 9 项。版本 1.5.0。
 
 ## -2. 2026-12-03 v1.4.0（本轮，已发版）
 

@@ -209,54 +209,5 @@ Rectangle {
             }
         }
 
-        // 审阅模式入口：让核心功能始终可见
-        Button {
-            id: reviewButton
-            Layout.fillWidth: true
-            Layout.preferredHeight: 46
-            onClicked: root.reviewRequested()
-            background: Rectangle {
-                radius: theme.radius
-                color: reviewButton.hovered ? "#2B3550" : "#222A3D"
-                border.width: 1
-                border.color: reviewButton.hovered ? theme.accent : theme.borderStrong
-            }
-            contentItem: RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                spacing: 8
-                PixoraIcon {
-                    name: "play"
-                    size: 14
-                }
-                Column {
-                    Layout.fillWidth: true
-                    spacing: 1
-                    Text { text: qsTr("审阅模式"); color: theme.text; font.pixelSize: 12; font.bold: true }
-                    Text { text: qsTr("← → 切换 · ↑ 剔除 · ↓ 保留"); color: theme.textMuted; font.pixelSize: 9 }
-                }
-                Text {
-                    text: "R"
-                    color: theme.textSub
-                    font.pixelSize: 10
-                    font.bold: true
-                    padding: 4
-                    rightPadding: 6
-                    leftPadding: 6
-                    Rectangle {
-                        anchors.fill: parent
-                        z: -1
-                        radius: 4
-                        color: theme.surfaceLight
-                        border.width: 1
-                        border.color: theme.border
-                    }
-                }
-            }
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("选中照片后进入环绕式审阅；未选中则审阅当前文件夹全部照片")
-        }
-
     }
 }

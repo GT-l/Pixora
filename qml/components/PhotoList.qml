@@ -159,9 +159,8 @@ Rectangle {
                         }
                         Rectangle {
                             width: 10; height: 10; radius: 5
+                            visible: model.colorLabel !== 0
                             color: root.theme.labelColors[model.colorLabel]
-                            border.width: model.colorLabel === 0 ? 1 : 0
-                            border.color: root.theme.textMuted
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }

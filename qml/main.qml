@@ -59,6 +59,37 @@ ApplicationWindow {
             }
         }
     }
+    // 弹窗底部按钮：统一深色主题（替代 Basic 风格的浅色默认按钮行）
+    component PixoraDialogFooter: DialogButtonBox {
+        alignment: Qt.AlignRight
+        topPadding: 14
+        bottomPadding: 16
+        rightPadding: 20
+        leftPadding: 20
+        spacing: 10
+        delegate: Button {
+            id: dlgButton
+            height: 34
+            implicitWidth: Math.max(88, implicitContentWidth + 32)
+            background: Rectangle {
+                radius: 9
+                color: dlgButton.highlighted
+                       ? (dlgButton.hovered ? "#7E9BFF" : "#6C8CFF")
+                       : (dlgButton.hovered ? "#252D3E" : "#1B2230")
+                border.width: dlgButton.highlighted ? 0 : 1
+                border.color: "#2E3A52"
+            }
+            contentItem: Text {
+                text: dlgButton.text
+                color: dlgButton.highlighted ? "#FFFFFF" : "#D6DEEA"
+                font.pixelSize: 12
+                font.bold: dlgButton.highlighted
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+    }
+
     component PixoraMenuSeparator: MenuSeparator {
         padding: 5
         contentItem: Rectangle {
@@ -97,7 +128,7 @@ ApplicationWindow {
             }
         }
 
-        Menu {
+        PixoraMenu {
             title: qsTr("文件")
             PixoraMenuItem {
                 text: qsTr("打开文件夹…")
@@ -137,9 +168,10 @@ ApplicationWindow {
         PixoraMenu {
             title: qsTr("审阅")
             PixoraMenuItem {
-                text: qsTr("进入审阅模式（所选照片）")
-                enabled: App.photos.selectedCount > 0
-                onTriggered: enterReview()
+                text: App.photos.selectedCount > 0
+                      ? qsTr("审阅所选 %1 张照片").arg(App.photos.selectedCount)
+                      : qsTr("审阅当前文件夹全部照片")
+                onTriggered: window.enterReview()
             }
             PixoraMenuItem {
                 text: qsTr("审阅当前文件夹全部照片")
@@ -200,7 +232,6 @@ ApplicationWindow {
                     anchors.fill: parent
                     onFolderSelected: function(path) { App.navigateFolder(path) }
                     onOpenFolderRequested: nativeFolderDialog.open()
-                    onReviewRequested: window.enterReview()
                 }
             }
 
@@ -773,7 +804,7 @@ ApplicationWindow {
         height: 580
         anchors.centerIn: parent
         padding: 0
-        standardButtons: Dialog.Close
+        footer: PixoraDialogFooter { standardButtons: Dialog.Close }
         property var ui: PixoraTheme {}
         property int activeTab: 0
         function openTab(i) { activeTab = i; open() }
@@ -1273,7 +1304,7 @@ ApplicationWindow {
         width: 640
         height: 440
         anchors.centerIn: parent
-        standardButtons: Dialog.Close
+        footer: PixoraDialogFooter { standardButtons: Dialog.Close }
         property var ui: PixoraTheme {}
         ListView {
             anchors.fill: parent
@@ -1308,7 +1339,7 @@ ApplicationWindow {
         width: 540
         height: 470
         anchors.centerIn: parent
-        standardButtons: Dialog.Close
+        footer: PixoraDialogFooter { standardButtons: Dialog.Close }
         property var ui: PixoraTheme {}
 
         ColumnLayout {
@@ -1408,7 +1439,7 @@ ApplicationWindow {
         width: 440
         height: 170
         anchors.centerIn: parent
-        standardButtons: Dialog.Ok
+        footer: PixoraDialogFooter { standardButtons: Dialog.Ok }
         Label {
             id: errorLabel
             anchors.centerIn: parent
@@ -1561,6 +1592,15 @@ ApplicationWindow {
         sequence: "Ctrl+A"
         enabled: !searchField.activeFocus && !App.review.active
         onActivated: App.photos.selectAll()
+    }
+    Shortcut {
+        sequence: "Esc"
+        enabled: !App.review.active && !searchField.activeFocus
+                 && App.photos.selectedCount > 0
+        onActivated: {
+            App.photos.clearSelection()
+            window.currentPhoto = ({})
+        }
     }
     Shortcut { sequence: "Ctrl+1"; onActivated: viewMode = 1 }
     Shortcut { sequence: "Ctrl+2"; onActivated: viewMode = 2 }

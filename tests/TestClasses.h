@@ -18,6 +18,7 @@ private slots:
     void diskCache();
     void previewCacheHit();        // 预览解码后进入缓存，二次请求不再解码
     void previewSurvivesRestart(); // 磁盘预览缓存可跨实例复用
+    void rawEmbeddedJpeg();        // 不支持解码的 RAW 容器：提取内嵌 JPEG
     void cleanupTestCase();
 };
 class TestPhotoManager : public QObject { Q_OBJECT private slots: void initTestCase(); void ratingPersist(); void colorPersist(); void combinedFilter(); void selection(); void cleanupTestCase(); };

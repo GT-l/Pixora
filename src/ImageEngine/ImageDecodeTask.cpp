@@ -1,6 +1,8 @@
 #include "ImageDecodeTask.h"
 
+#include <QBuffer>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QImageReader>
 #include <QTemporaryDir>
@@ -42,6 +44,54 @@ static QImage quickLookFallback(const QString &path, const QSize &size, bool hig
 }
 #endif
 
+
+// RAW 文件通常内嵌一张 JPEG 预览图（相机生成）。Qt 没有通用 RAW 解码器，
+// 因此按 SOI(FFD8FF) / EOI(FFD9) 扫描、取最大的那段 JPEG 解码——
+// 这样 CR2/CR3/NEF/ARW/DNG/RAF 等格式在 Windows / macOS 上都能出图。
+static QImage extractEmbeddedJpeg(const QString &path, const QSize &maxSize, bool highRes)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) return QImage();
+    // 常见 RAW 在 20–120MB；超过 512MB 不做扫描，避免内存峰值
+    if (file.size() <= 0 || file.size() > 512LL * 1024 * 1024) return QImage();
+    const QByteArray data = file.readAll();
+    file.close();
+
+    int bestStart = -1;
+    int bestLength = 0;
+    int searchFrom = 0;
+    while (true) {
+        const int soi = data.indexOf("\xFF\xD8\xFF", searchFrom);
+        if (soi < 0) break;
+        const int eoi = data.indexOf("\xFF\xD9", soi + 3);
+        if (eoi < 0) break;
+        const int length = eoi - soi + 2;
+        if (length > bestLength) {
+            bestLength = length;
+            bestStart = soi;
+        }
+        searchFrom = eoi + 2;
+    }
+    if (bestStart < 0 || bestLength < 1024) return QImage();   // 过小片段不是有效预览
+
+    QByteArray jpeg = data.mid(bestStart, bestLength);
+    QBuffer buffer(&jpeg);
+    if (!buffer.open(QIODevice::ReadOnly)) return QImage();
+
+    QImageReader reader(&buffer, "jpeg");
+    reader.setAutoTransform(true);   // 内嵌 JPEG 的 EXIF 方向同样要应用
+    if (maxSize.isValid() && maxSize.width() > 0) {
+        const QSize native = reader.size();
+        if (native.isValid() && native.width() > maxSize.width())
+            reader.setScaledSize(native.scaled(maxSize, Qt::KeepAspectRatio));
+    }
+    QImage image = reader.read();
+    if (image.isNull()) return QImage();
+    if (!highRes && maxSize.isValid() && image.width() > maxSize.width())
+        image = image.scaled(maxSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    return image;
+}
+
 ImageDecodeTask::ImageDecodeTask(QString photoId, QString path, QSize requestedSize,
                                  bool highRes, quint64 generation)
     : m_photoId(std::move(photoId))
@@ -76,8 +126,14 @@ void ImageDecodeTask::run()
 
     QImage image = reader.read();
     if (image.isNull()) {
+        // RAW / 其他不支持的容器：优先提取文件内嵌的 JPEG 预览（跨平台）
+        image = extractEmbeddedJpeg(m_path, m_requestedSize, m_highRes);
+        if (!image.isNull()) {
+            emit decoded(m_photoId, image, m_highRes, m_generation);
+            return;
+        }
 #ifdef Q_OS_MACOS
-        // macOS：HEIC / RAW 等格式交给系统 Quick Look，提升缩略图成功率
+        // macOS：再交给系统 Quick Look 兜底
         image = quickLookFallback(m_path, m_requestedSize, m_highRes);
         if (!image.isNull()) {
             emit decoded(m_photoId, image, m_highRes, m_generation);
