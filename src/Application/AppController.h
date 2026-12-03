@@ -41,6 +41,9 @@ class AppController : public QObject
     Q_PROPERTY(int thumbnailVersion READ thumbnailVersion NOTIFY thumbnailsReady)
     Q_PROPERTY(QString status READ status NOTIFY statusChanged)
     Q_PROPERTY(QString modifier READ modifier CONSTANT)
+    // 协同处理：同名 JPG+RAW 视为同一张（复制/移动同步、预览只显示一张）
+    Q_PROPERTY(bool pairProcessing READ pairProcessing WRITE setPairProcessing
+                   NOTIFY pairProcessingChanged)
 
 public:
     // 审阅到末尾后的动作
@@ -69,6 +72,8 @@ public:
     QString modifier() const;
     int reviewEndAction() const;
     void setReviewEndAction(int action);
+    bool pairProcessing() const;
+    void setPairProcessing(bool enabled);
 
     Q_INVOKABLE bool openFolder(const QString &path);
     Q_INVOKABLE void refresh();
@@ -117,6 +122,7 @@ signals:
     void thumbnailsReady();
     void reviewRequested();
     void reviewEndActionChanged();
+    void pairProcessingChanged();
     void organizeFinished(const QVariantMap &report);
     void organizePreviewReady(const QVariant &preview);
 
@@ -148,6 +154,7 @@ private:
     QString m_lastError;
     bool m_pendingReviewAll = false;
     int m_reviewEndAction = ReviewLoop;
+    bool m_pairProcessing = false;
     bool m_scanning = false;
     int m_scanProgress = 0;
     int m_thumbnailVersion = 0;

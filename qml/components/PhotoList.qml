@@ -106,7 +106,21 @@ Rectangle {
                         font.pixelSize: 12
                         elide: Text.ElideMiddle
                     }
-                    Label { Layout.preferredWidth: 70; text: model.format; color: root.theme.textSub; font.pixelSize: 11 }
+                    Label {
+                        Layout.preferredWidth: 70
+                        text: model.format
+                        color: {
+                            const f = String(model.format || "").toUpperCase()
+                            const raws = ["DNG","CR2","CR3","NEF","ARW","RAF","ORF","RW2","CRW","NRW","PEF","SRW"]
+                            return raws.indexOf(f) >= 0 ? root.theme.accent : root.theme.textSub
+                        }
+                        font.pixelSize: 11
+                        font.bold: {
+                            const f = String(model.format || "").toUpperCase()
+                            const raws = ["DNG","CR2","CR3","NEF","ARW","RAF","ORF","RW2","CRW","NRW","PEF","SRW"]
+                            return raws.indexOf(f) >= 0
+                        }
+                    }
                     Label { Layout.preferredWidth: 92; text: model.width + " × " + model.height; color: root.theme.textSub; font.pixelSize: 11 }
                     Label { Layout.preferredWidth: 84; text: formatBytes(model.fileSize); color: root.theme.textSub; font.pixelSize: 11 }
                     Label { Layout.preferredWidth: 138; text: model.modified; color: root.theme.textSub; font.pixelSize: 11 }

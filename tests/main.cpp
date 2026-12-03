@@ -28,6 +28,7 @@ int main(int argc, char *argv[])
     auto *organizer = new TestOrganizer();
     auto *updater = new TestUpdateChecker();
     auto *selfUpdater = new TestSelfUpdater();
+    auto *pairProcessing = new TestPairProcessing();
 
     run(database, QStringLiteral("database"));
     run(review, QStringLiteral("review"));
@@ -37,6 +38,7 @@ int main(int argc, char *argv[])
     run(organizer, QStringLiteral("organizer"));
     run(updater, QStringLiteral("updatechecker"));
     run(selfUpdater, QStringLiteral("selfupdater"));
+    run(pairProcessing, QStringLiteral("pairprocessing"));
 
     delete database;
     delete review;
@@ -46,6 +48,7 @@ int main(int argc, char *argv[])
     delete organizer;
     delete updater;
     delete selfUpdater;
+    delete pairProcessing;
 
     return failures == 0 ? 0 : 1;
 }

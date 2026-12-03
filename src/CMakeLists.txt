@@ -33,6 +33,14 @@ set(PIXORA_CORE_SOURCES
     Application/UpdateChecker.cpp
 )
 
+# 系统标题栏外观适配（按平台选择实现）
+if(APPLE)
+    enable_language(OBJCXX)
+    list(APPEND PIXORA_CORE_SOURCES PlatformAdapter/SystemAppearance_mac.mm)
+elseif(WIN32)
+    list(APPEND PIXORA_CORE_SOURCES PlatformAdapter/SystemAppearance_win.cpp)
+endif()
+
 add_library(pixora_core STATIC ${PIXORA_CORE_SOURCES})
 
 target_include_directories(pixora_core PUBLIC
@@ -61,7 +69,7 @@ if(APPLE)
     target_compile_definitions(pixora_core PUBLIC PIXORA_PLATFORM_MACOS)
 elseif(WIN32)
     target_compile_definitions(pixora_core PUBLIC PIXORA_PLATFORM_WINDOWS)
-    target_link_libraries(pixora_core PUBLIC shell32 ole32)
+    target_link_libraries(pixora_core PUBLIC shell32 ole32 dwmapi)
 endif()
 
 # -----------------------------------------------------------------------------

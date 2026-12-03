@@ -1,5 +1,6 @@
 #include "AppController.h"
 #include "PixoraTypes.h"
+#include "SystemAppearance.h"
 
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -7,6 +8,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QQuickWindow>
 #include <QUrl>
 
 int main(int argc, char *argv[])
@@ -40,6 +42,10 @@ int main(int argc, char *argv[])
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
     if (engine.rootObjects().isEmpty())
         return -1;
+
+    // 系统标题栏外观适配：标题栏与应用界面同色（macOS Dark Aqua / Windows DWM 深色）
+    if (QQuickWindow *window = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0)))
+        pixora::applyDarkAppearance(window);
 
     // 支持从命令行 / 访达「打开方式」直接传入照片或文件夹
     if (argc > 1) {

@@ -13,6 +13,15 @@ class TestImageCache : public QObject { Q_OBJECT private slots: void initTestCas
 class TestPhotoManager : public QObject { Q_OBJECT private slots: void initTestCase(); void ratingPersist(); void colorPersist(); void combinedFilter(); void selection(); void cleanupTestCase(); };
 class TestOrganizer : public QObject { Q_OBJECT private slots: void initTestCase(); void previewCounts(); void copyByRating(); void conflictRename(); void noSilentOverwrite(); void cleanupTestCase(); };
 class TestUpdateChecker : public QObject { Q_OBJECT private slots: void versionCompare(); void assetSelection(); };
+class TestPairProcessing : public QObject {
+    Q_OBJECT
+private slots:
+    void pairsJpegWithRaw();          // 同名 JPG+RAW 配对，RAW 被吸收
+    void unpairedRawStaysVisible();   // 无伴生的 RAW 保持可见
+    void caseInsensitiveMatch();      // 文件名大小写不敏感配对
+    void rawWithoutJpegKeepsBadge();  // RAW 格式判定
+    void pairingIdempotent();         // 重复配对不产生副作用
+};
 class TestSelfUpdater : public QObject {
     Q_OBJECT
 private slots:

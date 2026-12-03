@@ -56,7 +56,6 @@ Rectangle {
                 const _idx = App.review.currentIndex   // 强制绑定依赖
                 return root.photoAtSlot(slot)
             }
-
             property real targetX: root.slotX(slot)
             property real targetScale: root.slotScale(slot)
             property real targetOpacity: root.slotOpacity(slot)
@@ -92,20 +91,26 @@ Rectangle {
                     border.color: slot === 0 ? "#22FFFFFF" : "transparent"
                 }
 
-                // ===== 图片层（双图层淡入淡出，避免切换生硬）=====
+                // ===== 图片层（低清先行 + 双图层淡入淡出）=====
                 CrossfadeImage {
                     id: slotImage
                     anchors.fill: parent
                     anchors.margins: 10
                     duration: slot === 0 ? 280 : 220
+                    // 中心槽位：先显示目标照片的低清缩略图，再淡入原图；
+                    // 切换时立即清掉上一张原图，不残留旧画面。
+                    clearOnSwitch: slot === 0
+                    lowResSource: {
+                        if (!photoData || !photoData.photoId) return ""
+                        const version = App.thumbnailVersion
+                        return App.thumbnailUrl(photoData.photoId)
+                    }
                     // 中心槽位：读原图，保证画质。侧面槽位：用缩略图省内存。
                     source: {
                         if (!photoData || !photoData.photoId) return ""
                         if (slot === 0) {
-                            // 原图路径，不经过缩略图压缩
                             return App.imageUrl(photoData.path)
                         } else {
-                            // 侧面槽位：优先缩略图缓存，回退原图
                             const version = App.thumbnailVersion
                             const cached = App.thumbnailUrl(photoData.photoId)
                             return cached !== "" ? cached : App.imageUrl(photoData.path)

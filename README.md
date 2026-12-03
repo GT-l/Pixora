@@ -2,7 +2,7 @@
 
 **跨平台专业照片管理软件（macOS + Windows）** — 以 Adobe Bridge 风格 **Review Mode（审阅模式）** 为核心的照片浏览、审阅、评级、标记、筛选与分类整理工具。
 
-- 版本：**v1.2.0**
+- 版本：**v1.3.0**
 - 技术栈：C++17 / Qt 6.9.3 / Qt Quick + QML / CMake / SQLite / Qt Concurrent + QThreadPool
 - 仓库：<https://github.com/GT-l/Pixora>
 - 发版：push 到 `main` 自动触发 GitHub Actions，同时构建 macOS 与 Windows 并发布到 Releases
@@ -13,8 +13,8 @@
 
 | 平台 | 安装包 | 系统要求 |
 |---|---|---|
-| macOS | `Pixora-1.2.0-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
-| Windows | `Pixora-1.2.0-Windows-x64-Setup.exe`（推荐）或 `Pixora-1.2.0-Windows-x64.zip`（便携版） | Windows 10/11 x64 |
+| macOS | `Pixora-1.3.0-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
+| Windows | `Pixora-1.3.0-Windows-x64-Setup.exe`（推荐）或 `Pixora-1.3.0-Windows-x64.zip`（便携版） | Windows 10/11 x64 |
 
 > 本次构建未做 Apple 签名与公证。macOS 首次打开若提示「无法验证开发者」，右键 → 打开即可。
 >
@@ -126,7 +126,12 @@ build\src\Pixora.exe        # Windows
 
 ---
 
-## 6. 自动更新与热更新
+## 6. 协同处理与 RAW 支持
+
+- **RAW 角标**：DNG/CR2/CR3/NEF/ARW/RAF 等 RAW 文件在网格右上角显示「RAW」标识。
+- **协同处理**（设置中开启）：同目录同名 JPG+RAW 视为同一张照片，预览只显示 JPG，复制/移动时 RAW 自动同步；原始文件永不修改。
+
+## 7. 自动更新与热更新
 
 「关于 Pixora」对话框提供自动更新：
 

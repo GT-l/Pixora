@@ -30,8 +30,10 @@ QVariant PhotoLibrary::data(const QModelIndex &index, int role) const
     case RatingRole:      return p.rating;
     case ColorRole:       return static_cast<int>(p.colorLabel);
     case ReviewStateRole: return static_cast<int>(p.reviewState);
-    case SelectedRole:    return m_selected.contains(index.row());
-    default:              return QVariant();
+    case SelectedRole:          return m_selected.contains(index.row());
+    case CompanionPathRole:     return p.companionPath;
+    case CompanionFormatRole:   return p.companionFormat;
+    default:                    return QVariant();
     }
 }
 
@@ -55,7 +57,8 @@ QHash<int, QByteArray> PhotoLibrary::roleNames() const
         { FormatRole, "format" }, { FileSizeRole, "fileSize" }, { WidthRole, "width" },
         { HeightRole, "height" }, { ModifiedRole, "modified" }, { CapturedRole, "captured" },
         { RatingRole, "rating" }, { ColorRole, "colorLabel" },
-        { ReviewStateRole, "reviewState" }, { SelectedRole, "selected" }
+        { ReviewStateRole, "reviewState" }, { SelectedRole, "selected" },
+        { CompanionPathRole, "companionPath" }, { CompanionFormatRole, "companionFormat" }
     };
 }
 

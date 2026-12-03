@@ -117,6 +117,28 @@ def main() -> int:
           "安装器必须 per-user（热更新需要安装目录可写）")
     check("localappdata" in installer, "安装器未安装到用户目录")
 
+    # 5.6 v1.3.0：RAW 角标、协同处理、系统栏适配、统一设置弹窗
+    grid_qml = read("qml/components/PhotoGrid.qml")
+    check('"RAW"' in grid_qml, "PhotoGrid 缺少 RAW 角标")
+    types_h = read("src/Core/PixoraTypes.h")
+    check("applyPairing" in types_h, "缺少协同处理配对接口")
+    check("isRawFormat" in types_h, "缺少 RAW 格式判定")
+    app_h = read("src/Application/AppController.h")
+    check("pairProcessing" in app_h, "AppController 缺少 pairProcessing 开关")
+    org_cpp = read("src/Organization/Organizer.cpp")
+    check("processCompanion" in org_cpp, "Organizer 缺少伴生文件同步处理")
+    check("applyDarkAppearance" in open("src/PlatformAdapter/SystemAppearance.h").read(),
+          "缺少系统标题栏外观适配")
+    main_cpp = read("src/main.cpp")
+    check("applyDarkAppearance" in main_cpp, "main 未调用系统栏外观适配")
+    main_qml = read("qml/main.qml")
+    check("openTab" in main_qml, "统一设置弹窗缺少 openTab 入口")
+    check("id: aboutDialog" not in main_qml, "独立关于弹窗应并入统一设置")
+    check("lowResSource" in read("qml/components/CrossfadeImage.qml"),
+          "CrossfadeImage 缺少低清占位")
+    check("applyPairing" in open("tests/tst_pairprocessing.cpp").read(),
+          "缺少协同处理测试")
+
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")
     check("runs-on: macos-" in workflow, "工作流缺少 macOS 构建")

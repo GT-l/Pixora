@@ -32,7 +32,9 @@ public:
         RatingRole,
         ColorRole,
         ReviewStateRole,
-        SelectedRole
+        SelectedRole,
+        CompanionPathRole,
+        CompanionFormatRole
     };
     Q_ENUM(Roles)
 

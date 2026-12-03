@@ -66,6 +66,11 @@ struct PhotoRecord {
     ColorLabel colorLabel = ColorLabel::None;
     ReviewState reviewState = ReviewState::Pending;
 
+    // 协同处理：同名 JPG+RAW 成组时的伴生文件（由扫描后配对逻辑填充）。
+    // 显示记录（优先 JPEG）持有 RAW 伴生路径；复制/移动时伴生文件同步处理。
+    QString companionPath;     // 伴生文件绝对路径（空 = 无伴生）
+    QString companionFormat;   // 伴生文件格式（如 DNG/CR3）
+
     QJsonObject toJson() const;
     static PhotoRecord fromJson(const QJsonObject &obj);
 };
@@ -102,6 +107,14 @@ QString colorLabelName(ColorLabel label);
 QColor colorLabelColor(ColorLabel label);
 QString reviewStateName(ReviewState state);
 QString formatFileSize(qint64 bytes);
+
+// 协同处理：把同名（同目录、忽略大小写）的 JPG 与 RAW 文件配成一组。
+// JPEG 记录获得 companionPath/companionFormat；已配对的 RAW 记录从列表移除
+//（预览只显示一张）。无 JPEG 伴生的 RAW 保持原样可见。
+void applyPairing(QVector<PhotoRecord> &photos);
+
+// 是否为 RAW 格式（用于 UI 角标与配对判定）
+bool isRawFormat(const QString &format);
 
 } // namespace pixora
 

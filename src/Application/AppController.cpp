@@ -79,6 +79,7 @@ AppController::AppController(QObject *parent)
                                settings.value(QStringLiteral("review/endAction"),
                                               static_cast<int>(ReviewLoop)).toInt(),
                                static_cast<int>(ReviewNextFolder));
+    m_pairProcessing = settings.value(QStringLiteral("photos/pairProcessing"), false).toBool();
 
     connect(m_scanner, &FileScanner::finished, this, &AppController::onScanFinished);
     connect(m_scanner, &FileScanner::cancelled, this, [this]() {
@@ -116,6 +117,19 @@ int AppController::thumbnailVersion() const { return m_thumbnailVersion; }
 QString AppController::status() const { return m_status; }
 QString AppController::modifier() const { return PlatformAdapter::instance().keyModifierName(); }
 int AppController::reviewEndAction() const { return m_reviewEndAction; }
+
+bool AppController::pairProcessing() const { return m_pairProcessing; }
+
+void AppController::setPairProcessing(bool enabled)
+{
+    if (m_pairProcessing == enabled) return;
+    m_pairProcessing = enabled;
+    QSettings settings;
+    settings.setValue(QStringLiteral("photos/pairProcessing"), enabled);
+    emit pairProcessingChanged();
+    // 配对发生在扫描结果上：切换开关后重扫当前文件夹立即生效
+    if (!m_currentFolder.isEmpty()) refresh();
+}
 
 void AppController::setReviewEndAction(int action)
 {
@@ -330,11 +344,23 @@ void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pix
         merged.push_back(p);
     }
     repo.upsertBatch(merged);
+
+    // 协同处理：同名 JPG+RAW 配对成组（RAW 被吸收进 JPEG 记录，预览只显示一张）
+    int pairedRaw = 0;
+    if (m_pairProcessing) {
+        const int before = merged.size();
+        applyPairing(merged);
+        pairedRaw = before - merged.size();
+    }
+
     m_library->setPhotos(merged);
     applyPendingSelection();
     m_scanProgress = merged.size();
     emit scanProgressChanged();
-    setStatus(QStringLiteral("已加载 %1 张照片 · %2").arg(merged.size()).arg(m_currentFolder));
+    setStatus(pairedRaw > 0
+                  ? QStringLiteral("已加载 %1 张照片（协同处理合并 %2 个同名 RAW）· %3")
+                        .arg(merged.size()).arg(pairedRaw).arg(m_currentFolder)
+                  : QStringLiteral("已加载 %1 张照片 · %2").arg(merged.size()).arg(m_currentFolder));
     seedThumbnailsFromCache();
 
     // 审阅模式「切换到下一个文件夹」：扫描完成后自动进入新文件夹的审阅

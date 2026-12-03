@@ -1,0 +1,29 @@
+// Windows 实现：对 Pixora 主窗口启用 DWM 深色标题栏（沉浸模式）。
+#include "SystemAppearance.h"
+
+#ifdef Q_OS_WIN
+#include <dwmapi.h>
+#include <windows.h>
+#include <QWindow>
+
+namespace pixora {
+
+#ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
+#define DWMWA_USE_IMMERSIVE_DARK_MODE 20
+#endif
+
+void applyDarkAppearance(QWindow *window)
+{
+    if (!window) return;
+    HWND hwnd = reinterpret_cast<HWND>(window->winId());
+    if (!hwnd) return;
+    BOOL dark = TRUE;
+    // 20 为 Win10 20H1+ / Win11 的标准属性；旧版 1809-1909 用 19
+    if (FAILED(DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE,
+                                     &dark, sizeof(dark)))) {
+        DwmSetWindowAttribute(hwnd, 19, &dark, sizeof(dark));
+    }
+}
+
+} // namespace pixora
+#endif

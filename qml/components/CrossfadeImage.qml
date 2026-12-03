@@ -1,11 +1,14 @@
 import QtQuick 6.2
 
 // 双图层淡入淡出图片。
-// 异步解码完成后再切换，避免审阅模式切换照片时出现「先闪白再硬切」。
+// 支持低清占位（lowResSource）：切换照片时立即显示目标照片的低像素缩略图，
+// 清晰图异步解码完成后淡入覆盖；旧图立即释放，不残留上一张。
 Item {
     id: root
 
     property string source: ""
+    property string lowResSource: ""          // 低像素缩略图（可空）
+    property bool clearOnSwitch: false        // true：切换时立即清掉旧图，不保留
     property int duration: 260
     property var fillMode: Image.PreserveAspectFit
 
@@ -18,6 +21,20 @@ Item {
 
     property bool showingA: true
     property string pendingSource: ""
+
+    // 低清占位层：位于清晰图层之下
+    Image {
+        id: lowResImage
+        anchors.fill: parent
+        fillMode: root.fillMode
+        asynchronous: true
+        cache: true
+        smooth: true
+        source: root.lowResSource
+        visible: root.lowResSource !== ""
+        opacity: root.clearOnSwitch && !root.ready && !root.failed ? 1.0 : 0.0
+        Behavior on opacity { NumberAnimation { duration: 120 } }
+    }
 
     Image {
         id: imageA
@@ -59,6 +76,13 @@ Item {
         }
 
         pendingSource = path
+
+        if (root.clearOnSwitch) {
+            // 不保留上一张：旧图立即清空，由低清占位层接管等待期
+            currentImage.opacity = 0
+            currentImage.source = ""
+        }
+
         const target = incomingImage
         target.source = path
         if (target.status === Image.Ready) commit()

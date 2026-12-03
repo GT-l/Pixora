@@ -1,7 +1,38 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-03 16:20 (GMT+8) — **v1.2.0 已发版：热更新 + Windows 安装程序 + 测试全绿**
+> 最近更新：2026-12-03 17:40 (GMT+8) — **v1.3.0：RAW 角标 + 协同处理 + 界面重设计（进行中）**
+
+## -1. 2026-12-03 v1.3.0（本轮，进行中）
+
+### 需求与实现对照
+
+| # | 需求 | 实现 |
+|---|---|---|
+| 1 | RAW 右上角标识 | PhotoGrid delegate 蓝色「RAW」pill（右上角），审阅角标移左上角与颜色点并排；PhotoList RAW 格式高亮；`isRawFormat()` in PixoraTypes |
+| 2 | 协同处理 | `applyPairing()`（PixoraTypes.cpp，静态可测试）：同名同目录 JPG+RAW 配对，RAW 吸收为 `companionPath/companionFormat`；`AppController.pairProcessing` 开关（QSettings photos/pairProcessing，切换后 refresh）；Organizer `processCompanion` 同步复制/移动；PhotoLibrary 新增 CompanionPathRole/CompanionFormatRole |
+| 3 | 删工具栏 + 系统栏适配 | 顶部品牌工具栏整块删除；搜索+视图切换并入筛选栏；MenuBar/Menu/MenuItem 深色重绘（inline components PixoraMenu/PixoraMenuItem）；`SystemAppearance.h` + `_mac.mm`（NSApp DarkAqua）+ `_win.cpp`（DWMWA_USE_IMMERSIVE_DARK_MODE 20/19），main.cpp 加载后调用 |
+| 4 | 统一设置弹窗 | settingsDialog 重做：左侧导航 3 tab（审阅模式/协同处理/关于与更新），`openTab(i)`；aboutDialog 删除，菜单「关于」→ openTab(2) |
+| 5 | 删无意义小字 | 空状态快捷键提示卡、「设置会立即保存」、常驻「滚轮缩放」小字删除；缩放仅缩放时显示百分比 |
+| 5b | 主图加载 | CrossfadeImage 新增 lowResSource/clearOnSwitch（低清先行+不保留旧图）；ReviewMode 中心槽位启用；PreviewPane 低清占位层+主图 ready 才淡入；previewPopup 同步 |
+| 6 | UI 重设计 | suggest_plugin_install 推荐设计专家卡片超时未选 → 自行按专业规范重设计（见上） |
+
+### 关键坑
+
+- inline component 自引用：全局替换 `MenuItem {`→`PixoraMenuItem {` 时把 `component PixoraMenuItem: MenuItem {` 也替换了 → "Inline components form a cycle"。已修复。
+- font.pixelSize 是 int，不能写 12.5。
+- PixoraIcon 没有 color 属性（预渲染 PNG），用 opacity 表达层级。
+- ReviewMode 已有 onPhotoDataChanged preload（1600 缩略图），勿重复插入 handler。
+- 测试 helper 格式要按 FileScanner::extensionFormat 归一化（jpg→JPEG）。
+
+### 验证状态
+
+- 9 组测试类 56 用例 100% 通过（新增 TestPairProcessing 5 例）
+- verify_v1_0_0.py 静态检查 OK（新增 13 项检查）
+- App 启动 QML 零报错
+- 版本 1.3.0；推送后 CI 待确认
+
+---
 
 ---
 

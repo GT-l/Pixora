@@ -8,6 +8,9 @@
 
 namespace pixora {
 
+class FileOperations;
+class OperationRepository;
+
 // 分类整理：按星级/颜色标签/审阅结果/自定义规则分类到文件夹。
 // 默认复制（不默认移动），禁止静默覆盖，保留操作历史。
 class Organizer : public QObject
@@ -33,6 +36,12 @@ public:
     QJsonArray history(int limit = 50) const;
 
     void emitProgress(int done, int total) const;
+
+    // 协同处理：伴生文件（同名 RAW）与主文件同步操作
+    void processCompanion(const PhotoRecord &p, const QString &targetDir,
+                          bool move, ConflictPolicy policy,
+                          FileOperations &ops, OperationRepository &history,
+                          OrganizeReport &report) const;
 
     static QString ruleFolderName(OrganizeRule rule, int bucket);
     static QVector<QPair<int, QString>> bucketsFor(OrganizeRule rule);

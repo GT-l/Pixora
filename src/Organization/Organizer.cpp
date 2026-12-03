@@ -113,8 +113,36 @@ OrganizeReport Organizer::execute(OrganizeRule rule, const QVector<PhotoRecord> 
         }
         ++done;
         emitProgress(done, total);
+
+        // 协同处理：同名 RAW 伴生文件与主文件同步复制/移动到同一目录
+        if (!p.companionPath.isEmpty())
+            processCompanion(p, targetDir, move, policy, ops, history, report);
     }
     return report;
+}
+
+void Organizer::processCompanion(const PhotoRecord &p, const QString &targetDir,
+                                 bool move, ConflictPolicy policy,
+                                 FileOperations &ops, OperationRepository &history,
+                                 OrganizeReport &report) const
+{
+    const QFileInfo companionFi(p.companionPath);
+    const QString target = QDir(targetDir).filePath(companionFi.fileName());
+    const FileOpResult r = move ? ops.move(p.companionPath, target, policy)
+                                : ops.copy(p.companionPath, target, policy);
+    if (r.ok && r.error == QStringLiteral("skipped:exists")) {
+        ++report.skipped;
+    } else if (r.ok) {
+        ++report.succeeded;
+        if (r.target != target) ++report.renamed;
+        history.log(move ? QStringLiteral("move") : QStringLiteral("copy"),
+                    p.companionPath, r.target, true);
+    } else {
+        ++report.failed;
+        report.failures << QStringLiteral("%1: %2").arg(companionFi.fileName(), r.error);
+        history.log(move ? QStringLiteral("move") : QStringLiteral("copy"),
+                    p.companionPath, target, false, r.error);
+    }
 }
 
 OrganizeReport Organizer::organizeCustom(const QString &categoryName, const QVector<PhotoRecord> &photos,
@@ -143,6 +171,9 @@ OrganizeReport Organizer::organizeCustom(const QString &categoryName, const QVec
             history.log(QStringLiteral("custom"), p.path, target, false, r.error);
         }
         emitProgress(++done, photos.size());
+        // 协同处理：同名 RAW 伴生文件与主文件同步复制/移动
+        if (!p.companionPath.isEmpty())
+            processCompanion(p, targetDir, move, policy, ops, history, report);
     }
     return report;
 }

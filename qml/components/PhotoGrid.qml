@@ -9,6 +9,12 @@ Rectangle {
     signal photoClicked(int row, int modifiers)
     signal photoDoubleClicked(int row)
 
+    function isRaw(format) {
+        const f = String(format || "").toUpperCase()
+        return ["DNG","CR2","CR3","NEF","ARW","RAF","ORF","RW2","CRW","NRW","PEF","SRW"].indexOf(f) >= 0
+    }
+    function hasCompanion(fmt) { return String(fmt || "") !== "" }
+
     GridView {
         id: grid
         anchors.fill: parent
@@ -114,11 +120,33 @@ Rectangle {
                         border.color: root.theme.textMuted
                     }
 
-                    // 审阅状态
+                    // RAW 角标（右上角）
                     Rectangle {
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.margins: 8
+                        width: 36
+                        height: 16
+                        radius: 4
+                        visible: root.isRaw(model.format)
+                        color: root.theme.accent
+                        opacity: 0.92
+                        Text {
+                            anchors.centerIn: parent
+                            text: "RAW"
+                            color: "#FFFFFF"
+                            font.pixelSize: 9
+                            font.bold: true
+                            font.letterSpacing: 0.8
+                        }
+                    }
+
+                    // 审阅状态（左上角，与颜色标签并排）
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.leftMargin: 24
+                        anchors.margins: 4
                         width: 20
                         height: 20
                         radius: 10
@@ -156,7 +184,9 @@ Rectangle {
                     anchors.right: parent.right
                     anchors.rightMargin: 10
                     anchors.topMargin: 8
-                    text: model.fileName
+                    text: root.hasCompanion(model.companionFormat)
+                          ? model.fileName + "  +" + model.companionFormat
+                          : model.fileName
                     color: root.theme.text
                     font.pixelSize: 11
                     elide: Text.ElideMiddle

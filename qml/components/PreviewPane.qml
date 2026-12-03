@@ -11,7 +11,11 @@ Rectangle {
     readonly property bool hasPhoto: photo && photo.photoId !== undefined && photo.photoId !== ""
 
     onPhotoChanged: {
-        if (hasPhoto) App.requestPreview(photo.photoId)
+        if (hasPhoto) {
+            App.requestPreview(photo.photoId)
+            // 低清占位：立即请求较大尺寸缩略图，原图解码期间先显示它
+            App.requestThumbnail(photo.photoId, 720)
+        }
     }
 
     ColumnLayout {
@@ -36,6 +40,22 @@ Rectangle {
                 anchors.margins: 8
                 property real zoom: 1.0
 
+                // 低清占位：原图解码期间立即显示目标照片的缩略图
+                Image {
+                    id: lowResPreview
+                    anchors.centerIn: parent
+                    width: viewport.width * viewport.zoom
+                    height: viewport.height * viewport.zoom
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                    cache: true
+                    visible: root.hasPhoto && preview.status !== Image.Ready
+                             && root.thumbnailUrl() !== ""
+                    source: root.hasPhoto ? root.thumbnailUrl() : ""
+                    opacity: visible ? 1.0 : 0.0
+                    Behavior on opacity { NumberAnimation { duration: 140 } }
+                }
+
                 Image {
                     id: preview
                     anchors.centerIn: parent
@@ -45,12 +65,16 @@ Rectangle {
                     asynchronous: true
                     cache: false
                     source: root.hasPhoto ? App.imageUrl(root.photo.path) : ""
+                    // 加载完成前完全透明：切换照片不残留上一张
+                    opacity: status === Image.Ready ? 1.0 : 0.0
+                    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                     onStatusChanged: errorLabel.visible = (status === Image.Error)
                 }
 
                 BusyIndicator {
                     anchors.centerIn: parent
                     running: root.hasPhoto && preview.status === Image.Loading
+                             && root.thumbnailUrl() === ""
                     visible: running
                     width: 42
                     height: 42
@@ -90,9 +114,9 @@ Rectangle {
                 anchors.right: parent.right
                 anchors.margins: 10
                 visible: root.hasPhoto
-                text: viewport.zoom > 1.01 ? Math.round(viewport.zoom * 100) + "%" : qsTr("滚轮缩放 · 双击复位")
+                text: Math.round(viewport.zoom * 100) + "%"
                 color: root.theme.textMuted
-                font.pixelSize: 9
+                font.pixelSize: 10
             }
         }
 
@@ -268,6 +292,16 @@ Rectangle {
                 }
             }
         }
+    }
+
+    function thumbnailUrl() {
+        if (!root.hasPhoto) return ""
+        const version = App.thumbnailVersion
+        if (version >= 0) {
+            const cached = App.thumbnailUrl(root.photo.photoId)
+            if (cached !== "") return cached
+        }
+        return ""
     }
 
     function exifLabel(key) {
