@@ -4,6 +4,7 @@
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QImageReader>
+#include <QStandardPaths>
 #include <QtConcurrent/QtConcurrent>
 
 namespace pixora {
@@ -59,6 +60,32 @@ QString FileScanner::fileIdentity(const QString &absolutePath)
                              .arg(fi.size())
                              .arg(fi.lastModified().toMSecsSinceEpoch());
     return QString::fromLatin1(QCryptographicHash::hash(seed.toUtf8(), QCryptographicHash::Sha1).toHex());
+}
+
+bool FileScanner::isTccProtectedFolder(const QString &path)
+{
+#ifdef Q_OS_MACOS
+    static const QStringList protectedRoots = []() {
+        QStringList roots;
+        roots << QStandardPaths::writableLocation(QStandardPaths::DesktopLocation)
+              << QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
+              << QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)
+              << QDir::homePath() + QStringLiteral("/Library/Mobile Documents");
+        return roots;
+    }();
+
+    const QString normalized = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+    for (const QString &root : protectedRoots) {
+        if (root.isEmpty()) continue;
+        const QString r = QDir::cleanPath(QFileInfo(root).absoluteFilePath());
+        if (normalized == r || normalized.startsWith(r + QLatin1Char('/')))
+            return true;
+    }
+    return false;
+#else
+    Q_UNUSED(path)
+    return false;
+#endif
 }
 
 void FileScanner::scan(const QString &folderPath, bool recursive)

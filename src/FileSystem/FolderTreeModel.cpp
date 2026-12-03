@@ -61,6 +61,12 @@ void FolderTreeModel::refreshCounts()
 {
     const QStringList exts = FileScanner::supportedExtensions();
     for (int i = 0; i < m_entries.size(); ++i) {
+        // 不对 macOS 受保护子目录做主动枚举（否则打开主目录就会连续弹 TCC 授权框）
+        if (i > 0 && FileScanner::isTccProtectedFolder(m_entries.at(i).path)) {
+            m_entries[i].photoCount = -1;
+            emit dataChanged(index(i), index(i), { PhotoCountRole });
+            continue;
+        }
         const QDir dir(m_entries.at(i).path);
         const QStringList files = dir.entryList(exts.isEmpty() ? QStringList() : [&exts]() {
             QStringList f;

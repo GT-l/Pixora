@@ -23,7 +23,7 @@
 3. 旧实现用 `osascript` 控制 Finder（废纸篓、显示文件），触发自动化授权。
 4. ad-hoc 签名 + 未公证 + 从 DMG 运行 → TCC 身份随构建/路径变化；此前也没有 bookmark 持久化。
 
-修复：原生 NSOpenPanel 主入口、Info.plist 用途说明、`QFile::moveToTrash` + `open -R`、不可读目录显式提示。仍无法消除的部分：无 Developer ID 时每次新构建可能重新确认一次权限；已写入 README。
+修复：原生 NSOpenPanel 主入口、Info.plist 用途说明、`QFile::moveToTrash` + `open -R`、**不再主动枚举受保护子目录**（`FileScanner::isTccProtectedFolder`）、不可读目录显式提示。仍无法消除的部分：无 Developer ID 时每次新构建可能重新确认一次权限；已写入 README。
 
 ### 0.3 验证与发布
 

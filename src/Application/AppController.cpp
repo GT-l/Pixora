@@ -238,8 +238,12 @@ QVariantList AppController::folderEntries(const QString &path) const
         QVariantMap entry;
         entry.insert(QStringLiteral("name"), fi.fileName());
         entry.insert(QStringLiteral("path"), subPath);
+        // macOS 受保护目录在用户通过系统选择器授权前不主动枚举，避免打开导入器就弹权限框
         entry.insert(QStringLiteral("photoCount"),
-                     QDir(subPath).entryList(filters, QDir::Files | QDir::Readable, QDir::NoSort).size());
+                     FileScanner::isTccProtectedFolder(subPath)
+                         ? -1
+                         : QDir(subPath).entryList(filters, QDir::Files | QDir::Readable,
+                                                   QDir::NoSort).size());
         result.append(entry);
     }
     return result;
@@ -451,6 +455,7 @@ QString AppController::nextFolderWithPhotos(const QString &currentFolder) const
     const QFileInfoList siblings = parent.entryInfoList(
         QDir::Dirs | QDir::NoDotAndDotDot | QDir::Readable, QDir::Name | QDir::IgnoreCase);
 
+    const bool currentProtected = FileScanner::isTccProtectedFolder(current);
     bool foundCurrent = false;
     for (const QFileInfo &fi : siblings) {
         const QString path = QDir::cleanPath(fi.absoluteFilePath());
@@ -458,6 +463,8 @@ QString AppController::nextFolderWithPhotos(const QString &currentFolder) const
             if (path == current) foundCurrent = true;
             continue;
         }
+        // 当前目录本身未获授权时，不主动枚举受保护的同级目录（避免切换时弹权限框）
+        if (!currentProtected && FileScanner::isTccProtectedFolder(path)) continue;
         if (photoCountInFolder(path) > 0) return path;
     }
     return QString();

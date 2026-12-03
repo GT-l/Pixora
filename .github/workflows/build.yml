@@ -259,6 +259,7 @@ jobs:
             - 「打开文件夹」主入口改为**系统原生 NSOpenPanel**（QML FolderDialog），由用户选择即授权；路径输入保留为「导入文件夹（输入路径）」，并在读取被拒绝时给出明确提示。
             - Info.plist 补齐所有相关用途说明、`LSMinimumSystemVersion`、摄影分类、`NSHighResolutionCapable`。
             - 移入废纸篓改用 `QFile::moveToTrash`（NSFileManager），「在访达中显示」改用 `open -R`（LaunchServices），**不再向 Finder 发送 AppleScript**，消除自动化授权弹窗。
+            - 打开主目录时不再主动枚举「桌面 / 文稿 / 下载 / iCloud Drive」等受保护子目录的照片数，避免一打开应用或导入器就连续弹权限框。
             - 打开不可读目录时提示使用系统选择器重新授权，而不是静默显示 0 张照片。
 
             仍然存在的限制：没有 Apple Developer Program（$99/年）就无法做 Developer ID 签名与公证。每次发布新构建后，macOS 仍可能要求重新确认一次文件权限；这是 TCC 与签名机制的结果，不是应用重复申请。安装到「应用程序」后可避免路径随机化导致的重复询问。

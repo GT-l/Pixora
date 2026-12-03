@@ -354,7 +354,7 @@ Dialog {
                             Label {
                                 text: model.modelData.photoCount > 0
                                       ? qsTr("%1 张照片").arg(model.modelData.photoCount)
-                                      : qsTr("无照片")
+                                      : (model.modelData.photoCount === 0 ? qsTr("无照片") : "")
                                 color: model.modelData.photoCount > 0 ? root.ui.textSub : root.ui.textMuted
                                 font.pixelSize: 11
                             }

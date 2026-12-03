@@ -31,6 +31,10 @@ public:
     // 计算稳定文件身份：路径规范化（去除 ./..、统一大小写与分隔符）+ 大小 + 修改时间
     static QString fileIdentity(const QString &absolutePath);
 
+    // macOS TCC 保护目录（桌面 / 文稿 / 下载 / iCloud Drive 及其子目录）。
+    // 在用户通过系统选择器亲自授权前，不要主动枚举这些目录，否则会触发权限弹窗。
+    static bool isTccProtectedFolder(const QString &path);
+
 signals:
     void progress(int scanned, int total);
     void finished(const QVector<PhotoRecord> &photos, const pixora::Error &error);
