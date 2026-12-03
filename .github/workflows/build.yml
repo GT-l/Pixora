@@ -24,7 +24,7 @@ permissions:
 
 concurrency:
   group: build-pixora-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   PIXORA_VERSION: 1.0.0
@@ -55,7 +55,8 @@ jobs:
   build-macos:
     name: Build macOS arm64
     needs: verify
-    runs-on: macos-14
+    # macos-14 在部分账号无可用 runner；macos-latest 可用性更高
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -187,8 +188,9 @@ jobs:
   # ---------------------------------------------------------------------------
   release:
     name: Create GitHub Release
-    needs: [build-macos, build-windows]
-    if: success()
+    needs: [verify, build-macos, build-windows]
+    # 任一平台构建成功即发布已有产物；某平台 runner 不可用时不应阻塞另一个平台发版
+    if: always() && (needs.build-windows.result == 'success' || needs.build-macos.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -274,18 +276,10 @@ jobs:
             - 照片、评级、标签、审阅会话全部只存本机；应用不联网、不收集信息。
 
             反馈请附：系统版本 + 复现步骤 + Actions run 链接。
-          files: release-assets/**/*.dmg
-          fail_on_unmatched_files: true
-          overwrite_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Append Windows asset to the same release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ env.PIXORA_VERSION }}
-          files: release-assets/**/*.zip
-          fail_on_unmatched_files: true
+          files: |
+            release-assets/**/*.dmg
+            release-assets/**/*.zip
+          fail_on_unmatched_files: false
           overwrite_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

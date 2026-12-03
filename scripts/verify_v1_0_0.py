@@ -103,7 +103,7 @@ def main() -> int:
 
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")
-    check("runs-on: macos-14" in workflow, "工作流缺少 macOS 构建")
+    check("runs-on: macos-" in workflow, "工作流缺少 macOS 构建")
     check("runs-on: windows-2022" in workflow, "工作流缺少 Windows 构建")
     check("softprops/action-gh-release@v2" in workflow, "工作流缺少 GitHub Release 步骤")
     check("macOS-arm64.dmg" in workflow, "工作流缺少 macOS 产物")
