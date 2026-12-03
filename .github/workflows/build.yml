@@ -351,7 +351,8 @@ jobs:
             - 照片、评级、标签、审阅会话全部只存本机；应用仅在「检查更新」时访问 GitHub Releases，不收集任何信息。
 
             反馈请附：系统版本 + 复现步骤 + Actions run 链接。
-        \n          files: |
+        
+          files: |
             release-assets/**/*.dmg
             release-assets/**/*.zip
             release-assets/**/*-Setup.exe
