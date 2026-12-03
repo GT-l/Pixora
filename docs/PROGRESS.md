@@ -5,7 +5,7 @@
 
 ---
 
-## 0. 2026-12-03 v1.1.0（本轮，待发版）
+## 0. 2026-12-03 v1.1.0（本轮，已发版）
 
 ### 0.1 用户四条需求与完成情况
 
@@ -25,12 +25,17 @@
 
 修复：原生 NSOpenPanel 主入口、Info.plist 用途说明、`QFile::moveToTrash` + `open -R`、不可读目录显式提示。仍无法消除的部分：无 Developer ID 时每次新构建可能重新确认一次权限；已写入 README。
 
-### 0.3 验证
+### 0.3 验证与发布
 
 - `cmake --build build --parallel 6`：成功。
 - `ctest --test-dir build --output-on-failure`：100% 通过（新增 `nextWrapping` 用例）。
 - `python3 scripts/verify_v1_0_0.py`：STATIC VERIFY OK。
 - 已启动真实 HEIC 示例目录验证缩略图与主界面；Info.plist 已确认含 TCC 用途说明。
+- CI run `47052438541`：verify / build-macos / build-windows / release **全部 success**。
+- Release `v1.1.0` 已发布：
+  - `Pixora-1.1.0-macOS-arm64.dmg`（64,103,562 bytes）
+  - `Pixora-1.1.0-Windows-x64.zip`（70,346,355 bytes）
+  - <https://github.com/GT-l/Pixora/releases/tag/v1.1.0>
 
 ### 0.4 下次继续时优先看
 
@@ -123,9 +128,9 @@
 
 ## 1. 一句话现状
 
-**Pixora v1.1.0（本轮）**：代码在工作区完成并通过本地构建/测试，待提交推送后由 GitHub Actions 生成 macOS DMG 与 Windows ZIP 并发布 Release。上一版 v1.0.0 的双平台流水线已验证可用（run `47028006812`）。
+**Pixora v1.1.0 已发布**：GitHub Actions run `47052438541` 的 verify / build-macos / build-windows / release 全部 success；Release `v1.1.0` 同时提供 macOS DMG（64.1MB）与 Windows ZIP（70.3MB）。
 
-> 2026-12-03 本轮四项需求 + 上一轮 UI/UX 改进一起纳入 v1.1.0，**尚未提交或推送**。下一步按第 7 节脚本推送并触发 CI。
+> 2026-12-03 本轮四项需求 + 上一轮 UI/UX 改进已合并发布为 v1.1.0。
 
 ---
 
