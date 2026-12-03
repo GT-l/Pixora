@@ -244,19 +244,37 @@ void TestSelfUpdater::winScriptRejectsBadTarget()
 #ifdef Q_OS_WIN
     QTemporaryDir work;
     QVERIFY(work.isValid());
-    // 目标目录没有 Pixora.exe：拒绝
-    const QString emptyDir = QDir(work.path()).filePath(QStringLiteral("empty"));
-    QDir().mkpath(emptyDir);
-    const QString zipPath = QDir(work.path()).filePath(QStringLiteral("u.zip"));
-    QFile f(zipPath);
-    QVERIFY(f.open(QIODevice::WriteOnly));
-    f.write("x");
-    f.close();
+
+    // 构造一个「合法 zip 但里面没有 Pixora.exe」的更新包：
+    // 必须明确报「未找到 Pixora.exe」，而不是静默成功。
+    const QString junkDir = QDir(work.path()).filePath(QStringLiteral("junk"));
+    QDir().mkpath(junkDir);
+    QFile txt(QDir(junkDir).filePath(QStringLiteral("readme.txt")));
+    QVERIFY(txt.open(QIODevice::WriteOnly));
+    txt.write("not an app");
+    txt.close();
+    const QString zipPath = QDir(work.path()).filePath(QStringLiteral("broken.zip"));
+    QProcess zip;
+    zip.start(QStringLiteral("powershell.exe"),
+              { QStringLiteral("-NoProfile"), QStringLiteral("-Command"),
+                QStringLiteral("Compress-Archive -Path %1 -DestinationPath %2 -Force")
+                    .arg(QDir::toNativeSeparators(junkDir),
+                         QDir::toNativeSeparators(zipPath)) });
+    QVERIFY(zip.waitForFinished(60000));
+    QCOMPARE(zip.exitCode(), 0);
+
+    // 目标目录必须含 Pixora.exe（合法安装目录），让校验走到「staging 内容」分支
+    const QString appDir = QDir(work.path()).filePath(QStringLiteral("install"));
+    QDir().mkpath(appDir);
+    QFile exe(QDir(appDir).filePath(QStringLiteral("Pixora.exe")));
+    QVERIFY(exe.open(QIODevice::WriteOnly));
+    exe.write("old");
+    exe.close();
 
     QString stagedRoot;
     const Error err = WindowsPlatformAdapter::buildUpdateScript(
-        QDir(work.path()).filePath(QStringLiteral("hot")), zipPath, emptyDir, &stagedRoot);
-    QVERIFY(err);
+        QDir(work.path()).filePath(QStringLiteral("hot")), zipPath, appDir, &stagedRoot);
+    QVERIFY2(err, qPrintable(QStringLiteral("expected failure, got: ") + err.message()));
     QVERIFY(err.message().contains(QStringLiteral("Pixora.exe")));
 #else
     QSKIP("Windows-only test");
