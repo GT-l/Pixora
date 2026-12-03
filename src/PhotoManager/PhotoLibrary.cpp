@@ -106,6 +106,11 @@ QVector<int> PhotoLibrary::selectedRows() const
     return rows;
 }
 
+bool PhotoLibrary::isSelected(int row) const
+{
+    return m_selected.contains(row);
+}
+
 void PhotoLibrary::selectAll()
 {
     m_selected.clear();

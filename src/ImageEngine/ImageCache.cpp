@@ -70,7 +70,7 @@ void ImageCache::requestPreview(const PhotoRecord &photo)
             // 磁盘预览缓存：跨会话复用，避免「转一圈回来又转圈」
             const QString diskPath = m_diskDir.isEmpty()
                 ? QString()
-                : QDir(m_diskDir).filePath(QStringLiteral("previews/")
+                : QDir(m_diskDir).filePath(QStringLiteral("previews-v2/")
                                            + photo.id + QStringLiteral(".jpg"));
             if (!diskPath.isEmpty() && QFile::exists(diskPath)) {
                 QImage img(diskPath);
@@ -95,7 +95,7 @@ QImage ImageCache::previewFor(const QString &photoId) const
     QMutexLocker locker(&m_mutex);
     if (QImage *cached = m_memory.object(QStringLiteral("full:") + photoId)) return *cached;
     if (m_diskDir.isEmpty()) return QImage();
-    const QString path = QDir(m_diskDir).filePath(QStringLiteral("previews/")
+    const QString path = QDir(m_diskDir).filePath(QStringLiteral("previews-v2/")
                                                   + photoId + QStringLiteral(".jpg"));
     if (!QFile::exists(path)) return QImage();
     QImage img(path);
@@ -109,7 +109,7 @@ QString ImageCache::previewDiskPath(const QString &photoId) const
 {
     QMutexLocker locker(&m_mutex);
     if (m_diskDir.isEmpty()) return QString();
-    return QDir(m_diskDir).filePath(QStringLiteral("previews/") + photoId + QStringLiteral(".jpg"));
+    return QDir(m_diskDir).filePath(QStringLiteral("previews-v2/") + photoId + QStringLiteral(".jpg"));
 }
 
 void ImageCache::preloadNeighbors(const QVector<PhotoRecord> &photos, int currentIndex, int radius)
@@ -143,7 +143,7 @@ QString ImageCache::thumbnailPath(const QString &photoId) const
 {
     QMutexLocker locker(&m_mutex);
     if (m_diskDir.isEmpty()) return QString();
-    return QDir(m_diskDir).filePath(photoId + QStringLiteral(".png"));
+    return QDir(m_diskDir).filePath(QStringLiteral("thumbs-v2/") + photoId + QStringLiteral(".png"));
 }
 
 int ImageCache::memoryBytes() const
@@ -156,7 +156,7 @@ int ImageCache::diskCount() const
 {
     QMutexLocker locker(&m_mutex);
     if (m_diskDir.isEmpty()) return 0;
-    return static_cast<int>(QDir(m_diskDir).entryList({ QStringLiteral("*.png") }).size());
+    return static_cast<int>(QDir(QDir(m_diskDir).filePath(QStringLiteral("thumbs-v2"))).entryList({ QStringLiteral("*.png") }).size());
 }
 
 void ImageCache::submit(const PhotoRecord &photo, const QSize &size, bool highRes, quint64)
@@ -230,7 +230,7 @@ bool ImageCache::loadFromDisk(const QString &photoId, const QSize &size, QImage 
 {
     // 调用者已持有 m_mutex；不在此处 emit 信号，避免持锁回调导致死锁。
     if (m_diskDir.isEmpty()) return false;
-    const QString path = QDir(m_diskDir).filePath(photoId + QStringLiteral(".png"));
+    const QString path = QDir(m_diskDir).filePath(QStringLiteral("thumbs-v2/") + photoId + QStringLiteral(".png"));
     if (!QFile::exists(path)) return false;
     QImage img(path);
     if (img.isNull()) return false;
@@ -248,7 +248,8 @@ void ImageCache::saveToDisk(const QString &photoId, const QImage &image)
 {
     // 调用者已持有 m_mutex
     if (m_diskDir.isEmpty() || image.isNull()) return;
-    const QString path = QDir(m_diskDir).filePath(photoId + QStringLiteral(".png"));
+    QDir(m_diskDir).mkpath(QStringLiteral("thumbs-v2"));
+    const QString path = QDir(m_diskDir).filePath(QStringLiteral("thumbs-v2/") + photoId + QStringLiteral(".png"));
     if (QFile::exists(path)) return;
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly)) return;
@@ -261,7 +262,7 @@ void ImageCache::savePreviewToDisk(const QString &photoId, const QImage &image)
 {
     // 调用者已持有 m_mutex
     if (m_diskDir.isEmpty() || image.isNull()) return;
-    const QString dir = QDir(m_diskDir).filePath(QStringLiteral("previews"));
+    const QString dir = QDir(m_diskDir).filePath(QStringLiteral("previews-v2"));
     QDir().mkpath(dir);
     const QString path = QDir(dir).filePath(photoId + QStringLiteral(".jpg"));
     if (QFile::exists(path)) return;
@@ -278,7 +279,7 @@ void ImageCache::evictDiskIfNeeded()
     const QDir dir(m_diskDir);
     QFileInfoList files = dir.entryInfoList({ QStringLiteral("*.png") }, QDir::Files, QDir::Time);
     files += QFileInfoList();
-    const QDir previewsDir(dir.filePath(QStringLiteral("previews")));
+    const QDir previewsDir(dir.filePath(QStringLiteral("previews-v2")));
     files += previewsDir.entryInfoList({ QStringLiteral("*.jpg") }, QDir::Files, QDir::Time);
     qint64 total = 0;
     for (const QFileInfo &fi : files) total += fi.size();

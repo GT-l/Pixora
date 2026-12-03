@@ -79,14 +79,14 @@ Rectangle {
                     anchors.leftMargin: 10
                     anchors.rightMargin: 10
                     spacing: 8
-                    Rectangle {
-                        width: 7; height: 7; radius: 4
-                        color: {
-                            const kind = model.modelData.kind
-                            if (kind === "drive" || kind === "volume") return root.theme.warning
-                            if (kind === "download") return root.theme.success
-                            return root.theme.accent
-                        }
+                    // 系统原生图标（macOS 蓝色文件夹 / Windows 资源管理器图标）
+                    Image {
+                        width: 17; height: 17
+                        sourceSize.width: 32; sourceSize.height: 32
+                        source: "image://sysicons/" + model.modelData.kind
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        asynchronous: true
                     }
                     Label {
                         Layout.fillWidth: true
@@ -180,10 +180,15 @@ Rectangle {
                     anchors.rightMargin: 8
                     spacing: 8
 
-                    PixoraIcon {
-                        name: model.isRoot ? "folder-open" : "folder"
-                        size: 16
-                        opacity: model.isRoot ? 0.95 : 0.6
+                    // 系统原生文件夹图标
+                    Image {
+                        width: 17; height: 17
+                        sourceSize.width: 32; sourceSize.height: 32
+                        source: "image://sysicons/" + (model.isRoot ? "folder-open" : "folder")
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        asynchronous: true
+                        opacity: model.isRoot ? 1.0 : 0.9
                     }
                     Label {
                         Layout.fillWidth: true

@@ -17,6 +17,7 @@ set(PIXORA_CORE_SOURCES
     ImageEngine/ImageCache.cpp
     ImageEngine/ExifReader.cpp
     ImageEngine/ImageDecodeTask.cpp
+    ImageEngine/SystemIconProvider.cpp
     ImageEngine/RawMetadata.cpp
 
     ReviewEngine/ReviewEngine.cpp
@@ -38,6 +39,7 @@ set(PIXORA_CORE_SOURCES
 if(APPLE)
     enable_language(OBJCXX)
     list(APPEND PIXORA_CORE_SOURCES PlatformAdapter/SystemAppearance_mac.mm)
+    list(APPEND PIXORA_CORE_SOURCES ImageEngine/SystemIconProvider_mac.mm)
 elseif(WIN32)
     list(APPEND PIXORA_CORE_SOURCES PlatformAdapter/SystemAppearance_win.cpp)
 endif()

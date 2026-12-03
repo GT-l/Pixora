@@ -10,18 +10,21 @@ Rectangle {
     id: root
     color: theme.surface
     property var theme: PixoraTheme {}
-    property var photo: ({})
+    property var photo: ({})          // 外部绑定（window.currentPhoto），内部绝不回写，避免摧毁绑定
+    property var _synced: null        // 模型数据变化后的最新快照
 
-    readonly property bool hasPhoto: photo && photo.photoId !== undefined && photo.photoId !== ""
+    readonly property bool hasPhoto: viewPhoto && viewPhoto.photoId !== undefined && viewPhoto.photoId !== ""
+    readonly property var viewPhoto: _synced ? _synced : photo
 
     onPhotoChanged: {
+        _synced = null
         if (!hasPhoto) return
         // 预览解码 + 相邻照片预取，切换时直接命中缓存
-        App.requestPreview(photo.photoId)
-        App.requestThumbnail(photo.photoId, 720)
+        App.requestPreview(viewPhoto.photoId)
+        App.requestThumbnail(viewPhoto.photoId, 720)
     }
 
-    // 模型数据变化（评级 / 颜色标签在别处被修改）时同步刷新当前照片快照
+    // 模型数据变化（评级 / 颜色标签 / 审阅状态在别处被修改）时同步刷新当前照片快照
     Connections {
         target: App.photos
         function onDataChanged() { root.refreshFromModel() }
@@ -29,16 +32,16 @@ Rectangle {
 
     function refreshFromModel() {
         if (!hasPhoto) return
-        const row = App.photos.rowForId(photo.photoId)
+        const row = App.photos.rowForId(viewPhoto.photoId)
         if (row < 0) return
         const fresh = App.photos.photoAt(row)
-        if ((fresh.rating || 0) === (photo.rating || 0)
-                && (fresh.colorLabel || 0) === (photo.colorLabel || 0)
-                && (fresh.reviewState || 0) === (photo.reviewState || 0)) return
-        photo = fresh
+        if ((fresh.rating || 0) === (viewPhoto.rating || 0)
+                && (fresh.colorLabel || 0) === (viewPhoto.colorLabel || 0)
+                && (fresh.reviewState || 0) === (viewPhoto.reviewState || 0)) return
+        _synced = fresh
     }
 
-    readonly property int reviewStateValue: hasPhoto ? (photo.reviewState || 0) : 0
+    readonly property int reviewStateValue: hasPhoto ? (viewPhoto.reviewState || 0) : 0
     readonly property string reviewStateText:
         reviewStateValue === 1 ? qsTr("已保留")
         : reviewStateValue === 2 ? qsTr("已剔除") : qsTr("待审核")
@@ -50,13 +53,13 @@ Rectangle {
     function previewSource() {
         if (!hasPhoto) return ""
         const version = App.thumbnailVersion
-        return App.previewUrl(photo.photoId)
+        return App.previewUrl(viewPhoto.photoId)
     }
 
     function lowResSource() {
         if (!hasPhoto) return ""
         const version = App.thumbnailVersion
-        return App.thumbnailUrl(photo.photoId)
+        return App.thumbnailUrl(viewPhoto.photoId)
     }
 
     ColumnLayout {
@@ -156,7 +159,7 @@ Rectangle {
 
             Label {
                 Layout.fillWidth: true
-                text: root.hasPhoto ? (root.photo.fileName || "") : qsTr("未选择照片")
+                text: root.hasPhoto ? (root.viewPhoto.fileName || "") : qsTr("未选择照片")
                 color: root.theme.text
                 font.pixelSize: 14
                 font.bold: true
@@ -191,8 +194,8 @@ Rectangle {
                 Label {
                     Layout.fillWidth: true
                     visible: root.hasPhoto
-                    text: (root.photo.width || 0) + " × " + (root.photo.height || 0) + " · "
-                          + (root.photo.format || "") + " · " + formatBytes(root.photo.fileSize || 0)
+                    text: (root.viewPhoto.width || 0) + " × " + (root.viewPhoto.height || 0) + " · "
+                          + (root.viewPhoto.format || "") + " · " + formatBytes(root.viewPhoto.fileSize || 0)
                     color: root.theme.textSub
                     font.pixelSize: 11
                     elide: Text.ElideRight
@@ -209,7 +212,7 @@ Rectangle {
                     Repeater {
                         model: 5
                         PixoraIcon {
-                            name: root.hasPhoto && index < (root.photo.rating || 0)
+                            name: root.hasPhoto && index < (root.viewPhoto.rating || 0)
                                   ? "star-filled" : "star-outline"
                             size: 18
                             MouseArea {
@@ -217,9 +220,9 @@ Rectangle {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     if (!root.hasPhoto) return
-                                    const row = root.photo.row
+                                    const row = root.viewPhoto.row
                                     App.photos.setRatingForRow(row, index + 1)
-                                    root.photo = App.photos.photoAt(row)
+                                    root._synced = App.photos.photoAt(row)
                                 }
                             }
                         }
@@ -234,17 +237,17 @@ Rectangle {
                     Rectangle {
                         width: 14; height: 14; radius: 7
                         color: root.theme.labelColors[index + 1]
-                        border.width: root.hasPhoto && (root.photo.colorLabel || 0) === index + 1 ? 2 : 0
+                        border.width: root.hasPhoto && (root.viewPhoto.colorLabel || 0) === index + 1 ? 2 : 0
                         border.color: root.theme.text
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 if (!root.hasPhoto) return
-                                const row = root.photo.row
-                                const current = root.photo.colorLabel || 0
+                                const row = root.viewPhoto.row
+                                const current = root.viewPhoto.colorLabel || 0
                                 App.photos.setColorForRow(row, current === index + 1 ? 0 : index + 1)
-                                root.photo = App.photos.photoAt(row)
+                                root._synced = App.photos.photoAt(row)
                             }
                         }
                     }
@@ -277,44 +280,44 @@ Rectangle {
             Label { text: qsTr("尺寸"); color: root.theme.textMuted; font.pixelSize: 11 }
             Label {
                 Layout.fillWidth: true
-                text: (root.photo.width || 0) + " × " + (root.photo.height || 0)
+                text: (root.viewPhoto.width || 0) + " × " + (root.viewPhoto.height || 0)
                 color: root.theme.textSub; font.pixelSize: 11
             }
             Label { text: qsTr("格式"); color: root.theme.textMuted; font.pixelSize: 11 }
             Label {
                 Layout.fillWidth: true
-                text: (root.photo.format || "") + (root.photo.companionFormat ? "  + " + root.photo.companionFormat : "")
+                text: (root.viewPhoto.format || "") + (root.viewPhoto.companionFormat ? "  + " + root.viewPhoto.companionFormat : "")
                 color: root.theme.textSub; font.pixelSize: 11
             }
             Label { text: qsTr("大小"); color: root.theme.textMuted; font.pixelSize: 11 }
             Label {
                 Layout.fillWidth: true
-                text: formatBytes(root.photo.fileSize || 0)
+                text: formatBytes(root.viewPhoto.fileSize || 0)
                 color: root.theme.textSub; font.pixelSize: 11
             }
             Label { text: qsTr("修改时间"); color: root.theme.textMuted; font.pixelSize: 11 }
             Label {
                 Layout.fillWidth: true
-                text: root.photo.modified || "—"
+                text: root.viewPhoto.modified || "—"
                 color: root.theme.textSub; font.pixelSize: 11
                 elide: Text.ElideRight
             }
             Label { text: qsTr("位置"); color: root.theme.textMuted; font.pixelSize: 11 }
             Label {
                 Layout.fillWidth: true
-                text: root.photo.path || "—"
+                text: root.viewPhoto.path || "—"
                 color: root.theme.textSub; font.pixelSize: 11
                 elide: Text.ElideMiddle
             }
             Label {
                 text: qsTr("伴生 RAW")
-                visible: (root.photo.companionPath || "") !== ""
+                visible: (root.viewPhoto.companionPath || "") !== ""
                 color: root.theme.textMuted; font.pixelSize: 11
             }
             Label {
                 Layout.fillWidth: true
-                visible: (root.photo.companionPath || "") !== ""
-                text: root.photo.companionPath || ""
+                visible: (root.viewPhoto.companionPath || "") !== ""
+                text: root.viewPhoto.companionPath || ""
                 color: root.theme.textSub; font.pixelSize: 11
                 elide: Text.ElideMiddle
             }
@@ -347,7 +350,7 @@ Rectangle {
                 spacing: 4
 
                 Repeater {
-                    model: root.hasPhoto ? Object.keys(App.exif(root.photo.photoId || "")) : []
+                    model: root.hasPhoto ? Object.keys(App.exif(root.viewPhoto.photoId || "")) : []
                     Row {
                         width: parent.width
                         spacing: 6
@@ -361,7 +364,7 @@ Rectangle {
                         Label {
                             width: parent.width - 90
                             text: {
-                                const d = App.exif(root.hasPhoto ? root.photo.photoId : "")
+                                const d = App.exif(root.hasPhoto ? root.viewPhoto.photoId : "")
                                 const v = d[modelData]
                                 return (typeof v === "boolean") ? (v ? qsTr("是") : qsTr("否")) : String(v)
                             }
@@ -424,9 +427,9 @@ Rectangle {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             if (!root.hasPhoto) return
-                            const row = root.photo.row
+                            const row = root.viewPhoto.row
                             App.photos.setRatingForRow(row, modelData.value)
-                            root.photo = App.photos.photoAt(row)
+                            root._synced = App.photos.photoAt(row)
                             ratingPopup.close()
                         }
                     }

@@ -1,9 +1,39 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-03 23:00 (GMT+8) — **v1.4.2 开发完成待发版：评审状态同步 + 审阅星标 + RAW 加载优化/方向/信息 + 审阅视觉重做 + 弹窗主题化 + 菜单精简 + 圆角新图标**
+> 最近更新：2026-12-04 00:10 (GMT+8) — **v1.4.3 开发完成待发版：审阅黑边/星级下置 + 预览绑定修复 + RAW 方向三重保障 + 点击取消选中 + 系统图标 + 筛选同步**
 
-## -4. 2026-12-03 v1.4.2（本轮，待发版）
+## -4. 2026-12-03 v1.4.3（本轮，待发版）
+
+| # | 问题 | 根因 | 修复 |
+|---|---|---|---|
+| 1 | 审阅模式照片黑边 | 照片卡片固定 760×620 深色矩形，PreserveAspectFit 留边 | 卡片按照片实际宽高比自适应（baseW/760 与 maxH=66% 互相约束），底色透明 |
+| 2 | 星级标要图片正下方显示星星 | — | 移除 ★+数字 角标；卡片下方 Row 显示 N 颗 star-filled（y = card.height*scale/2 + 14，随槽位缩放） |
+| 3/4 | 审阅星级不同步主界面 + 预览不跟随选中 | **PreviewPane.refreshFromModel() 里 `photo = fresh` 摧毁了 `photo: window.currentPhoto` 绑定**——任何一次 dataChanged 后绑定即死 | 内部加 `_synced` 快照 + `viewPhoto` 只读聚合；外部 photo 绑定永不回写；onPhotoChanged 重置 _synced |
+| 5 | RAW 仍不跟随方向 | ① ARW/NEF 方向在 Exif 子 IFD；② 插件解码成功但方向不处理；③ **磁盘缓存里全是旧版未矫正图跨版本复用** | ① parseIfdOrientation 二级解析（0x8769）；② transformation==None 时手动 applyOrientation（防双重旋转）；③ 缓存目录版本化 thumbs-v2/previews-v2 |
+| 6 | 再次点击取消选中 | — | PhotoLibrary 加 Q_INVOKABLE isSelected(row)；handlePhotoClick 普通点击已选中→clearSelection（保留预览） |
+| 7 | 左侧目录用系统图标 | — | 新增 SystemIconProvider（image://sysicons/）：macOS NSWorkspace 真实图标（蓝文件夹/主目录/下载等，.mm 实现），Windows SHGetFileInfo；不引 QtWidgets |
+| 8 | 评级/颜色筛选无效、清除无效 | 交互离屏实测 combo activated 正常、FilterModel 单测正常 → 判定为显示与状态失同步/清除按钮被 disabled 的观感问题 | 四个下拉框与 FilterModel 双向同步（onFilterChanged/onSortChanged 回写 currentIndex）；清除按钮去掉 enabled 门槛；清除只调 App.filtered.clear() |
+
+### 关键坑
+
+- **QML 绑定回写陷阱**：给声明了绑定的属性赋值会摧毁绑定且不报错——这是「又没办法切换」系列问题的真根因。规范：外部绑定属性内部绝不能写。
+- findChildren<QQuickItem*>() 对 QQuickPopup 内的 ListView 返回不全（tree size 1），离屏测试要手动递归 childItems()。
+- QQuickPopup 不是 QQuickItem：拿 contentItem 要用 property("contentItem")，否则 segfault。
+- QTest 的 mouseClick/qWait 需要 -DQT_GUI_LIB + 链接 QtTest；qtestsupport_gui.h 在 QtGui.framework/Headers。
+- SystemIconProvider 若用 QStyle/QFileIconProvider 会拉 QtWidgets 依赖（QApplication::style() 还要求 QApplication 实例）→ 改 NSWorkspace/SHGetFileInfo 平台原生。
+- 离屏跑 QML 必须 QT_QUICK_CONTROLS_STYLE=Basic，否则 native style 拒绝自定义。
+
+### 验证
+
+- 10 组测试类 64 用例全过；STATIC VERIFY OK（新增 5.10 共 15 项检查）。
+- PixoraComboBox 弹窗点击→activated 离屏交互测试 PASS（Qt 6.9.3 + Basic style）。
+- App 启动 QML 零报错。
+- 版本 1.4.2 → 1.4.3；release notes 重写为 v1.4.3 详尽版。
+
+---
+
+## -5. 2026-12-03 v1.4.2（已发版）
 
 | # | 问题 | 根因 | 修复 |
 |---|---|---|---|

@@ -228,6 +228,14 @@ void ImageDecodeTask::run()
         return;
     }
 
+    // 保险：RAW 容器解码成功、但插件不处理 EXIF 方向时，按容器 Orientation 手动校正。
+    // 插件已声明会旋转（transformation 非 None）时不能重复应用，避免双重旋转。
+    if (RawMetadata::isRawSuffix(fi.suffix())
+        && reader.transformation() == QImageIOHandler::TransformationNone) {
+        const int orientation = RawMetadata::orientation(m_path);
+        if (orientation > 1) image = RawMetadata::applyOrientation(image, orientation);
+    }
+
     if (!m_highRes && m_requestedSize.isValid() && image.width() > m_requestedSize.width()) {
         image = image.scaled(m_requestedSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     }

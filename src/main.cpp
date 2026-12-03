@@ -1,6 +1,7 @@
 #include "AppController.h"
 #include "PixoraTypes.h"
 #include "SystemAppearance.h"
+#include "SystemIconProvider.h"
 
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -47,6 +48,8 @@ int main(int argc, char *argv[])
 
     // 预览大图走 image provider：EXIF 方向已矫正、限幅解码 + 内存/磁盘缓存
     engine.addImageProvider(QStringLiteral("pixora"), controller.previewProvider());
+    // 左侧目录用系统原生图标（macOS 蓝色文件夹 / Windows 资源管理器图标）
+    engine.addImageProvider(QStringLiteral("sysicons"), new pixora::SystemIconProvider());
 
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
     if (engine.rootObjects().isEmpty())

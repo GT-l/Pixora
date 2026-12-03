@@ -12,6 +12,7 @@ namespace {
 constexpr quint16 kTagImageWidth = 0x0100;
 constexpr quint16 kTagImageLength = 0x0101;
 constexpr quint16 kTagOrientation = 0x0112;
+constexpr quint16 kTagExifIfdPointer = 0x8769;
 
 quint16 readU16(const QByteArray &data, int offset, bool little)
 {
@@ -46,6 +47,24 @@ struct TiffQuick {
     int height = 0;
 };
 
+// 解析单个 IFD 的方向标签（宽高只在 IFD0 有意义，由调用方限制）
+int parseIfdOrientation(const QByteArray &data, quint32 ifdOffset, bool little)
+{
+    if (int(ifdOffset) + 2 > data.size()) return 0;
+    const quint16 count = readU16(data, int(ifdOffset), little);
+    for (quint16 i = 0; i < count; ++i) {
+        const int entry = int(ifdOffset) + 2 + i * 12;
+        if (entry + 12 > data.size()) break;
+        if (readU16(data, entry, little) == kTagOrientation) {
+            if (readU16(data, entry + 2, little) == 3) {
+                const int v = readU16(data, entry + 8, little);
+                if (v >= 1 && v <= 8) return v;
+            }
+        }
+    }
+    return 0;
+}
+
 TiffQuick parseTiffIfd0(const QByteArray &data)
 {
     TiffQuick out;
@@ -54,6 +73,7 @@ TiffQuick parseTiffIfd0(const QByteArray &data)
     const quint32 ifd0 = readU32(data, 4, little);
     if (ifd0 == 0 || int(ifd0) + 2 > data.size()) return out;
     const quint16 count = readU16(data, int(ifd0), little);
+    quint32 exifIfdOffset = 0;
     for (quint16 i = 0; i < count; ++i) {
         const int entry = int(ifd0) + 2 + i * 12;
         if (entry + 12 > data.size()) break;
@@ -70,8 +90,13 @@ TiffQuick parseTiffIfd0(const QByteArray &data)
             const quint16 type = readU16(data, entry + 2, little);
             out.height = (type == 3) ? readU16(data, valueField, little)
                                      : int(readU32(data, valueField, little));
+        } else if (tag == kTagExifIfdPointer) {
+            exifIfdOffset = readU32(data, valueField, little);
         }
     }
+    // 回退：部分机型（ARW/NEF 等）把 Orientation 放在 Exif 子 IFD
+    if (out.orientation == 0 && exifIfdOffset != 0)
+        out.orientation = parseIfdOrientation(data, exifIfdOffset, little);
     return out;
 }
 

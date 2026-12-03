@@ -49,6 +49,7 @@ public:
     Q_INVOKABLE QVariantMap photoAt(int row) const;
     Q_INVOKABLE int rowForId(const QString &id) const;
     Q_INVOKABLE QStringList selectedIds() const;
+    Q_INVOKABLE bool isSelected(int row) const;
     Q_INVOKABLE QVector<int> selectedRows() const;
     int selectedCount() const { return m_selected.size(); }
     Q_INVOKABLE void selectAll();

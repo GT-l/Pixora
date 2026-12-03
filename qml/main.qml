@@ -357,35 +357,59 @@ ApplicationWindow {
                             Layout.preferredWidth: 96
                             model: [qsTr("全部星级"), "★", "★★", "★★★", "★★★★", "★★★★★"]
                             onActivated: function(index) { App.filtered.setMinRating(index) }
+                            // 双向同步：筛选状态在别处被程序性修改时，下拉框显示跟随
+                            Connections {
+                                target: App.filtered
+                                function onFilterChanged() {
+                                    if (ratingFilter.currentIndex !== App.filtered.minRating)
+                                        ratingFilter.currentIndex = App.filtered.minRating
+                                }
+                            }
                         }
                         PixoraComboBox {
                             id: colorFilter
                             Layout.preferredWidth: 88
                             model: [qsTr("全部颜色"), qsTr("红"), qsTr("橙"), qsTr("黄"), qsTr("绿"), qsTr("蓝"), qsTr("紫")]
                             onActivated: function(index) { App.filtered.setColorLabel(index) }
+                            Connections {
+                                target: App.filtered
+                                function onFilterChanged() {
+                                    if (colorFilter.currentIndex !== App.filtered.colorLabel)
+                                        colorFilter.currentIndex = App.filtered.colorLabel
+                                }
+                            }
                         }
                         PixoraComboBox {
                             id: reviewStateFilter
                             Layout.preferredWidth: 88
                             model: [qsTr("全部状态"), qsTr("待审"), qsTr("保留"), qsTr("剔除")]
                             onActivated: function(index) { App.filtered.setReviewState(index - 1) }
+                            Connections {
+                                target: App.filtered
+                                function onFilterChanged() {
+                                    if (reviewStateFilter.currentIndex !== App.filtered.reviewState + 1)
+                                        reviewStateFilter.currentIndex = App.filtered.reviewState + 1
+                                }
+                            }
                         }
                         PixoraComboBox {
                             id: sortCombo
                             Layout.preferredWidth: 94
                             model: [qsTr("文件名"), qsTr("大小"), qsTr("时间"), qsTr("尺寸"), qsTr("星级"), qsTr("拍摄")]
                             onActivated: function(index) { App.filtered.setSortKey(index) }
+                            Connections {
+                                target: App.filtered
+                                function onSortChanged() {
+                                    if (sortCombo.currentIndex !== App.filtered.sortKey)
+                                        sortCombo.currentIndex = App.filtered.sortKey
+                                }
+                            }
                         }
                         Button {
                             text: qsTr("清除")
                             Layout.preferredHeight: 32
-                            enabled: App.filtered.active
                             onClicked: {
                                 searchField.text = ""
-                                ratingFilter.currentIndex = 0
-                                colorFilter.currentIndex = 0
-                                reviewStateFilter.currentIndex = 0
-                                sortCombo.currentIndex = 0
                                 App.filtered.clear()
                             }
                             background: Rectangle {
@@ -599,9 +623,6 @@ ApplicationWindow {
                                 text: qsTr("清除筛选")
                                 onClicked: {
                                     searchField.text = ""
-                                    ratingFilter.currentIndex = 0
-                                    colorFilter.currentIndex = 0
-                                    reviewStateFilter.currentIndex = 0
                                     App.filtered.clear()
                                 }
                                 background: Rectangle { radius: 8; color: theme.surfaceLight }
@@ -1758,11 +1779,18 @@ ApplicationWindow {
         const sourceRow = info.sourceRow
         if (modifiers & Qt.ControlModifier || modifiers & Qt.ShiftModifier) {
             App.photos.toggleSelection(sourceRow)
+            window.lastSelectedRow = sourceRow
         } else {
-            App.photos.clearSelection()
-            App.photos.toggleSelection(sourceRow)
+            // 再次点击已选中的图片：取消选中（保留预览）
+            if (App.photos.isSelected(sourceRow)) {
+                App.photos.clearSelection()
+                window.lastSelectedRow = -1
+            } else {
+                App.photos.clearSelection()
+                App.photos.toggleSelection(sourceRow)
+                window.lastSelectedRow = sourceRow
+            }
         }
-        window.lastSelectedRow = sourceRow
         window.currentPhoto = App.photos.photoAt(sourceRow)
     }
 

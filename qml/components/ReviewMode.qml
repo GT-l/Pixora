@@ -123,14 +123,21 @@ Rectangle {
             Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
             Behavior on opacity { NumberAnimation { duration: 180 } }
 
-            // ===== 照片（纯净：无边框、无底框，只保留圆角裁切）=====
+            // ===== 照片（纯净：无边框、无底框；按原始宽高比自适应，杜绝黑边）=====
             Rectangle {
                 id: photoCard
                 anchors.centerIn: parent
-                width: Math.min(root.width * 0.46, 760)
-                height: Math.min(root.height * 0.72, 620)
+                // 依照片实际宽高比计算卡片尺寸：宽度基准受限时高随宽走，高度超限时宽随高走
+                readonly property real imgAspect:
+                    (photoData && (photoData.width || 0) > 0 && (photoData.height || 0) > 0)
+                    ? photoData.width / photoData.height : 1.5
+                readonly property real baseW: Math.min(root.width * 0.46, 760)
+                readonly property real baseH: baseW / imgAspect
+                readonly property real maxH: root.height * 0.66
+                width: baseH > maxH ? maxH * imgAspect : baseW
+                height: Math.min(baseH, maxH)
                 radius: 12
-                color: "#0E1118"
+                color: "transparent"
                 clip: true
                 border.width: 0
 
@@ -231,29 +238,21 @@ Rectangle {
                         size: 14
                     }
                 }
+            }
 
-                // ===== 徽标：星级（所有槽位可见，星标即亮）=====
-                Rectangle {
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.margins: 14
-                    height: 26
-                    width: ratingBadgeRow.implicitWidth + 20
-                    radius: 13
-                    visible: !!(photoData && (photoData.rating || 0) > 0)
-                    color: "#99000000"
-                    Row {
-                        id: ratingBadgeRow
-                        anchors.centerIn: parent
-                        spacing: 5
-                        PixoraIcon { name: "star-filled"; size: 13; anchors.verticalCenter: parent.verticalCenter }
-                        Text {
-                            text: photoData ? String(photoData.rating || 0) : ""
-                            color: "#FFE9AE"
-                            font.pixelSize: 12
-                            font.bold: true
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
+            // ===== 星级：图片正下方居中，按星级显示对应数量的星星 =====
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                // 卡片随槽位缩放：底部偏移按缩放后的实际视觉高度计算
+                y: photoCard.height * slotScale(slot) / 2 + 14
+                spacing: slot === 0 ? 6 : 4
+                visible: !!(photoData && (photoData.rating || 0) > 0)
+                opacity: slot === 0 ? 1.0 : 0.75
+                Repeater {
+                    model: photoData ? Math.max(0, Math.min(5, photoData.rating || 0)) : 0
+                    PixoraIcon {
+                        name: "star-filled"
+                        size: slot === 0 ? 22 : (Math.abs(slot) === 1 ? 15 : 11)
                     }
                 }
             }
