@@ -222,7 +222,7 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onFilterChanged" in main_qml3, "筛选下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.4.4" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.4.4")
+    check("PIXORA_VERSION: 1.4.5" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.4.5")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
@@ -236,6 +236,21 @@ def main() -> int:
     check("fileMessageHandler" in read("src/main.cpp"), "main.cpp 缺少日志落盘消息处理器")
     check("QtConcurrent::run" in read("src/PhotoManager/PhotoLibrary.cpp"), "评级/颜色落库未移出 GUI 线程")
     check("qHash(m_path)" in read("src/DataStorage/Database.cpp"), "Database 工作线程连接未绑定库路径")
+
+    # 5.12 v1.4.5：工具栏恢复 / 网格星级快照 / EXIF ASCII 去 NUL
+    main_qml5 = read("qml/main.qml")
+    check("header: Rectangle" in main_qml5 and "ToolBarButton" in main_qml5, "顶部工具栏未恢复")
+    check("恢复上次审阅进度" in main_qml5 and "打开照片文件夹" in main_qml5, "工具栏按钮不完整")
+    check("cardRating" in read("qml/components/PhotoGrid.qml"), "PhotoGrid 星级快照缺失")
+    check("rowRating" in read("qml/components/PhotoList.qml"), "PhotoList 星级快照缺失")
+    check("index < model.rating" not in read("qml/components/PhotoGrid.qml"), "PhotoGrid 仍用被遮蔽的 model.rating")
+    check("index < model.rating" not in read("qml/components/PhotoList.qml"), "PhotoList 仍用被遮蔽的 model.rating")
+    exif_cpp = read("src/ImageEngine/ExifReader.cpp")
+    check("raw.indexOf('\\0')" in exif_cpp, "EXIF ASCII 未截断尾部 NUL")
+    check("count <= 4" in exif_cpp, "EXIF 内联 ASCII 未正确处理")
+    check("asciiNoTrailingNul" in read("tests/tst_exifreader.cpp"), "缺少 EXIF 去 NUL 测试用例")
+    check("inlineAsciiGpsRef" in read("tests/tst_exifreader.cpp"), "缺少内联 ASCII GPS 测试用例")
+    check("tst_exifreader.cpp" in read("tests/CMakeLists.txt"), "EXIF 测试未注册到 CMake")
 
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")

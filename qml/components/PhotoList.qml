@@ -47,6 +47,8 @@ Rectangle {
 
             delegate: Item {
                 id: rowItem
+                // 星级快照：Repeater 的 model:5 会遮蔽外层 model.rating，必须先取到 delegate 作用域
+                property int rowRating: model.rating || 0
                 width: list.width
                 height: 48
                 property string photoId: model.photoId
@@ -152,7 +154,8 @@ Rectangle {
                             Repeater {
                                 model: 5
                                 PixoraIcon {
-                                    name: index < model.rating ? "star-filled" : "star-outline"
+                                    // rowRating 为外层 delegate 快照；model 在此被 Repeater 整数模型遮蔽
+                                    name: index < rowItem.rowRating ? "star-filled" : "star-outline"
                                     size: 11
                                 }
                             }

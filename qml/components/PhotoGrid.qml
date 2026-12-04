@@ -37,6 +37,8 @@ Rectangle {
 
             property bool hovering: hoverArea.containsMouse
             property string photoId: model.photoId
+            // 星级快照：Repeater 的 model:5 会遮蔽外层 model.rating，必须先取到 delegate 作用域
+            property int cardRating: model.rating || 0
 
             onPhotoIdChanged: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, 420)
             Component.onCompleted: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, 420)
@@ -200,7 +202,9 @@ Rectangle {
                     Repeater {
                         model: 5
                         PixoraIcon {
-                            name: index < model.rating ? "star-filled" : "star-outline"
+                            // 用 cell.cardRating（外层 delegate 快照），不能写 model.rating：
+                            // 此处 model 已被 Repeater 的整数模型遮蔽，rating 恒为 undefined。
+                            name: index < cell.cardRating ? "star-filled" : "star-outline"
                             size: 10
                         }
                     }

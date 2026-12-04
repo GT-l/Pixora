@@ -30,6 +30,7 @@ int main(int argc, char *argv[])
     auto *selfUpdater = new TestSelfUpdater();
     auto *pairProcessing = new TestPairProcessing();
     auto *rawMetadata = new TestRawMetadata();
+    auto *exifReader = new TestExifReader();
 
     run(database, QStringLiteral("database"));
     run(review, QStringLiteral("review"));
@@ -41,6 +42,7 @@ int main(int argc, char *argv[])
     run(selfUpdater, QStringLiteral("selfupdater"));
     run(pairProcessing, QStringLiteral("pairprocessing"));
     run(rawMetadata, QStringLiteral("rawmetadata"));
+    run(exifReader, QStringLiteral("exifreader"));
 
     delete database;
     delete review;
@@ -52,6 +54,7 @@ int main(int argc, char *argv[])
     delete selfUpdater;
     delete pairProcessing;
     delete rawMetadata;
+    delete exifReader;
 
     return failures == 0 ? 0 : 1;
 }

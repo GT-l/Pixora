@@ -14,6 +14,7 @@ add_executable(pixora-tests
     tst_selfupdater.cpp
     tst_pairprocessing.cpp
     tst_rawmetadata.cpp
+    tst_exifreader.cpp
 )
 
 target_link_libraries(pixora-tests PRIVATE pixora_core Qt6::Test)

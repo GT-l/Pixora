@@ -95,10 +95,21 @@ struct TiffReader {
         return den == 0 ? 0.0 : double(num) / double(den);
     }
 
-    QString asciiValue(int valueOffset, quint32 count) const {
-        if (valueOffset < 0 || valueOffset + count > data.size()) return QString();
-        // <=4 字节的值直接存在 IFD entry 的 value 字段里，调用方传入 entry+8
-        return QString::fromUtf8(data.constData() + valueOffset, int(qMin<quint32>(count, 200))).trimmed();
+    // 读取 EXIF ASCII（type=2）字段。传入 IFD entry 的 value 字段绝对位置。
+    // 注意两个坑（v1.4.4 后实测）：
+    //  1) count<=4 时值内联存在 value 字段本身，必须直接取该地址；
+    //     若无条件 t.u32(valueField) 会把前 4 个 ASCII 字节当偏移量（GPS N/S、E/W 全错）。
+    //  2) ASCII 串以 NUL 结尾，QString::trimmed() 不去除 '\\0'，
+    //     必须截断到首个 NUL，否则 UI 在品牌/型号后显示方块乱码。
+    QString asciiValue(int valueField, quint32 count) const {
+        const int n = int(qMin<quint32>(count, 200));
+        if (n <= 0 || valueField < 0 || valueField + 4 > data.size()) return QString();
+        const int valueOffset = (count <= 4) ? valueField : int(u32(valueField));
+        if (valueOffset < 0 || valueOffset + n > data.size()) return QString();
+        QByteArray raw(data.constData() + valueOffset, n);
+        const int nul = raw.indexOf('\0');
+        if (nul >= 0) raw.truncate(nul);
+        return QString::fromUtf8(raw).trimmed();
     }
 
     // 遍历 IFD，回调 tag/type/count/valueFieldOffset（value 字段在 data 中的绝对位置）
@@ -161,9 +172,9 @@ ExifReader::Data ExifReader::read(const QString &filePath)
 
     // IFD0：相机品牌/型号 + 指向 ExifIFD 与 GPSIFD 的指针
     t.visitIfd(t.u32(4), [&](quint16 tag, quint16 type, quint32 count, int valueField) {
-        if (tag == kTagMake && type == 2) d.cameraMake = t.asciiValue(t.u32(valueField), count);
+        if (tag == kTagMake && type == 2) d.cameraMake = t.asciiValue(valueField, count);
         if ((tag == kTagModel || tag == kTagLensModel) && type == 2) {
-            const QString value = t.asciiValue(t.u32(valueField), count);
+            const QString value = t.asciiValue(valueField, count);
             if (tag == kTagModel) d.cameraModel = value;
         }
         if (tag == kTagExifIfdPointer) exifIfd = t.u32(valueField);
@@ -174,10 +185,10 @@ ExifReader::Data ExifReader::read(const QString &filePath)
     if (exifIfd) {
         t.visitIfd(exifIfd, [&](quint16 tag, quint16 type, quint32 count, int valueField) {
             if (tag == kTagDateTimeOriginal && type == 2) {
-                const QString s = t.asciiValue(t.u32(valueField), count);
+                const QString s = t.asciiValue(valueField, count);
                 d.captured = QDateTime::fromString(s, QStringLiteral("yyyy:MM:dd HH:mm:ss"));
             }
-            if (tag == kTagLensModel && type == 2) d.lensModel = t.asciiValue(t.u32(valueField), count);
+            if (tag == kTagLensModel && type == 2) d.lensModel = t.asciiValue(valueField, count);
             if (tag == kTagFocalLength && type == 5)
                 d.focalLength = QStringLiteral("%1 mm").arg(t.rational(t.u32(valueField)), 0, 'f', 1);
             if (tag == kTagFNumber && type == 5)
@@ -199,8 +210,8 @@ ExifReader::Data ExifReader::read(const QString &filePath)
         double lat = 0.0, lon = 0.0;
         QString latRef, lonRef;
         t.visitIfd(gpsIfd, [&](quint16 tag, quint16 type, quint32 count, int valueField) {
-            if (tag == kTagGpsLatRef && type == 2) latRef = t.asciiValue(t.u32(valueField), count);
-            if (tag == kTagGpsLonRef && type == 2) lonRef = t.asciiValue(t.u32(valueField), count);
+            if (tag == kTagGpsLatRef && type == 2) latRef = t.asciiValue(valueField, count);
+            if (tag == kTagGpsLonRef && type == 2) lonRef = t.asciiValue(valueField, count);
             if (tag == kTagGpsLatitude && type == 5 && count == 3) {
                 const quint32 off = t.u32(valueField);
                 lat = t.rational(off) + t.rational(off + 8) / 60.0 + t.rational(off + 16) / 3600.0;

@@ -2,6 +2,23 @@
 
 ---
 
+## v1.4.5（2026-12-05 发版）
+
+修复用户实测反馈的 3 项问题，双平台（macOS arm64 + Windows x64）同批发版：
+
+| # | 问题 | 根因 | 修复 |
+|---|---|---|---|
+| 1 | Mac 版没有工具栏 | v1.1.0 起独立工具栏被移除，操作分散在菜单 / 筛选栏 / 底部浮条（两端共用同一套 QML，非平台差异） | 菜单栏下方恢复顶部工具栏：打开文件夹 / 刷新 / 列表·缩略图 / 评级 / 颜色 / 分类整理 / 开始审阅 / 恢复进度 / 设置 / 关于；筛选条件仍在下方筛选栏，不重复 |
+| 2 | 文件名下方五颗星始终空心 | `Repeater { model: 5 }` 的 delegate 里写 `index < model.rating`，`model` 被 Repeater 自己的整数模型遮蔽，`rating` 恒 undefined（右侧预览显示 4 星、卡片仍全空） | 卡片 delegate 层取星级快照 `cardRating`（PhotoGrid）/ `rowRating`（PhotoList），Repeater 用快照判断；PreviewPane 用 `root.viewPhoto.rating` 不受影响 |
+| 3 | 文件信息中相机品牌/型号后面乱码 | EXIF ASCII（Make/Model/LensModel）以 NUL 结尾，`QString::fromUtf8(...).trimmed()` 的 `trimmed()` 不去除 `\0`，控制字符被渲染成方块 | `asciiValue()` 截断到首个 NUL；同时修正 `count<=4` 内联 ASCII（GPS N/S、E/W）被误当偏移量读取的问题 |
+
+新增测试：`tst_exifreader` 3 用例（ASCII 去 NUL / 内联 GPS 方向 / 无 EXIF 不生成虚假信息）。
+其他改动：workflow 删除重复的两段旧 Release body（v1.4.3/v1.4.4 残留），Release 页只展示当前版本说明。
+验证：CMake + Ninja 构建通过；11 组测试类 75 用例全绿；静态检查 12 项 v1.4.5 新增检查通过；App offscreen 启动 QML 零报错。
+安全边界：EXIF 解析只读文件头（JPEG APP1 / TIFF 前 2MB），不修改原始照片像素与 EXIF，无网络访问。
+
+---
+
 ## v1.4.4（2026-12-05 发版）
 
 > 版本核验（A3）：`ratingsVersion` 机制已包含在 tag v1.4.3（commit a3c5f64）的发布物中；

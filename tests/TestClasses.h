@@ -42,6 +42,13 @@ private slots:
     void applyOrientationRotates();   // 按 EXIF 方向旋转/镜像
     void rawSuffix();                 // RAW 后缀判定
 };
+class TestExifReader : public QObject {
+    Q_OBJECT
+private slots:
+    void asciiNoTrailingNul();        // Make/Model/Lens 的 ASCII 尾部 NUL 不得显示成乱码
+    void inlineAsciiGpsRef();         // count<=4 的内联 ASCII（GPS N/S、E/W）按值读取而非当偏移
+    void missingFieldsStayEmpty();    // 无 EXIF 的文件不生成虚假信息
+};
 class TestSelfUpdater : public QObject {
     Q_OBJECT
 private slots:

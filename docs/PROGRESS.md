@@ -1,7 +1,23 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-04 23:59 (GMT+8) — **v1.4.4 候选（源码已修、未发版）：A 星标刷新根治 + B 先立后破动效 + C 更新检查核验加固 + D 异步落库/持久化证明**
+> 最近更新：2026-12-05 00:55 (GMT+8) — **v1.4.5 发版：工具栏恢复 + 网格星级快照修复 + EXIF ASCII 去 NUL**
+
+## -2. 2026-12-05 v1.4.5（本轮，已发版）
+
+用户实测反馈 3 项问题，双平台共用 C++/QML（平台差异仅在 SystemIconProvider 与 PlatformAdapter），修复天然覆盖两端。
+
+| # | 问题 | 根因 | 修复 |
+|---|---|---|---|
+| 1 | Mac 版没有工具栏 | v1.1.0 起独立 toolbar 被移除，操作分散到菜单/筛选栏/底部浮条（两端同一套 QML，非平台差异） | main.qml 恢复 `header` 工具栏 + `ToolBarButton` 组件；打开文件夹/刷新/视图切换/评级/颜色/分类整理/审阅/恢复/设置/关于 |
+| 2 | 卡片下方五颗星始终空心 | `Repeater { model: 5 }` delegate 里 `index < model.rating`，`model` 被 Repeater 整数模型遮蔽，rating 恒 undefined | PhotoGrid `cardRating` / PhotoList `rowRating` 快照；PreviewPane（`root.viewPhoto.rating`）不受影响 |
+| 3 | 相机品牌/型号后乱码方块 | EXIF ASCII 以 NUL 结尾，`QString::trimmed()` 不去除 `\0`；另 count<=4 内联 ASCII 被误当偏移（GPS N/S、E/W 符号失效） | `asciiValue()` 截断首个 NUL + 内联值按 value 字段直接读取 |
+
+**关键坑**：QML Repeater 的 `model: <整数>` 会遮蔽外层 delegate 的 `model` role（`model.rating` → undefined），必须在 delegate 层先取快照；EXIF ASCII 的 NUL 与 `trimmed()` 无关，必须显式截断。
+
+新增测试类 `TestExifReader`（tst_exifreader.cpp，3 用例：ASCII 去 NUL / 内联 GPS 方向 / 无 EXIF 不生成虚假信息），注册进 tests/CMakeLists.txt + tests/main.cpp。11 组测试类 75 用例全绿；v1.4.5 verify 新增 12 项检查通过；App offscreen 启动 QML 零报错。
+workflow 顺手删除重复的两段旧 Release body（v1.4.3/v1.4.4 残留），只保留当前版本说明。
+发版流程沿用 Git Data API（base_tree 传 commit 的 tree sha；不支持 sha:null 删除项；verify 脚本期望版本必须同步 bump）。
 
 ## -3. 2026-12-04/05 v1.4.4（已发版）
 
