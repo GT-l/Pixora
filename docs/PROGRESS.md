@@ -3,9 +3,9 @@
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
 > 最近更新：2026-12-04 23:59 (GMT+8) — **v1.4.4 候选（源码已修、未发版）：A 星标刷新根治 + B 先立后破动效 + C 更新检查核验加固 + D 异步落库/持久化证明**
 
-## -3. 2026-12-04 v1.4.4 候选（本轮，未发版）
+## -3. 2026-12-04/05 v1.4.4（已发版）
 
-四组任务（A/B/C/D）全部完成，构建通过、10 组测试类 72 用例全绿（新增 6 用例）。发版前需 bump CMakeLists + workflow `env.PIXORA_VERSION` → 1.4.4 并打 tag。
+四组任务（A/B/C/D）全部完成，构建通过、10 组测试类 72 用例全绿（新增 6 用例）。**已发版 v1.4.4**：CI run 47373326521 全绿，四资产齐（DMG 60.9MB / mac zip 50.8MB / Setup.exe 52.1MB / win zip 66.5MB）。发版提交 e9d1c00（四组修复+版本 bump）+ 5bf54ba（verify 脚本期望版本更新）。
 
 | 组 | 内容 | 根因/结论 | 修复 |
 |---|---|---|---|
@@ -22,6 +22,7 @@
 
 新增测试：review `ratingSnapshotSync`/`ratingSignalCounts`/`resumeKeepsRating`；updatechecker `versionCompareExtended`/`tagNormalization`；photomanager `asyncPersistModelFirst`。photomanager 原有落库断言改 QTRY（异步）。
 **踩坑**：① 线程池线程复用 + `pixora-worker-<tid>` 连接名 → 换库（测试切换临时目录）命中指向旧库文件的过期连接，连接名必须绑定库路径；② 非当前照片改星不应发 cursorChanged（currentPhoto 值未变）。
+**发版流程坑（1.4.4 实录）**：① verify 脚本 `scripts/verify_v1_0_0.py` 硬编码期望版本号，bump 版本必须同步改它（否则 CI verify job 直接红，本次 run 48 首跑即因此失败）；② Git Data API 建 tree **不支持 `sha:null` 删除项**（422 GitRPC::BadObjectState），零引用文件保留无害、删文件要走 contents DELETE 接口；③ `base_tree` 必须传 commit 的 **tree sha**（从 `/git/commits/<sha>` 取），传 commit sha 报 422。
 推送：仍走 Git Data API（本地 git 落后于远端 v1.4.3，git fetch 被代理拦 502，不影响构建与推送）。
 
 ## -4. 2026-12-03 v1.4.3（已发版）
