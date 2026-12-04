@@ -222,7 +222,20 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onFilterChanged" in main_qml3, "筛选下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.4.3" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.4.3")
+    check("PIXORA_VERSION: 1.4.4" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.4.4")
+
+    # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
+    re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
+    check("currentAffected) emit cursorChanged" in re_cpp, "改当前照片星级未补发 cursorChanged")
+    check("星标刷新链路" in read("src/ReviewEngine/ReviewEngine.h"), "ReviewEngine.h 缺少星标刷新链路注释")
+    check("App.review.currentPhoto" in review_qml3, "ReviewMode 中心槽位未绑定 currentPhoto 快照")
+    check("oldFrameVisible" in read("qml/components/CrossfadeImage.qml"), "CrossfadeImage 缺少旧帧可见性标记（先立后破）")
+    check("fastNav" in review_qml3, "ReviewMode 缺少快速连按降速机制")
+    check("onRatingsVersionChanged" in pp, "PreviewPane 未联动 ratingsVersion")
+    check("normalizeTagVersion" in read("src/Application/UpdateChecker.cpp"), "UpdateChecker 缺少版本规范化")
+    check("fileMessageHandler" in read("src/main.cpp"), "main.cpp 缺少日志落盘消息处理器")
+    check("QtConcurrent::run" in read("src/PhotoManager/PhotoLibrary.cpp"), "评级/颜色落库未移出 GUI 线程")
+    check("qHash(m_path)" in read("src/DataStorage/Database.cpp"), "Database 工作线程连接未绑定库路径")
 
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")
