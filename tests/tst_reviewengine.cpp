@@ -149,5 +149,83 @@ void TestReviewEngine::sessionPersist()
     QVERIFY(!restored.canResume());
 }
 
+void TestReviewEngine::ratingSnapshotSync()
+{
+    // A 组：setRatingForId 后 currentPhoto 快照的 rating 同步更新，
+    // 且 NOTIFY（cursorChanged / ratingsVersionChanged）各广播一次——
+    // 这是 QML 绑定 currentPhoto 的星级 Row / 中心槽位即时刷新的根基
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
+    const auto items = seedPhotos(3);
+    ReviewEngine engine;
+    QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
+
+    int cursorSignals = 0;
+    int versionSignals = 0;
+    QObject::connect(&engine, &ReviewEngine::cursorChanged, [&]() { ++cursorSignals; });
+    QObject::connect(&engine, &ReviewEngine::ratingsVersionChanged, [&]() { ++versionSignals; });
+
+    engine.setRatingForId(items[0].id, 4);
+    QCOMPARE(cursorSignals, 1);
+    QCOMPARE(versionSignals, 1);
+    QCOMPARE(engine.ratingsVersion(), 1);
+    QCOMPARE(engine.currentPhoto().value(QStringLiteral("rating")).toInt(), 4);
+    QCOMPARE(engine.photoAt(0).value(QStringLiteral("rating")).toInt(), 4);
+
+    // 同值重复设置：不打扰任何绑定（0 次信号）
+    engine.setRatingForId(items[0].id, 4);
+    QCOMPARE(cursorSignals, 1);
+    QCOMPARE(versionSignals, 1);
+    QCOMPARE(engine.ratingsVersion(), 1);
+}
+
+void TestReviewEngine::ratingSignalCounts()
+{
+    // A 组：连续改两次星级 → cursorChanged / ratingsVersionChanged 各 +2
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
+    const auto items = seedPhotos(3);
+    ReviewEngine engine;
+    QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
+
+    int cursorSignals = 0;
+    int versionSignals = 0;
+    QObject::connect(&engine, &ReviewEngine::cursorChanged, [&]() { ++cursorSignals; });
+    QObject::connect(&engine, &ReviewEngine::ratingsVersionChanged, [&]() { ++versionSignals; });
+
+    engine.setRatingForId(items[0].id, 1);
+    engine.setRatingForId(items[0].id, 3);
+    QCOMPARE(cursorSignals, 2);
+    QCOMPARE(versionSignals, 2);
+    QCOMPARE(engine.ratingsVersion(), 2);
+    QCOMPARE(engine.currentPhoto().value(QStringLiteral("rating")).toInt(), 3);
+
+    // 改非当前照片：cursorChanged 不发（currentPhoto 值未变），版本号仍递增
+    engine.setRatingForId(items[2].id, 5);
+    QCOMPARE(cursorSignals, 2);
+    QCOMPARE(versionSignals, 3);
+}
+
+void TestReviewEngine::resumeKeepsRating()
+{
+    // D3：审阅内星级在设置时即写入 photos 表（经 AppController 双写链路），
+    // resume 重读 photos 表后星级不丢
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
+    const auto items = seedPhotos(4);
+    ReviewEngine engine;
+    QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
+    engine.setRatingForId(items[1].id, 5);
+    // AppController::reviewSetRating 的双写：审阅队列 + photos 表（此处直接落库模拟写完成）
+    QVERIFY(!PhotoRepository().setRating(items[1].id, 5));
+    QVERIFY(engine.exit());
+
+    ReviewEngine restored;
+    QVERIFY(restored.resume());
+    QCOMPARE(restored.photoAt(1).value(QStringLiteral("rating")).toInt(), 5);
+    QCOMPARE(restored.currentPhoto().value(QStringLiteral("rating")).toInt(), 0);  // 停在第 0 张
+    QCOMPARE(PhotoRepository().findById(items[1].id).rating, 5);
+}
+
 #include "tst_reviewengine.moc"
 using namespace pixora;

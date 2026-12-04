@@ -36,8 +36,9 @@ void TestPhotoManager::ratingPersist()
     PhotoLibrary lib;
     lib.setPhotos(items);
     QVERIFY(lib.setRatingForRow(0, 5));
-    QCOMPARE(PhotoRepository().findById(items[0].id).rating, 5);
-    QCOMPARE(lib.data(lib.index(0), PhotoLibrary::RatingRole).toInt(), 5);
+    // D1：SQLite 写已移到 QtConcurrent 工作线程，QTRY 等待异步落库完成
+    QTRY_COMPARE(PhotoRepository().findById(items[0].id).rating, 5);
+    QCOMPARE(lib.data(lib.index(0), PhotoLibrary::RatingRole).toInt(), 5);   // 模型先行，立即可见
 }
 
 void TestPhotoManager::colorPersist()
@@ -48,8 +49,24 @@ void TestPhotoManager::colorPersist()
     PhotoLibrary lib;
     lib.setPhotos(items);
     QVERIFY(lib.setColorForRow(1, static_cast<int>(pixora::ColorLabel::Blue)));
-    QCOMPARE(static_cast<int>(PhotoRepository().findById(items[1].id).colorLabel),
-             static_cast<int>(pixora::ColorLabel::Blue));
+    QTRY_COMPARE(static_cast<int>(PhotoRepository().findById(items[1].id).colorLabel),
+                 static_cast<int>(pixora::ColorLabel::Blue));
+}
+
+void TestPhotoManager::asyncPersistModelFirst()
+{
+    // D1：applyRating 界面先行（模型立即可见），SQLite 写异步到达
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
+    const auto items = seed(2);
+    PhotoLibrary lib;
+    lib.setPhotos(items);
+
+    QVERIFY(lib.setRatingForRow(0, 4));
+    // 模型值立即可见（不等磁盘）
+    QCOMPARE(lib.data(lib.index(0), PhotoLibrary::RatingRole).toInt(), 4);
+    // 工作线程落库完成（QTRY 等待异步写）
+    QTRY_COMPARE(PhotoRepository().findById(items[0].id).rating, 4);
 }
 
 void TestPhotoManager::combinedFilter()

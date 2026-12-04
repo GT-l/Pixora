@@ -18,6 +18,18 @@ namespace pixora {
 //  - "剔除" 仅从本次审阅队列移除，绝不删除原始文件。
 //  - "保留" 是显式状态，与 "未操作" 不同。
 //  - 返回上一张允许重新修改审阅结果。
+//
+// ===== 星标刷新链路（QML 绑定依赖关系，改代码前必读）=====
+// QML 侧展示当前照片一律绑定 NOTIFY 驱动的快照属性 currentPhoto，
+// 禁止依赖 Q_INVOKABLE 函数快照（photoAt() 调用时机不可控，是"改星不刷新"的历史根因）。
+// NOTIFY 依赖链：
+//   setRatingForId / setColorForId
+//     → dataChanged(RatingRole/ColorRole)      队列模型角色（GridView/ListView 刷新）
+//     → ratingsVersionChanged                  兜底广播：QML 侧强制重算含 ratingsVersion 的绑定
+//     → cursorChanged                          currentPhoto 快照属性变化（含 rating/colorLabel/state）
+//   keep / reject / next / previous / setState → cursorChanged（队列位置或当前照片状态变化）
+// 注意：currentPhoto 的值依赖 rating/colorLabel，因此改星/改色"必须"补发 cursorChanged，
+// 否则绑定 currentPhoto 的 QML（ReviewMode 中心槽位、顶部文件名）不会刷新。
 class ReviewEngine : public QAbstractListModel
 {
     Q_OBJECT

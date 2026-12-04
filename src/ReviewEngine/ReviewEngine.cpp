@@ -213,30 +213,46 @@ void ReviewEngine::setRatingForId(const QString &photoId, int rating)
 {
     if (photoId.isEmpty()) return;
     const int value = qBound(0, rating, 5);
+    bool changed = false;
+    bool currentAffected = false;
     for (int row = 0; row < m_queue.size(); ++row) {
         if (m_queue.at(row).id != photoId) continue;
-        if (m_queue[row].rating == value) return;
+        if (m_queue[row].rating == value) return;   // 值未变：不打扰任何绑定
         m_queue[row].rating = value;
         emit dataChanged(index(row), index(row), { RatingRole });
+        changed = true;
+        currentAffected = (row == m_currentIndex);
         break;
     }
+    if (!changed) return;
     ++m_ratingsVersion;
     emit ratingsVersionChanged();
+    // 星标刷新链路（见 ReviewEngine.h 文件头）：currentPhoto 快照包含 rating，
+    // 改"当前照片"星级必须补发 cursorChanged，否则绑定 currentPhoto 的 QML
+    // （中心槽位星级、顶部文件名等）收不到通知，出现"改星后星级 Row 不刷新"。
+    // 非当前照片：currentPhoto 值未变，只递增 ratingsVersion 供侧面槽位徽章刷新。
+    if (currentAffected) emit cursorChanged();
 }
 
 void ReviewEngine::setColorForId(const QString &photoId, int color)
 {
     if (photoId.isEmpty()) return;
     const auto label = static_cast<ColorLabel>(qBound(0, color, 6));
+    bool changed = false;
+    bool currentAffected = false;
     for (int row = 0; row < m_queue.size(); ++row) {
         if (m_queue.at(row).id != photoId) continue;
         if (m_queue[row].colorLabel == label) return;
         m_queue[row].colorLabel = label;
         emit dataChanged(index(row), index(row), { ColorRole });
+        changed = true;
+        currentAffected = (row == m_currentIndex);
         break;
     }
+    if (!changed) return;
     ++m_ratingsVersion;
     emit ratingsVersionChanged();
+    if (currentAffected) emit cursorChanged();   // 同 setRatingForId：仅当前照片受影响时广播
 }
 
 void ReviewEngine::emitStateChanged(const QModelIndex &index)

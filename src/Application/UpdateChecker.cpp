@@ -2,6 +2,7 @@
 #include "PlatformAdapter.h"
 
 #include <QCoreApplication>
+#include <QDebug>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -53,10 +54,25 @@ void UpdateChecker::setStatus(const QString &value)
 
 bool UpdateChecker::isNewer(const QString &remote, const QString &local)
 {
-    const QVersionNumber r = QVersionNumber::fromString(remote);
-    const QVersionNumber l = QVersionNumber::fromString(local);
+    const QVersionNumber r = QVersionNumber::fromString(normalizeTagVersion(remote));
+    const QVersionNumber l = QVersionNumber::fromString(normalizeTagVersion(local));
     if (r.isNull() || l.isNull()) return false;
     return QVersionNumber::compare(r, l) > 0;
+}
+
+QString UpdateChecker::normalizeTagVersion(const QString &tag)
+{
+    QString v = tag.trimmed();
+    if (v.startsWith(QLatin1Char('v'), Qt::CaseInsensitive)) v = v.mid(1);
+    // 预发布（1.5.0-rc.1）与构建号（1.5.0+build2）不参与数值比较：
+    // releases/latest 不会返回预发布，Atom 兜底源可能返回，按主干版本处理
+    const int cut = v.indexOf(QLatin1Char('-'));
+    if (cut >= 0) v = v.left(cut);
+    const int plus = v.indexOf(QLatin1Char('+'));
+    if (plus >= 0) v = v.left(plus);
+    // 非数字主干（如 nightly / latest）视为无有效版本
+    if (v.isEmpty() || !v.at(0).isDigit()) return QString();
+    return v;
 }
 
 QString UpdateChecker::selectUpdateAsset(const QStringList &assetNames)
@@ -112,6 +128,7 @@ void UpdateChecker::check()
     m_triedAtom = false;   // 每次检查都允许走备用通道
     setBusy(true);
     setStatus(QStringLiteral("正在检查更新…"));
+    qInfo() << "[Update] 检查更新开始：" << kReleasesApi;
 
     QNetworkRequest request{QUrl{kReleasesApi}};
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Pixora-Updater/1.0"));
@@ -138,9 +155,12 @@ void UpdateChecker::onCheckFinished()
 
     if (error != QNetworkReply::NoError) {
         const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        qWarning() << "[Update] 检查请求失败：error =" << error
+                   << "httpStatus =" << httpStatus << reply->errorString();
         // API 限流 / 网络异常：改用无频率限制的 releases Atom 源兜底
         if (!m_triedAtom) {
             m_triedAtom = true;
+            qInfo() << "[Update] 主通道失败，切换 Atom 兜底源";
             tryAtomFeed();
             return;
         }
@@ -163,8 +183,9 @@ void UpdateChecker::onCheckFinished()
     }
 
     const QJsonObject obj = doc.object();
+    // C4：tag 统一规范化（v 前缀 / 预发布 / 构建号）再比较，避免解析边界误判
     const QString tag = obj.value(QStringLiteral("tag_name")).toString();
-    const QString version = tag.startsWith(QLatin1Char('v')) ? tag.mid(1) : tag;
+    const QString version = normalizeTagVersion(tag);
     if (version.isEmpty()) {
         setStatus(QStringLiteral("更新信息缺少版本号"));
         emit errorOccurred(status());
@@ -191,10 +212,13 @@ void UpdateChecker::onCheckFinished()
     }
 
     if (m_updateAvailable) {
+        qInfo() << "[Update] 发现新版本：" << version << "（当前" << kCurrentVersion
+                << "），下载地址：" << (m_downloadUrl.isEmpty() ? QStringLiteral("不可用") : m_downloadUrl);
         setStatus(m_downloadUrl.isEmpty()
                       ? QStringLiteral("发现新版本 %1，但当前平台更新包暂不可用").arg(version)
                       : QStringLiteral("发现新版本 %1，可下载并自动更新").arg(version));
     } else {
+        qInfo() << "[Update] 已是最新版本：" << kCurrentVersion << "（远端" << version << "）";
         setStatus(QStringLiteral("已是最新版本（%1）").arg(kCurrentVersion));
     }
 }
@@ -218,6 +242,7 @@ void UpdateChecker::downloadAndInstall()
     const QString fileName = QUrl(m_downloadUrl).fileName();
     m_downloadPath = QDir(downloadDir()).filePath(fileName);
     if (QFile::exists(m_downloadPath)) QFile::remove(m_downloadPath);
+    qInfo() << "[Update] 开始下载：" << m_downloadUrl << "→" << m_downloadPath;
 
     QNetworkRequest request{QUrl{m_downloadUrl}};
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
@@ -247,6 +272,7 @@ void UpdateChecker::onDownloadFinished()
     reply->deleteLater();
 
     if (error != QNetworkReply::NoError) {
+        qWarning() << "[Update] 下载失败：" << error << reply->errorString();
         setStatus(QStringLiteral("下载失败：%1").arg(reply->errorString()));
         emit errorOccurred(status());
         return;
@@ -254,15 +280,18 @@ void UpdateChecker::onDownloadFinished()
 
     QSaveFile file(m_downloadPath);
     if (!file.open(QIODevice::WriteOnly) || file.write(body) != body.size() || !file.commit()) {
+        qWarning() << "[Update] 保存更新包失败：" << file.errorString() << "路径：" << m_downloadPath;
         setStatus(QStringLiteral("保存更新包失败：%1").arg(file.errorString()));
         emit errorOccurred(status());
         return;
     }
+    qInfo() << "[Update] 下载完成：" << body.size() << "字节 →" << m_downloadPath;
 
     const bool isZip = m_downloadPath.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive);
     setStatus(QStringLiteral("更新包已下载，正在准备热更新…"));
     const Error prepareError = PlatformAdapter::instance().prepareHotUpdate(m_downloadPath);
     if (prepareError) {
+        qWarning() << "[Update] 热更新准备失败：" << prepareError.message();
         // zip 热更新失败时，DMG/安装包兜底：直接打开让用户手动安装
         if (!isZip) {
             if (QDesktopServices::openUrl(QUrl::fromLocalFile(m_downloadPath))) {
@@ -275,6 +304,7 @@ void UpdateChecker::onDownloadFinished()
         emit errorOccurred(status());
         return;
     }
+    qInfo() << "[Update] 热更新就绪，等待用户重启应用";
     setHotUpdateReady(true);
     setStatus(QStringLiteral("更新已就绪，点击「重启并完成更新」自动替换并重启"));
     emit installed();
@@ -289,11 +319,13 @@ void UpdateChecker::restartToUpdate()
     }
     const Error restartError = PlatformAdapter::instance().restartToUpdate();
     if (restartError) {
+        qWarning() << "[Update] 启动更新脚本失败：" << restartError.message();
         setStatus(restartError.message());
         emit errorOccurred(status());
         return;
     }
     // 更新脚本已在后台运行（等待本进程退出后替换并重启），现在退出应用
+    qInfo() << "[Update] 更新脚本已启动（detached），应用即将退出以完成替换";
     setStatus(QStringLiteral("正在退出应用并应用更新…"));
     QCoreApplication::exit(0);
 }
@@ -326,6 +358,7 @@ void UpdateChecker::onAtomFinished()
     reply->deleteLater();
 
     if (!ok) {
+        qWarning() << "[Update] Atom 兜底源也失败：" << reply->errorString();
         setStatus(QStringLiteral("检查更新失败：GitHub 访问受限，请检查网络或代理"));
         emit errorOccurred(status());
         return;
@@ -340,7 +373,8 @@ void UpdateChecker::onAtomFinished()
         emit errorOccurred(status());
         return;
     }
-    const QString version = tagMatch.captured(1);
+    // C4：与主通道一致走规范化（预发布后缀不参与比较）
+    const QString version = normalizeTagVersion(tagMatch.captured(1));
     if (version.isEmpty()) {
         setStatus(QStringLiteral("更新信息缺少版本号"));
         emit errorOccurred(status());

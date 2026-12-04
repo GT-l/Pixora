@@ -52,6 +52,10 @@ public:
     // 版本比较：返回 true 表示 remote 比 local 新
     static bool isNewer(const QString &remote, const QString &local);
 
+    // tag/版本名规范化：去掉 v 前缀、预发布后缀（"1.5.0-rc.1"）与构建号（"1.5.0+2"），
+    // 只留纯数字版本段，供 isNewer 统一比较（C4：避免解析边界导致"永远已最新"）
+    static QString normalizeTagVersion(const QString &tag);
+
     // 从 Release 资产名列表中选择当前平台的更新包。
     // 规则：优先 zip（热更新包），其次平台安装包（DMG），不认识的返回空。
     // macOS 期望名形如 Pixora-1.2.0-macOS-arm64.zip/.dmg

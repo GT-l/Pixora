@@ -30,12 +30,27 @@ Rectangle {
         function onDataChanged() { root.refreshFromModel() }
     }
 
-    function refreshFromModel() {
+    // A2：审阅模式内改星/改色（右键菜单 / 数字键）时 ReviewEngine.ratingsVersion 递增，
+    // 强制走一次同步，覆盖「审阅模式改星、主界面预览面板实时跟随」的路径
+    Connections {
+        target: App.review
+        function onRatingsVersionChanged() { root.refreshFromModel(true) }
+    }
+
+    function refreshFromModel(force) {
         if (!hasPhoto) return
         const row = App.photos.rowForId(viewPhoto.photoId)
-        if (row < 0) return
+        if (row < 0) {
+            // 照片已不在库中（被删除/目录重扫）：清空快照回退到外部 photo 绑定。
+            // 之前这里静默 return，会把过期快照永远钉在界面上（"永不刷新"死角）。
+            if (_synced !== null)
+                console.log("[PreviewPane] 当前照片不在库中，回退外部绑定:", viewPhoto.photoId)
+            _synced = null
+            return
+        }
         const fresh = App.photos.photoAt(row)
-        if ((fresh.rating || 0) === (viewPhoto.rating || 0)
+        if (!force
+                && (fresh.rating || 0) === (viewPhoto.rating || 0)
                 && (fresh.colorLabel || 0) === (viewPhoto.colorLabel || 0)
                 && (fresh.reviewState || 0) === (viewPhoto.reviewState || 0)) return
         _synced = fresh

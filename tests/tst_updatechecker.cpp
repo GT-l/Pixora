@@ -47,5 +47,37 @@ void TestUpdateChecker::assetSelection()
                 { QStringLiteral("other-platform.zip") }).isEmpty());
 }
 
+void TestUpdateChecker::versionCompareExtended()
+{
+    using pixora::UpdateChecker;
+    // C4 边界：两位数版本号比较（1.10 > 1.9，字符串比较会误判）
+    QVERIFY(UpdateChecker::isNewer(QStringLiteral("1.10.0"), QStringLiteral("1.9.9")));
+    QVERIFY(!UpdateChecker::isNewer(QStringLiteral("1.9.9"), QStringLiteral("1.10.0")));
+    // v 前缀与预发布后缀统一走 normalizeTagVersion
+    QVERIFY(UpdateChecker::isNewer(QStringLiteral("v1.5.0"), QStringLiteral("1.4.9")));
+    QVERIFY(UpdateChecker::isNewer(QStringLiteral("1.5.0-rc.1"), QStringLiteral("1.4.9")));
+    // 同主干版本的预发布不触发升级（1.4.3-rc.1 不新于 1.4.3）
+    QVERIFY(!UpdateChecker::isNewer(QStringLiteral("1.4.3-rc.1"), QStringLiteral("1.4.3")));
+    // 同版本不同构建号（重传资产）：不判定为新版本
+    QVERIFY(!UpdateChecker::isNewer(QStringLiteral("1.4.3+build2"), QStringLiteral("1.4.3")));
+}
+
+void TestUpdateChecker::tagNormalization()
+{
+    using pixora::UpdateChecker;
+    QCOMPARE(UpdateChecker::normalizeTagVersion(QStringLiteral("v1.5.0")),
+             QStringLiteral("1.5.0"));
+    QCOMPARE(UpdateChecker::normalizeTagVersion(QStringLiteral("V1.5.0")),
+             QStringLiteral("1.5.0"));
+    QCOMPARE(UpdateChecker::normalizeTagVersion(QStringLiteral("1.5.0-rc.1")),
+             QStringLiteral("1.5.0"));
+    QCOMPARE(UpdateChecker::normalizeTagVersion(QStringLiteral("1.5.0+build.2")),
+             QStringLiteral("1.5.0"));
+    QCOMPARE(UpdateChecker::normalizeTagVersion(QStringLiteral("1.4.3")),
+             QStringLiteral("1.4.3"));
+    // 全后缀 tag：主干为空 → 返回空（调用方按"缺版本号"处理）
+    QVERIFY(UpdateChecker::normalizeTagVersion(QStringLiteral("nightly")).isEmpty());
+}
+
 #include "tst_updatechecker.moc"
 using namespace pixora;

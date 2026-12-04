@@ -3,6 +3,9 @@
 #include "SystemAppearance.h"
 #include "SystemIconProvider.h"
 
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QIcon>
@@ -13,11 +16,39 @@
 #include <QQuickStyle>
 #include <QQuickImageProvider>
 #include <QQuickWindow>
+#include <QStandardPaths>
 #include <QUrl>
+
+namespace {
+// C5：更新链路等关键日志落盘（GUI 程序在 Windows 下无控制台输出）。
+// 追加写入 AppData/pixora-log.txt，超过 1MB 截断重启，避免无限膨胀。
+void fileMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &message)
+{
+    const QString line = QStringLiteral("%1 [%2] %3\n")
+        .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd hh:mm:ss.zzz")),
+             QStringLiteral("IWWEF").mid(type, 1), message);
+
+    if (type == QtDebugMsg || type == QtInfoMsg || type == QtWarningMsg
+        || type == QtCriticalMsg || type == QtFatalMsg) {
+        fprintf(stderr, "%s", qPrintable(line));
+        fflush(stderr);
+    }
+
+    const QString dirPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (dirPath.isEmpty()) return;
+    QDir().mkpath(dirPath);
+    const QString logPath = QDir(dirPath).filePath(QStringLiteral("pixora-log.txt"));
+    QFile log(logPath);
+    QIODevice::OpenMode mode = QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text;
+    if (QFileInfo(logPath).size() > 1024 * 1024) mode = QIODevice::WriteOnly | QIODevice::Text;  // 超限截断
+    if (log.open(mode)) log.write(line.toUtf8());
+}
+} // namespace
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    qInstallMessageHandler(fileMessageHandler);
     QCoreApplication::setOrganizationName(QStringLiteral("Pixora"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("pixora.app"));
     QCoreApplication::setApplicationName(QStringLiteral("Pixora"));

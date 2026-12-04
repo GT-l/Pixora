@@ -7,8 +7,11 @@
 #include <QHash>
 #include <QSet>
 #include <QVector>
+#include <functional>
 
 namespace pixora {
+
+class PhotoRepository;   // 前置声明：persistFieldAsync 回调签名使用，避免头文件互相依赖
 
 // 照片列表模型：为列表视图/缩略图视图提供统一数据。
 // 评级、颜色标签通过 Repository 持久化；C++ 维护唯一业务状态。
@@ -79,6 +82,10 @@ public:
     void applyColor(int row, int color);
 
 private:
+    // D1：把单条字段写库（rating/colorLabel）放到 QtConcurrent 工作线程，
+    // 完成后在 GUI 线程检查结果；失败走 errorOccurred
+    void persistFieldAsync(const QString &photoId,
+                           const std::function<Error(PhotoRepository &, const QString &)> &write);
 
     QVector<PhotoRecord> m_photos;
     QSet<int> m_selected;

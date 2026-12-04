@@ -20,7 +20,7 @@ public:
     QString lastError() const;
     QString path() const;
 
-    QSqlDatabase database() const;              // 供 Repository 使用
+    QSqlDatabase database() const;              // 供 Repository 使用（工作线程自动获得独立连接）
     bool transaction();
     bool commit();
     bool rollback();
@@ -37,7 +37,7 @@ private:
 
     QString m_connectionName;
     QString m_path;
-    QString m_lastError;
+    mutable QString m_lastError;   // 工作线程连接失败时也会写入，需 mutable
 };
 
 } // namespace pixora

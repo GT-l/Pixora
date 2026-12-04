@@ -1,9 +1,30 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-04 00:10 (GMT+8) — **v1.4.3 开发完成待发版：审阅黑边/星级下置 + 预览绑定修复 + RAW 方向三重保障 + 点击取消选中 + 系统图标 + 筛选同步**
+> 最近更新：2026-12-04 23:59 (GMT+8) — **v1.4.4 候选（源码已修、未发版）：A 星标刷新根治 + B 先立后破动效 + C 更新检查核验加固 + D 异步落库/持久化证明**
 
-## -4. 2026-12-03 v1.4.3（本轮，待发版）
+## -3. 2026-12-04 v1.4.4 候选（本轮，未发版）
+
+四组任务（A/B/C/D）全部完成，构建通过、10 组测试类 72 用例全绿（新增 6 用例）。发版前需 bump CMakeLists + workflow `env.PIXORA_VERSION` → 1.4.4 并打 tag。
+
+| 组 | 内容 | 根因/结论 | 修复 |
+|---|---|---|---|
+| A1 | 审阅改星后星级 Row / 预览不刷新 | `currentPhoto`（NOTIFY=cursorChanged）在 setRatingForId/setColorForId 后不重发 NOTIFY | 改当前照片后补发 `cursorChanged`（非当前照片只发 ratingsVersionChanged）；ReviewMode 中心槽位 photoData 直接绑定 `App.review.currentPhoto`；ReviewEngine.h 文件头新增「星标刷新链路」注释 |
+| A2 | PreviewPane 永不刷新死角 | refreshFromModel 在 rowForId<0 时静默 return | 打印日志并清 `_synced` 回退外部绑定；新增监听 `App.review.ratingsVersionChanged` 强制刷新 |
+| A3 | 版本核验 | ratingsVersion 已在 tag v1.4.3 发布物中；RELEASE_NOTES.md 停留在 v1.4.1（v1.4.2/1.4.3 未随版更新） | RELEASE_NOTES.md 顶部新增 v1.4.4 待发版片段，恢复随版维护 |
+| A4 | PhotoGrid 星标数据源 | 走 `model.rating`（dataChanged 驱动），非函数快照 | 无需改动 |
+| B1~B5 | 审阅切换闪一下 | clearOnSwitch 立即清旧层 → 空帧 | CrossfadeImage「先立后破」（旧层保留至新图 Ready 交叉淡入后清除）+ 连按防错帧守卫；loadingOverlay 收紧（无旧帧&&低清未就绪才出骨架）；400ms 内连按 x/scale 90ms、侧面角度直出；backdrop 只依赖 currentIndex |
+| C1~C4 | 更新检查器核验 | 资产名逐字符一致✔、重定向已设 NoLessSafeRedirectPolicy✔、限流有 Atom 兜底✔、Windows zip 热更新脚本链完整✔（无哈希校验=已知边界） | 新增 `normalizeTagVersion`（v 前缀/预发布/构建号/非数字 tag）统一版本比较 |
+| C5 | 链路日志 | Windows GUI 无控制台 | check→Atom→下载→保存→热更→重启全链路 qInfo/qWarning + main.cpp 消息处理器落盘 `AppData/pixora-log.txt`（>1MB 截断） |
+| D1 | applyRating/applyColor 同步写卡 GUI | 单一 pixora-main 连接不可跨线程 | `Database::database()` 按线程 id+qHash(库路径) 提供独立 worker 连接；PhotoLibrary 改 QtConcurrent+QFutureWatcher（模型先行、失败走 errorOccurred） |
+| D2 | 改星触发重解码 | photoData 换对象但 photoId 相同 | preloadForSlot 记录 preloadedId 判重 |
+| D3 | resume 后星级 | 星级在设置时即写 photos 表（非 confirm/exit 时），resume 重读表——机制成立 | 补 `resumeKeepsRating` 用例证明，无需改代码 |
+
+新增测试：review `ratingSnapshotSync`/`ratingSignalCounts`/`resumeKeepsRating`；updatechecker `versionCompareExtended`/`tagNormalization`；photomanager `asyncPersistModelFirst`。photomanager 原有落库断言改 QTRY（异步）。
+**踩坑**：① 线程池线程复用 + `pixora-worker-<tid>` 连接名 → 换库（测试切换临时目录）命中指向旧库文件的过期连接，连接名必须绑定库路径；② 非当前照片改星不应发 cursorChanged（currentPhoto 值未变）。
+推送：仍走 Git Data API（本地 git 落后于远端 v1.4.3，git fetch 被代理拦 502，不影响构建与推送）。
+
+## -4. 2026-12-03 v1.4.3（已发版）
 
 | # | 问题 | 根因 | 修复 |
 |---|---|---|---|
@@ -30,6 +51,8 @@
 - PixoraComboBox 弹窗点击→activated 离屏交互测试 PASS（Qt 6.9.3 + Basic style）。
 - App 启动 QML 零报错。
 - 版本 1.4.2 → 1.4.3；release notes 重写为 v1.4.3 详尽版。
+- 发版波折：release notes 替换脚本把 \\n 写成字面量破坏 workflow YAML（run1 解析失败 0 job）；修复后 run2 macOS job 跑 15 分钟被 runner 侧 cancel（release if:always 兜底只发了 Windows 资产）；整跑 rerun 后全绿，四资产齐全（run_attempt 2）。
+- commit a3c5f64（含 ci fix 840ade0）。
 
 ---
 

@@ -1,7 +1,9 @@
 #include "PhotoLibrary.h"
 #include "PhotoRepository.h"
 
+#include <QFutureWatcher>
 #include <QJsonObject>
+#include <QtConcurrent/QtConcurrentRun>
 
 namespace pixora {
 
@@ -153,10 +155,12 @@ void PhotoLibrary::applyRating(int row, int rating)
 {
     if (row < 0 || row >= m_photos.size()) return;
     const QString id = m_photos.at(row).id;
-    const Error err = PhotoRepository().setRating(id, rating);
-    if (err) { emit errorOccurred(err.message()); return; }
+    // 界面先行：模型立即更新（星级 UI 不等磁盘），SQLite 写移出 GUI 线程（D1）
     m_photos[row].rating = qBound(0, rating, 5);
     emit dataChanged(index(row), index(row), { RatingRole });
+    persistFieldAsync(id, [rating](PhotoRepository &repo, const QString &photoId) {
+        return repo.setRating(photoId, rating);
+    });
 }
 
 void PhotoLibrary::applyColor(int row, int color)
@@ -164,10 +168,32 @@ void PhotoLibrary::applyColor(int row, int color)
     if (row < 0 || row >= m_photos.size()) return;
     const QString id = m_photos.at(row).id;
     const ColorLabel label = static_cast<ColorLabel>(qBound(0, color, 6));
-    const Error err = PhotoRepository().setColorLabel(id, label);
-    if (err) { emit errorOccurred(err.message()); return; }
     m_photos[row].colorLabel = label;
     emit dataChanged(index(row), index(row), { ColorRole });
+    persistFieldAsync(id, [label](PhotoRepository &repo, const QString &photoId) {
+        return repo.setColorLabel(photoId, label);
+    });
+}
+
+void PhotoLibrary::persistFieldAsync(const QString &photoId,
+                                     const std::function<Error(PhotoRepository &, const QString &)> &write)
+{
+    // D1：QtConcurrent + QFutureWatcher（与项目既有异步模式一致）。
+    // 工作线程通过 Database::database() 获得本线程独立 SQLite 连接；
+    // 失败在 GUI 线程回调中走 errorOccurred，行为与同步版一致。
+    auto *watcher = new QFutureWatcher<Error>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this,
+            [this, watcher, photoId]() {
+                const Error err = watcher->result();
+                if (err)
+                    emit errorOccurred(QStringLiteral("照片信息保存失败（%1）：%2")
+                                           .arg(photoId, err.message()));
+                watcher->deleteLater();
+            });
+    watcher->setFuture(QtConcurrent::run([write, photoId]() -> Error {
+        PhotoRepository repo;
+        return write(repo, photoId);
+    }));
 }
 
 bool PhotoLibrary::setRatingForSelection(int rating)

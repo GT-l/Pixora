@@ -1,10 +1,12 @@
 #include "Database.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStandardPaths>
+#include <QThread>
 
 namespace pixora {
 
@@ -68,7 +70,31 @@ QString Database::path() const { return m_path; }
 
 QSqlDatabase Database::database() const
 {
-    return QSqlDatabase::database(m_connectionName, false);
+    // D1：QSqlDatabase 连接禁止跨线程使用。GUI/主线程用主连接；
+    // QtConcurrent 工作线程按线程 id 建立独立连接（懒创建、同线程内复用），
+    // 使 PhotoRepository 等可安全在 QtConcurrent::run 中做 SQLite 写入。
+    if (QThread::currentThread() == QCoreApplication::instance()->thread())
+        return QSqlDatabase::database(m_connectionName, false);
+
+    // 连接名同时绑定线程与库路径：Database::open 换库（如测试用例切换临时目录）时，
+    // 线程池复用的旧线程不会命中指向旧库文件的过期连接
+    const QString workerName = QStringLiteral("pixora-worker-%1-%2")
+        .arg(reinterpret_cast<quintptr>(QThread::currentThreadId()))
+        .arg(qHash(m_path));
+    if (!QSqlDatabase::contains(workerName)) {
+        QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), workerName);
+        db.setDatabaseName(m_path);
+        if (!db.open()) {
+            m_lastError = db.lastError().text();
+            qWarning() << "[Database] 工作线程连接打开失败：" << m_lastError;
+            return QSqlDatabase();
+        }
+        // WAL 是库级持久属性（主连接已开启）；busy_timeout / foreign_keys 为连接级，需逐连接设置
+        QSqlQuery q(db);
+        q.exec(QStringLiteral("PRAGMA busy_timeout=5000;"));
+        q.exec(QStringLiteral("PRAGMA foreign_keys=ON;"));
+    }
+    return QSqlDatabase::database(workerName, false);
 }
 
 bool Database::transaction() { return database().transaction(); }

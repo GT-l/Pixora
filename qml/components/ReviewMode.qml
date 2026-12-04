@@ -15,6 +15,23 @@ Rectangle {
     property bool showHints: true
     signal exited()
 
+    // ===== B3 快速连按防跳格 =====
+    // 400ms 内连续导航视为快速连按：x/scale 动画降到 90ms、侧面槽位 3D 角度直出，
+    // 慢速单张浏览保持 260ms 全动画。cursorChanged 复位由 fastNavReset 兜底。
+    property bool fastNav: false
+    property real lastNavAt: 0
+    function noteNavigation() {
+        const now = Date.now()
+        fastNav = (now - lastNavAt) < 400
+        lastNavAt = now
+        fastNavReset.restart()
+    }
+    Connections {
+        target: App.review
+        function onCursorChanged() { root.noteNavigation() }
+    }
+    Timer { id: fastNavReset; interval: 450; onTriggered: root.fastNav = false }
+
     gradient: Gradient {
         orientation: Gradient.Vertical
         GradientStop { position: 0.0; color: "#0B0D14" }
@@ -66,7 +83,7 @@ Rectangle {
         smooth: true
         visible: false
         source: {
-            const _v = App.review.ratingsVersion          // 星级变化时保持刷新链路
+            // B4：背景只依赖 currentIndex——星标操作不重建整张虚化背景
             const _idx = App.review.currentIndex
             const p = root.photoAtSlot(0)
             return p && p.photoId ? App.thumbnailUrl(p.photoId) : ""
@@ -103,10 +120,14 @@ Rectangle {
             id: slotItem
             property int slot: modelData
 
-            // 关键：显式依赖 App.review.currentIndex / ratingsVersion 触发重求值
+            // 关键：NOTIFY 驱动的快照绑定（A1 根治）。
+            // 中心槽位直接绑定 App.review.currentPhoto——它是 NOTIFY 属性，
+            // 改星/改色/改状态后由 ReviewEngine 显式广播，不依赖函数快照的调用时机。
             property var photoData: {
-                const _idx = App.review.currentIndex      // 强制绑定依赖
-                const _v = App.review.ratingsVersion      // 星标徽章即时刷新
+                if (slot === 0) return App.review.currentPhoto
+                // 侧面槽位仍走 photoAt 快照：显式依赖 currentIndex/ratingsVersion 触发重求值
+                const _idx = App.review.currentIndex
+                const _v = App.review.ratingsVersion
                 return root.photoAtSlot(slot)
             }
             property real targetX: root.slotX(slot)
@@ -119,8 +140,9 @@ Rectangle {
             opacity: photoData && photoData.photoId ? targetOpacity : 0
             z: 10 - Math.abs(slot)
 
-            Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-            Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+            // B3：快速连按时动画缩短到 90ms，避免动画队列堆积导致跳格残影
+            Behavior on x { NumberAnimation { duration: root.fastNav ? 90 : 260; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: root.fastNav ? 90 : 260; easing.type: Easing.OutCubic } }
             Behavior on opacity { NumberAnimation { duration: 180 } }
 
             // ===== 照片（纯净：无边框、无底框；按原始宽高比自适应，杜绝黑边）=====
@@ -147,7 +169,8 @@ Rectangle {
                     origin.y: photoCard.height / 2
                     axis { x: 0; y: 1; z: 0 }
                     angle: root.slotAngle(slot)
-                    Behavior on angle { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                    // B5：快速连按时跳过角度动画直出，避免侧面槽位旋转拖尾
+                    Behavior on angle { NumberAnimation { duration: root.fastNav ? 0 : 260; easing.type: Easing.OutCubic } }
                 }
 
                 // 侧面照片压暗，让视线聚焦中心
@@ -186,12 +209,14 @@ Rectangle {
                     }
                 }
 
-                // Loading 占位：等原图加载时显示骨架/进度
+                // Loading 占位：仅在「无旧帧可显示 && 低清缩略图也未就绪」时才出骨架，
+                // 旧画面在或低清先行时保持安静，杜绝切换瞬间的骨架闪烁（B2）
                 Rectangle {
                     id: loadingOverlay
                     anchors.fill: parent
                     color: "#0A0D16"
-                    visible: slotImage.busy && !!(photoData && photoData.photoId)
+                    visible: slotImage.busy && !slotImage.oldFrameVisible
+                             && !slotImage.lowResReady && !!(photoData && photoData.photoId)
 
                     BusyIndicator {
                         anchors.centerIn: parent
@@ -261,8 +286,14 @@ Rectangle {
             Component.onCompleted: { preloadForSlot() }
             onPhotoDataChanged: { preloadForSlot() }
 
+            property string preloadedId: ""   // D2：记录已预热的照片 id
+
             function preloadForSlot() {
                 if (!photoData || !photoData.photoId) return
+                // D2：星级/状态变化时 photoData 换了对象但 photoId 相同——跳过重解码，
+                // 只预热当前显示所需资源一次，避免改星触发整张照片重新解码
+                if (photoData.photoId === preloadedId) return
+                preloadedId = photoData.photoId
                 if (slot === 0) {
                     // 中心槽位：预热预览解码（requestPreview 解码完整分辨率）
                     Qt.callLater(App.requestPreview, photoData.photoId)

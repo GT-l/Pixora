@@ -1,3 +1,60 @@
+# Pixora 发版说明
+
+---
+
+## v1.4.4（2026-12-05 发版）
+
+> 版本核验（A3）：`ratingsVersion` 机制已包含在 tag v1.4.3（commit a3c5f64）的发布物中；
+> 本轮 A/B/C/D 四组修复随 v1.4.4 发布（CMakeLists 与 workflow `env.PIXORA_VERSION` 已同步 bump）。
+> 注：docs/RELEASE_NOTES.md 在 v1.4.2/v1.4.3 两轮未随版更新（停留在 v1.4.1），本轮起恢复随版维护。
+
+### A 组：星标状态刷新修复（核心 Bug）
+
+- **改动文件**：`src/ReviewEngine/ReviewEngine.h/.cpp`、`qml/components/ReviewMode.qml`、`qml/components/PreviewPane.qml`
+- **根因**：`currentPhoto` 快照属性（NOTIFY=cursorChanged）在 `setRatingForId`/`setColorForId` 改星后**不重发 NOTIFY**，绑定它的 QML 收不到通知；PreviewPane 的 `refreshFromModel` 在 `rowForId<0` 时静默 return，留下「永不刷新」死角。
+- **行为变化**：
+  - 改当前照片星级/颜色 → 补发 `cursorChanged`（仅当前照片受影响时），`ratingsVersionChanged` 恒发；
+  - ReviewMode 中心槽位 `photoData` 改为直接绑定 `App.review.currentPhoto`（NOTIFY 驱动），侧面槽位保留 currentIndex/ratingsVersion 依赖；
+  - PreviewPane：`rowForId<0` 时打印一次 qml 日志并清空 `_synced` 回退外部绑定；新增 `Connections` 监听 `App.review.ratingsVersionChanged` 强制刷新——审阅模式改星，主界面预览面板实时跟随。
+- **用户可见**：审阅模式右键菜单 / 数字键 1~5 快速星标后，照片下方星级 Row、右侧预览面板即时刷新，无需重新点击。
+- **A4 结论**：PhotoGrid 星标走 `model.rating`（QAbstractListModel dataChanged 驱动），非函数快照模式，无需改动。
+
+### B 组：审阅模式切换动效（消除「闪一下」）
+
+- **改动文件**：`qml/components/CrossfadeImage.qml`、`qml/components/ReviewMode.qml`
+- **行为变化**：
+  - B1「先立后破」：切换照片时保留旧图层画面，新图 Ready 后 260ms 交叉淡入、淡入完成才清旧层——任何时刻至少一层可见（原实现立即清旧层导致空帧闪烁）；另加连按守卫，等待期间目标源再切换时旧目标就绪不提交，防错帧；
+  - B2 loadingOverlay 仅在「无旧帧 && 低清缩略图未就绪」时显示骨架；
+  - B3 400ms 内连续导航判定为快速连按：x/scale 动画 260ms→90ms；B5 侧面槽位 3D 角度动画直出（0ms）；
+  - B4 虚化背景 backdropSource 只依赖 currentIndex，星标操作不再重建整张背景。
+- **用户可见**：慢速/快速连按 ←→ 均无空帧、无骨架闪、无跳格残影；星标操作不再引起背景重建。
+
+### C 组：更新检查器核验与加固
+
+- **改动文件**：`src/Application/UpdateChecker.h/.cpp`、`src/main.cpp`
+- **核验结论（C1~C4）**：
+  - C1 资产名：`Pixora-<ver>-macOS-arm64.zip/.dmg`、`Pixora-<ver>-Windows-x64.zip` 与 `selectUpdateAsset` 规则逐字符一致；302 重定向已通过 `NoLessSafeRedirectPolicy` 处理 ✔；
+  - C2 限流：API 403/超时自动切换 Atom 兜底源，最终失败显示真实错误（不静默吞）✔；
+  - C3 Windows 安装替换：zip 热更新 staging（AppData/hotupdate）+ `apply-update.ps1`（等待进程退出→覆盖→重启，detached），脚本经 Start-Transcript 落盘日志 ✔；未做哈希校验（已知边界）；下载暂存目录为 DownloadLocation/PixoraUpdates（非 TempLocation，可接受）；
+  - C4 版本比较：新增 `normalizeTagVersion` 统一处理 v 前缀、预发布后缀（1.5.0-rc.1→1.5.0）、构建号（1.5.0+build2→1.5.0）与非数字 tag（nightly→空）。
+- **C5 链路日志**：检查→（Atom 兜底）→发现新版本→下载→保存→热更新准备→重启 全链路 qInfo/qWarning；`main.cpp` 安装消息处理器把日志落盘到 `AppData/pixora-log.txt`（超 1MB 截断），Windows 无控制台也可排查。
+- **用户可见**：「检查更新」失败时能看到真实原因（限流/超时/404）；问题排查有日志文件可查。
+
+### D 组：其他确认问题
+
+- **改动文件**：`src/DataStorage/Database.h/.cpp`、`src/PhotoManager/PhotoLibrary.h/.cpp`、`qml/components/ReviewMode.qml`
+- **D1**：`PhotoLibrary::applyRating/applyColor` 的 SQLite 同步写移出 GUI 线程（QtConcurrent + QFutureWatcher，模型先行更新、落库异步完成、失败仍走 errorOccurred）；`Database::database()` 为工作线程按「线程 id + 库路径」提供独立 SQLite 连接（连接名含 qHash(路径)，换库不命中过期连接）。
+- **D2**：ReviewMode 槽位 `preloadForSlot` 增加 photoId 判重：星级变化（photoData 换对象但 id 相同）跳过重解码。
+- **D3 核查结论**：星级/颜色在审阅内修改时**即时写 photos 表**（AppController::reviewSetRating 双写链路），confirm/exit 只持久化审阅状态与进度；resume 从 photos 表重读——机制成立，补测试证明（`resumeKeepsRating`）。
+
+### 验证
+
+- 全项目 **10 组测试类 72 用例 100% 通过**；新增 6 个用例：A 组 `ratingSnapshotSync`/`ratingSignalCounts`、C 组 `versionCompareExtended`/`tagNormalization`、D3 `resumeKeepsRating`、D1 `asyncPersistModelFirst`。
+- macOS 本地构建通过；QML offscreen 启动零报错。
+- **手工验证清单**（QML 行为，需实机）：① 审阅内改星 → 下方星级 Row 与主界面预览即时刷新；② 快速连按 ←→ 20 次：无空帧/骨架/跳格；③ 慢速单张：动画保持 260ms；④ 改星时背景不重建（背景虚化画面无跳变）。
+
+---
+
 # Pixora v1.4.1 发版说明
 
 > 本轮核心：**Windows 任务栏图标与桌面快捷方式**、**关于页与弹窗按钮行重做**、**更新检查双通道兜底**、**RAW 全格式预览**、**预览星标联动与详细信息恢复**、**交互冗余清理**。
