@@ -1,7 +1,7 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-05 10:30 (GMT+8) — **v1.4.8（已推送，走 CI 发版中）**
+> 最近更新：2026-12-05 10:35 (GMT+8) — **v1.4.8 已发版（run 47466958984 全绿，四资产齐）**
 
 ## -0. 2026-12-05 v1.4.8（本轮，5 项问题）
 
@@ -15,7 +15,7 @@
 
 **验证**：构建通过；`ctest` 100%（11 组 77 用例）；`verify_v1_0_0.py` STATIC VERIFY OK（新增 5.14 共 19 项断言，含「main.qml 不得出现 footer:」反向断言）；**离屏实跑 `图片上传/跳过` 目录 90s**：3 个空文件被跳过、0 条 `Error decoding`、0 条 `QProcess: Destroyed`、0 条解码失败、0 条 QML 报错（此前同目录日志里满是 RAW 直读失败 + 空文件失败）。
 
-**发版状态**：已推送（Git Data API）。版本 1.4.8（CMakeLists + workflow + verify 期望值），workflow Release body 已重写为 v1.4.8 五项说明；docs/RELEASE_NOTES.md 已补 v1.4.8 段。CI run 结果待确认。
+**发版状态**：**已发版**。commit `9d647d3`（Git Data API 推送 18 文件）；CI run `47466958984` 四 job 全绿（Verify / macOS arm64 / Windows x64 / Create Release）；Release `v1.4.8` 四资产齐（macOS dmg 61.7MB + zip 50.8MB、Windows Setup 52.1MB + 便携 zip 66.6MB）。
 
 ## -1. 2026-12-05 v1.4.7（已发版，菜单栏修复）
 
