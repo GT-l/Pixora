@@ -6,8 +6,8 @@
 #   → Artifacts（构建失败时上传日志）→ 创建 / 覆盖 GitHub Release 附安装包
 #
 # 产物：
-#   macOS  · Pixora-1.4.6-macOS-arm64.dmg
-#   Windows · Pixora-1.4.6-Windows-x64.zip（含 windeployqt 部署的依赖）
+#   macOS  · Pixora-1.4.7-macOS-arm64.dmg
+#   Windows · Pixora-1.4.7-Windows-x64.zip（含 windeployqt 部署的依赖）
 #
 # 说明：Qt 使用 Qt 官方在线安装器（aqtinstall），版本 6.9.3，
 # 与需求文档「Qt 6.9.x」一致；两个平台共享同一套 C++ 源码与 CMake 工程。
@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.4.6
+  PIXORA_VERSION: 1.4.7
   QT_VERSION: 6.9.3
 
 jobs:
@@ -256,7 +256,7 @@ jobs:
 
             Pixora 是一款跨平台专业照片管理软件，核心是 Adobe Bridge 风格的 **Review Mode（审阅模式）**。
 
-            v1.4.6 是一次「回退误加工具栏」补丁版：撤销 v1.4.5 新增的第二行顶部工具栏，恢复 v1.4.4 已被用户确认符合要求的单行筛选栏；同时保留 v1.4.5 的两项真实修复。
+            v1.4.7 是一次「macOS 窗口内菜单栏」补丁版：让「文件 / 审阅 / 整理 / 帮助」菜单栏在 macOS 窗口内显示（与 Windows 一致），不再只出现在屏幕顶部的系统菜单栏；v1.4.6 已撤销 v1.4.5 误加的重复工具栏，本版保留 v1.4.5 的两项真实修复。
 
             ## 下载
 
@@ -270,12 +270,12 @@ jobs:
 
             ## 本次重点
 
-            ### 1. 撤销 v1.4.5 误加的顶部工具栏（回退，核心）
+            ### 1. macOS 窗口内显示「文件 / 审阅 / 整理 / 帮助」菜单栏（核心）
 
-            - **问题**：v1.4.5 将「Mac 版没有工具栏」误判为工具栏被删除，在菜单栏下方又加了一行操作栏，与原有筛选栏功能重复（「打开文件夹」「视图切换」各出现两次）；自定义 Button 的 `contentItem: Row` 与固定 `implicitWidth` 在 RowLayout 中宽度计算冲突，导致文字挤成一团、点击区域错乱、无法正常使用。
-            - **用户结论**：上一版（v1.4.4）的单行筛选栏才是符合要求的工具栏。
-            - **修复**：删除 v1.4.5 新增的 `ToolBarButton` 组件与 `header: Rectangle` 整块，恢复单行筛选栏布局；菜单栏、筛选栏、底部浮条、右键菜单中的全部原有操作保持不变。
-            - **双平台**：QML 共享代码，macOS / Windows 同时恢复。
+            - **问题**：Qt 6.8+ 的 QML MenuBar / Menu 默认原生化，macOS 上菜单栏被搬到屏幕顶部的系统菜单栏，应用窗口内看不到「文件 / 审阅 / 整理 / 帮助」那一行；下拉菜单也走原生样式，与深色主题不一致。
+            - **用户结论**：Windows 版窗口内第一行就是这行菜单栏，Mac 版也应当如此。
+            - **修复**：`main.cpp` 在 `QGuiApplication` 构造前设置 `AA_DontUseNativeMenuBar` 与 `AA_DontUseNativeMenuWindows`，让 QML MenuBar 留在窗口内、下拉菜单由 QML 绘制（主题一致）。
+            - **双平台**：Windows 行为不变；macOS 菜单栏从系统栏回到窗口内，两端一致。
 
             ### 2. 照片网格星级不点亮（保留 v1.4.5 修复）
 
@@ -287,21 +287,21 @@ jobs:
 
             ## 修改
 
-            - qml/main.qml：删除 v1.4.5 新增的 `ToolBarButton` 组件与 `header` 工具栏（约 110 行）；恢复单行筛选栏。
-            - scripts/verify_v1_0_0.py：v1.4.5 的「工具栏必须存在」检查改为 v1.4.6 的反向断言（禁止重复工具栏），版本号检查同步到 1.4.6。
-            - CMakeLists.txt / .github/workflows/build.yml：版本 1.4.5 → 1.4.6；Release body 重写为回退说明。
-            - docs/RELEASE_NOTES.md / docs/PROGRESS.md：记录回退原因与判定依据。
+            - src/main.cpp：构造应用前禁用原生菜单栏 / 原生菜单窗口（Qt 6.8+ 行为变更）。
+            - scripts/verify_v1_0_0.py：新增 5.13 断言（菜单属性存在且在 QGuiApplication 构造前、四个菜单项齐全）。
+            - CMakeLists.txt / .github/workflows/build.yml：版本 1.4.6 → 1.4.7；Release body 重写为菜单栏修复说明。
+            - docs/RELEASE_NOTES.md / docs/PROGRESS.md：记录 macOS 原生菜单栏根因与判定依据。
 
             ## 删除了什么
 
-            - 删除 v1.4.5 新增的一整行顶部工具栏及其组件（10 个按钮、2 个评级/颜色弹出菜单、全部菜单项）。
-            - 未删除任何原有用户功能：打开文件夹在筛选栏、刷新/视图切换/评级/颜色/分类整理/审阅/设置/关于在菜单栏与底部浮条均有入口。
+            - 无删除任何功能；macOS 的菜单项只是从系统顶部菜单栏回到应用窗口内，内容与 Windows 完全一致。
+            - v1.4.5 误加的重复工具栏已在 v1.4.6 删除，本版不再出现。
             - 原始照片永不修改；「剔除」仍不删除文件。
 
             ## 判定规则依据
 
-            - 工具栏唯一性：顶部只保留一行筛选栏作为操作入口，避免重复入口与布局挤压；已在静态 verify 中固化为反向断言。
-            - QML 布局：RowLayout 中的 Button 不得同时自定义 `contentItem: Row` 与固定 `implicitWidth`，宽度计算会冲突；统一使用默认 contentItem 或 Latched 布局。
+            - 菜单栏呈现位置：Qt 6.8+ 默认原生化（macOS 系统菜单栏），跨平台一致要求窗口内呈现，须在 QGuiApplication 构造前设 AA_DontUseNativeMenuBar(-Windows)。
+            - 工具栏唯一性：顶部只保留一行筛选栏；v1.4.5 误加的重复工具栏已在 v1.4.6 删除并由静态 verify 反向断言固化。
             - 星级显示：C++ 是唯一状态来源，QML 只绑定 model role / NOTIFY 属性；Repeater 内不得直接引用被遮蔽的 `model.rating`。
             - EXIF ASCII：type=2 字段以 NUL 结尾必须截断；count<=4 时值内联在 value 字段，不能当偏移量。
 
@@ -313,8 +313,8 @@ jobs:
             ## 验证
 
             - 本地 macOS arm64：CMake + Ninja Release 构建成功；单元测试 **11 组测试类 75 用例全部通过**。
-            - App offscreen 启动 QML 零报错（工具栏撤销后）。
-            - 静态 verify 通过，包含 v1.4.6 反向断言：`ToolBarButton` 不得出现在 main.qml。
+            - App offscreen 启动 QML 零报错（原生菜单栏禁用后）。
+            - 静态 verify 通过，包含 v1.4.7 断言：`AA_DontUseNativeMenuBar` / `AA_DontUseNativeMenuWindows` 在 QGuiApplication 构造前设置，四个菜单项齐全。
             - 本 Release 关联的 Actions run 包含 macOS + Windows 双平台构建与单元测试结果。
 
             ## 隐私

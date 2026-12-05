@@ -47,6 +47,14 @@ void fileMessageHandler(QtMsgType type, const QMessageLogContext &context, const
 
 int main(int argc, char *argv[])
 {
+    // 菜单栏必须显示在窗口内（与 Windows 一致）：Qt 6.8+ 的 QML MenuBar / Menu
+    // 默认原生化，macOS 上菜单被搬到屏幕顶部系统菜单栏，窗口内看不到
+    // 「文件 / 审阅 / 整理 / 帮助」那一行；下拉菜单也会丢失自定义主题。
+    // 两个属性都必须在 QGuiApplication 构造前设置：
+    //  - AA_DontUseNativeMenuBar：不把 QML MenuBar 交给系统菜单栏
+    //  - AA_DontUseNativeMenuWindows：下拉/上下文菜单仍由 QML 绘制（主题一致）
+    QGuiApplication::setAttribute(Qt::AA_DontUseNativeMenuBar, true);
+    QGuiApplication::setAttribute(Qt::AA_DontUseNativeMenuWindows, true);
     QGuiApplication app(argc, argv);
     qInstallMessageHandler(fileMessageHandler);
     QCoreApplication::setOrganizationName(QStringLiteral("Pixora"));

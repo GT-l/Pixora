@@ -222,7 +222,7 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onFilterChanged" in main_qml3, "筛选下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.4.6" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.4.6")
+    check("PIXORA_VERSION: 1.4.7" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.4.7")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
@@ -249,6 +249,15 @@ def main() -> int:
     exif_cpp = read("src/ImageEngine/ExifReader.cpp")
     check("raw.indexOf('\\0')" in exif_cpp, "EXIF ASCII 未截断尾部 NUL")
     check("count <= 4" in exif_cpp, "EXIF 内联 ASCII 未正确处理")
+    # 5.13 v1.4.7：macOS 菜单栏必须在窗口内（禁用 Qt 6.8+ 原生菜单栏）
+    main_cpp = read("src/main.cpp")
+    check("AA_DontUseNativeMenuBar" in main_cpp, "main.cpp 未禁用原生菜单栏（macOS 窗口内无菜单栏）")
+    check("AA_DontUseNativeMenuWindows" in main_cpp, "main.cpp 未禁用原生菜单窗口（下拉菜单样式不一致）")
+    check(main_cpp.index("AA_DontUseNativeMenuBar") < main_cpp.index("QGuiApplication app("),
+          "菜单属性必须在 QGuiApplication 构造前设置")
+    check(all(t in main_qml5 for t in ('qsTr("文件")', 'qsTr("审阅")', 'qsTr("整理")', 'qsTr("帮助")')),
+          "窗口内菜单栏缺少 文件/审阅/整理/帮助")
+
     check("asciiNoTrailingNul" in read("tests/tst_exifreader.cpp"), "缺少 EXIF 去 NUL 测试用例")
     check("inlineAsciiGpsRef" in read("tests/tst_exifreader.cpp"), "缺少内联 ASCII GPS 测试用例")
     check("tst_exifreader.cpp" in read("tests/CMakeLists.txt"), "EXIF 测试未注册到 CMake")
