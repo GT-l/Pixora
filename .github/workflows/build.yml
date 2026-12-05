@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.4.7
+  PIXORA_VERSION: 1.4.8
   QT_VERSION: 6.9.3
 
 jobs:
@@ -256,7 +256,7 @@ jobs:
 
             Pixora 是一款跨平台专业照片管理软件，核心是 Adobe Bridge 风格的 **Review Mode（审阅模式）**。
 
-            v1.4.7 是一次「macOS 窗口内菜单栏」补丁版：让「文件 / 审阅 / 整理 / 帮助」菜单栏在 macOS 窗口内显示（与 Windows 一致），不再只出现在屏幕顶部的系统菜单栏；v1.4.6 已撤销 v1.4.5 误加的重复工具栏，本版保留 v1.4.5 的两项真实修复。
+            v1.4.8 是一次「弹窗交互 + 筛选重置 + 菜单主题 + 照片解析」综合补丁版：统一弹窗关闭方式（只留右上角叉号）、把含糊的「清除」改成语义明确的「重置筛选」、修复批量浮条评级 / 颜色选择框的白色背景，并解决部分 JPG / RAW 无法解析与预览信息丢失的问题。
 
             ## 下载
 
@@ -270,51 +270,83 @@ jobs:
 
             ## 本次重点
 
-            ### 1. macOS 窗口内显示「文件 / 审阅 / 整理 / 帮助」菜单栏（核心）
+            ### 1. 弹窗只保留右上角叉号关闭（核心）
 
-            - **问题**：Qt 6.8+ 的 QML MenuBar / Menu 默认原生化，macOS 上菜单栏被搬到屏幕顶部的系统菜单栏，应用窗口内看不到「文件 / 审阅 / 整理 / 帮助」那一行；下拉菜单也走原生样式，与深色主题不一致。
-            - **用户结论**：Windows 版窗口内第一行就是这行菜单栏，Mac 版也应当如此。
-            - **修复**：`main.cpp` 在 `QGuiApplication` 构造前设置 `AA_DontUseNativeMenuBar` 与 `AA_DontUseNativeMenuWindows`，让 QML MenuBar 留在窗口内、下拉菜单由 QML 绘制（主题一致）。
-            - **双平台**：Windows 行为不变；macOS 菜单栏从系统栏回到窗口内，两端一致。
+            - **问题**：设置 / 操作历史 / 审阅帮助 / 提示 四个弹窗底部都有「关闭 / 知道了 / 好」按钮行；审阅结束弹窗底部是「返回主界面 / 继续审阅」；整理弹窗有「取消」，而「确认移动 / 确认覆盖」两个子弹窗**原本根本没有标题栏叉号**，只能靠底部按钮关闭。
+            - **修复**：
+              - `main.qml` 删除四个弹窗的 footer，并删除 `PixoraDialogFooter` 组件；
+              - `ResultDialog` 删除 footer，「继续审阅」移入内容区，叉号关闭等价 `actionRequested("home")`（否则审阅模式不会退出）；
+              - `OrganizeDialog` 删除「取消」，新增 `SubDialogHeader`（标题 + 叉号）给两个确认子弹窗，叉号走 `reject()`（确认移动弹窗会正确回滚勾选）。
+            - **结果**：所有弹窗（含子弹窗）一律右上角叉号关闭，底部不再出现任何按钮行。
 
-            ### 2. 照片网格星级不点亮（保留 v1.4.5 修复）
+            ### 2. 「清除」改为「重置筛选」
 
-            - `Repeater { model: 5 }` 的 delegate 里 `model.rating` 被整数模型遮蔽，星级恒为空心；已在 PhotoGrid / PhotoList 的 delegate 层取快照（`cardRating` / `rowRating`）再判断。
+            - **问题**：文案只写「清除」，看不出能清除什么；`FilterModel::clear()` **不重置排序**，所以改过排序后点击确实什么都没发生；没有任何筛选条件时点击本来无事发生，界面也无反馈。
+            - **修复**：改名「重置筛选」+ 悬停 ToolTip 说明范围；点击同时重置 **搜索 / 星级 / 颜色 / 审阅状态 / 排序**，并强制回写四个下拉框显示；`hasAnythingToReset` 为假时按钮置灰（点不动 = 一眼看出没东西可清）；点击后短暂显示「已重置」。
 
-            ### 3. 拍摄设备厂家名称后面乱码（保留 v1.4.5 修复）
+            ### 3. 评级 / 颜色选择框改深色主题
 
-            - EXIF ASCII 字段以 NUL 结尾，`trimmed()` 不去除 `\0`，显示方块；已截断到首个 NUL，并修正 `count<=4` 内联 ASCII（GPS 方向参考）被误当偏移量读取的问题。
+            - **根因**：批量浮条（「开始审阅」那一行）里的 `ratingMenu` / `labelMenu` 是**裸 `Menu`**，漏换成深色 `PixoraMenu`——菜单栏那几个早已换过，所以只有这两个是白底。
+            - **修复**：改用 `PixoraMenu`；新增 `PixoraColorMenuItem`（深色 + 前置色点），颜色项不再只靠文字区分。
+
+            ### 4. 部分 JPG / RAW 无法解析
+
+            - **根因（日志实证四类）**：
+              1. 目录里的 `zero_*.jpg` 实测是 **0 字节空文件**，被扫描入库后必然解码失败；
+              2. **14 / 16 位精度 JPEG** Qt 的 libjpeg 不支持（`Unsupported JPEG data precision 14`），而 macOS `qlmanage` 兜底进程被提前销毁（`QProcess: Destroyed while process is still running`），兜底形同虚设；
+              3. 网格 / 列表 / 审阅三处对 RAW 用 `App.imageUrl(path)` **直读原文件**，Qt 没有通用 RAW 解码器，必然失败并误报「无法解析」；
+              4. 之前对**普通 JPEG 也走「RAW 内嵌 JPEG 提取」**，扫 SOI/EOI 会截出错误片段。
+            - **修复**：
+              1. `FileScanner` 跳过 0 字节文件并新增 `emptyFilesSkipped` 信号 → 状态栏如实提示「已跳过 N 个 0 字节空文件（无法解析）」；
+              2. `quickLookFallback` 超时 12s → 20s，kill 后 `waitForFinished(3000)` 等进程真正退出；
+              3. `extractEmbeddedJpeg` 仅对 RAW 后缀生效，普通 JPEG 解码失败直接交系统解码；
+              4. QML 三处 RAW 不再直读原文件，等 image provider 出缩略图，网格显示「RAW 预览生成中…」；
+              5. 解码失败补 `qWarning` 落日志，便于后续定位。
+
+            ### 5. 预览面板文件信息丢失（只剩 EXIF）
+
+            - **根因**：「信息与标记 / 详细信息 / EXIF 标题」这些非 fillHeight 的块**没有 `Layout.minimumHeight`**，窗口变矮时被 ColumnLayout 挤成 0 高度；EXIF 的 ScrollView 有最小高度，所以最后只剩 EXIF。
+            - **修复**：三处加 `Layout.minimumHeight: implicitHeight`；尺寸 / 大小为空时显示「—（无法读取）」而不是 `0 × 0`；新增「状态」行，解码失败时明确写「无法解析（文件可能已损坏或为非常规编码）」。
 
             ## 修改
 
-            - src/main.cpp：构造应用前禁用原生菜单栏 / 原生菜单窗口（Qt 6.8+ 行为变更）。
-            - scripts/verify_v1_0_0.py：新增 5.13 断言（菜单属性存在且在 QGuiApplication 构造前、四个菜单项齐全）。
-            - CMakeLists.txt / .github/workflows/build.yml：版本 1.4.6 → 1.4.7；Release body 重写为菜单栏修复说明。
-            - docs/RELEASE_NOTES.md / docs/PROGRESS.md：记录 macOS 原生菜单栏根因与判定依据。
+            - qml/main.qml：删除四个弹窗 footer 与 `PixoraDialogFooter` 组件；「清除」→「重置筛选」；`ratingMenu` / `labelMenu` 换 `PixoraMenu` + `PixoraColorMenuItem`。
+            - qml/components/ResultDialog.qml：删除 footer，「继续审阅」移入内容区，叉号关闭等价 `actionRequested("home")`。
+            - qml/components/OrganizeDialog.qml：删除「取消」，新增 `SubDialogHeader`（标题 + 叉号）。
+            - qml/components/PreviewPane.qml：信息块加最小高度、空值文案、解码失败状态行。
+            - qml/components/{PhotoGrid,PhotoList,ReviewMode}.qml：RAW 不再直读原文件；PixoraTheme.qml 新增 RAW 判定。
+            - src/FileSystem/FileScanner.{h,cpp}：跳过 0 字节文件 + `emptyFilesSkipped` 信号。
+            - src/ImageEngine/ImageDecodeTask.cpp：Quick Look 兜底进程生命周期修复；`extractEmbeddedJpeg` 限定 RAW 后缀。
+            - src/Application/AppController.{h,cpp}：空文件跳过提示、解码失败日志。
+            - scripts/verify_v1_0_0.py：新增 5.14 共 19 项断言（含「main.qml 不得出现 `footer:`」反向断言）。
+            - CMakeLists.txt / .github/workflows/build.yml：版本 1.4.7 → 1.4.8。
 
             ## 删除了什么
 
-            - 无删除任何功能；macOS 的菜单项只是从系统顶部菜单栏回到应用窗口内，内容与 Windows 完全一致。
-            - v1.4.5 误加的重复工具栏已在 v1.4.6 删除，本版不再出现。
+            - 删除所有弹窗底部按钮行（关闭 / 知道了 / 好 / 取消 / 返回主界面）与 `PixoraDialogFooter` 组件；关闭入口统一为右上角叉号。
+            - 无功能删除：审阅结束后的「继续审阅」保留（移入内容区），整理弹窗的「刷新预览」保留。
             - 原始照片永不修改；「剔除」仍不删除文件。
 
             ## 判定规则依据
 
-            - 菜单栏呈现位置：Qt 6.8+ 默认原生化（macOS 系统菜单栏），跨平台一致要求窗口内呈现，须在 QGuiApplication 构造前设 AA_DontUseNativeMenuBar(-Windows)。
-            - 工具栏唯一性：顶部只保留一行筛选栏；v1.4.5 误加的重复工具栏已在 v1.4.6 删除并由静态 verify 反向断言固化。
-            - 星级显示：C++ 是唯一状态来源，QML 只绑定 model role / NOTIFY 属性；Repeater 内不得直接引用被遮蔽的 `model.rating`。
-            - EXIF ASCII：type=2 字段以 NUL 结尾必须截断；count<=4 时值内联在 value 字段，不能当偏移量。
+            - 弹窗关闭：所有弹窗（含子弹窗）只保留右上角叉号；`footer:` 不得出现在 main.qml（静态反向断言固化）。
+            - 菜单主题：任何新建 `Menu` 必须使用 `PixoraMenu`；裸 `Menu` 在 Basic 风格下是白底。
+            - RAW 呈现：QML 绝不直读 RAW 原文件，必须等 image provider；判定统一走 `theme.isRawFormat()`。
+            - 0 字节文件：扫描阶段跳过并计数提示，不入库、不写盘。
+            - 布局：ColumnLayout 中非 fillHeight 的信息块必须显式 `Layout.minimumHeight: implicitHeight`。
+            - 筛选重置语义：重置范围 = 搜索 + 星级 + 颜色 + 审阅状态 + 排序（`FilterModel::clear()` 本身不含排序）。
 
             ## 安全边界
 
             - 不修改原始照片像素与 EXIF；评级 / 标签 / 审阅状态仅存本地数据库。
-            - EXIF 解析只读文件头（JPEG APP1 / TIFF 前 2MB），无写入、无网络。
+            - 0 字节文件只是被跳过入库，不做任何写入或删除。
+            - Quick Look 兜底只读取文件生成临时缩略图，无网络。
 
             ## 验证
 
-            - 本地 macOS arm64：CMake + Ninja Release 构建成功；单元测试 **11 组测试类 75 用例全部通过**。
-            - App offscreen 启动 QML 零报错（原生菜单栏禁用后）。
-            - 静态 verify 通过，包含 v1.4.7 断言：`AA_DontUseNativeMenuBar` / `AA_DontUseNativeMenuWindows` 在 QGuiApplication 构造前设置，四个菜单项齐全。
+            - 本地 macOS arm64：CMake + Ninja 构建成功；单元测试 **11 组测试类 77 用例通过（0 失败，2 跳过）**。
+            - 静态 verify 通过（25 cpp / 12 qml / 双平台 workflow），含 v1.4.8 新增 19 项断言。
+            - 离屏实跑问题照片目录 90 秒：3 个 0 字节文件被跳过、`Error decoding` 0 条、`QProcess: Destroyed` 0 条、解码失败 0 条、QML 报错 0 条（此前同目录日志里满是 RAW 直读失败与空文件失败）。
             - 本 Release 关联的 Actions run 包含 macOS + Windows 双平台构建与单元测试结果。
 
             ## 隐私

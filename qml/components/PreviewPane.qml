@@ -127,7 +127,7 @@ Rectangle {
                     id: errorLabel
                     anchors.centerIn: parent
                     visible: previewImage.status === Image.Error
-                    text: qsTr("该格式暂无法预览")
+                    text: qsTr("无法解析此文件（可能已损坏或为非常规编码）")
                     color: root.theme.textSub
                     font.pixelSize: 12
                 }
@@ -170,6 +170,9 @@ Rectangle {
         // ===== 信息与标记 =====
         ColumnLayout {
             Layout.fillWidth: true
+            // 关键：不给 minimumHeight，窗口变矮时布局会把这一块挤成 0 高度，
+            // 表现为「预览只剩 EXIF、文件信息整块消失」（v1.4.8 修复）
+            Layout.minimumHeight: implicitHeight
             spacing: 8
 
             Label {
@@ -209,8 +212,15 @@ Rectangle {
                 Label {
                     Layout.fillWidth: true
                     visible: root.hasPhoto
-                    text: (root.viewPhoto.width || 0) + " × " + (root.viewPhoto.height || 0) + " · "
-                          + (root.viewPhoto.format || "") + " · " + formatBytes(root.viewPhoto.fileSize || 0)
+                    text: {
+                        const p = root.viewPhoto
+                        const parts = []
+                        if ((p.width || 0) > 0 && (p.height || 0) > 0)
+                            parts.push((p.width || 0) + " × " + (p.height || 0))
+                        if (p.format) parts.push(p.format)
+                        if ((p.fileSize || 0) > 0) parts.push(formatBytes(p.fileSize))
+                        return parts.length > 0 ? parts.join(" · ") : qsTr("文件信息不可用")
+                    }
                     color: root.theme.textSub
                     font.pixelSize: 11
                     elide: Text.ElideRight
@@ -275,6 +285,7 @@ Rectangle {
         // ===== 详细信息 =====
         RowLayout {
             Layout.fillWidth: true
+            Layout.minimumHeight: implicitHeight
             spacing: 6
             PixoraIcon { name: "info"; size: 12; opacity: 0.6 }
             Label {
@@ -287,6 +298,7 @@ Rectangle {
 
         GridLayout {
             Layout.fillWidth: true
+            Layout.minimumHeight: implicitHeight
             columns: 2
             columnSpacing: 8
             rowSpacing: 3
@@ -295,19 +307,22 @@ Rectangle {
             Label { text: qsTr("尺寸"); color: root.theme.textMuted; font.pixelSize: 11 }
             Label {
                 Layout.fillWidth: true
-                text: (root.viewPhoto.width || 0) + " × " + (root.viewPhoto.height || 0)
+                text: ((root.viewPhoto.width || 0) > 0 && (root.viewPhoto.height || 0) > 0)
+                      ? (root.viewPhoto.width || 0) + " × " + (root.viewPhoto.height || 0)
+                      : qsTr("—（无法读取）")
                 color: root.theme.textSub; font.pixelSize: 11
             }
             Label { text: qsTr("格式"); color: root.theme.textMuted; font.pixelSize: 11 }
             Label {
                 Layout.fillWidth: true
-                text: (root.viewPhoto.format || "") + (root.viewPhoto.companionFormat ? "  + " + root.viewPhoto.companionFormat : "")
+                text: (root.viewPhoto.format || qsTr("—"))
+                      + (root.viewPhoto.companionFormat ? "  + " + root.viewPhoto.companionFormat : "")
                 color: root.theme.textSub; font.pixelSize: 11
             }
             Label { text: qsTr("大小"); color: root.theme.textMuted; font.pixelSize: 11 }
             Label {
                 Layout.fillWidth: true
-                text: formatBytes(root.viewPhoto.fileSize || 0)
+                text: (root.viewPhoto.fileSize || 0) > 0 ? formatBytes(root.viewPhoto.fileSize) : qsTr("—")
                 color: root.theme.textSub; font.pixelSize: 11
             }
             Label { text: qsTr("修改时间"); color: root.theme.textMuted; font.pixelSize: 11 }
@@ -323,6 +338,19 @@ Rectangle {
                 text: root.viewPhoto.path || "—"
                 color: root.theme.textSub; font.pixelSize: 11
                 elide: Text.ElideMiddle
+            }
+            // 解析失败时明确给出状态，而不是让用户对着空白图猜
+            Label {
+                text: qsTr("状态")
+                visible: previewImage.status === Image.Error
+                color: root.theme.textMuted; font.pixelSize: 11
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: previewImage.status === Image.Error
+                text: qsTr("无法解析（文件可能已损坏或为非常规编码）")
+                color: root.theme.danger; font.pixelSize: 11
+                wrapMode: Text.WordWrap
             }
             Label {
                 text: qsTr("伴生 RAW")
@@ -343,6 +371,7 @@ Rectangle {
         // ===== EXIF =====
         RowLayout {
             Layout.fillWidth: true
+            Layout.minimumHeight: implicitHeight
             spacing: 6
             PixoraIcon { name: "search"; size: 12; opacity: 0.6 }
             Label {
@@ -356,7 +385,7 @@ Rectangle {
         ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: 100
+            Layout.minimumHeight: 80
             clip: true
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
 

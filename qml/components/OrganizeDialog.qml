@@ -98,10 +98,6 @@ Dialog {
         }
 
         FooterButton {
-            text: qsTr("取消")
-            DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
-        }
-        FooterButton {
             text: qsTr("刷新预览")
             onClicked: root.refreshPreview()
         }
@@ -124,6 +120,48 @@ Dialog {
         color: root.ui.textSub
         font.pixelSize: 12
         font.bold: true
+    }
+
+    // 子弹窗标题栏：只有右上角叉号关闭（v1.4.8 起去掉底部「取消」按钮）
+    component SubDialogHeader: Rectangle {
+        id: subHeader
+        property string titleText: ""
+        signal closeRequested()
+        implicitHeight: 46
+        color: "transparent"
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1
+            color: "#232C3E"
+        }
+        Label {
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.verticalCenter: parent.verticalCenter
+            text: subHeader.titleText
+            color: "#EEF2FA"
+            font.pixelSize: 14
+            font.bold: true
+        }
+        Button {
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            width: 28
+            height: 28
+            onClicked: subHeader.closeRequested()
+            background: Rectangle {
+                radius: 14
+                color: parent.hovered ? "#2A3346" : "transparent"
+                border.width: 1
+                border.color: parent.hovered ? "#3A465E" : "transparent"
+            }
+            contentItem: PixoraIcon { name: "close"; size: 12; opacity: 0.85; anchors.centerIn: parent }
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("关闭")
+        }
     }
 
     ColumnLayout {
@@ -280,8 +318,12 @@ Dialog {
         modal: true
         anchors.centerIn: parent
         width: 380
-        height: 190
+        height: 210
         padding: 0
+        header: SubDialogHeader {
+            titleText: qsTr("确认移动文件")
+            onCloseRequested: confirmMoveDialog.reject()
+        }
         background: Rectangle {
             color: "#121822"
             radius: 16
@@ -308,25 +350,6 @@ Dialog {
             Button {
                 height: 32
                 implicitWidth: Math.max(80, implicitContentWidth + 28)
-                text: qsTr("取消")
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
-                background: Rectangle {
-                    radius: 8
-                    color: parent.hovered ? "#252D3E" : "#1B2230"
-                    border.width: 1
-                    border.color: "#2E3A52"
-                }
-                contentItem: Text {
-                    text: parent.text
-                    color: "#D6DEEA"
-                    font.pixelSize: 12
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-            }
-            Button {
-                height: 32
-                implicitWidth: Math.max(80, implicitContentWidth + 28)
                 text: qsTr("确定")
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
                 background: Rectangle { radius: 8; color: parent.hovered ? "#7E9BFF" : "#6C8CFF" }
@@ -350,8 +373,12 @@ Dialog {
         modal: true
         anchors.centerIn: parent
         width: 380
-        height: 190
+        height: 210
         padding: 0
+        header: SubDialogHeader {
+            titleText: qsTr("确认覆盖同名文件")
+            onCloseRequested: confirmOverwriteDialog.reject()
+        }
         background: Rectangle {
             color: "#121822"
             radius: 16
@@ -375,25 +402,6 @@ Dialog {
             leftPadding: 18
             spacing: 10
             background: Rectangle { color: "transparent" }
-            Button {
-                height: 32
-                implicitWidth: Math.max(80, implicitContentWidth + 28)
-                text: qsTr("取消")
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
-                background: Rectangle {
-                    radius: 8
-                    color: parent.hovered ? "#252D3E" : "#1B2230"
-                    border.width: 1
-                    border.color: "#2E3A52"
-                }
-                contentItem: Text {
-                    text: parent.text
-                    color: "#D6DEEA"
-                    font.pixelSize: 12
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-            }
             Button {
                 height: 32
                 implicitWidth: Math.max(80, implicitContentWidth + 28)

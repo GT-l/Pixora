@@ -2,6 +2,7 @@
 #include "RawMetadata.h"
 
 #include <QCryptographicHash>
+#include <QDebug>
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QImageIOHandler>
@@ -22,6 +23,8 @@ FileScanner::FileScanner(QObject *parent)
             emit cancelled();
             return;
         }
+        const int skipped = m_emptySkipped ? *m_emptySkipped : 0;
+        if (skipped > 0) emit emptyFilesSkipped(skipped);
         emit finished(result, Error::ok());
     });
 }
@@ -97,9 +100,11 @@ void FileScanner::scan(const QString &folderPath, bool recursive)
     // Qt 6 的 QtConcurrent::run 使用函子形式，捕获快照避免跨线程访问 this 状态
     const QString capturedPath = folderPath;
     const bool capturedRecursive = recursive;
+    m_emptySkipped = std::make_shared<int>(0);
+    const std::shared_ptr<int> skipped = m_emptySkipped;
     QFuture<QVector<PhotoRecord>> future = QtConcurrent::run(
-        [this, capturedPath, capturedRecursive]() {
-            return doScan(capturedPath, capturedRecursive);
+        [this, capturedPath, capturedRecursive, skipped]() {
+            return doScan(capturedPath, capturedRecursive, skipped.get());
         });
     m_watcher->setFuture(future);
 }
@@ -117,17 +122,18 @@ bool FileScanner::isRunning() const
     return m_watcher->isRunning();
 }
 
-QVector<PhotoRecord> FileScanner::doScan(const QString &folderPath, bool recursive) const
+QVector<PhotoRecord> FileScanner::doScan(const QString &folderPath, bool recursive, int *emptySkipped) const
 {
     QVector<PhotoRecord> out;
     QSet<QString> seen;
     const QDir dir(folderPath);
     if (!dir.exists()) return out;
-    collect(dir, recursive, out, seen);
+    collect(dir, recursive, out, seen, emptySkipped);
     return out;
 }
 
-void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> &out, QSet<QString> &seen) const
+void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> &out, QSet<QString> &seen,
+                          int *emptySkipped) const
 {
     const QStringList nameFilters = []() {
         QStringList filters;
@@ -148,6 +154,14 @@ void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> 
         const QString canonical = QDir::cleanPath(fi.absoluteFilePath());
         if (seen.contains(canonical)) continue;   // 文件身份去重
         seen.insert(canonical);
+
+        // 0 字节文件必定无法解析（传输/导出中断留下的坏文件），直接跳过并计数，
+        // 避免它们在网格里长期显示「无法解码」误导用户（v1.4.8）
+        if (fi.size() <= 0) {
+            if (emptySkipped) ++(*emptySkipped);
+            qWarning() << "跳过空文件（0 字节，无法解析）：" << canonical;
+            continue;
+        }
 
         PhotoRecord p;
         p.id = fileIdentity(fi.absoluteFilePath());

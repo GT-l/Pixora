@@ -40,4 +40,12 @@ QtObject {
     readonly property int previewWidth: 320
 
     readonly property var labelColors: ["transparent", "#F87171", "#FB923C", "#FBBF24", "#34D399", "#38BDF8", "#A78BFA"]
+
+    // RAW 格式判定：UI 角标与「缩略图未就绪时是否直读原文件」策略共用。
+    // RAW 原文件用 QML Image 直读必定失败（Qt 无通用 RAW 解码器），
+    // 必须等 image provider 从内嵌 JPEG 生成缩略图，否则界面会误报「无法解码」。
+    function isRawFormat(format) {
+        const f = String(format || "").toUpperCase()
+        return ["DNG", "CR2", "CR3", "NEF", "ARW", "RAF", "ORF", "RW2", "CRW", "NRW", "PEF", "SRW"].indexOf(f) >= 0
+    }
 }

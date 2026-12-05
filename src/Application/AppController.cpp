@@ -14,6 +14,7 @@
 #include "UpdateChecker.h"
 
 #include <QDateTime>
+#include <QDebug>
 #include <QDir>
 #include <QFileInfo>
 #include <QImage>
@@ -87,8 +88,14 @@ AppController::AppController(QObject *parent)
         m_scanning = false;
         emit scanningChanged();
     });
+    // 0 字节坏文件被扫描跳过：记住数量，扫描完成后在状态栏如实告知用户
+    connect(m_scanner, &FileScanner::emptyFilesSkipped, this, [this](int count) {
+        m_skippedEmptyFiles = count;
+    });
     connect(m_images, &ImageCache::imageReady, this, &AppController::onImageReady);
-    connect(m_images, &ImageCache::imageFailed, this, [this](const QString &, const QString &error) {
+    connect(m_images, &ImageCache::imageFailed, this, [this](const QString &photoId, const QString &error) {
+        // 落日志：解码失败必须可追溯（状态栏一闪而过看不到）
+        qWarning() << "图片解码失败:" << photoId << error;
         setStatus(error);
     });
     connect(m_library, &PhotoLibrary::errorOccurred, this, &AppController::setError);
@@ -386,10 +393,15 @@ void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pix
     applyPendingSelection();
     m_scanProgress = merged.size();
     emit scanProgressChanged();
-    setStatus(pairedRaw > 0
+    QString loadedText = pairedRaw > 0
                   ? QStringLiteral("已加载 %1 张照片（协同处理合并 %2 个同名 RAW）· %3")
                         .arg(merged.size()).arg(pairedRaw).arg(m_currentFolder)
-                  : QStringLiteral("已加载 %1 张照片 · %2").arg(merged.size()).arg(m_currentFolder));
+                  : QStringLiteral("已加载 %1 张照片 · %2").arg(merged.size()).arg(m_currentFolder);
+    if (m_skippedEmptyFiles > 0) {
+        loadedText += QStringLiteral(" · 已跳过 %1 个 0 字节空文件（无法解析）").arg(m_skippedEmptyFiles);
+        m_skippedEmptyFiles = 0;
+    }
+    setStatus(loadedText);
     seedThumbnailsFromCache();
 
     // 审阅模式「切换到下一个文件夹」：扫描完成后自动进入新文件夹的审阅

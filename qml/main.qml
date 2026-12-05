@@ -59,39 +59,39 @@ ApplicationWindow {
             }
         }
     }
-    // 弹窗底部按钮：统一深色主题（替代 Basic 风格的浅色默认按钮行）
-    // 背景 transparent：跟随弹窗自身深色背景，消除底部白色条带
-    component PixoraDialogFooter: DialogButtonBox {
-        alignment: Qt.AlignRight
-        topPadding: 14
-        bottomPadding: 16
-        rightPadding: 20
-        leftPadding: 20
-        spacing: 10
-        background: Rectangle { color: "transparent" }
-        delegate: Button {
-            id: dlgButton
-            height: 34
-            implicitWidth: Math.max(88, implicitContentWidth + 32)
-            background: Rectangle {
-                radius: 9
-                color: dlgButton.highlighted
-                       ? (dlgButton.hovered ? "#7E9BFF" : "#6C8CFF")
-                       : (dlgButton.hovered ? "#252D3E" : "#1B2230")
-                border.width: dlgButton.highlighted ? 0 : 1
-                border.color: "#2E3A52"
+    // 颜色标签菜单项：深色主题 + 前置色点（与网格/列表角标颜色一致，避免只靠文字分辨）
+    component PixoraColorMenuItem: MenuItem {
+        id: colorItem
+        property color dotColor: "transparent"
+        height: 32
+        leftPadding: 12
+        rightPadding: 12
+        contentItem: Row {
+            spacing: 8
+            Rectangle {
+                width: 10
+                height: 10
+                radius: 5
+                anchors.verticalCenter: parent.verticalCenter
+                color: colorItem.dotColor
+                visible: colorItem.dotColor !== "transparent"
             }
-            contentItem: Text {
-                text: dlgButton.text
-                color: dlgButton.highlighted ? "#FFFFFF" : "#D6DEEA"
+            Text {
+                text: colorItem.text
+                color: colorItem.enabled
+                       ? (colorItem.highlighted ? "#F2F5FB" : "#BFC8DA")
+                       : "#5E6779"
                 font.pixelSize: 12
-                font.bold: dlgButton.highlighted
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+                anchors.verticalCenter: parent.verticalCenter
             }
+        }
+        background: Rectangle {
+            radius: 7
+            color: colorItem.highlighted && colorItem.enabled ? "#26304A" : "transparent"
         }
     }
 
+    // 弹窗统一只用右上角叉号关闭，不再提供底部按钮行（v1.4.8 用户要求）
     // 弹窗标题栏：主题化标题 + 右上角关闭按钮（Basic 风格默认标题行是浅色且无关闭按钮）
     component PixoraDialogHeader: Item {
         id: headerRoot
@@ -407,27 +407,57 @@ ApplicationWindow {
                             }
                         }
                         Button {
-                            text: qsTr("清除")
+                            id: resetFilterButton
+                            // 表意明确：重置的是「搜索 + 筛选 + 排序」，不涉及删除照片
+                            readonly property bool hasAnythingToReset:
+                                App.filtered.active || searchField.text !== ""
+                                || App.filtered.sortKey !== 0 || !App.filtered.ascending
+                            property bool justReset: false
+
+                            text: justReset ? qsTr("已重置") : qsTr("重置筛选")
                             Layout.preferredHeight: 32
+                            leftPadding: 12
+                            rightPadding: 12
+                            // 没有可重置内容时置灰：点不动 = 一眼看出「现在没东西可清」
+                            enabled: hasAnythingToReset || justReset
                             onClicked: {
                                 searchField.text = ""
                                 App.filtered.clear()
+                                App.filtered.setSortKey(0)
+                                App.filtered.setAscending(true)
+                                // 兜底同步：即使信号链路未触发，也强制回写四个下拉框显示
+                                ratingFilter.currentIndex = 0
+                                colorFilter.currentIndex = 0
+                                reviewStateFilter.currentIndex = 0
+                                sortCombo.currentIndex = 0
+                                justReset = true
+                                resetFeedback.restart()
+                            }
+                            Timer {
+                                id: resetFeedback
+                                interval: 1200
+                                onTriggered: resetFilterButton.justReset = false
                             }
                             background: Rectangle {
                                 radius: theme.radiusSm
-                                color: parent.hovered ? theme.surfaceHover : "transparent"
+                                color: resetFilterButton.justReset
+                                       ? theme.accentSoft
+                                       : (resetFilterButton.enabled && resetFilterButton.hovered
+                                          ? theme.surfaceHover : "transparent")
                                 border.width: 1
-                                border.color: parent.enabled ? theme.border : "transparent"
+                                border.color: resetFilterButton.enabled ? theme.border : "transparent"
                             }
                             contentItem: Text {
-                                text: parent.text
-                                color: parent.enabled ? theme.textSub : theme.textMuted
+                                text: resetFilterButton.text
+                                color: resetFilterButton.justReset
+                                       ? theme.accent
+                                       : (resetFilterButton.enabled ? theme.textSub : theme.textMuted)
                                 font.pixelSize: 11
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
-                                leftPadding: 10
-                                rightPadding: 10
                             }
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("清除搜索、星级、颜色、审阅状态筛选，并恢复默认排序")
                         }
 
                         Rectangle {
@@ -621,10 +651,16 @@ ApplicationWindow {
                             }
                             Button {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: qsTr("清除筛选")
+                                text: qsTr("重置筛选")
                                 onClicked: {
                                     searchField.text = ""
                                     App.filtered.clear()
+                                    App.filtered.setSortKey(0)
+                                    App.filtered.setAscending(true)
+                                    ratingFilter.currentIndex = 0
+                                    colorFilter.currentIndex = 0
+                                    reviewStateFilter.currentIndex = 0
+                                    sortCombo.currentIndex = 0
                                 }
                                 background: Rectangle { radius: 8; color: theme.surfaceLight }
                                 contentItem: Text {
@@ -687,13 +723,14 @@ ApplicationWindow {
                                         anchors.verticalCenter: parent.verticalCenter
                                     }
                                 }
-                                Menu {
+                                PixoraMenu {
                                     id: ratingMenu
                                     PixoraMenuItem { text: qsTr("5 星"); onTriggered: App.photos.setRatingForSelection(5) }
                                     PixoraMenuItem { text: qsTr("4 星"); onTriggered: App.photos.setRatingForSelection(4) }
                                     PixoraMenuItem { text: qsTr("3 星"); onTriggered: App.photos.setRatingForSelection(3) }
                                     PixoraMenuItem { text: qsTr("2 星"); onTriggered: App.photos.setRatingForSelection(2) }
                                     PixoraMenuItem { text: qsTr("1 星"); onTriggered: App.photos.setRatingForSelection(1) }
+                                    PixoraMenuSeparator {}
                                     PixoraMenuItem { text: qsTr("取消评级"); onTriggered: App.photos.setRatingForSelection(0) }
                                 }
                             }
@@ -727,14 +764,15 @@ ApplicationWindow {
                                         anchors.verticalCenter: parent.verticalCenter
                                     }
                                 }
-                                Menu {
+                                PixoraMenu {
                                     id: labelMenu
-                                    PixoraMenuItem { text: qsTr("红色"); onTriggered: App.photos.setColorForSelection(1) }
-                                    PixoraMenuItem { text: qsTr("橙色"); onTriggered: App.photos.setColorForSelection(2) }
-                                    PixoraMenuItem { text: qsTr("黄色"); onTriggered: App.photos.setColorForSelection(3) }
-                                    PixoraMenuItem { text: qsTr("绿色"); onTriggered: App.photos.setColorForSelection(4) }
-                                    PixoraMenuItem { text: qsTr("蓝色"); onTriggered: App.photos.setColorForSelection(5) }
-                                    PixoraMenuItem { text: qsTr("紫色"); onTriggered: App.photos.setColorForSelection(6) }
+                                    PixoraColorMenuItem { text: qsTr("红色"); dotColor: theme.labelColors[1]; onTriggered: App.photos.setColorForSelection(1) }
+                                    PixoraColorMenuItem { text: qsTr("橙色"); dotColor: theme.labelColors[2]; onTriggered: App.photos.setColorForSelection(2) }
+                                    PixoraColorMenuItem { text: qsTr("黄色"); dotColor: theme.labelColors[3]; onTriggered: App.photos.setColorForSelection(3) }
+                                    PixoraColorMenuItem { text: qsTr("绿色"); dotColor: theme.labelColors[4]; onTriggered: App.photos.setColorForSelection(4) }
+                                    PixoraColorMenuItem { text: qsTr("蓝色"); dotColor: theme.labelColors[5]; onTriggered: App.photos.setColorForSelection(5) }
+                                    PixoraColorMenuItem { text: qsTr("紫色"); dotColor: theme.labelColors[6]; onTriggered: App.photos.setColorForSelection(6) }
+                                    PixoraMenuSeparator {}
                                     PixoraMenuItem { text: qsTr("清除标签"); onTriggered: App.photos.setColorForSelection(0) }
                                 }
                             }
@@ -934,12 +972,6 @@ ApplicationWindow {
         header: PixoraDialogHeader {
             titleText: qsTr("设置")
             onCloseRequested: settingsDialog.close()
-        }
-        footer: PixoraDialogFooter {
-            Button {
-                text: qsTr("关 闭")
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
-            }
         }
         property var ui: PixoraTheme {}
         property int activeTab: 0
@@ -1495,12 +1527,6 @@ ApplicationWindow {
             titleText: qsTr("操作历史")
             onCloseRequested: historyDialog.close()
         }
-        footer: PixoraDialogFooter {
-            Button {
-                text: qsTr("关 闭")
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
-            }
-        }
         property var ui: PixoraTheme {}
         background: Rectangle {
             color: "#121822"
@@ -1548,12 +1574,6 @@ ApplicationWindow {
         header: PixoraDialogHeader {
             titleText: qsTr("审阅模式怎么用")
             onCloseRequested: reviewHelpDialog.close()
-        }
-        footer: PixoraDialogFooter {
-            Button {
-                text: qsTr("知道了")
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
-            }
         }
         property var ui: PixoraTheme {}
         background: Rectangle {
@@ -1664,12 +1684,6 @@ ApplicationWindow {
         header: PixoraDialogHeader {
             titleText: qsTr("提示")
             onCloseRequested: errorDialog.close()
-        }
-        footer: PixoraDialogFooter {
-            Button {
-                text: qsTr("好")
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
-            }
         }
         background: Rectangle {
             color: "#121822"

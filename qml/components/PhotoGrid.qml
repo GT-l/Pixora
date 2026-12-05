@@ -83,6 +83,8 @@ Rectangle {
                                 const cached = App.thumbnailUrl(cell.photoId)
                                 if (cached !== "") return cached
                             }
+                            // RAW 原文件不可直读（必然解码失败），留空等待 provider 生成缩略图
+                            if (root.isRaw(model.format)) return ""
                             return App.imageUrl(model.path)
                         }
                         onStatusChanged: errorText.visible = (status === Image.Error)
@@ -104,7 +106,16 @@ Rectangle {
                         id: errorText
                         anchors.centerIn: parent
                         visible: false
-                        text: qsTr("无法解码")
+                        text: qsTr("无法解析")
+                        color: root.theme.textMuted
+                        font.pixelSize: 11
+                    }
+
+                    // RAW 缩略图尚未生成：明确告知「在生成」，而不是空白或报错
+                    Text {
+                        anchors.centerIn: parent
+                        visible: thumb.source === "" && root.isRaw(model.format)
+                        text: qsTr("RAW 预览生成中…")
                         color: root.theme.textMuted
                         font.pixelSize: 11
                     }

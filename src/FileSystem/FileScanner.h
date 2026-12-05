@@ -9,6 +9,8 @@
 #include <QSet>
 #include <QStringList>
 
+#include <memory>
+
 namespace pixora {
 
 // 文件夹扫描：完全异步（QtConcurrent），大目录不阻塞 UI。
@@ -39,13 +41,17 @@ signals:
     void progress(int scanned, int total);
     void finished(const QVector<PhotoRecord> &photos, const pixora::Error &error);
     void cancelled();
+    // 扫描时跳过的 0 字节空文件数量（传输/导出失败留下的坏文件，无法解析）
+    void emptyFilesSkipped(int count);
 
 private:
-    QVector<PhotoRecord> doScan(const QString &folderPath, bool recursive) const;
-    void collect(const QDir &dir, bool recursive, QVector<PhotoRecord> &out, QSet<QString> &seen) const;
+    QVector<PhotoRecord> doScan(const QString &folderPath, bool recursive, int *emptySkipped = nullptr) const;
+    void collect(const QDir &dir, bool recursive, QVector<PhotoRecord> &out, QSet<QString> &seen,
+                 int *emptySkipped = nullptr) const;
 
     QFutureWatcher<QVector<PhotoRecord>> *m_watcher = nullptr;
     QString m_currentPath;
+    std::shared_ptr<int> m_emptySkipped;   // 跨线程回传空文件计数
 };
 
 } // namespace pixora

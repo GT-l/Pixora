@@ -28,8 +28,11 @@ static QImage quickLookFallback(const QString &path, const QSize &size, bool hig
     proc.start(QStringLiteral("/usr/bin/qlmanage"),
                { QStringLiteral("-t"), QStringLiteral("-s"), QString::number(px),
                  QStringLiteral("-o"), outDir.path(), path });
-    if (!proc.waitForFinished(12000)) {
+    if (!proc.waitForFinished(20000)) {
         proc.kill();
+        // 必须等进程真正退出：否则 QProcess 析构时会打印
+        // "QProcess: Destroyed while process is still running"，兜底静默失效（v1.4.8）
+        proc.waitForFinished(3000);
         return QImage();
     }
 
@@ -206,14 +209,19 @@ void ImageDecodeTask::run()
 
     QImage image = reader.read();
     if (image.isNull()) {
-        // RAW / 其他不支持的容器：优先提取文件内嵌的 JPEG 预览（跨平台）
-        image = extractEmbeddedJpeg(m_path, m_requestedSize, m_highRes);
-        if (!image.isNull()) {
-            emit decoded(m_photoId, image, m_highRes, m_generation);
-            return;
+        // RAW 容器：优先提取文件内嵌的 JPEG 预览（跨平台）。
+        // 普通 JPEG/PNG 解码失败（14/16 位精度、损坏、非常规色彩空间）绝不能走这条路径：
+        // 对普通 JPEG 扫描 SOI/EOI 会截出错误片段，产出花屏或二次失败（v1.4.8）。
+        if (RawMetadata::isRawSuffix(fi.suffix())) {
+            image = extractEmbeddedJpeg(m_path, m_requestedSize, m_highRes);
+            if (!image.isNull()) {
+                emit decoded(m_photoId, image, m_highRes, m_generation);
+                return;
+            }
         }
 #ifdef Q_OS_MACOS
-        // macOS：再交给系统 Quick Look 兜底
+        // macOS：交给系统 Quick Look（ImageIO）兜底。
+        // Qt 的 libjpeg 不支持 14/16 位精度 JPEG，这类文件只能靠系统解码。
         image = quickLookFallback(m_path, m_requestedSize, m_highRes);
         if (!image.isNull()) {
             emit decoded(m_photoId, image, m_highRes, m_generation);

@@ -8,7 +8,7 @@ Dialog {
     title: qsTr("审阅完成")
     modal: true
     width: 520
-    height: 430
+    height: 500
     anchors.centerIn: parent
     padding: 0
     standardButtons: Dialog.NoButton
@@ -48,7 +48,7 @@ Dialog {
             anchors.verticalCenter: parent.verticalCenter
             width: 30
             height: 30
-            onClicked: root.close()
+            onClicked: { root.close(); root.actionRequested("home") }
             background: Rectangle {
                 radius: 15
                 color: parent.hovered ? "#2A3346" : "transparent"
@@ -58,57 +58,6 @@ Dialog {
             contentItem: PixoraIcon { name: "close"; size: 12; opacity: 0.85; anchors.centerIn: parent }
             ToolTip.visible: hovered
             ToolTip.text: qsTr("关闭")
-        }
-    }
-
-    footer: DialogButtonBox {
-        alignment: Qt.AlignRight
-        topPadding: 14
-        bottomPadding: 16
-        rightPadding: 20
-        leftPadding: 20
-        spacing: 10
-        background: Rectangle { color: "transparent" }
-        Button {
-            height: 34
-            implicitWidth: Math.max(96, implicitContentWidth + 32)
-            text: qsTr("返回主界面")
-            onClicked: { root.close(); root.actionRequested("home") }
-            background: Rectangle {
-                radius: 9
-                color: parent.hovered ? "#252D3E" : "#1B2230"
-                border.width: 1
-                border.color: "#2E3A52"
-            }
-            contentItem: Text {
-                text: parent.text
-                color: "#D6DEEA"
-                font.pixelSize: 12
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-        }
-        Button {
-            height: 34
-            implicitWidth: Math.max(96, implicitContentWidth + 32)
-            text: qsTr("继续审阅")
-            onClicked: { root.close(); root.actionRequested("continue") }
-            background: Rectangle {
-                radius: 9
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "#7C5CFF" }
-                    GradientStop { position: 1.0; color: "#22D3EE" }
-                }
-            }
-            contentItem: Text {
-                text: parent.text
-                color: "#FFFFFF"
-                font.pixelSize: 12
-                font.bold: true
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
         }
     }
 
@@ -240,5 +189,29 @@ Dialog {
         }
 
         Item { Layout.fillHeight: true }
+
+        // 主操作：继续审阅（关闭统一走右上角叉号，等价于「返回主界面」）
+        Button {
+            id: actContinue
+            Layout.fillWidth: true
+            Layout.preferredHeight: 38
+            onClicked: { root.close(); root.actionRequested("continue") }
+            background: Rectangle {
+                radius: 10
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "#7C5CFF" }
+                    GradientStop { position: 1.0; color: "#22D3EE" }
+                }
+            }
+            contentItem: Text {
+                text: qsTr("继续审阅")
+                color: "#FFFFFF"
+                font.pixelSize: 12
+                font.bold: true
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
     }
 }

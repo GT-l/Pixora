@@ -1,9 +1,23 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-05 09:35 (GMT+8) — **v1.4.7 发版：macOS 窗口内菜单栏（AA_DontUseNativeMenuBar）**
+> 最近更新：2026-12-05 10:30 (GMT+8) — **v1.4.8（已推送，走 CI 发版中）**
 
-## -0. 2026-12-05 v1.4.7（本轮，菜单栏修复）
+## -0. 2026-12-05 v1.4.8（本轮，5 项问题）
+
+| # | 用户反馈 | 根因（已实证） | 修复 |
+|---|---|---|---|
+| 1 | 全面去掉弹窗底部关闭按钮行，只留右上角叉号 | main.qml 四个弹窗 footer 只有「关闭/知道了/好」；ResultDialog footer 是「返回主界面」；OrganizeDialog 主弹窗有「取消」、两个确认子弹窗**根本没有标题栏叉号** | 删 main.qml 四个 footer + 删除 `PixoraDialogFooter` 组件；ResultDialog 删 footer、「继续审阅」移入内容区、叉号关闭等价 `actionRequested("home")`；OrganizeDialog 删「取消」，新增 `SubDialogHeader`（标题+叉号）给两个子弹窗，叉号走 `reject()`（confirmMove 会正确回滚 moveCheck） |
+| 2 | 「清除」按钮表意不明、点了没效果 | 文案只说「清除」；`FilterModel::clear()` 不重置排序；无任何条件时点击本来就无事发生，界面无反馈 | 改名「重置筛选」+ ToolTip；点击重置 搜索/星级/颜色/状态/排序 并强制回写四个下拉框；`hasAnythingToReset` 无条件时置灰；点击后 1.2s 显示「已重置」 |
+| 3 | 批量浮条（「开始审阅」那行）点评级/颜色弹出的选择框是白色 | 这两个 `Menu` 是**裸 `Menu`**，没换成 `PixoraMenu`（菜单栏那几个已换，所以只有这两个白） | 改 `PixoraMenu`；新增 `PixoraColorMenuItem`（深色 + 前置色点），颜色项不再只靠文字区分 |
+| 4 | 部分 JPG 无法解析 | **日志实证三类**：① `zero_*.jpg` 是 **0 字节空文件**（`file` 判定 empty）② **14/16 位精度 JPEG** Qt libjpeg 不支持（`Unsupported JPEG data precision 14`），而 `qlmanage` 兜底进程被提前销毁（`QProcess: Destroyed while process is still running`）③ 网格对 RAW 用 `App.imageUrl(path)` **直读原文件**，必然失败 | ① `FileScanner` 跳过 0 字节文件 + 新信号 `emptyFilesSkipped` → 状态栏如实提示「已跳过 N 个 0 字节空文件」② `quickLookFallback` 超时 12s→20s、kill 后 `waitForFinished(3000)` 等进程真正退出 ③ **非 RAW 不再走 `extractEmbeddedJpeg`**（对普通 JPEG 扫 SOI/EOI 会截出错误片段）④ QML 三处（PhotoGrid/PhotoList/ReviewMode）RAW 不直读，等 provider 出缩略图，网格显示「RAW 预览生成中…」⑤ 解码失败补 `qWarning` 落日志 |
+| 5 | 预览时文件信息丢失、只剩 EXIF | 「信息与标记 / 详细信息 / EXIF 标题」这些非 fillHeight 项**没有 `Layout.minimumHeight`**，窗口变矮时会被 ColumnLayout 挤成 0 高度（EXIF ScrollView 有 minHeight 所以只剩它） | 三处加 `Layout.minimumHeight: implicitHeight`；尺寸/大小空值显示「—（无法读取）」而不是 `0 × 0`；新增「状态」行，解码失败时明确写「无法解析（文件可能已损坏或为非常规编码）」 |
+
+**验证**：构建通过；`ctest` 100%（11 组 77 用例）；`verify_v1_0_0.py` STATIC VERIFY OK（新增 5.14 共 19 项断言，含「main.qml 不得出现 footer:」反向断言）；**离屏实跑 `图片上传/跳过` 目录 90s**：3 个空文件被跳过、0 条 `Error decoding`、0 条 `QProcess: Destroyed`、0 条解码失败、0 条 QML 报错（此前同目录日志里满是 RAW 直读失败 + 空文件失败）。
+
+**发版状态**：已推送（Git Data API）。版本 1.4.8（CMakeLists + workflow + verify 期望值），workflow Release body 已重写为 v1.4.8 五项说明；docs/RELEASE_NOTES.md 已补 v1.4.8 段。CI run 结果待确认。
+
+## -1. 2026-12-05 v1.4.7（已发版，菜单栏修复）
 
 用户再次澄清：**「工具栏」= 窗口内的「文件 / 审阅 / 整理 / 帮助」菜单栏**（Windows 版在窗口内第一行；Mac 截图放大确认只在屏幕顶部系统菜单栏出现，窗口内没有）。
 
@@ -546,7 +560,7 @@ req(BASE+'/git/refs/heads/main','PATCH',{'sha':new['sha']})
 ## 8. 用户偏好 / 约定
 
 - 称呼用户：阿祖（北京）。
-- GitHub 项目内**不得出现「少花点儿」字样**，它只是流程参考。
+- GitHub 项目内**不得出现外部记账 App 的名称字样**——它只是发版流程的参考提示词，不是本项目的一部分（仓库内任何文件都不得提及）。
 - 关于页必须有自动更新按钮（已完成）。
 - 每次改动流程都要更新本文件 + workspace memory，便于快速续作。
 - 发版 Release notes 要详尽：新增/修改/删除/优化/判定规则依据/安全边界/验证/隐私。

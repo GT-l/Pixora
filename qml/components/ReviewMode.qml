@@ -204,6 +204,8 @@ Rectangle {
                         } else {
                             const version = App.thumbnailVersion
                             const cached = App.thumbnailUrl(photoData.photoId)
+                            // RAW 原文件不可直读（必然解码失败），留空等待 provider 生成缩略图
+                            if (cached === "" && root.theme.isRawFormat(photoData.format)) return ""
                             return cached !== "" ? cached : App.imageUrl(photoData.path)
                         }
                     }
@@ -229,7 +231,7 @@ Rectangle {
                     id: decodeError
                     anchors.centerIn: parent
                     visible: slotImage.failed
-                    text: qsTr("照片解码失败")
+                    text: qsTr("无法解析此文件")
                     color: root.theme.textSub
                     font.pixelSize: 14
                 }

@@ -171,6 +171,7 @@ private:
     bool m_pairProcessing = false;
     bool m_scanning = false;
     int m_scanProgress = 0;
+    int m_skippedEmptyFiles = 0;   // 本次扫描跳过的 0 字节空文件数量
     int m_thumbnailVersion = 0;
     QVariantMap m_organizeReport;
 };

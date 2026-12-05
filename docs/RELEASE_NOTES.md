@@ -2,6 +2,24 @@
 
 ---
 
+## v1.4.8（2026-12-05 发版）
+
+**弹窗交互 + 筛选重置 + 菜单主题 + 照片解析** 综合补丁版，修复用户实测反馈的 5 项问题，双平台（macOS arm64 + Windows x64）同批发版。
+
+| # | 问题 | 根因 | 修复 |
+|---|---|---|---|
+| 1 | 弹窗底部都有关闭按钮行 | main.qml 四个弹窗 footer 只有「关闭/知道了/好」；ResultDialog footer 是「返回主界面/继续审阅」；OrganizeDialog 主弹窗有「取消」，两个确认子弹窗**根本没有标题栏叉号** | 删 main.qml 四个 footer + 删 `PixoraDialogFooter` 组件；ResultDialog 删 footer、「继续审阅」移入内容区、叉号关闭等价 `actionRequested("home")`；OrganizeDialog 删「取消」，新增 `SubDialogHeader`（标题+叉号），叉号走 `reject()`（confirmMove 会正确回滚 moveCheck） |
+| 2 | 「清除」表意不明、点了没效果 | 文案只说「清除」；`FilterModel::clear()` **不重置排序**；无任何条件时点击本来就无事发生且无反馈 | 改名「重置筛选」+ ToolTip；点击重置 搜索/星级/颜色/审阅状态/排序 并强制回写四个下拉框；`hasAnythingToReset` 无条件时置灰；点击后 1.2s 显示「已重置」 |
+| 3 | 批量浮条点评级/颜色弹出的选择框是白色 | 这两个 `Menu` 是**裸 `Menu`**，没换成 `PixoraMenu`（菜单栏那几个已换，所以只有这两个白） | 改 `PixoraMenu`；新增 `PixoraColorMenuItem`（深色 + 前置色点） |
+| 4 | 部分 JPG 无法解析 | 日志实证四类：① `zero_*.jpg` 是 **0 字节空文件** ② **14/16 位精度 JPEG** Qt libjpeg 不支持，且 `qlmanage` 兜底进程被提前销毁（`QProcess: Destroyed while process is still running`）③ QML 对 RAW 用 `App.imageUrl(path)` **直读原文件**必然失败 ④ 非 RAW 也走 `extractEmbeddedJpeg`，对普通 JPEG 扫 SOI/EOI 会截出错误片段 | ① FileScanner 跳过 0 字节文件 + `emptyFilesSkipped` 信号 → 状态栏提示 ② Quick Look 超时 12s→20s、kill 后 `waitForFinished(3000)` ③ `extractEmbeddedJpeg` 限定 RAW 后缀 ④ QML 三处 RAW 等 provider 出缩略图，显示「RAW 预览生成中…」⑤ 解码失败补 `qWarning` 落日志 |
+| 5 | 预览时文件信息丢失、只剩 EXIF | 非 fillHeight 的信息块**没有 `Layout.minimumHeight`**，窗口变矮时被 ColumnLayout 挤成 0 高度（EXIF ScrollView 有 minHeight 所以只剩它） | 三处加 `Layout.minimumHeight: implicitHeight`；空值显示「—（无法读取）」而非 `0 × 0`；新增「状态」行，解码失败时明确提示 |
+
+- **防回归**：`scripts/verify_v1_0_0.py` 新增 5.14 共 19 项断言，含「main.qml 不得出现 `footer:`」反向断言。
+- **验证**：构建通过；11 组测试类 77 用例通过（0 失败 2 跳过）；静态 verify OK；离屏实跑问题照片目录 90s —— 3 个空文件被跳过、`Error decoding` 0 条、`QProcess: Destroyed` 0 条、解码失败 0 条、QML 报错 0 条。
+- **安全边界**：不修改原始照片像素与 EXIF；0 字节文件只跳过入库、不写不删；Quick Look 兜底只读文件生成临时缩略图，无网络。
+
+---
+
 ## v1.4.7（2026-12-05 发版）
 
 **菜单栏修复版**：用户澄清「工具栏」指的是窗口内的「文件 / 审阅 / 整理 / 帮助」菜单栏。macOS 截图放大确认：这行只出现在屏幕顶部的系统菜单栏、窗口内没有——Qt 6.8+ 把 QML MenuBar/Menu 默认原生化了。
