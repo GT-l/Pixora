@@ -2,6 +2,19 @@
 
 ---
 
+## v1.4.6（2026-12-05 发版）
+
+**回退版**：用户实测确认「上一版（v1.4.4）的单行筛选栏就是符合要求的工具栏」，v1.4.5 误把「Mac 版没有工具栏」理解为工具栏被删、额外加了一行顶部工具栏——与筛选栏功能重复（打开文件夹/视图切换各出现两次），自定义 Button 的 `contentItem: Row` 与固定 `implicitWidth` 在 RowLayout 里宽度计算冲突，按钮文字挤压重叠、点击区域错乱、无法正常使用。
+
+- **删除**：`qml/main.qml` 中 v1.4.5 新增的 `ToolBarButton` 组件与 `header: Rectangle` 整块（约 110 行），恢复 v1.4.4 的单行筛选栏布局；菜单栏、筛选栏、底部浮条、右键菜单中的全部原有操作入口不变。
+- **保留**：v1.4.5 的两项真实修复——PhotoGrid/PhotoList 星级快照（`cardRating`/`rowRating`）点亮修复、EXIF ASCII 去尾部 NUL 与内联 GPS 字段修正。
+- **防回归**：`scripts/verify_v1_0_0.py` 把 v1.4.5 的「工具栏必须存在」检查改成 v1.4.6 反向断言（`ToolBarButton` / 「顶部工具栏」不得出现在 main.qml），并校验单行筛选栏存在。
+- **判定依据**：顶部只保留一行操作入口；RowLayout 中 Button 不得同时自定义 `contentItem: Row` 与固定 `implicitWidth`。
+- **验证**：CMake + Ninja 构建通过；11 组测试类 75 用例全绿；静态 verify 通过；App offscreen 启动 QML 零报错；双平台 CI 与四资产见 Release 关联 run。
+- **安全边界**：不修改原始照片像素与 EXIF，评级/标签/审阅状态仅存本地数据库；EXIF 解析只读文件头，无网络。
+
+---
+
 ## v1.4.5（2026-12-05 发版）
 
 修复用户实测反馈的 3 项问题，双平台（macOS arm64 + Windows x64）同批发版：

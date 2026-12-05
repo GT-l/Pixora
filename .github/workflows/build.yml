@@ -6,8 +6,8 @@
 #   → Artifacts（构建失败时上传日志）→ 创建 / 覆盖 GitHub Release 附安装包
 #
 # 产物：
-#   macOS  · Pixora-1.4.5-macOS-arm64.dmg
-#   Windows · Pixora-1.4.5-Windows-x64.zip（含 windeployqt 部署的依赖）
+#   macOS  · Pixora-1.4.6-macOS-arm64.dmg
+#   Windows · Pixora-1.4.6-Windows-x64.zip（含 windeployqt 部署的依赖）
 #
 # 说明：Qt 使用 Qt 官方在线安装器（aqtinstall），版本 6.9.3，
 # 与需求文档「Qt 6.9.x」一致；两个平台共享同一套 C++ 源码与 CMake 工程。
@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.4.5
+  PIXORA_VERSION: 1.4.6
   QT_VERSION: 6.9.3
 
 jobs:
@@ -256,7 +256,7 @@ jobs:
 
             Pixora 是一款跨平台专业照片管理软件，核心是 Adobe Bridge 风格的 **Review Mode（审阅模式）**。
 
-            v1.4.5 是一次「工具栏恢复 + 网格星级显示修复 + EXIF 乱码修复」补丁版，修复用户实测发现的 3 项问题：
+            v1.4.6 是一次「回退误加工具栏」补丁版：撤销 v1.4.5 新增的第二行顶部工具栏，恢复 v1.4.4 已被用户确认符合要求的单行筛选栏；同时保留 v1.4.5 的两项真实修复。
 
             ## 下载
 
@@ -270,39 +270,38 @@ jobs:
 
             ## 本次重点
 
-            ### 1. 顶部工具栏恢复（功能恢复）
+            ### 1. 撤销 v1.4.5 误加的顶部工具栏（回退，核心）
 
-            - **问题**：v1.1.0 起独立工具栏被移除，打开文件夹 / 刷新 / 视图切换 / 评级 / 颜色 / 分类整理 / 审阅等操作只能从菜单或底部浮条进入，用户反馈「没有工具栏」。
-            - **修复**：菜单栏下方恢复一行顶部工具栏，集中高频操作（打开文件夹、刷新、列表/缩略图切换、评级、颜色、分类整理、开始审阅、恢复进度、设置、关于）；筛选条件仍由下方筛选栏承担，不重复。
-            - **双平台**：工具栏为 QML 共享代码，macOS / Windows 同时生效。
+            - **问题**：v1.4.5 将「Mac 版没有工具栏」误判为工具栏被删除，在菜单栏下方又加了一行操作栏，与原有筛选栏功能重复（「打开文件夹」「视图切换」各出现两次）；自定义 Button 的 `contentItem: Row` 与固定 `implicitWidth` 在 RowLayout 中宽度计算冲突，导致文字挤成一团、点击区域错乱、无法正常使用。
+            - **用户结论**：上一版（v1.4.4）的单行筛选栏才是符合要求的工具栏。
+            - **修复**：删除 v1.4.5 新增的 `ToolBarButton` 组件与 `header: Rectangle` 整块，恢复单行筛选栏布局；菜单栏、筛选栏、底部浮条、右键菜单中的全部原有操作保持不变。
+            - **双平台**：QML 共享代码，macOS / Windows 同时恢复。
 
-            ### 2. 照片网格星级不点亮（修复，核心）
+            ### 2. 照片网格星级不点亮（保留 v1.4.5 修复）
 
-            - **根因**：缩略图卡片里的星级 `Repeater { model: 5 }` 使用 `index < model.rating` 判断实心/空心，但 `model` 在 Repeater 的 delegate 中已被自己的整数模型遮蔽，`rating` 恒为 undefined——即使右侧预览显示 4 星，卡片下方仍全是空心星。
-            - **修复**：在卡片 delegate 层取星级快照（`cardRating` / `rowRating`），Repeater 用快照判断。`PhotoGrid` 与 `PhotoList` 两处都改；`PreviewPane` 原本用 `root.viewPhoto.rating`，不受影响。
-            - **用户可见**：打开文件夹后，文件名下方的星星按实际评级点亮，与右侧预览面板、审阅模式一致。
+            - `Repeater { model: 5 }` 的 delegate 里 `model.rating` 被整数模型遮蔽，星级恒为空心；已在 PhotoGrid / PhotoList 的 delegate 层取快照（`cardRating` / `rowRating`）再判断。
 
-            ### 3. 拍摄设备厂家名称后面乱码（修复）
+            ### 3. 拍摄设备厂家名称后面乱码（保留 v1.4.5 修复）
 
-            - **根因**：EXIF ASCII 字段（Make / Model / LensModel）以 NUL（`\0`）结尾，读取时用 `QString::fromUtf8(...).trimmed()`——`trimmed()` 不去除 NUL，UI 把尾部控制字符渲染成方块（截图里 `SONY▮▮`、`ILCE-7CM2▮`、`FE 20-70mm F4 G▮`）。
-            - **修复**：截断到首个 NUL 再转字符串；同时修正 `count<=4` 的内联 ASCII 字段（GPS 方向参考 N/S、E/W）被误当偏移量读取的问题——此前 S/W 判定可能失效，导致 GPS 纬度/经度符号错误。
-            - **用户可见**：相机品牌 / 型号 / 镜头名称不再有乱码方块；带 GPS 的照片经纬度方向正确。
+            - EXIF ASCII 字段以 NUL 结尾，`trimmed()` 不去除 `\0`，显示方块；已截断到首个 NUL，并修正 `count<=4` 内联 ASCII（GPS 方向参考）被误当偏移量读取的问题。
 
             ## 修改
 
-            - qml/main.qml：恢复顶部工具栏（ToolBarButton 组件 + header）。
-            - qml/components/PhotoGrid.qml：卡片星级快照 `cardRating`。
-            - qml/components/PhotoList.qml：列表星级快照 `rowRating`。
-            - src/ImageEngine/ExifReader.cpp：`asciiValue` 去尾部 NUL + 内联 ASCII 正确取值。
-            - tests/TestClasses.h / tst_exifreader.cpp / main.cpp / CMakeLists.txt：新增 EXIF 读取测试类（3 用例）。
+            - qml/main.qml：删除 v1.4.5 新增的 `ToolBarButton` 组件与 `header` 工具栏（约 110 行）；恢复单行筛选栏。
+            - scripts/verify_v1_0_0.py：v1.4.5 的「工具栏必须存在」检查改为 v1.4.6 的反向断言（禁止重复工具栏），版本号检查同步到 1.4.6。
+            - CMakeLists.txt / .github/workflows/build.yml：版本 1.4.5 → 1.4.6；Release body 重写为回退说明。
+            - docs/RELEASE_NOTES.md / docs/PROGRESS.md：记录回退原因与判定依据。
 
             ## 删除了什么
 
-            - 删除 workflow 中重复的两段旧 Release body（v1.4.3 / v1.4.4 说明残留），Release 页现在只展示当前版本说明。
-            - 未删除任何用户功能；原始照片仍永不修改、剔除仍不删除文件。
+            - 删除 v1.4.5 新增的一整行顶部工具栏及其组件（10 个按钮、2 个评级/颜色弹出菜单、全部菜单项）。
+            - 未删除任何原有用户功能：打开文件夹在筛选栏、刷新/视图切换/评级/颜色/分类整理/审阅/设置/关于在菜单栏与底部浮条均有入口。
+            - 原始照片永不修改；「剔除」仍不删除文件。
 
             ## 判定规则依据
 
+            - 工具栏唯一性：顶部只保留一行筛选栏作为操作入口，避免重复入口与布局挤压；已在静态 verify 中固化为反向断言。
+            - QML 布局：RowLayout 中的 Button 不得同时自定义 `contentItem: Row` 与固定 `implicitWidth`，宽度计算会冲突；统一使用默认 contentItem 或 Latched 布局。
             - 星级显示：C++ 是唯一状态来源，QML 只绑定 model role / NOTIFY 属性；Repeater 内不得直接引用被遮蔽的 `model.rating`。
             - EXIF ASCII：type=2 字段以 NUL 结尾必须截断；count<=4 时值内联在 value 字段，不能当偏移量。
 
@@ -313,8 +312,9 @@ jobs:
 
             ## 验证
 
-            - 本地 macOS arm64：CMake + Ninja Release 构建成功；单元测试 **11 组测试类 75 用例全部通过**（新增 3 个 EXIF 用例：ASCII 去 NUL / 内联 GPS 方向 / 无 EXIF 不生成虚假信息）。
-            - App offscreen 启动 QML 零报错（工具栏恢复后）。
+            - 本地 macOS arm64：CMake + Ninja Release 构建成功；单元测试 **11 组测试类 75 用例全部通过**。
+            - App offscreen 启动 QML 零报错（工具栏撤销后）。
+            - 静态 verify 通过，包含 v1.4.6 反向断言：`ToolBarButton` 不得出现在 main.qml。
             - 本 Release 关联的 Actions run 包含 macOS + Windows 双平台构建与单元测试结果。
 
             ## 隐私

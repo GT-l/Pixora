@@ -1,15 +1,29 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-05 00:55 (GMT+8) — **v1.4.5 发版：工具栏恢复 + 网格星级快照修复 + EXIF ASCII 去 NUL**
+> 最近更新：2026-12-05 09:30 (GMT+8) — **v1.4.6 回退版发版：撤销 v1.4.5 误加的重复工具栏，保留星级/EXIF 修复**
 
-## -2. 2026-12-05 v1.4.5（本轮，已发版）
+## -1. 2026-12-05 v1.4.6（本轮，回退版）
+
+用户实测 v1.4.5 后反馈：**上一版 Windows 端工具栏已符合要求，v1.4.5 新增的工具栏混乱且无法正常使用**。截图确认：菜单栏下方多出一行按钮栏，与下方筛选栏重复（打开文件夹、视图切换各两次），按钮文字挤成一团。
+
+**根因（认知错误 + 布局 bug）**：
+1. v1.4.5 把「Mac 版没有工具栏」误判为工具栏被删除；用户认可的「工具栏」其实就是 v1.4.4 的单行筛选栏（两端共用同一套 QML，不存在平台差异）。
+2. 新增 `ToolBarButton` 自定义 `contentItem: Row` + `implicitWidth: 40`，在 `RowLayout` 中宽度计算冲突 → 图标/文字重叠、点击区域错乱。
+
+**修复**：删除 `qml/main.qml` 的 `ToolBarButton` 组件与 `header: Rectangle` 整块，恢复 v1.4.4 布局；**保留** v1.4.5 的 Q2（`cardRating`/`rowRating` 星级快照）与 Q3（EXIF ASCII 去 NUL + 内联 GPS 修正）。
+
+**防回归**：`scripts/verify_v1_0_0.py` 5.12 改为反向断言——`ToolBarButton` / 「顶部工具栏」不得出现在 main.qml，且单行筛选栏必须存在；版本号检查 → 1.4.6。
+
+**本地验证**：构建通过；11 组测试类 75 用例全绿；STATIC VERIFY OK（25 cpp / 12 qml / 双平台 workflow）；App offscreen 启动 QML 零报错。
+
+## -2. 2026-12-05 v1.4.5（已发版）
 
 用户实测反馈 3 项问题，双平台共用 C++/QML（平台差异仅在 SystemIconProvider 与 PlatformAdapter），修复天然覆盖两端。
 
 | # | 问题 | 根因 | 修复 |
 |---|---|---|---|
-| 1 | Mac 版没有工具栏 | v1.1.0 起独立 toolbar 被移除，操作分散到菜单/筛选栏/底部浮条（两端同一套 QML，非平台差异） | main.qml 恢复 `header` 工具栏 + `ToolBarButton` 组件；打开文件夹/刷新/视图切换/评级/颜色/分类整理/审阅/恢复/设置/关于 |
+| 1 | Mac 版没有工具栏 | v1.1.0 起独立 toolbar 被移除，操作分散到菜单/筛选栏/底部浮条（两端同一套 QML，非平台差异） | main.qml 恢复 `header` 工具栏 + `ToolBarButton` 组件；打开文件夹/刷新/视图切换/评级/颜色/分类整理/审阅/恢复/设置/关于（**此项判断错误，v1.4.6 已整块回退**） |
 | 2 | 卡片下方五颗星始终空心 | `Repeater { model: 5 }` delegate 里 `index < model.rating`，`model` 被 Repeater 整数模型遮蔽，rating 恒 undefined | PhotoGrid `cardRating` / PhotoList `rowRating` 快照；PreviewPane（`root.viewPhoto.rating`）不受影响 |
 | 3 | 相机品牌/型号后乱码方块 | EXIF ASCII 以 NUL 结尾，`QString::trimmed()` 不去除 `\0`；另 count<=4 内联 ASCII 被误当偏移（GPS N/S、E/W 符号失效） | `asciiValue()` 截断首个 NUL + 内联值按 value 字段直接读取 |
 

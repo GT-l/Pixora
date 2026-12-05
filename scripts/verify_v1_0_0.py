@@ -222,7 +222,7 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onFilterChanged" in main_qml3, "筛选下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.4.5" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.4.5")
+    check("PIXORA_VERSION: 1.4.6" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.4.6")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
@@ -237,10 +237,11 @@ def main() -> int:
     check("QtConcurrent::run" in read("src/PhotoManager/PhotoLibrary.cpp"), "评级/颜色落库未移出 GUI 线程")
     check("qHash(m_path)" in read("src/DataStorage/Database.cpp"), "Database 工作线程连接未绑定库路径")
 
-    # 5.12 v1.4.5：工具栏恢复 / 网格星级快照 / EXIF ASCII 去 NUL
+    # 5.12 v1.4.6：回退重复工具栏 / 保留 v1.4.5 网格星级快照与 EXIF ASCII 去 NUL
     main_qml5 = read("qml/main.qml")
-    check("header: Rectangle" in main_qml5 and "ToolBarButton" in main_qml5, "顶部工具栏未恢复")
-    check("恢复上次审阅进度" in main_qml5 and "打开照片文件夹" in main_qml5, "工具栏按钮不完整")
+    check("ToolBarButton" not in main_qml5, "main.qml 残留 v1.4.5 重复工具栏组件")
+    check("顶部工具栏" not in main_qml5, "main.qml 残留 v1.4.5 重复工具栏注释")
+    check("筛选栏" in main_qml5 and "打开文件夹" in main_qml5, "单行筛选栏缺失")
     check("cardRating" in read("qml/components/PhotoGrid.qml"), "PhotoGrid 星级快照缺失")
     check("rowRating" in read("qml/components/PhotoList.qml"), "PhotoList 星级快照缺失")
     check("index < model.rating" not in read("qml/components/PhotoGrid.qml"), "PhotoGrid 仍用被遮蔽的 model.rating")
