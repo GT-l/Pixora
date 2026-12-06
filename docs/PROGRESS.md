@@ -1,7 +1,7 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-06 10:30 (GMT+8) — **v1.4.9 已推送，走 CI 发版中**
+> 最近更新：2026-12-06 10:35 (GMT+8) — **v1.4.9 已发版（run 47598027732 全绿，四资产齐）**
 
 ## -0. 2026-12-06 v1.4.9（本轮：缩略图失败卡死 + 直读绕过兜底 + provider 占位图）
 
@@ -28,7 +28,7 @@
 
 **验证**：构建通过；ctest **11 组 78 用例通过（0 失败 2 跳过）**；STATIC VERIFY OK。**注意**：离屏模式无视图渲染，不会触发 `requestThumbnail`，故无法用离屏验证缩略图产出——核心逻辑靠上述回归测试覆盖。
 
-**发版状态**：已推送（Git Data API），用户确认 bump 到 1.4.9；workflow Release body 已重写为 v1.4.9 四项根因说明，docs/RELEASE_NOTES.md 已补 v1.4.9 段。CI run 结果待确认。
+**发版状态**：**已发版**。首轮 run `47597478400` macOS 单测失败（回归测试样本触发 libpng abort），补推 commit `b4e79b87`（改用不存在路径 + `.gitignore` 忽略 TestResults）后 run `47598027732` 四 job 全绿；Release `v1.4.9` 四资产齐（macOS dmg 61.1MB + zip 50.8MB、Windows Setup 52.1MB + zip 66.6MB）。版本 1.4.9（CMakeLists + workflow + verify）。
 
 ## -1. 2026-12-05 v1.4.8（已发版，5 项问题）
 
