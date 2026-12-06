@@ -20,6 +20,8 @@ compile_commands.json
 .qmake.stash
 moc_*.cpp
 qrc_*.cpp
+# QTest 结果文件：测试运行时生成在项目根，绝不能入库（v1.4.9 曾误入推送清单）
+TestResults-*.txt
 
 # Agent / tooling metadata
 .trae/

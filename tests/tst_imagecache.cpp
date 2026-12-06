@@ -179,15 +179,15 @@ void TestImageCache::rawEmbeddedJpeg()
 
 void TestImageCache::thumbnailFailureClearsPending()
 {
-    // 用一个「扩展名是 png、内容是垃圾」的文件触发缩略图解码失败。
     // 回归 v1.4.9 的核心 bug：onFailed 曾硬编码 "full:"+id 校验 generation，
     // 缩略图（裸 id key）失败时校验失败 → pending 永久残留 + imageFailed 丢失。
+    //
+    // 用「不存在的路径」触发 ImageDecodeTask 失败：任务在 exists() 检查处即失败，
+    // 完全不进入 QImageReader/libpng。切勿用「有 PNG 签名但内容损坏」的文件——
+    // libpng 的 bad header 错误处理在 CI 环境下会直接 abort 测试进程（本地可能仅打日志），
+    // 导致 ctest 崩溃且 0 个结果文件（v1.4.9 首轮 CI 就是这样失败的）。
     QTemporaryDir dir;
-    const QString path = dir.path() + QStringLiteral("/broken.png");
-    QFile file(path);
-    QVERIFY(file.open(QIODevice::WriteOnly));
-    file.write(QByteArrayLiteral("\x89PNG\r\n\x1a\n") + QByteArray(200, '\0'));
-    file.close();
+    const QString path = dir.path() + QStringLiteral("/does-not-exist.png");
 
     PhotoRecord p;
     p.id = QStringLiteral("broken-1");
