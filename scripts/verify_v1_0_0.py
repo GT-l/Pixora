@@ -223,7 +223,7 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onFilterChanged" in main_qml3, "筛选下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.4.8" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.4.8")
+    check("PIXORA_VERSION: 1.4.9" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.4.9")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
@@ -286,6 +286,22 @@ def main() -> int:
     pp2 = read("qml/components/PreviewPane.qml")
     check("Layout.minimumHeight: implicitHeight" in pp2, "预览信息区未防止被布局挤压")
     check("无法解析" in pp2, "预览缺少无法解析状态提示")
+
+    # 5.15 v1.4.9：缩略图失败可重试 / 不直读原文件 / provider 空图 / 尺寸兜底
+    cache_cpp = read("src/ImageEngine/ImageCache.cpp")
+    check("m_generations.value(previewKey, 0) == generation" in cache_cpp
+          and "m_generations.value(photoId, 0) == generation" in cache_cpp,
+          "onFailed 仍硬编码 full: key，缩略图失败会永久卡死 pending")
+    check("App.imageUrl" not in read("qml/components/PhotoGrid.qml"),
+          "网格仍直读原文件，绕过 qlmanage 兜底")
+    check("App.imageUrl" not in read("qml/components/PhotoList.qml"),
+          "列表仍直读原文件，绕过 qlmanage 兜底")
+    check("App.imageUrl" not in read("qml/components/ReviewMode.qml"),
+          "审阅侧面槽位仍直读原文件")
+    provider_h = read("src/ImageEngine/PreviewImageProvider.h")
+    check("Format_ARGB32_Premultiplied" not in provider_h,
+          "provider 仍返回 1x1 透明图，屏蔽 QML 的错误/兜底判定")
+    check("probe.read()" in scanner_cpp, "扫描器缺少 size() 失败时的 read() 尺寸兜底")
 
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")

@@ -204,9 +204,9 @@ Rectangle {
                         } else {
                             const version = App.thumbnailVersion
                             const cached = App.thumbnailUrl(photoData.photoId)
-                            // RAW 原文件不可直读（必然解码失败），留空等待 provider 生成缩略图
-                            if (cached === "" && root.theme.isRawFormat(photoData.format)) return ""
-                            return cached !== "" ? cached : App.imageUrl(photoData.path)
+                            // v1.4.9：绝不直读原文件（绕过 qlmanage 兜底），留空等
+                            // requestThumbnail（L306 已触发）+ version 通知重取。
+                            return cached
                         }
                     }
                 }

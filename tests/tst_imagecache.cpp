@@ -176,5 +176,34 @@ void TestImageCache::rawEmbeddedJpeg()
     QCOMPARE(decoded.size(), QSize(200, 150));
 }
 
+
+void TestImageCache::thumbnailFailureClearsPending()
+{
+    // 用一个「扩展名是 png、内容是垃圾」的文件触发缩略图解码失败。
+    // 回归 v1.4.9 的核心 bug：onFailed 曾硬编码 "full:"+id 校验 generation，
+    // 缩略图（裸 id key）失败时校验失败 → pending 永久残留 + imageFailed 丢失。
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/broken.png");
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(QByteArrayLiteral("\x89PNG\r\n\x1a\n") + QByteArray(200, '\0'));
+    file.close();
+
+    PhotoRecord p;
+    p.id = QStringLiteral("broken-1");
+    p.path = path;
+    p.fileName = QStringLiteral("broken.png");
+    p.format = QStringLiteral("PNG");
+
+    ImageCache cache;
+    cache.configure(dir.path() + QStringLiteral("/cache"));
+    QSignalSpy failSpy(&cache, &ImageCache::imageFailed);
+    cache.requestThumbnail(p, QSize(64, 64));
+    QTRY_VERIFY_WITH_TIMEOUT(!failSpy.isEmpty(), 5000);
+    QCOMPARE(failSpy.first().at(0).toString(), p.id);
+    // 关键：失败后 pending 必须归零，否则这张照片永不重试、UI 永远「无法解析」
+    QCOMPARE(cache.pendingTasks(), 0);
+}
+
 #include "tst_imagecache.moc"
 using namespace pixora;

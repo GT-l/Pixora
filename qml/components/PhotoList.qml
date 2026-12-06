@@ -95,9 +95,9 @@ Rectangle {
                                     const cached = App.thumbnailUrl(rowItem.photoId)
                                     if (cached !== "") return cached
                                 }
-                                // RAW 原文件不可直读（必然解码失败），留空等待 provider 生成缩略图
-                                if (root.theme.isRawFormat(model.format)) return ""
-                                return App.imageUrl(model.path)
+                                // v1.4.9：绝不直读原文件（绕过 qlmanage 兜底会导致
+                                // 非常规 JPEG/PNG 误报无法解析）。留空等 requestThumbnail。
+                                return ""
                             }
                         }
                     }

@@ -106,7 +106,9 @@ Rectangle {
                     asynchronous: true
                     cache: true
                     source: root.lowResSource()
-                    visible: root.hasPhoto && previewImage.status !== Image.Ready && source !== ""
+                    // 大图就绪即隐藏；否则只要低清本身有效就顶上，避免预览解码期间空白
+                    visible: root.hasPhoto && previewImage.status !== Image.Ready
+                             && status === Image.Ready && source !== ""
                 }
 
                 // 预览大图（EXIF 方向已矫正）
@@ -126,7 +128,10 @@ Rectangle {
                 Text {
                     id: errorLabel
                     anchors.centerIn: parent
-                    visible: previewImage.status === Image.Error
+                    // 仅当大图失败且低清兜底也不可用/失败时才报错，
+                    // 避免「大图还没解码完」这一过渡态被误判为无法解析
+                    visible: root.hasPhoto && previewImage.status === Image.Error
+                             && lowRes.status !== Image.Ready
                     text: qsTr("无法解析此文件（可能已损坏或为非常规编码）")
                     color: root.theme.textSub
                     font.pixelSize: 12
@@ -342,12 +347,12 @@ Rectangle {
             // 解析失败时明确给出状态，而不是让用户对着空白图猜
             Label {
                 text: qsTr("状态")
-                visible: previewImage.status === Image.Error
+                visible: previewImage.status === Image.Error && lowRes.status !== Image.Ready
                 color: root.theme.textMuted; font.pixelSize: 11
             }
             Label {
                 Layout.fillWidth: true
-                visible: previewImage.status === Image.Error
+                visible: previewImage.status === Image.Error && lowRes.status !== Image.Ready
                 text: qsTr("无法解析（文件可能已损坏或为非常规编码）")
                 color: root.theme.danger; font.pixelSize: 11
                 wrapMode: Text.WordWrap

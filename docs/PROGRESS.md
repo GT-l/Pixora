@@ -1,9 +1,36 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-05 10:35 (GMT+8) — **v1.4.8 已发版（run 47466958984 全绿，四资产齐）**
+> 最近更新：2026-12-06 10:30 (GMT+8) — **v1.4.9 已推送，走 CI 发版中**
 
-## -0. 2026-12-05 v1.4.8（本轮，5 项问题）
+## -0. 2026-12-06 v1.4.9（本轮：缩略图失败卡死 + 直读绕过兜底 + provider 占位图）
+
+用户反馈：v1.4.8 发版后，**部分 jpg/jpeg/png 仍「没有详细信息只有 exif」或「无法解析」**。用证据链重新定位，推翻了 v1.4.8 的部分假设。
+
+**排查证据**：
+- `~/Library/Application Support/Pixora/Pixora/pixora.sqlite3`：97 张里 25 张 0 尺寸（22 ARW + 3 个 0 字节 JPG），**PNG 14 张全部有尺寸、JPEG 除空文件外都有尺寸** → 排除「扫描阶段普遍丢尺寸」。
+- 自写 Qt 探针 `/tmp/qtest` 扫 `图片上传/.workbuddy` 全部 41659 张 jpg/jpeg：`sizeOK readOK`，**零失败** → 排除「Qt 解码器普遍不支持」。
+- 离屏跑 v1.4.8：`thumbs-v2` 缓存 **0 个文件** → 缩略图解码链路从未真正产出。
+
+**真根因（3 个，v1.4.8 没碰到）**：
+1. 🔴 **`ImageCache::onFailed()` 硬编码 `full:` 前缀 key**：`submit()` 里缩略图 key 是裸 `photo.id`、预览才是 `full:+id`；失败回调用 `full:+photoId` 校验 generation → 缩略图失败时**校验必然不通过** → `m_pending` 永久残留（同一张永不重试）、`imageFailed` 信号丢失 → UI 永久「无法解析」。这是反复出现的核心 bug。
+2. 🔴 **QML 三处 `App.imageUrl(path)` 直读原文件**（PhotoGrid/PhotoList/ReviewMode 侧面槽）：`imageUrl()` 就是 `QUrl::fromLocalFile`，**完全绕过 ImageDecodeTask 的 qlmanage 兜底**；14/16 位 JPEG、非常规色彩空间 PNG/JPEG 在直读路径必失败 → 误报「无法解析」。
+3. 🟠 **`PreviewImageProvider` 无缓存返回 1×1 透明图**：QML 判为 `Image.Ready` → 低清兜底层 (`status !== Ready`) 被隐藏、错误提示永不显示，用户看到大片空白且查不到原因。
+4. 🟠 **尺寸只在扫描时赋值一次**：`QImageReader::size()` 失败的非常规图永久 0×0，无重算路径 → 详细信息显示「无法读取」，用户以为「文件信息丢失」。
+
+**修复**：
+- `ImageCache::onFailed()`：同时核对 `full:+id` 与裸 `id` 两个 key，命中才清 pending + 发信号。
+- QML 三处去掉 `imageUrl` 直读，缩略图未就绪时留空，靠已存在的 `requestThumbnail` + `imageReady→thumbnailVersion++` 重取。
+- `PreviewImageProvider`：无缓存返回**空 QImage**（QML 正确进入 Loading/Error）；QML 错误提示加 `lowRes.status !== Ready` 守卫，避免过渡态误报。
+- `FileScanner`：`size()` 失败时对非 RAW 用 `probe.read()` 兜底取尺寸，杜绝永久 0×0。
+- `scripts/verify_v1_0_0.py` 新增 5.15（9 项断言，含 `App.imageUrl` 三处反向断言、provider 无 1×1 图、onFailed 双 key）。
+- 回归测试 `TestImageCache::thumbnailFailureClearsPending()`：坏 PNG 触发缩略图失败，验证 `imageFailed` 发出且 `pendingTasks()==0`（直接锁死核心 bug）。
+
+**验证**：构建通过；ctest **11 组 78 用例通过（0 失败 2 跳过）**；STATIC VERIFY OK。**注意**：离屏模式无视图渲染，不会触发 `requestThumbnail`，故无法用离屏验证缩略图产出——核心逻辑靠上述回归测试覆盖。
+
+**发版状态**：已推送（Git Data API），用户确认 bump 到 1.4.9；workflow Release body 已重写为 v1.4.9 四项根因说明，docs/RELEASE_NOTES.md 已补 v1.4.9 段。CI run 结果待确认。
+
+## -1. 2026-12-05 v1.4.8（已发版，5 项问题）
 
 | # | 用户反馈 | 根因（已实证） | 修复 |
 |---|---|---|---|

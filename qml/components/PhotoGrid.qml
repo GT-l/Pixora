@@ -83,9 +83,11 @@ Rectangle {
                                 const cached = App.thumbnailUrl(cell.photoId)
                                 if (cached !== "") return cached
                             }
-                            // RAW 原文件不可直读（必然解码失败），留空等待 provider 生成缩略图
-                            if (root.isRaw(model.format)) return ""
-                            return App.imageUrl(model.path)
+                            // v1.4.9：绝不直读原文件。file:// 直读会绕过 ImageDecodeTask 的
+                            // qlmanage 兜底，14/16 位 JPEG、非常规色彩空间的 PNG/JPEG 必然失败
+                            // 并误报「无法解析」。留空等待 requestThumbnail 解码完成（L43-44
+                            // 已触发），imageReady → thumbnailVersion++ 会自动重取。
+                            return ""
                         }
                         onStatusChanged: errorText.visible = (status === Image.Error)
                     }

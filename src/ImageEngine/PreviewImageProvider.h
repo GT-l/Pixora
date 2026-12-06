@@ -8,8 +8,12 @@
 namespace pixora {
 
 // 预览图提供者：QML 通过 image://pixora/<photoId>?t=<version> 取图。
-// 图片来自 ImageCache 的内存 / 磁盘预览缓存（已按 EXIF 方向矫正、长边限幅 2560），
-// 未就绪时返回 1×1 透明占位，由 QML 的低清缩略图层兜底——UI 永不阻塞。
+// 图片来自 ImageCache 的内存 / 磁盘预览缓存（已按 EXIF 方向矫正、长边限幅 2560）。
+//
+// v1.4.9 修复：旧版在无缓存时返回 1×1 透明图，QML 的 Image 会把它判定为 Image.Ready，
+// 于是「低清缩略图兜底层」(visible: status !== Ready) 被错误隐藏、错误提示也永不显示，
+// 用户看到大片空白却查不到原因。现在无缓存时返回**空 QImage**（QML 判定 Error/Loading），
+// 由低清缩略图层兜底；解码完成后 AppController 递增 thumbnailVersion 触发 QML 重取。
 class PreviewImageProvider : public QQuickImageProvider
 {
 public:
@@ -26,13 +30,9 @@ public:
         const int query = photoId.indexOf(QLatin1Char('?'));
         if (query >= 0) photoId = photoId.left(query);
 
-        QImage image = m_cache ? m_cache->previewFor(photoId) : QImage();
-        if (image.isNull()) {
-            image = QImage(1, 1, QImage::Format_ARGB32_Premultiplied);
-            image.fill(Qt::transparent);
-        }
+        const QImage image = m_cache ? m_cache->previewFor(photoId) : QImage();
         if (size) *size = image.size();
-        return image;
+        return image;   // 无缓存返回空图：让 QML 正确进入 Loading/Error，由低清层兜底
     }
 
 private:

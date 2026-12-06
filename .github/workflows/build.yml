@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.4.8
+  PIXORA_VERSION: 1.4.9
   QT_VERSION: 6.9.3
 
 jobs:
@@ -256,7 +256,7 @@ jobs:
 
             Pixora 是一款跨平台专业照片管理软件，核心是 Adobe Bridge 风格的 **Review Mode（审阅模式）**。
 
-            v1.4.8 是一次「弹窗交互 + 筛选重置 + 菜单主题 + 照片解析」综合补丁版：统一弹窗关闭方式（只留右上角叉号）、把含糊的「清除」改成语义明确的「重置筛选」、修复批量浮条评级 / 颜色选择框的白色背景，并解决部分 JPG / RAW 无法解析与预览信息丢失的问题。
+            v1.4.9 是对 v1.4.8「部分 JPG / JPEG / PNG 无法解析、预览只剩 EXIF」问题的**深入修复**。v1.4.8 的修补没有触及真正的根因；本版用数据库与日志证据重新定位，找到并修复了 4 处缺陷，其中最关键的一处是缩略图失败后永久卡死的缓存 bug。
 
             ## 下载
 
@@ -270,83 +270,66 @@ jobs:
 
             ## 本次重点
 
-            ### 1. 弹窗只保留右上角叉号关闭（核心）
+            ### 1. 缩略图解码失败后永久卡死（核心根因，🔴）
 
-            - **问题**：设置 / 操作历史 / 审阅帮助 / 提示 四个弹窗底部都有「关闭 / 知道了 / 好」按钮行；审阅结束弹窗底部是「返回主界面 / 继续审阅」；整理弹窗有「取消」，而「确认移动 / 确认覆盖」两个子弹窗**原本根本没有标题栏叉号**，只能靠底部按钮关闭。
-            - **修复**：
-              - `main.qml` 删除四个弹窗的 footer，并删除 `PixoraDialogFooter` 组件；
-              - `ResultDialog` 删除 footer，「继续审阅」移入内容区，叉号关闭等价 `actionRequested("home")`（否则审阅模式不会退出）；
-              - `OrganizeDialog` 删除「取消」，新增 `SubDialogHeader`（标题 + 叉号）给两个确认子弹窗，叉号走 `reject()`（确认移动弹窗会正确回滚勾选）。
-            - **结果**：所有弹窗（含子弹窗）一律右上角叉号关闭，底部不再出现任何按钮行。
+            - **问题**：部分照片一旦解码失败，就永远显示「无法解析」，重新打开、重新扫描都不会恢复，也不会重试。
+            - **根因**：`ImageCache::submit()` 里缩略图任务用**裸 photoId** 作 pending key、预览任务才用 `full:` 前缀；但失败回调 `onFailed()` 硬编码用 `full:+photoId` 校验 generation。缩略图失败时校验**必然不通过**，导致：
+              - pending 集合永久残留该项 → 同一张照片再也不会重新解码；
+              - `imageFailed` 信号丢失 → 上层拿不到错误，界面状态无从更新。
+            - **修复**：`onFailed()` 同时核对 `full:+id` 与裸 `id` 两个 key，命中才清理 pending 并发出失败信号。失败后状态可恢复、可重试。
 
-            ### 2. 「清除」改为「重置筛选」
+            ### 2. 网格 / 列表直读原文件绕过系统解码兜底（🔴）
 
-            - **问题**：文案只写「清除」，看不出能清除什么；`FilterModel::clear()` **不重置排序**，所以改过排序后点击确实什么都没发生；没有任何筛选条件时点击本来无事发生，界面也无反馈。
-            - **修复**：改名「重置筛选」+ 悬停 ToolTip 说明范围；点击同时重置 **搜索 / 星级 / 颜色 / 审阅状态 / 排序**，并强制回写四个下拉框显示；`hasAnythingToReset` 为假时按钮置灰（点不动 = 一眼看出没东西可清）；点击后短暂显示「已重置」。
+            - **问题**：14/16 位精度 JPEG、非常规色彩空间的 JPG / PNG 在网格里显示「无法解析」。
+            - **根因**：PhotoGrid / PhotoList / 审阅模式侧面槽位在缩略图缓存未生成时，用 `App.imageUrl(path)` 直读原文件——它本质是 `file://` 链接，**完全绕过了 `ImageDecodeTask` 里的 macOS Quick Look（ImageIO）兜底解码**，Qt 不支持的格式在直读路径必然失败。
+            - **修复**：三处去掉直读，缩略图未就绪时留空，由已有的 `requestThumbnail` 异步解码；解码完成后 `imageReady → thumbnailVersion++` 自动重取。所有格式统一走带兜底的解码管线。
 
-            ### 3. 评级 / 颜色选择框改深色主题
+            ### 3. 预览面板空白且无错误提示（🟠）
 
-            - **根因**：批量浮条（「开始审阅」那一行）里的 `ratingMenu` / `labelMenu` 是**裸 `Menu`**，漏换成深色 `PixoraMenu`——菜单栏那几个早已换过，所以只有这两个是白底。
-            - **修复**：改用 `PixoraMenu`；新增 `PixoraColorMenuItem`（深色 + 前置色点），颜色项不再只靠文字区分。
+            - **问题**：部分照片预览区大片空白，既没有低清图，也没有错误说明，EXIF 却正常显示。
+            - **根因**：`PreviewImageProvider` 在缓存未就绪时返回 1×1 透明图，QML 的 `Image` 把它判定为 `Image.Ready`，于是低清缩略图兜底层（`status !== Ready` 才显示）被错误隐藏，错误提示也永不出现。
+            - **修复**：provider 改为返回**空 QImage**，让 QML 正确进入 Loading / Error 状态；同时给错误提示加「低清层也未就绪」守卫，避免「大图还没解码完」的过渡态被误报为无法解析。
 
-            ### 4. 部分 JPG / RAW 无法解析
+            ### 4. 非常规图片尺寸永久为 0（🟠）
 
-            - **根因（日志实证四类）**：
-              1. 目录里的 `zero_*.jpg` 实测是 **0 字节空文件**，被扫描入库后必然解码失败；
-              2. **14 / 16 位精度 JPEG** Qt 的 libjpeg 不支持（`Unsupported JPEG data precision 14`），而 macOS `qlmanage` 兜底进程被提前销毁（`QProcess: Destroyed while process is still running`），兜底形同虚设；
-              3. 网格 / 列表 / 审阅三处对 RAW 用 `App.imageUrl(path)` **直读原文件**，Qt 没有通用 RAW 解码器，必然失败并误报「无法解析」；
-              4. 之前对**普通 JPEG 也走「RAW 内嵌 JPEG 提取」**，扫 SOI/EOI 会截出错误片段。
-            - **修复**：
-              1. `FileScanner` 跳过 0 字节文件并新增 `emptyFilesSkipped` 信号 → 状态栏如实提示「已跳过 N 个 0 字节空文件（无法解析）」；
-              2. `quickLookFallback` 超时 12s → 20s，kill 后 `waitForFinished(3000)` 等进程真正退出；
-              3. `extractEmbeddedJpeg` 仅对 RAW 后缀生效，普通 JPEG 解码失败直接交系统解码；
-              4. QML 三处 RAW 不再直读原文件，等 image provider 出缩略图，网格显示「RAW 预览生成中…」；
-              5. 解码失败补 `qWarning` 落日志，便于后续定位。
-
-            ### 5. 预览面板文件信息丢失（只剩 EXIF）
-
-            - **根因**：「信息与标记 / 详细信息 / EXIF 标题」这些非 fillHeight 的块**没有 `Layout.minimumHeight`**，窗口变矮时被 ColumnLayout 挤成 0 高度；EXIF 的 ScrollView 有最小高度，所以最后只剩 EXIF。
-            - **修复**：三处加 `Layout.minimumHeight: implicitHeight`；尺寸 / 大小为空时显示「—（无法读取）」而不是 `0 × 0`；新增「状态」行，解码失败时明确写「无法解析（文件可能已损坏或为非常规编码）」。
+            - **问题**：预览面板「详细信息」里尺寸显示「—（无法读取）」，用户以为文件信息丢失。
+            - **根因**：照片尺寸只在扫描时读取一次，`QImageReader::size()` 对部分非常规 JPEG / PNG 会失败；尺寸写入数据库后没有任何重算路径，永久是 0×0。
+            - **修复**：`size()` 失败时对非 RAW 文件用 `read()` 取实际尺寸兜底，从源头杜绝 0×0 入库。
 
             ## 修改
 
-            - qml/main.qml：删除四个弹窗 footer 与 `PixoraDialogFooter` 组件；「清除」→「重置筛选」；`ratingMenu` / `labelMenu` 换 `PixoraMenu` + `PixoraColorMenuItem`。
-            - qml/components/ResultDialog.qml：删除 footer，「继续审阅」移入内容区，叉号关闭等价 `actionRequested("home")`。
-            - qml/components/OrganizeDialog.qml：删除「取消」，新增 `SubDialogHeader`（标题 + 叉号）。
-            - qml/components/PreviewPane.qml：信息块加最小高度、空值文案、解码失败状态行。
-            - qml/components/{PhotoGrid,PhotoList,ReviewMode}.qml：RAW 不再直读原文件；PixoraTheme.qml 新增 RAW 判定。
-            - src/FileSystem/FileScanner.{h,cpp}：跳过 0 字节文件 + `emptyFilesSkipped` 信号。
-            - src/ImageEngine/ImageDecodeTask.cpp：Quick Look 兜底进程生命周期修复；`extractEmbeddedJpeg` 限定 RAW 后缀。
-            - src/Application/AppController.{h,cpp}：空文件跳过提示、解码失败日志。
-            - scripts/verify_v1_0_0.py：新增 5.14 共 19 项断言（含「main.qml 不得出现 `footer:`」反向断言）。
-            - CMakeLists.txt / .github/workflows/build.yml：版本 1.4.7 → 1.4.8。
+            - src/ImageEngine/ImageCache.cpp：修复 `onFailed()` 的 pending key 校验（核心 bug）。
+            - src/ImageEngine/PreviewImageProvider.h：无缓存返回空 QImage，不再返回 1×1 透明图。
+            - src/FileSystem/FileScanner.cpp：尺寸读取增加 `read()` 兜底。
+            - qml/components/PhotoGrid.qml / PhotoList.qml / ReviewMode.qml：移除 `App.imageUrl()` 直读原文件。
+            - qml/components/PreviewPane.qml：错误提示与状态行加低清层守卫，避免过渡态误报。
+            - scripts/verify_v1_0_0.py：新增 5.15 共 9 项断言（含三处 `App.imageUrl` 反向断言、provider 无 1×1 图、onFailed 双 key、尺寸兜底）。
+            - tests/TestClasses.h / tests/tst_imagecache.cpp：新增回归测试 `thumbnailFailureClearsPending`，验证缩略图失败后信号发出且 pending 归零。
+            - CMakeLists.txt / .github/workflows/build.yml：版本 1.4.8 → 1.4.9。
 
             ## 删除了什么
 
-            - 删除所有弹窗底部按钮行（关闭 / 知道了 / 好 / 取消 / 返回主界面）与 `PixoraDialogFooter` 组件；关闭入口统一为右上角叉号。
-            - 无功能删除：审阅结束后的「继续审阅」保留（移入内容区），整理弹窗的「刷新预览」保留。
-            - 原始照片永不修改；「剔除」仍不删除文件。
+            - 删除 QML 中三处「直读原文件」的兜底逻辑；原始照片永不修改、不删除。
+            - 无功能删除；「剔除」仍不删除文件，「继续审阅」等入口不变。
 
             ## 判定规则依据
 
-            - 弹窗关闭：所有弹窗（含子弹窗）只保留右上角叉号；`footer:` 不得出现在 main.qml（静态反向断言固化）。
-            - 菜单主题：任何新建 `Menu` 必须使用 `PixoraMenu`；裸 `Menu` 在 Basic 风格下是白底。
-            - RAW 呈现：QML 绝不直读 RAW 原文件，必须等 image provider；判定统一走 `theme.isRawFormat()`。
-            - 0 字节文件：扫描阶段跳过并计数提示，不入库、不写盘。
-            - 布局：ColumnLayout 中非 fillHeight 的信息块必须显式 `Layout.minimumHeight: implicitHeight`。
-            - 筛选重置语义：重置范围 = 搜索 + 星级 + 颜色 + 审阅状态 + 排序（`FilterModel::clear()` 本身不含排序）。
+            - 缓存 key 一致性：同一套 pending key 规则必须贯穿 submit / 成功 / 失败三条路径，否则失败状态不可恢复。
+            - 解码兜底唯一性：所有图片必须走 `ImageDecodeTask`（含 Quick Look 兜底），禁止 QML 直读原文件绕过。
+            - 占位图语义：provider 未就绪必须返回空图让 QML 正确判定状态，禁止用 1×1 图伪装成功。
+            - 元数据完整性：尺寸只在扫描时赋值一次，读取失败必须当场兜底，否则永久 0×0。
 
             ## 安全边界
 
             - 不修改原始照片像素与 EXIF；评级 / 标签 / 审阅状态仅存本地数据库。
-            - 0 字节文件只是被跳过入库，不做任何写入或删除。
             - Quick Look 兜底只读取文件生成临时缩略图，无网络。
+            - 本次仅调整解码与缓存状态流转，不涉及文件删除或写入原文件。
 
             ## 验证
 
-            - 本地 macOS arm64：CMake + Ninja 构建成功；单元测试 **11 组测试类 77 用例通过（0 失败，2 跳过）**。
-            - 静态 verify 通过（25 cpp / 12 qml / 双平台 workflow），含 v1.4.8 新增 19 项断言。
-            - 离屏实跑问题照片目录 90 秒：3 个 0 字节文件被跳过、`Error decoding` 0 条、`QProcess: Destroyed` 0 条、解码失败 0 条、QML 报错 0 条（此前同目录日志里满是 RAW 直读失败与空文件失败）。
+            - 本地 macOS arm64：CMake + Ninja 构建成功；单元测试 **11 组测试类 78 用例通过（0 失败，2 跳过）**，含新增回归测试 `thumbnailFailureClearsPending`。
+            - 静态 verify 通过（25 cpp / 12 qml / 双平台 workflow），含 v1.4.9 新增 5.15 共 9 项断言。
+            - 证据链：Qt 探针扫描 41659 张 JPG/JPEG 零解码失败、数据库尺寸统计、离屏运行日志三重取证，排除了「Qt 解码器不支持」「扫描普遍丢尺寸」等错误假设。
             - 本 Release 关联的 Actions run 包含 macOS + Windows 双平台构建与单元测试结果。
 
             ## 隐私

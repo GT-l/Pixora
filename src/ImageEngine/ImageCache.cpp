@@ -215,13 +215,20 @@ void ImageCache::onDecoded(const QString &photoId, const QImage &image, bool hig
 
 void ImageCache::onFailed(const QString &photoId, const QString &error, quint64 generation)
 {
+    // 关键修复：submit() 用 highRes 决定 pending key（预览 "full:"+id，缩略图裸 id）。
+    // 此处旧代码把 key 硬编码成 "full:"+photoId，导致**缩略图**失败时 generation 校验
+    // 必然不通过：pending 永久残留（同一照片再也不会重试）、imageFailed 信号丢失、
+    // UI 永远停在「无法解析」。必须同时核对两个可能的 key（v1.4.9）。
     {
         QMutexLocker locker(&m_mutex);
         m_activeTasks = qMax(0, m_activeTasks - 1);
         notifyPendingChangedLocked();
-        const QString key = QStringLiteral("full:") + photoId;
-        if (m_generations.value(key, 0) != generation) return;
-        m_pending.remove(key);
+        const QString previewKey = QStringLiteral("full:") + photoId;
+        QString hitKey;
+        if (m_generations.value(previewKey, 0) == generation) hitKey = previewKey;
+        else if (m_generations.value(photoId, 0) == generation) hitKey = photoId;
+        if (hitKey.isEmpty()) return;   // 过期任务（已被新请求取代）
+        m_pending.remove(hitKey);
     }
     emit imageFailed(photoId, error);
 }

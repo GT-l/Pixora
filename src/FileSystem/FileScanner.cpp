@@ -173,7 +173,17 @@ void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> 
         p.captured = fi.birthTime().isValid() ? fi.birthTime() : fi.lastModified();
         // 只读取图片头拿尺寸，不解码整张图；不支持的格式保持 0×0
         QImageReader reader(fi.absoluteFilePath());
-        const QSize size = reader.size();
+        QSize size = reader.size();
+        // v1.4.9：部分非常规 JPEG/PNG 的 size() 读不出，但 read() 能解码。
+        // 尺寸只在扫描时写入一次，若此处留 0 则数据库里永久是 0×0
+        // （预览面板「详细信息」显示「无法读取」，用户以为文件信息丢失）。
+        // 用「仅取尺寸」的轻量 read 兜底，避免永久 0 尺寸；失败才放弃。
+        if (!size.isValid() && !RawMetadata::isRawSuffix(fi.suffix())) {
+            QImageReader probe(fi.absoluteFilePath());
+            probe.setAutoTransform(false);
+            const QImage decoded = probe.read();
+            if (!decoded.isNull()) size = decoded.size();
+        }
         if (size.isValid()) {
             // EXIF 方向为 90°/270° 时，显示尺寸需要交换宽高，否则竖拍照片会显示成横的
             const QImageIOHandler::Transformations t = reader.transformation();

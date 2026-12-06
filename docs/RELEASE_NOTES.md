@@ -2,6 +2,25 @@
 
 ---
 
+## v1.4.9（2026-12-06 发版）
+
+**缩略图失败恢复 + 解码兜底统一版**。用户反馈 v1.4.8 后部分 jpg/jpeg/png 仍「无法解析」或「只剩 EXIF」，用证据链重新定位，找到并修复 4 处 v1.4.8 未触及的缺陷。
+
+| # | 缺陷 | 根因 | 修复 |
+|---|---|---|---|
+| 1 | 部分照片永久「无法解析」，重开/重扫都不恢复（🔴 核心） | `ImageCache::submit()` 缩略图 key 是裸 `photo.id`、预览才是 `full:+id`；`onFailed()` 却硬编码 `full:+photoId` 校验 generation → 缩略图失败时校验必然不通过 → pending 永久残留（永不重试）+ `imageFailed` 信号丢失 | `onFailed()` 同时核对两个 key，命中才清 pending + 发信号 |
+| 2 | 非常规 JPG/PNG 在网格显示「无法解析」 | PhotoGrid/PhotoList/ReviewMode 侧面槽用 `App.imageUrl(path)`（= `QUrl::fromLocalFile`）直读原文件，**绕过 ImageDecodeTask 的 qlmanage 兜底** | 三处去掉直读，缩略图未就绪留空，靠 `requestThumbnail` + `imageReady→thumbnailVersion++` 重取 |
+| 3 | 预览面板空白、无低清图也无错误提示，只有 EXIF | `PreviewImageProvider` 无缓存返回 1×1 透明图，QML 判为 `Image.Ready` → 低清兜底层隐藏、错误提示永不显示 | provider 返回空 QImage；QML 错误提示加 `lowRes.status !== Ready` 守卫，避免过渡态误报 |
+| 4 | 详细信息尺寸显示「—（无法读取）」 | 尺寸只在 FileScanner 赋值一次，`QImageReader::size()` 失败的非常规图永久 0×0，无重算路径 | `size()` 失败时对非 RAW 用 `read()` 兜底取尺寸 |
+
+- **排除的假设（有数据支撑）**：① 自写 Qt 探针扫 `图片上传/.workbuddy` 全部 41659 张 jpg/jpeg，size/read 零失败 → 不是 Qt 解码器问题；② 数据库 97 张里 PNG 14 张全部有尺寸、JPEG 除 3 个 0 字节文件外都有 → 不是扫描普遍丢尺寸；③ 离屏实测确认 v1.4.8 的 `minimumHeight` 布局修复有效 → 不是布局挤压。
+- **防回归**：verify 5.15 共 9 项断言（含三处 `App.imageUrl` 反向断言、provider 无 1×1 图、onFailed 双 key、尺寸兜底）；新增回归测试 `TestImageCache::thumbnailFailureClearsPending()`（坏 PNG → `imageFailed` 发出 + `pendingTasks()==0`）。
+- **验证**：构建通过；11 组测试类 78 用例通过（0 失败 2 跳过）；静态 verify OK。
+- **验证局限**：离屏无视图渲染不触发 `requestThumbnail`，缩略图产出无法靠离屏验证，核心逻辑由上述单元测试覆盖。
+- **安全边界**：不修改原始照片像素与 EXIF；Quick Look 兜底只读文件生成临时缩略图，无网络。
+
+---
+
 ## v1.4.8（2026-12-05 发版）
 
 **弹窗交互 + 筛选重置 + 菜单主题 + 照片解析** 综合补丁版，修复用户实测反馈的 5 项问题，双平台（macOS arm64 + Windows x64）同批发版。
