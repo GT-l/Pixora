@@ -1,7 +1,7 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-07 11:00 (GMT+8) — **v1.5.0 本地已完成（构建 + 11 组 88 用例全绿 + 截图验证），未 bump 版本号、未发版**
+> 最近更新：2026-12-07 11:10 (GMT+8) — **v1.5.0 已发版（CI run 47739621920 四 job 全绿，四资产齐）**
 
 ## -00. 2026-12-07 v1.5.0（本轮：UI 重设计 + ORF + 最近打开 + 星级多选导出）
 
@@ -46,6 +46,17 @@
 改   pixora.qrc（4 个新 qml）
 改   tests/TestClasses.h  tst_rawmetadata.cpp  tst_filesystem.cpp  tst_photomanager.cpp  tst_organizer.cpp
 ```
+
+### 发版结果（2026-12-07 11:06 GMT+8）
+
+- 版本 1.4.9 → **1.5.0**（`CMakeLists.txt`、`workflow env PIXORA_VERSION`、verify 期望值三处同步）。
+- verify 新增 **5.16 段**（ORF 白名单/magic、多选集合、导出链路、最近打开、主题 token，含「筛选栏只允许 1 个下拉框」「main.qml 不得出现 Gradient」「旧配色不得残留」三条反向断言），并校准两条因组件拆分而失效的旧断言（`onFilterChanged` → FilterBar 内 `onSortChanged`；`hasAnythingToReset` → FilterBar）。
+- **推送方式**：本地 git 仍停在 v1.1.0（远端早已 v1.4.9），`git push` 不可用。继续用 Git Data API + blob sha 比对算推送清单，本次 28 个文件变更，commit `921fd36`。
+  - **新坑**：Python `urllib` 走本机代理 `127.0.0.1:57761` 发 POST 会 `502 Tunnel connection failed`；curl 同样经该代理 POST 正常（201）。最终把请求层改成 `subprocess` 调 curl + 4 次重试（`000/502/503/504` 各自重试），一次通过。
+  - `sha:null` 删除项这次**正常生效**（`OpenFolderDialog.qml` 已从远端消失），v1.4.4 的 422 不是稳定复现，脚本已保留「失败则退化为不删」兜底。
+- CI run **47739621920**：Verify / Build macOS arm64 / Build Windows x64 / Create Release **四个 job 全 success**。
+- v1.5.0 Release 四资产：`Pixora-1.5.0-macOS-arm64.dmg`(61.2MB)、`-macOS-arm64.zip`(50.8MB)、`-Windows-x64-Setup.exe`(52.1MB)、`-Windows-x64.zip`(66.6MB)。
+- `docs/RELEASE_NOTES.md` 新增 v1.5.0 全套说明（用户问题↔根因↔修复对照表 + 新增/修改/删除/优化/判定依据/安全边界/验证）。
 
 ## -0. 2026-12-06 v1.4.9（本轮：缩略图失败卡死 + 直读绕过兜底 + provider 占位图）
 
