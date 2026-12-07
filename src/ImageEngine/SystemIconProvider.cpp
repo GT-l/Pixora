@@ -9,25 +9,11 @@
 #  define WIN32_LEAN_AND_MEAN
 #  include <windows.h>
 #  include <shellapi.h>
-#  include <shobjidl.h>   // SHGetKnownFolderPath / FOLDERID_*
-#  include <combaseapi.h> // CoTaskMemFree
 #endif
 
 namespace pixora {
 
 #ifdef Q_OS_WIN
-
-// Windows：用 SHGetKnownFolderPath 拿真实 shell 路径 → SHGetFileInfo 取资源管理器风格图标
-// （主目录/桌面/下载/图片/文稿/影片/磁盘，每种有独立的 shell 图标）
-static QString knownFolderPath(const KNOWNFOLDERID &rfid)
-{
-    wchar_t *raw = nullptr;
-    if (SHGetKnownFolderPath(&rfid, 0, nullptr, &raw) != S_OK || !raw)
-        return QString();
-    QString p = QString::fromWCharArray(raw);
-    CoTaskMemFree(raw);
-    return p;
-}
 
 // 将 Windows HICON 转为 QImage（带 alpha）
 static QImage hiconToQImage(HICON hIcon)
@@ -41,7 +27,7 @@ static QImage hiconToQImage(HICON hIcon)
     if (info.hbmColor && GetObjectW(info.hbmColor, sizeof(bmp), &bmp)) {
         result = QImage(bmp.bmWidth, bmp.bmHeight, QImage::Format_ARGB32_Premultiplied);
         result.fill(Qt::transparent);
-        const int copied = GetDIBits(GetDC(nullptr), info.hbmColor, 0, bmp.bmHeight,
+        const int copied = GetDIBits(GetDC(NULL), info.hbmColor, 0, bmp.bmHeight,
                                      result.bits(),
                                      reinterpret_cast<BITMAPINFO *>(&bmp), DIB_RGB_COLORS);
         if (copied == 0) result = QImage();
@@ -55,8 +41,9 @@ static QImage hiconToQImage(HICON hIcon)
 static QImage shellIconForPath(const QString &path)
 {
     if (path.isEmpty()) return QImage();
+    const std::wstring wpath = path.toStdWString();
     SHFILEINFOW sfi = {};
-    const HRESULT hr = SHGetFileInfoW(path.toStdWString().c_str(), 0, &sfi, sizeof(sfi),
+    const HRESULT hr = SHGetFileInfoW(wpath.c_str(), 0, &sfi, sizeof(sfi),
                                      SHGFI_ICON | SHGFI_LARGEICON);
     if (FAILED(hr) || sfi.hIcon == nullptr) return QImage();
     QImage img = hiconToQImage(sfi.hIcon);
@@ -64,34 +51,31 @@ static QImage shellIconForPath(const QString &path)
     return img;
 }
 
+static QString wellKnownPath(const QString &kind)
+{
+    if (kind == QStringLiteral("home"))
+        return QDir::homePath();
+    if (kind == QStringLiteral("desktop"))
+        return QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+    if (kind == QStringLiteral("download"))
+        return QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    if (kind == QStringLiteral("pictures"))
+        return QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+    if (kind == QStringLiteral("documents"))
+        return QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    if (kind == QStringLiteral("movies"))
+        return QStandardPaths::writableLocation(QStandardPaths::MoviesLocation);
+    return QString();
+}
+
 QImage nativeSystemIcon(const QString &kind)
 {
-    // 1. 对特定已知位置用 SHGetKnownFolderPath 拿真实 shell 图标
-    if (kind == QStringLiteral("home")) {
-        return shellIconForPath(knownFolderPath(FOLDERID_Profile));
-    }
-    if (kind == QStringLiteral("desktop")) {
-        return shellIconForPath(knownFolderPath(FOLDERID_Desktop));
-    }
-    if (kind == QStringLiteral("download")) {
-        return shellIconForPath(knownFolderPath(FOLDERID_Downloads));
-    }
-    if (kind == QStringLiteral("pictures")) {
-        return shellIconForPath(knownFolderPath(FOLDERID_Pictures));
-    }
-    if (kind == QStringLiteral("documents")) {
-        return shellIconForPath(knownFolderPath(FOLDERID_Documents));
-    }
-    if (kind == QStringLiteral("movies")) {
-        return shellIconForPath(knownFolderPath(FOLDERID_Videos));
-    }
-    // 2. drive / volume / computer：对盘符根路径取图标（如 C:\）
+    // 1. 对每个已知位置用 Qt 拿真实路径 → SHGetFileInfoW 取专属 shell 图标
     if (kind == QStringLiteral("drive") || kind == QStringLiteral("volume")
         || kind == QStringLiteral("computer")) {
-        // 用 C:\ 作为代表（几乎所有 Windows 都存在）
+        // 盘符根路径（C:\ 基本必然存在）
         QImage img = shellIconForPath(QStringLiteral("C:\\"));
         if (!img.isNull()) return img;
-        // 备选：SHGetFileInfo 对 FILE_ATTRIBUTE_DRIVE
         SHFILEINFOW sfi = {};
         if (SUCCEEDED(SHGetFileInfoW(L"", FILE_ATTRIBUTE_DRIVE, &sfi, sizeof(sfi),
                                      SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES))
@@ -101,11 +85,18 @@ QImage nativeSystemIcon(const QString &kind)
         }
         return img;
     }
-    // 3. folder / folder-open / 其他：对真实可访问目录取图标
-    const QString desktop = knownFolderPath(FOLDERID_Desktop);
+    // home / desktop / download / pictures / documents / movies
+    const QString p = wellKnownPath(kind);
+    if (!p.isEmpty()) {
+        QImage img = shellIconForPath(p);
+        if (!img.isNull()) return img;
+    }
+    // 2. folder / folder-open 或上面任何一项都失败：
+    //    对 Desktop 路径做兜底（必然存在且可访问）
+    const QString desktop = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
     QImage img = shellIconForPath(desktop);
     if (!img.isNull()) return img;
-    // 最终兜底：FILE_ATTRIBUTE_DIRECTORY
+    // 3. 最终兜底：FILE_ATTRIBUTE_DIRECTORY（通用目录图标）
     SHFILEINFOW sfi = {};
     if (SUCCEEDED(SHGetFileInfoW(L"", FILE_ATTRIBUTE_DIRECTORY, &sfi, sizeof(sfi),
                                  SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES))
