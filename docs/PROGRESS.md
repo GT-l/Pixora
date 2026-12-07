@@ -1,7 +1,35 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-07 14:25 (GMT+8) — **v1.5.1 开发完成；4 项用户反馈的 UI/UX 缺陷修复（文件夹图标 TCC 兜底、星级筛选绑定根治、审阅模式黄色压暗、快捷键提示持久化）；待 Qt 装完验证 + push 发版**
+> 最近更新：2026-12-07 14:50 (GMT+8) — **v1.5.2 构建通过；Windows 系统图标根治（SHGetKnownFolderPath + 矢量兜底）+ 位置区滚动条；待 push 发版**
+
+## -02. 2026-12-07 v1.5.2（本轮：Windows 图标根治 + 位置区滚动）
+
+### 两项修复与根因
+
+| # | 用户反馈 | 根因（已实证） | 修复 |
+|---|---|---|---|
+| 1 | Windows 下左侧位置栏每一项的左侧图标全部是"异常图标或没有图标" | **SystemIconProvider.cpp 的 Windows native 实现**对所有 kind 都用 `FILE_ATTRIBUTE_DIRECTORY` 拿通用目录图标 —— 完全没有分支处理 home/downloads/documents 等位置。而且 requestImage 的 qrc 兜底只覆盖了 folder/folder-open，其他 kind 失败后直接填 32×32 透明图 → "异常图标/没有图标" | ① 重写 Windows native：用 `SHGetKnownFolderPath` 拿每种位置的真实 shell 路径（home/desktop/download/pictures/documents/movies → SHGetFileInfo 取专属图标；drive 用 C:\ 路径）；② requestImage 兜底链改为：native → qrc(folder) → **QPainter 矢量兜底（覆盖所有 kind）**—— home=房子、desktop=显示器、download=箭头文件夹、documents=叠纸、pictures=山峰、movies=胶片、drive=硬盘、其他=蓝色文件夹 |
+| 2 | 位置区展开文件夹后超过一定程度要加滚动条 | FolderPanel 的位置区用 Repeater（无限撑高 ColumnLayout），没有 ScrollBar。Windows 上如果有多个本地盘 + 外接盘（比如 10+ 个），整个侧栏会被无限拉长，甚至撑出屏幕 | 位置区从 Repeater 改为 ListView（`Layout.preferredHeight: 170`，约 6 项可见；`minimumHeight: 84`，窗口极小时仍保证 3 项）；加 `ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }`，条目超过 6 项自动出现滚动条 |
+
+### 关键文件改动
+
+```
+改   src/ImageEngine/SystemIconProvider.cpp（Windows native SHGetKnownFolderPath + paintFallbackIcon 覆盖所有 kind）
+改   qml/components/FolderPanel.qml（位置区 Repeater → ListView + ScrollBar.AsNeeded）
+改   CMakeLists.txt、.github/workflows/build.yml、scripts/verify_v1_0_0.py（版本 1.5.1 → 1.5.2）
+```
+
+### 验证
+
+- ✅ `cmake --build build` 53/53 成功，**无 warning**
+- ✅ `ctest` 100% 通过
+- ✅ `python3 scripts/verify_v1_0_0.py` → STATIC VERIFY OK
+- ⏳ App smoke test 等 push 前跑一下
+
+### 状态
+
+**可发版**。版本 1.5.2（三处同步）。commit + push origin/main 即可触发 CI。
 
 ## -01. 2026-12-07 v1.5.1（本轮：4 项用户反馈的 UI/UX 缺陷修复）
 

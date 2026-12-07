@@ -223,8 +223,8 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onSortChanged" in read("qml/components/FilterBar.qml"), "排序下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.5.1" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.5.1")
-    check("VERSION 1.5.1" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.5.1")
+    check("PIXORA_VERSION: 1.5.2" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.5.2")
+    check("VERSION 1.5.2" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.5.2")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")

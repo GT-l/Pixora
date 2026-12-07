@@ -2,6 +2,29 @@
 
 ---
 
+## v1.5.2（2026-12-07 发版）
+
+**2 项 Windows 专项修复 + 侧栏滚动体验优化**：Windows 位置栏图标从通用目录图标升级为专属 shell 图标；位置区条目过多自动滚动。
+
+### 一、修复
+
+| # | 用户反馈 | 根因 | 修复 |
+|---|---|---|---|
+| 1 | Windows 下左侧位置栏每一项左侧图标全部是"异常图标或没有图标" | Windows nativeSystemIcon 对所有 kind 都用 `FILE_ATTRIBUTE_DIRECTORY` 拿通用目录图标 —— 完全没有分支处理 home/downloads/documents 等位置；requestImage 的 qrc 兜底只覆盖 folder/folder-open，其他 kind 失败后填透明图 | ① 重写 Windows native：`SHGetKnownFolderPath` 拿每种位置的真实 shell 路径 + `SHGetFileInfo` 取专属图标；② 兜底链：native → qrc → **QPainter 矢量兜底（覆盖所有 kind）** |
+| 2 | 位置区超过一定程度要加滚动条 | 位置区用 Repeater（无限撑高 ColumnLayout），没有 ScrollBar | 改为 ListView（`preferredHeight: 170`，约 6 项可见），`ScrollBar.AsNeeded`，条目超过自动滚 |
+
+### 二、关键代码
+
+- `SystemIconProvider.cpp`：Windows `SHGetKnownFolderPath` + `paintFallbackIcon` 矢量兜底覆盖所有 kind
+- `FolderPanel.qml`：位置区 `Repeater` → `ListView` + `ScrollBar.AsNeeded`
+
+### 三、验证
+
+- **100% 测试通过**
+- **STATIC VERIFY OK**
+
+---
+
 ## v1.5.1（2026-12-07 发版）
 
 **4 项用户反馈的 UI/UX 缺陷修复**：文件夹图标、星级筛选取消、审阅模式过强黄色、快捷键提示持久化。

@@ -201,12 +201,22 @@ Rectangle {
             leftPadding: 4
         }
 
-        Repeater {
+        // v1.5.2：位置区从 Repeater 改为 ListView，条目过多自动滚
+        // Windows 常见多个本地磁盘 + 外接盘，Repeater 会无限撑高侧栏
+        ListView {
+            id: placeList
+            Layout.fillWidth: true
+            Layout.preferredHeight: 170     // 约 6 项可见（每项 28px + spacing）
+            Layout.minimumHeight: 84        // 窗口极小时仍保证 3 项可见
+            clip: true
             model: App.places()
+            spacing: 1
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
             delegate: Item {
                 required property var modelData
-                Layout.fillWidth: true
-                Layout.preferredHeight: 28
+                width: placeList.width
+                height: 28
 
                 Rectangle {
                     anchors.fill: parent
@@ -220,7 +230,6 @@ Rectangle {
                     anchors.leftMargin: 8
                     anchors.rightMargin: 8
                     spacing: 8
-                    // 系统原生图标（macOS 蓝色文件夹 / Windows 资源管理器图标）
                     Image {
                         width: 16; height: 16
                         sourceSize.width: 32; sourceSize.height: 32
