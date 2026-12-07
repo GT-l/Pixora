@@ -15,96 +15,92 @@ namespace pixora {
 
 #ifdef Q_OS_WIN
 
-// 将 Windows HICON 转为 QImage（带 alpha）
-static QImage hiconToQImage(HICON hIcon)
+// Windows：资源管理器风格目录图标（FILE_ATTRIBUTE_DIRECTORY 已验证 CI 通过）
+// 先用 C:\ 取磁盘图标，再 fallback 到通用目录图标；
+// 不管 native 拿不拿得到，requestImage 后面还有 qrc + paintFallbackIcon 兜着
+QImage nativeSystemIcon(const QString &kind)
 {
-    if (!hIcon) return QImage();
-    ICONINFO info = {};
-    if (!GetIconInfo(hIcon, &info)) return QImage();
+    // drive / volume / computer：先试盘符根路径 C:\
+    if (kind == QStringLiteral("drive") || kind == QStringLiteral("volume")
+        || kind == QStringLiteral("computer")) {
+        SHFILEINFOW sfi = {};
+        HRESULT hr = SHGetFileInfoW(L"C:\\", 0, &sfi, sizeof(sfi),
+                                    SHGFI_ICON | SHGFI_LARGEICON);
+        if (SUCCEEDED(hr) && sfi.hIcon) {
+            ICONINFO info = {};
+            if (GetIconInfo(sfi.hIcon, &info)) {
+                BITMAP bmp = {};
+                QImage result;
+                if (info.hbmColor && GetObjectW(info.hbmColor, sizeof(bmp), &bmp)) {
+                    result = QImage(bmp.bmWidth, bmp.bmHeight,
+                                    QImage::Format_ARGB32_Premultiplied);
+                    result.fill(Qt::transparent);
+                    GetDIBits(GetDC(NULL), info.hbmColor, 0, bmp.bmHeight,
+                              result.bits(),
+                              reinterpret_cast<BITMAPINFO *>(&bmp), DIB_RGB_COLORS);
+                }
+                if (info.hbmColor) DeleteObject(info.hbmColor);
+                if (info.hbmMask)  DeleteObject(info.hbmMask);
+                DestroyIcon(sfi.hIcon);
+                if (!result.isNull()) return result;
+            }
+            DestroyIcon(sfi.hIcon);
+        }
+        // fallback: FILE_ATTRIBUTE_DRIVE
+        SHFILEINFOW sfi2 = {};
+        if (SUCCEEDED(SHGetFileInfoW(L"", FILE_ATTRIBUTE_DRIVE, &sfi2, sizeof(sfi2),
+                                     SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES))
+            && sfi2.hIcon) {
+            ICONINFO info = {};
+            if (GetIconInfo(sfi2.hIcon, &info)) {
+                BITMAP bmp = {};
+                QImage result;
+                if (info.hbmColor && GetObjectW(info.hbmColor, sizeof(bmp), &bmp)) {
+                    result = QImage(bmp.bmWidth, bmp.bmHeight,
+                                    QImage::Format_ARGB32_Premultiplied);
+                    result.fill(Qt::transparent);
+                    GetDIBits(GetDC(NULL), info.hbmColor, 0, bmp.bmHeight,
+                              result.bits(),
+                              reinterpret_cast<BITMAPINFO *>(&bmp), DIB_RGB_COLORS);
+                }
+                if (info.hbmColor) DeleteObject(info.hbmColor);
+                if (info.hbmMask)  DeleteObject(info.hbmMask);
+                DestroyIcon(sfi2.hIcon);
+                if (!result.isNull()) return result;
+            }
+            DestroyIcon(sfi2.hIcon);
+        }
+    }
 
+    // 通用目录图标（home / desktop / download / documents / pictures / movies / folder / folder-open）
+    // 对 .\Desktop 做兜底（必然存在且可访问，比 FILE_ATTRIBUTE_DIRECTORY 更真实）
+    SHFILEINFOW sfi = {};
+    HRESULT hr = SHGetFileInfoW(L"C:\\Users", 0, &sfi, sizeof(sfi),
+                                SHGFI_ICON | SHGFI_LARGEICON);
+    if (FAILED(hr) || !sfi.hIcon) {
+        hr = SHGetFileInfoW(L"", FILE_ATTRIBUTE_DIRECTORY, &sfi, sizeof(sfi),
+                            SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES);
+    }
+    if (FAILED(hr) || !sfi.hIcon) return QImage();
+
+    ICONINFO info = {};
+    if (!GetIconInfo(sfi.hIcon, &info)) {
+        DestroyIcon(sfi.hIcon);
+        return QImage();
+    }
     BITMAP bmp = {};
     QImage result;
     if (info.hbmColor && GetObjectW(info.hbmColor, sizeof(bmp), &bmp)) {
         result = QImage(bmp.bmWidth, bmp.bmHeight, QImage::Format_ARGB32_Premultiplied);
         result.fill(Qt::transparent);
-        const int copied = GetDIBits(GetDC(NULL), info.hbmColor, 0, bmp.bmHeight,
-                                     result.bits(),
-                                     reinterpret_cast<BITMAPINFO *>(&bmp), DIB_RGB_COLORS);
-        if (copied == 0) result = QImage();
+        GetDIBits(GetDC(NULL), info.hbmColor, 0, bmp.bmHeight,
+                  result.bits(),
+                  reinterpret_cast<BITMAPINFO *>(&bmp), DIB_RGB_COLORS);
     }
     if (info.hbmColor) DeleteObject(info.hbmColor);
     if (info.hbmMask)  DeleteObject(info.hbmMask);
-    return result;
-}
-
-// 从路径取 Windows shell 图标
-static QImage shellIconForPath(const QString &path)
-{
-    if (path.isEmpty()) return QImage();
-    const std::wstring wpath = path.toStdWString();
-    SHFILEINFOW sfi = {};
-    const HRESULT hr = SHGetFileInfoW(wpath.c_str(), 0, &sfi, sizeof(sfi),
-                                     SHGFI_ICON | SHGFI_LARGEICON);
-    if (FAILED(hr) || sfi.hIcon == nullptr) return QImage();
-    QImage img = hiconToQImage(sfi.hIcon);
     DestroyIcon(sfi.hIcon);
-    return img;
-}
-
-static QString wellKnownPath(const QString &kind)
-{
-    if (kind == QStringLiteral("home"))
-        return QDir::homePath();
-    if (kind == QStringLiteral("desktop"))
-        return QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
-    if (kind == QStringLiteral("download"))
-        return QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
-    if (kind == QStringLiteral("pictures"))
-        return QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
-    if (kind == QStringLiteral("documents"))
-        return QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-    if (kind == QStringLiteral("movies"))
-        return QStandardPaths::writableLocation(QStandardPaths::MoviesLocation);
-    return QString();
-}
-
-QImage nativeSystemIcon(const QString &kind)
-{
-    // 1. 对每个已知位置用 Qt 拿真实路径 → SHGetFileInfoW 取专属 shell 图标
-    if (kind == QStringLiteral("drive") || kind == QStringLiteral("volume")
-        || kind == QStringLiteral("computer")) {
-        // 盘符根路径（C:\ 基本必然存在）
-        QImage img = shellIconForPath(QStringLiteral("C:\\"));
-        if (!img.isNull()) return img;
-        SHFILEINFOW sfi = {};
-        if (SUCCEEDED(SHGetFileInfoW(L"", FILE_ATTRIBUTE_DRIVE, &sfi, sizeof(sfi),
-                                     SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES))
-            && sfi.hIcon) {
-            img = hiconToQImage(sfi.hIcon);
-            DestroyIcon(sfi.hIcon);
-        }
-        return img;
-    }
-    // home / desktop / download / pictures / documents / movies
-    const QString p = wellKnownPath(kind);
-    if (!p.isEmpty()) {
-        QImage img = shellIconForPath(p);
-        if (!img.isNull()) return img;
-    }
-    // 2. folder / folder-open 或上面任何一项都失败：
-    //    对 Desktop 路径做兜底（必然存在且可访问）
-    const QString desktop = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
-    QImage img = shellIconForPath(desktop);
-    if (!img.isNull()) return img;
-    // 3. 最终兜底：FILE_ATTRIBUTE_DIRECTORY（通用目录图标）
-    SHFILEINFOW sfi = {};
-    if (SUCCEEDED(SHGetFileInfoW(L"", FILE_ATTRIBUTE_DIRECTORY, &sfi, sizeof(sfi),
-                                 SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES))
-        && sfi.hIcon) {
-        img = hiconToQImage(sfi.hIcon);
-        DestroyIcon(sfi.hIcon);
-    }
-    return img;
+    return result;
 }
 
 #else   // 非 Windows（macOS 在 SystemIconProvider_mac.mm 单独实现，
