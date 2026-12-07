@@ -10,6 +10,7 @@
 #  include <windows.h>
 #  include <shellapi.h>
 #  include <shobjidl.h>   // SHGetKnownFolderPath / FOLDERID_*
+#  include <combaseapi.h> // CoTaskMemFree
 #endif
 
 namespace pixora {
