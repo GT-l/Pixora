@@ -22,10 +22,10 @@ Dialog {
     signal executeRequested(int rule, string dir, bool move, int policy)
 
     background: Rectangle {
-        color: "#121822"
+        color: "#141416"
         radius: 18
         border.width: 1
-        border.color: "#2E3A52"
+        border.color: "#3C3C42"
     }
 
     // 标题栏（含关闭按钮）
@@ -37,14 +37,14 @@ Dialog {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: 1
-            color: "#232C3E"
+            color: "#26262A"
         }
         Label {
             anchors.left: parent.left
             anchors.leftMargin: 22
             anchors.verticalCenter: parent.verticalCenter
             text: qsTr("分类整理")
-            color: "#EEF2FA"
+            color: "#F2F2F3"
             font.pixelSize: 15
             font.bold: true
         }
@@ -57,9 +57,9 @@ Dialog {
             onClicked: root.close()
             background: Rectangle {
                 radius: 15
-                color: parent.hovered ? "#2A3346" : "transparent"
+                color: parent.hovered ? "#26262A" : "transparent"
                 border.width: 1
-                border.color: parent.hovered ? "#3A465E" : "transparent"
+                border.color: parent.hovered ? "#3C3C42" : "transparent"
             }
             contentItem: PixoraIcon { name: "close"; size: 12; opacity: 0.85; anchors.centerIn: parent }
             ToolTip.visible: hovered
@@ -82,14 +82,14 @@ Dialog {
             background: Rectangle {
                 radius: 9
                 color: parent.highlighted
-                       ? (parent.hovered ? "#7E9BFF" : "#6C8CFF")
-                       : (parent.hovered ? "#252D3E" : "#1B2230")
+                       ? (parent.hovered ? "#7AA2FF" : "#7AA2FF")
+                       : (parent.hovered ? "#26262A" : "#1C1C1F")
                 border.width: parent.highlighted ? 0 : 1
-                border.color: "#2E3A52"
+                border.color: "#3C3C42"
             }
             contentItem: Text {
                 text: parent.text
-                color: parent.highlighted ? "#FFFFFF" : "#D6DEEA"
+                color: parent.highlighted ? "#FFFFFF" : "#A6A6AB"
                 font.pixelSize: 12
                 font.bold: parent.highlighted
                 horizontalAlignment: Text.AlignHCenter
@@ -134,14 +134,14 @@ Dialog {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: 1
-            color: "#232C3E"
+            color: "#26262A"
         }
         Label {
             anchors.left: parent.left
             anchors.leftMargin: 20
             anchors.verticalCenter: parent.verticalCenter
             text: subHeader.titleText
-            color: "#EEF2FA"
+            color: "#F2F2F3"
             font.pixelSize: 14
             font.bold: true
         }
@@ -154,9 +154,9 @@ Dialog {
             onClicked: subHeader.closeRequested()
             background: Rectangle {
                 radius: 14
-                color: parent.hovered ? "#2A3346" : "transparent"
+                color: parent.hovered ? "#26262A" : "transparent"
                 border.width: 1
-                border.color: parent.hovered ? "#3A465E" : "transparent"
+                border.color: parent.hovered ? "#3C3C42" : "transparent"
             }
             contentItem: PixoraIcon { name: "close"; size: 12; opacity: 0.85; anchors.centerIn: parent }
             ToolTip.visible: hovered
@@ -196,9 +196,9 @@ Dialog {
                 onTextChanged: root.targetDir = text
                 background: Rectangle {
                     radius: 9
-                    color: "#0E1420"
+                    color: "#0B0B0C"
                     border.width: 1
-                    border.color: targetField.activeFocus ? "#6C8CFF" : "#2E3A52"
+                    border.color: targetField.activeFocus ? "#7AA2FF" : "#3C3C42"
                 }
             }
             Button {
@@ -207,13 +207,13 @@ Dialog {
                 onClicked: folderDialog.open()
                 background: Rectangle {
                     radius: 9
-                    color: parent.hovered ? "#252D3E" : "#1B2230"
+                    color: parent.hovered ? "#26262A" : "#1C1C1F"
                     border.width: 1
-                    border.color: "#2E3A52"
+                    border.color: "#3C3C42"
                 }
                 contentItem: Text {
                     text: parent.text
-                    color: "#D6DEEA"
+                    color: "#A6A6AB"
                     font.pixelSize: 12
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -251,9 +251,9 @@ Dialog {
                     radius: 5
                     x: 0
                     y: parent.height / 2 - height / 2
-                    color: moveCheck.checked ? "#6C8CFF" : "#0E1420"
+                    color: moveCheck.checked ? "#7AA2FF" : "#0B0B0C"
                     border.width: 1
-                    border.color: moveCheck.checked ? "#6C8CFF" : "#3A465E"
+                    border.color: moveCheck.checked ? "#7AA2FF" : "#3C3C42"
                     PixoraIcon {
                         name: "check-white"
                         size: 11
@@ -283,7 +283,7 @@ Dialog {
                 height: 34
                 Rectangle {
                     anchors.fill: parent
-                    color: index % 2 === 0 ? "#151C29" : "transparent"
+                    color: index % 2 === 0 ? "#141416" : "transparent"
                     radius: 6
                 }
                 RowLayout {
@@ -325,10 +325,10 @@ Dialog {
             onCloseRequested: confirmMoveDialog.reject()
         }
         background: Rectangle {
-            color: "#121822"
+            color: "#141416"
             radius: 16
             border.width: 1
-            border.color: "#2E3A52"
+            border.color: "#3C3C42"
         }
         Label {
             anchors.centerIn: parent
@@ -352,7 +352,7 @@ Dialog {
                 implicitWidth: Math.max(80, implicitContentWidth + 28)
                 text: qsTr("确定")
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
-                background: Rectangle { radius: 8; color: parent.hovered ? "#7E9BFF" : "#6C8CFF" }
+                background: Rectangle { radius: 8; color: parent.hovered ? "#7AA2FF" : "#7AA2FF" }
                 contentItem: Text {
                     text: parent.text
                     color: "#FFFFFF"
@@ -380,10 +380,10 @@ Dialog {
             onCloseRequested: confirmOverwriteDialog.reject()
         }
         background: Rectangle {
-            color: "#121822"
+            color: "#141416"
             radius: 16
             border.width: 1
-            border.color: "#2E3A52"
+            border.color: "#3C3C42"
         }
         Label {
             anchors.centerIn: parent
@@ -407,7 +407,7 @@ Dialog {
                 implicitWidth: Math.max(80, implicitContentWidth + 28)
                 text: qsTr("覆盖")
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
-                background: Rectangle { radius: 8; color: parent.hovered ? "#EF7A7A" : "#F87171" }
+                background: Rectangle { radius: 8; color: parent.hovered ? "#FF6B6B" : "#FF6B6B" }
                 contentItem: Text {
                     text: parent.text
                     color: "#FFFFFF"

@@ -82,6 +82,7 @@ AppController::AppController(QObject *parent)
                                               static_cast<int>(ReviewLoop)).toInt(),
                                static_cast<int>(ReviewNextFolder));
     m_pairProcessing = settings.value(QStringLiteral("photos/pairProcessing"), false).toBool();
+    loadRecentFolders();
 
     connect(m_scanner, &FileScanner::finished, this, &AppController::onScanFinished);
     connect(m_scanner, &FileScanner::cancelled, this, [this]() {
@@ -209,6 +210,7 @@ bool AppController::openFolder(const QString &path)
     }
     m_currentFolder = folder;
     emit currentFolderChanged();
+    pushRecentFolder(folder);
 
     m_folderTree->setRoot(m_currentFolder);
     m_folderTree->refreshCounts();
@@ -676,6 +678,137 @@ QVariant AppController::organizeHistory(int limit) const
 }
 
 QVariantMap AppController::organizeReport() const { return m_organizeReport; }
+
+// ---------------------------------------------------------------------------
+// 最近打开的文件夹（MRU，持久化）
+// ---------------------------------------------------------------------------
+
+namespace {
+constexpr int kMaxRecentFolders = 10;
+constexpr auto kRecentFoldersKey = "history/recentFolders";
+}
+
+void AppController::loadRecentFolders()
+{
+    QSettings settings;
+    const QStringList stored = settings.value(QLatin1String(kRecentFoldersKey)).toStringList();
+    m_recentFolders.clear();
+    for (const QString &p : stored) {
+        // 读取时过滤已被删除/卸载的目录，避免侧栏出现死条目
+        if (p.isEmpty() || !QDir(p).exists()) continue;
+        if (m_recentFolders.contains(p)) continue;
+        m_recentFolders.append(p);
+        if (m_recentFolders.size() >= kMaxRecentFolders) break;
+    }
+}
+
+QStringList AppController::recentFolders() const { return m_recentFolders; }
+
+void AppController::pushRecentFolder(const QString &folder)
+{
+    if (folder.isEmpty()) return;
+    QStringList next = m_recentFolders;
+    next.removeAll(folder);        // MRU：先摘掉旧位置
+    next.prepend(folder);          // 再插到最前
+    while (next.size() > kMaxRecentFolders) next.removeLast();
+    if (next == m_recentFolders) return;
+    m_recentFolders = next;
+    QSettings settings;
+    settings.setValue(QLatin1String(kRecentFoldersKey), m_recentFolders);
+    emit recentFoldersChanged();
+}
+
+void AppController::removeRecentFolder(const QString &path)
+{
+    if (!m_recentFolders.contains(path)) return;
+    m_recentFolders.removeAll(path);
+    QSettings settings;
+    settings.setValue(QLatin1String(kRecentFoldersKey), m_recentFolders);
+    emit recentFoldersChanged();
+}
+
+void AppController::clearRecentFolders()
+{
+    if (m_recentFolders.isEmpty()) return;
+    m_recentFolders.clear();
+    QSettings settings;
+    settings.setValue(QLatin1String(kRecentFoldersKey), m_recentFolders);
+    emit recentFoldersChanged();
+}
+
+// ---------------------------------------------------------------------------
+// 导出
+// ---------------------------------------------------------------------------
+
+QVector<PhotoRecord> AppController::exportScopePhotos(bool *fromSelection) const
+{
+    const bool hasSelection = m_library->selectedCount() > 0;
+    if (fromSelection) *fromSelection = hasSelection;
+    PhotoRepository repo;
+    QVector<PhotoRecord> result;
+    const QStringList ids = hasSelection ? m_library->selectedIds() : m_filter->visibleIds();
+    for (const QString &id : ids) {
+        const PhotoRecord p = repo.findById(id);
+        if (!p.id.isEmpty()) result.push_back(p);
+    }
+    return result;
+}
+
+int AppController::exportCount() const
+{
+    return exportScopePhotos().size();
+}
+
+QVariantMap AppController::exportPreview(const QString &targetDir) const
+{
+    bool fromSelection = false;
+    const QVector<PhotoRecord> photos = exportScopePhotos(&fromSelection);
+    int conflicts = 0;
+    if (!targetDir.trimmed().isEmpty()) {
+        const QDir dir(targetDir);
+        for (const PhotoRecord &p : photos)
+            if (QFile::exists(dir.filePath(p.fileName))) ++conflicts;
+    }
+    QVariantMap m;
+    m.insert(QStringLiteral("count"), photos.size());
+    m.insert(QStringLiteral("conflicts"), conflicts);
+    m.insert(QStringLiteral("scope"), fromSelection ? QStringLiteral("selection")
+                                                    : QStringLiteral("filter"));
+    m.insert(QStringLiteral("scopeText"),
+             fromSelection ? QStringLiteral("已选中的照片")
+                           : QStringLiteral("当前筛选结果（未选中任何照片）"));
+    m.insert(QStringLiteral("targetDir"), targetDir);
+    return m;
+}
+
+bool AppController::exportPhotos(const QString &targetDir, bool move, int conflictPolicy)
+{
+    if (targetDir.trimmed().isEmpty()) {
+        setError(QStringLiteral("请先选择导出目标文件夹"));
+        return false;
+    }
+    const QVector<PhotoRecord> photos = exportScopePhotos();
+    if (photos.isEmpty()) {
+        setError(QStringLiteral("没有可导出的照片（当前筛选结果为空）"));
+        return false;
+    }
+    const OrganizeReport report = m_organizer->exportTo(
+        targetDir, photos, move, static_cast<ConflictPolicy>(conflictPolicy));
+
+    QVariantMap r;
+    r.insert(QStringLiteral("succeeded"), report.succeeded);
+    r.insert(QStringLiteral("failed"), report.failed);
+    r.insert(QStringLiteral("skipped"), report.skipped);
+    r.insert(QStringLiteral("renamed"), report.renamed);
+    r.insert(QStringLiteral("failures"), QVariant::fromValue(report.failures));
+    m_organizeReport = r;
+    setStatus(QStringLiteral("导出完成：成功 %1，失败 %2，跳过 %3")
+                  .arg(report.succeeded).arg(report.failed).arg(report.skipped));
+    emit organizeFinished(r);
+    refresh();
+    return report.failed == 0;
+}
+
 QString AppController::lastError() const { return m_lastError; }
 void AppController::clearError() { m_lastError.clear(); }
 

@@ -1,7 +1,51 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-06 10:35 (GMT+8) — **v1.4.9 已发版（run 47598027732 全绿，四资产齐）**
+> 最近更新：2026-12-07 11:00 (GMT+8) — **v1.5.0 本地已完成（构建 + 11 组 88 用例全绿 + 截图验证），未 bump 版本号、未发版**
+
+## -00. 2026-12-07 v1.5.0（本轮：UI 重设计 + ORF + 最近打开 + 星级多选导出）
+
+### 四项需求与状态
+
+| # | 需求 | 状态 | 关键改动 |
+|---|---|---|---|
+| 1 | 安装并使用 `dickwu/apple-design-skill` 重设计 UI | ✅ 本地完成 | skill 装到 `~/.workbuddy/skills/apple-design`（codeload 下载，git clone 被代理 502 拦）。按其 improvement mode 重做 `PixoraTheme.qml` token 体系；新增 `PixoraGlyph.qml`（矢量图标，替代只能靠 opacity 的白色 PNG）+ `PixoraIcons.qml`（Feather 路径表）+ `FilterBar.qml`（两行筛选栏）；`FolderPanel.qml` 重写；全仓硬编码色批量换成 token；渐变按钮改纯色；白字改深色字 |
+| 2 | 不支持奥林巴斯 ORF | ✅ 已修 + 回归测试 | **根因 1**：`FileScanner::supportedExtensions()` 缺 `orf/rw2/pef/srw/crw/nrw` → 文件根本不被扫描入库（这是唯一的入库白名单）。**根因 2**：`RawMetadata::looksLikeTiff()` 只认 magic 42，而 ORF 是 `IIRO`/`MMOR`（读出来是 0x4F52）、RW2 是 `IIU\0`（0x0055）→ 落到非 TIFF 分支，尺寸/方向全丢。**根因 3**：IFD0 的 ImageWidth/Length 在部分机型是缩略图尺寸，新增 Exif 子 IFD 0xA002/0xA003 兜底 + 「小于 1000 像素不算真实尺寸」判定 + 读取头 2MB→4MB |
+| 3 | 左侧顶部保存上次打开的记录 | ✅ 已实现 | `AppController`：`recentFolders` 属性 + `pushRecentFolder`（MRU，去重，上限 10，QSettings `history/recentFolders`，读取时过滤已不存在的目录）+ `clearRecentFolders` / `removeRecentFolder`；`FolderPanel` 顶部新增「最近」分组（图标 + 文件夹名 + 路径，悬停出移除按钮，组头带「清除」） |
+| 4 | 星级导出选多档只导出一档 | ✅ 已修 + 回归测试 | **根因**：星级筛选是单选下拉且语义是「最低星级」，而整理/导出数据源只取 `selectedPhotos()` → 界面上根本选不了多档。**修复**：① `FilterModel` 新增 `ratings` / `colorLabels` 精确多选集合（`toggleRating` / `hasRating` / `toggleColorLabel` / `hasColorLabel`），与旧 `minRating` / `colorLabel` 互斥 ② 筛选栏星级/颜色改成平铺 toggle（用户明确要求不用下拉框）③ 新增 `Organizer::exportTo`（直接落到目标目录，不建分类子目录）+ `AppController::exportCount/exportPreview/exportPhotos`，数据源 = 已选中 → 否则当前筛选结果 ④ 新增 `ExportDialog.qml`，入口在「文件 → 导出…」和批量浮条 |
+
+### 设计论点（apple-design skill › improvement mode）
+- **中性灰阶 UI**：照片软件里唯一该亮的只有照片。旧主题 `#0D0F14` / `#141821` 偏蓝紫，会干扰用户判断照片色偏（Lightroom / Capture One 同样坚持中性灰）。
+- **无障碍实测**：旧 `textMuted #667187` on `#0D0F14` 只有 **3.90:1**（低于 4.5:1，Critical）；新 token `#8A8A90` on `#141416` = 5.36:1。强调色 `#7AA2FF` on surface = 7.39:1；白字改深色字 `#0B0B0C`（原白字 on `#7AA2FF` 只有 ≈2.6:1）。
+- **保留永久深色**：`dark-mode.md › Dark Mode colors` 明确允许沉浸式媒体应用只用深色外观，不提供应用内外观开关。
+- **下拉框只留排序**：`pop-up-buttons.md › Best practices` 说 pop-up button 只适合互斥选项；多选应改用 pull-down，用户进一步要求平铺。
+- **图标改矢量**：旧 PNG 图标是白色位图，只能靠 opacity 表达层级，无法按语义上色（星级要琥珀、危险要红）。`icons.md › Custom icons` 要求自定义图标为矢量。
+
+### 验证（已做）
+- `cmake --build build --parallel 6` 通过；`ctest` 100%，**11 组 88 用例全绿**（新增 8 个：rawmetadata 2、filesystem 2、photomanager 3、organizer 1）。
+- 启动零 QML 报错；`screencapture` 三次截图核对：筛选栏两行平铺无挤压、侧栏「最近」分组正常、ORF/RW2 出现在网格并有缩略图、方向 6 正确旋转为竖构图、标题栏显示当前文件夹名。
+- 离屏平台插件不可用（只有 cocoa），`QT_QPA_PLATFORM=offscreen/minimal` 均报缺插件；UI 自动化点击被系统辅助功能权限拦（-10004）。
+
+### 未完成（下次继续）
+1. **版本未 bump**：CMakeLists.txt `VERSION 1.4.9`、workflow `PIXORA_VERSION: 1.4.9`、verify 脚本期望版本都还没改 1.5.0。
+2. **verify 脚本未加断言**：建议加 5.16（orf 在 supportedExtensions、looksLikeTiff 认 0x4F52/0x0055、FilterModel 有 ratings/colorLabels、main.qml 有 openExport 与 ExportDialog、pixora.qrc 含 FilterBar/PixoraGlyph/PixoraIcons/ExportDialog、main.qml 不得再出现渐变 `GradientStop`）。
+3. **workflow Release notes 未写 v1.5.0**。
+4. **发版未做**（需用户确认后再走 Git Data API 推送 + CI）。
+5. 可选：导出弹窗的渲染验证（原计划用 `/tmp/qmlshot` 独立 QML 测试台，卡在 `QStringLiteral(SHOT_QML)` 宏用法；删掉宏直接传路径即可继续）。
+
+### 本轮新增/改动文件清单
+```
+新增 qml/components/FilterBar.qml  ExportDialog.qml  PixoraGlyph.qml  PixoraIcons.qml
+重写 qml/components/PixoraTheme.qml  FolderPanel.qml
+改   qml/main.qml（筛选栏换成 FilterBar、导出入口、菜单 token 化、渐变改纯色、minimumWidth 1280、标题显示文件夹）
+改   src/FileSystem/FileScanner.cpp（RAW 后缀白名单）
+改   src/ImageEngine/RawMetadata.cpp（ORF/RW2 magic、Exif 尺寸兜底、读取头 4MB）
+改   src/PhotoManager/FilterModel.{h,cpp}（ratings / colorLabels 多选）
+改   src/Organization/Organizer.{h,cpp}（exportTo）
+改   src/Application/AppController.{h,cpp}（recentFolders、exportCount/exportPreview/exportPhotos）
+改   pixora.qrc（4 个新 qml）
+改   tests/TestClasses.h  tst_rawmetadata.cpp  tst_filesystem.cpp  tst_photomanager.cpp  tst_organizer.cpp
+```
 
 ## -0. 2026-12-06 v1.4.9（本轮：缩略图失败卡死 + 直读绕过兜底 + provider 占位图）
 

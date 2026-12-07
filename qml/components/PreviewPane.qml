@@ -200,7 +200,7 @@ Rectangle {
                     width: stateBadgeText.implicitWidth + 18
                     radius: 10
                     color: root.reviewStateValue === 1 ? "#1F3D2E"
-                         : root.reviewStateValue === 2 ? "#3D1F22" : "#1C212D"
+                         : root.reviewStateValue === 2 ? "#3D1F22" : "#1C1C1F"
                     border.width: 1
                     border.color: root.reviewStateColor
                     opacity: root.reviewStateValue === 0 ? 0.85 : 1.0
@@ -440,7 +440,7 @@ Rectangle {
         }
         background: Rectangle {
             implicitWidth: 168
-            color: "#1C212D"
+            color: "#1C1C1F"
             radius: 10
             border.width: 1
             border.color: root.theme.borderStrong

@@ -8,7 +8,7 @@ using namespace pixora;
 
 class TestDatabase : public QObject { Q_OBJECT private slots: void initTestCase(); void schema(); void photoCrud(); void reviewSession(); void cleanupTestCase(); };
 class TestReviewEngine : public QObject { Q_OBJECT private slots: void initTestCase(); void keepAndReject(); void noPhysicalDelete(); void canReverseState(); void removeProgress(); void wrapAtEnd(); void sessionPersist(); void ratingSnapshotSync(); void ratingSignalCounts(); void resumeKeepsRating(); void cleanupTestCase(); };
-class TestFileSystem : public QObject { Q_OBJECT private slots: void supportedFormats(); void fileIdentityStable(); void scanFolder(); void copyAndConflict(); void trashKeepsOriginal(); void cleanupTestCase(); };
+class TestFileSystem : public QObject { Q_OBJECT private slots: void supportedFormats(); void rawExtensionsCoverAllVendors(); void fileIdentityStable(); void scanFolder(); void scanIncludesOlympusOrf(); void copyAndConflict(); void trashKeepsOriginal(); void cleanupTestCase(); };
 class TestImageCache : public QObject {
     Q_OBJECT
 private slots:
@@ -22,8 +22,8 @@ private slots:
     void thumbnailFailureClearsPending(); // 缩略图解码失败必须发信号并清 pending（v1.4.9）
     void cleanupTestCase();
 };
-class TestPhotoManager : public QObject { Q_OBJECT private slots: void initTestCase(); void ratingPersist(); void colorPersist(); void asyncPersistModelFirst(); void combinedFilter(); void selection(); void cleanupTestCase(); };
-class TestOrganizer : public QObject { Q_OBJECT private slots: void initTestCase(); void previewCounts(); void copyByRating(); void conflictRename(); void noSilentOverwrite(); void cleanupTestCase(); };
+class TestPhotoManager : public QObject { Q_OBJECT private slots: void initTestCase(); void ratingPersist(); void colorPersist(); void asyncPersistModelFirst(); void combinedFilter(); void selection(); void multiRatingFilter(); void multiColorFilter(); void ratingSetAndMinRatingExclusive(); void cleanupTestCase(); };
+class TestOrganizer : public QObject { Q_OBJECT private slots: void initTestCase(); void previewCounts(); void copyByRating(); void conflictRename(); void noSilentOverwrite(); void exportFlattened(); void cleanupTestCase(); };
 class TestUpdateChecker : public QObject { Q_OBJECT private slots: void versionCompare(); void assetSelection(); void versionCompareExtended(); void tagNormalization(); };
 class TestPairProcessing : public QObject {
     Q_OBJECT
@@ -42,6 +42,8 @@ private slots:
     void orientationSwap();           // 方向 5-8 需要交换宽高
     void applyOrientationRotates();   // 按 EXIF 方向旋转/镜像
     void rawSuffix();                 // RAW 后缀判定
+    void olympusOrfMagic();           // 奥林巴斯 ORF 私有 magic（IIRO/MMOR）仍能解析方向/尺寸
+    void exifIfdSizeFallback();       // IFD0 只有缩略图尺寸时，取 Exif 子 IFD 的真实尺寸
 };
 class TestExifReader : public QObject {
     Q_OBJECT

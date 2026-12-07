@@ -42,7 +42,12 @@ QStringList FileScanner::supportedExtensions()
         QStringLiteral("tiff"), QStringLiteral("webp"), QStringLiteral("gif"),
         QStringLiteral("bmp"), QStringLiteral("dng"), QStringLiteral("cr2"),
         QStringLiteral("cr3"), QStringLiteral("nef"), QStringLiteral("arw"),
-        QStringLiteral("raf")
+        QStringLiteral("raf"),
+        // v1.5.0：奥林巴斯 ORF 等此前完全不被扫描（supportedExtensions 是唯一的入库白名单，
+        // 缺后缀 = 文件根本不出现在列表里，用户看到的就是「不支持该相机的 RAW」）。
+        // 这里的清单必须与 RawMetadata::isRawSuffix / PixoraTypes::isRawFormat 保持一致。
+        QStringLiteral("orf"), QStringLiteral("rw2"), QStringLiteral("pef"),
+        QStringLiteral("srw"), QStringLiteral("crw"), QStringLiteral("nrw")
     };
     return exts;
 }

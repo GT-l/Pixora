@@ -17,10 +17,10 @@ Dialog {
     signal actionRequested(string action)
 
     background: Rectangle {
-        color: "#121822"
+        color: "#141416"
         radius: 18
         border.width: 1
-        border.color: "#2E3A52"
+        border.color: "#3C3C42"
     }
 
     header: Rectangle {
@@ -31,14 +31,14 @@ Dialog {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: 1
-            color: "#232C3E"
+            color: "#26262A"
         }
         Label {
             anchors.left: parent.left
             anchors.leftMargin: 22
             anchors.verticalCenter: parent.verticalCenter
             text: qsTr("审阅完成")
-            color: "#EEF2FA"
+            color: "#F2F2F3"
             font.pixelSize: 15
             font.bold: true
         }
@@ -51,9 +51,9 @@ Dialog {
             onClicked: { root.close(); root.actionRequested("home") }
             background: Rectangle {
                 radius: 15
-                color: parent.hovered ? "#2A3346" : "transparent"
+                color: parent.hovered ? "#26262A" : "transparent"
                 border.width: 1
-                border.color: parent.hovered ? "#3A465E" : "transparent"
+                border.color: parent.hovered ? "#3C3C42" : "transparent"
             }
             contentItem: PixoraIcon { name: "close"; size: 12; opacity: 0.85; anchors.centerIn: parent }
             ToolTip.visible: hovered
@@ -94,15 +94,15 @@ Dialog {
                 onClicked: root.actionRequested("kept")
                 background: Rectangle {
                     radius: 10
-                    color: actKept.hovered ? "#232C3E" : "#1A2130"
+                    color: actKept.hovered ? "#26262A" : "#1C1C1F"
                     border.width: 1
-                    border.color: actKept.hovered ? "#3A465E" : "#2E3A52"
+                    border.color: actKept.hovered ? "#3C3C42" : "#3C3C42"
                 }
                 contentItem: Row {
                     spacing: 8
                     leftPadding: 14
                     PixoraIcon { name: "check-white"; size: 12; opacity: 0.75; anchors.verticalCenter: parent.verticalCenter }
-                    Text { text: qsTr("只查看已保留照片"); color: "#D6DEEA"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: qsTr("只查看已保留照片"); color: "#A6A6AB"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
             Button {
@@ -112,15 +112,15 @@ Dialog {
                 onClicked: root.actionRequested("rejected")
                 background: Rectangle {
                     radius: 10
-                    color: actRejected.hovered ? "#232C3E" : "#1A2130"
+                    color: actRejected.hovered ? "#26262A" : "#1C1C1F"
                     border.width: 1
-                    border.color: actRejected.hovered ? "#3A465E" : "#2E3A52"
+                    border.color: actRejected.hovered ? "#3C3C42" : "#3C3C42"
                 }
                 contentItem: Row {
                     spacing: 8
                     leftPadding: 14
                     PixoraIcon { name: "close-white"; size: 12; opacity: 0.75; anchors.verticalCenter: parent.verticalCenter }
-                    Text { text: qsTr("只查看已剔除照片"); color: "#D6DEEA"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: qsTr("只查看已剔除照片"); color: "#A6A6AB"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
             Button {
@@ -130,15 +130,15 @@ Dialog {
                 onClicked: root.actionRequested("rate")
                 background: Rectangle {
                     radius: 10
-                    color: actRate.hovered ? "#232C3E" : "#1A2130"
+                    color: actRate.hovered ? "#26262A" : "#1C1C1F"
                     border.width: 1
-                    border.color: actRate.hovered ? "#3A465E" : "#2E3A52"
+                    border.color: actRate.hovered ? "#3C3C42" : "#3C3C42"
                 }
                 contentItem: Row {
                     spacing: 8
                     leftPadding: 14
                     PixoraIcon { name: "star-filled"; size: 12; anchors.verticalCenter: parent.verticalCenter }
-                    Text { text: qsTr("为已保留照片批量设置星级"); color: "#D6DEEA"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: qsTr("为已保留照片批量设置星级"); color: "#A6A6AB"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
             Button {
@@ -148,9 +148,9 @@ Dialog {
                 onClicked: root.actionRequested("label")
                 background: Rectangle {
                     radius: 10
-                    color: actLabel.hovered ? "#232C3E" : "#1A2130"
+                    color: actLabel.hovered ? "#26262A" : "#1C1C1F"
                     border.width: 1
-                    border.color: actLabel.hovered ? "#3A465E" : "#2E3A52"
+                    border.color: actLabel.hovered ? "#3C3C42" : "#3C3C42"
                 }
                 contentItem: Row {
                     spacing: 8
@@ -160,12 +160,12 @@ Dialog {
                         anchors.verticalCenter: parent.verticalCenter
                         gradient: Gradient {
                             orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: "#F87171" }
-                            GradientStop { position: 0.5; color: "#FBBF24" }
+                            GradientStop { position: 0.0; color: "#FF6B6B" }
+                            GradientStop { position: 0.5; color: "#F5A524" }
                             GradientStop { position: 1.0; color: "#38BDF8" }
                         }
                     }
-                    Text { text: qsTr("为已保留照片添加颜色标签"); color: "#D6DEEA"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: qsTr("为已保留照片添加颜色标签"); color: "#A6A6AB"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
             Button {
@@ -175,15 +175,15 @@ Dialog {
                 onClicked: root.actionRequested("organize")
                 background: Rectangle {
                     radius: 10
-                    color: actOrganize.hovered ? "#232C3E" : "#1A2130"
+                    color: actOrganize.hovered ? "#26262A" : "#1C1C1F"
                     border.width: 1
-                    border.color: actOrganize.hovered ? "#3A465E" : "#2E3A52"
+                    border.color: actOrganize.hovered ? "#3C3C42" : "#3C3C42"
                 }
                 contentItem: Row {
                     spacing: 8
                     leftPadding: 14
                     PixoraIcon { name: "folder-open"; size: 12; opacity: 0.75; anchors.verticalCenter: parent.verticalCenter }
-                    Text { text: qsTr("对已保留照片执行分类整理"); color: "#D6DEEA"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: qsTr("对已保留照片执行分类整理"); color: "#A6A6AB"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }
@@ -200,8 +200,8 @@ Dialog {
                 radius: 10
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "#7C5CFF" }
-                    GradientStop { position: 1.0; color: "#22D3EE" }
+                    GradientStop { position: 0.0; color: "#7AA2FF" }
+                    GradientStop { position: 1.0; color: "#7AA2FF" }
                 }
             }
             contentItem: Text {

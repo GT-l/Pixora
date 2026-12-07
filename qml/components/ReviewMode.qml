@@ -322,9 +322,9 @@ Rectangle {
         onClicked: App.reviewPrevious()
         background: Rectangle {
             radius: 23
-            color: parent.hovered ? "#33FFFFFF" : "#1AFFFFFF"
+            color: parent.hovered ? "#7AA2FFFF" : "#7AA2FFFF"
             border.width: 1
-            border.color: "#33FFFFFF"
+            border.color: "#7AA2FFFF"
         }
         contentItem: PixoraIcon { name: "chevron-left-white"; size: 18 }
     }
@@ -339,9 +339,9 @@ Rectangle {
         onClicked: App.reviewNext()
         background: Rectangle {
             radius: 23
-            color: parent.hovered ? "#33FFFFFF" : "#1AFFFFFF"
+            color: parent.hovered ? "#7AA2FFFF" : "#7AA2FFFF"
             border.width: 1
-            border.color: "#33FFFFFF"
+            border.color: "#7AA2FFFF"
         }
         contentItem: PixoraIcon { name: "chevron-right-white"; size: 18 }
     }
@@ -352,13 +352,13 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         height: 60
-        color: "#990C0E14"
+        color: "#FF6B6B14"
 
         Rectangle {
             anchors.bottom: parent.bottom
             width: parent.width
             height: 1
-            color: "#1F2533"
+            color: "#1C1C1F"
         }
 
         RowLayout {
@@ -379,16 +379,16 @@ Rectangle {
                 font.pixelSize: 14
                 font.bold: true
             }
-            Rectangle { width: 1; height: 20; color: "#2A3142" }
+            Rectangle { width: 1; height: 20; color: "#26262A" }
 
             // 当前序号
             Rectangle {
                 height: 22
                 width: positionLabel.implicitWidth + 16
                 radius: 11
-                color: "#1A1F2B"
+                color: "#1C1C1F"
                 border.width: 1
-                border.color: "#2A3142"
+                border.color: "#26262A"
                 Label {
                     id: positionLabel
                     anchors.centerIn: parent
@@ -419,9 +419,9 @@ Rectangle {
                 onClicked: { App.review.exit(); root.exited() }
                 background: Rectangle {
                     radius: 8
-                    color: parent.hovered ? "#2A3142" : "#1A1F2B"
+                    color: parent.hovered ? "#26262A" : "#1C1C1F"
                     border.width: 1
-                    border.color: "#2A3142"
+                    border.color: "#26262A"
                 }
                 contentItem: Text {
                     text: parent.text
@@ -450,14 +450,14 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         height: 52
-        color: "#990C0E14"
+        color: "#FF6B6B14"
         visible: root.showHints
 
         Rectangle {
             anchors.top: parent.top
             width: parent.width
             height: 1
-            color: "#1F2533"
+            color: "#1C1C1F"
         }
 
         RowLayout {
@@ -479,9 +479,9 @@ Rectangle {
                         width: modelData[0].length > 2 ? 44 : 26
                         height: 24
                         radius: 6
-                        color: "#1A1F2B"
+                        color: "#1C1C1F"
                         border.width: 1
-                        border.color: "#2A3142"
+                        border.color: "#26262A"
                         Text {
                             anchors.centerIn: parent
                             text: modelData[0]
@@ -532,7 +532,7 @@ Rectangle {
                     width: 164
                     height: 30
                     radius: 6
-                    color: itemHover.containsMouse ? "#2A3346" : "transparent"
+                    color: itemHover.containsMouse ? "#26262A" : "transparent"
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left

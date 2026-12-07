@@ -222,8 +222,9 @@ def main() -> int:
     check("SystemIconProvider" in read("src/main.cpp"), "系统图标 Provider 未注册")
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
-    check("onFilterChanged" in main_qml3, "筛选下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.4.9" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.4.9")
+    check("onSortChanged" in read("qml/components/FilterBar.qml"), "排序下拉框缺少双向同步")
+    check("PIXORA_VERSION: 1.5.0" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.5.0")
+    check("VERSION 1.5.0" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.5.0")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
@@ -271,7 +272,7 @@ def main() -> int:
     check('text: qsTr("取消")' not in organize_qml, "OrganizeDialog 仍保留底部「取消」按钮")
     main_qml6 = read("qml/main.qml")
     check("重置筛选" in main_qml6, "筛选栏缺少「重置筛选」按钮")
-    check("hasAnythingToReset" in main_qml6, "重置按钮缺少可重置状态判定")
+    check("hasAnythingToReset" in read("qml/components/FilterBar.qml"), "重置按钮缺少可重置状态判定")
     check("PixoraColorMenuItem" in main_qml6, "颜色菜单缺少深色主题菜单项")
     check("id: ratingMenu" in main_qml6 and "PixoraMenu {" in main_qml6, "评级菜单未使用深色 PixoraMenu")
     scanner_cpp = read("src/FileSystem/FileScanner.cpp")
@@ -302,6 +303,78 @@ def main() -> int:
     check("Format_ARGB32_Premultiplied" not in provider_h,
           "provider 仍返回 1x1 透明图，屏蔽 QML 的错误/兜底判定")
     check("probe.read()" in scanner_cpp, "扫描器缺少 size() 失败时的 read() 尺寸兜底")
+
+    # 5.16 v1.5.0：ORF 支持 / 星级颜色平铺多选 / 导出 / 最近打开 / 中性灰阶主题
+    # --- RAW 白名单三处一致：少一处 = 该厂商 RAW 根本不入库 ---
+    scanner_ext = scanner_cpp[scanner_cpp.index("supportedExtensions"):]
+    scanner_ext = scanner_ext[:scanner_ext.index("}")]
+    for raw_ext in ("orf", "rw2", "pef", "srw", "crw", "nrw"):
+        check('"%s"' % raw_ext in scanner_ext, "FileScanner 白名单缺少 RAW 后缀 %s" % raw_ext)
+    raw_cpp = read("src/ImageEngine/RawMetadata.cpp")
+    check("0x4F52" in raw_cpp and "IIRO" in raw_cpp, "RawMetadata 未识别 ORF 私有 magic（IIRO/MMOR 读出 0x4F52）")
+    check("0x0055" in raw_cpp, "RawMetadata 未识别 RW2 私有 magic（IIU\\0）")
+    check("kTagExifImageWidth" in raw_cpp or "0xA002" in raw_cpp, "RAW 缺少 Exif 子 IFD 尺寸兜底")
+    check("rawExtensionsCoverAllVendors" in read("tests/tst_filesystem.cpp"),
+          "缺少 RAW 后缀全覆盖测试")
+    check("scanIncludesOlympusOrf" in read("tests/tst_filesystem.cpp"),
+          "缺少 ORF 扫描入库测试")
+
+    # --- 星级/颜色精确多选 + 平铺 toggle（不再用下拉框） ---
+    filter_h = read("src/PhotoManager/FilterModel.h")
+    check("QSet<int> m_ratings" in filter_h, "FilterModel 缺少星级精确多选集合")
+    check("QSet<int> m_colorLabels" in filter_h, "FilterModel 缺少颜色精确多选集合")
+    check("toggleRating" in filter_h and "hasRating" in filter_h, "缺少星级 toggle 接口")
+    check("toggleColorLabel" in filter_h and "hasColorLabel" in filter_h, "缺少颜色 toggle 接口")
+    filter_cpp = read("src/PhotoManager/FilterModel.cpp")
+    check("m_ratings.contains(src->data(idx, PhotoLibrary::RatingRole)" in filter_cpp, "星级筛选未按集合精确匹配（仍是最低星级语义）")
+    check("m_colorLabels.contains(src->data(idx, PhotoLibrary::ColorRole)" in filter_cpp, "颜色筛选未按集合精确匹配")
+    filterbar_qml = read("qml/components/FilterBar.qml")
+    check("toggleRating" in filterbar_qml, "筛选栏未平铺星级 toggle")
+    check("toggleColorLabel" in filterbar_qml, "筛选栏未平铺颜色 toggle")
+    check("未评级" in filterbar_qml, "筛选栏缺少「未评级」档")
+    # 反向断言：星级/颜色不得退回下拉框。FilterBar 内只允许排序使用 PixoraComboBox。
+    check(filterbar_qml.count("PixoraComboBox") == 1,
+          "筛选栏下拉框数量异常（星级/颜色应平铺，仅排序保留 pop-up）")
+    check("multiRatingFilter" in read("tests/tst_photomanager.cpp"), "缺少星级多选回归测试")
+    check("multiColorFilter" in read("tests/tst_photomanager.cpp"), "缺少颜色多选回归测试")
+    check("ratingSetAndMinRatingExclusive" in read("tests/tst_photomanager.cpp"),
+          "缺少「精确集合与最低星级互斥」测试")
+
+    # --- 导出：独立入口 + 不建分类子目录 + 数据源回退到筛选结果 ---
+    check("exportTo" in read("src/Organization/Organizer.h"), "Organizer 缺少 exportTo")
+    app_h = read("src/Application/AppController.h")
+    check("exportPhotos" in app_h, "AppController 缺少 exportPhotos")
+    check("exportPreview" in app_h, "AppController 缺少 exportPreview（导出前预检）")
+    app_cpp = read("src/Application/AppController.cpp")
+    check("Organizer::exportTo" in app_cpp or "exportTo(" in app_cpp, "AppController 未接 Organizer::exportTo")
+    check("exportFlattened" in read("tests/tst_organizer.cpp"), "缺少导出扁平化（不建子目录）测试")
+    main_qml7 = read("qml/main.qml")
+    check("ExportDialog" in main_qml7, "main.qml 缺少导出弹窗")
+    check("导出" in main_qml7, "main.qml 缺少导出入口")
+    check((ROOT / "qml/components/ExportDialog.qml").is_file(), "缺少 ExportDialog.qml")
+
+    # --- 最近打开：QSettings 持久化 + 侧栏顶部「最近」分组 ---
+    check("recentFolders" in app_h, "AppController 缺少 recentFolders")
+    check("history/recentFolders" in app_cpp, "最近打开未持久化到 QSettings")
+    folder_qml = read("qml/components/FolderPanel.qml")
+    check("recentFolders" in folder_qml, "侧栏未展示最近打开记录")
+    check("最近" in folder_qml, "侧栏缺少「最近」分组标题")
+
+    # --- 主题：中性灰阶、无渐变、旧蓝紫 token 已清除 ---
+    theme_qml = read("qml/components/PixoraTheme.qml")
+    check("textMuted" in theme_qml and "#8A8A90" in theme_qml,
+          "主题 textMuted 未修正到对比度达标值")
+    check("accentHover" in theme_qml, "主题缺少 accentHover")
+    for old in ("#6C8CFF", "#0D0F14", "#141821", "#96A2B8", "#667187", "#22D3EE"):
+        check(old.lower() not in main_qml7.lower(), "main.qml 残留旧蓝紫配色 %s" % old)
+    check("Gradient {" not in main_qml7, "main.qml 仍有渐变（应统一纯色）")
+    check("PixoraGlyph" in read("qml/components/PixoraGlyph.qml") or
+          (ROOT / "qml/components/PixoraGlyph.qml").is_file(), "缺少矢量图标组件")
+    check("Icons" not in filterbar_qml.split("PixoraIcons")[0].replace("PixoraIcons", ""),
+          "QML 属性名不能大写开头（Icons → icons）")
+    check('alias="qml/components/FilterBar.qml"' in read("pixora.qrc"), "FilterBar.qml 未注册到 qrc")
+    check('alias="qml/components/ExportDialog.qml"' in read("pixora.qrc"), "ExportDialog.qml 未注册到 qrc")
+    check('alias="qml/components/PixoraGlyph.qml"' in read("pixora.qrc"), "PixoraGlyph.qml 未注册到 qrc")
 
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")

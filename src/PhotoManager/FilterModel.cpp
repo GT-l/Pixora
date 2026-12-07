@@ -1,6 +1,8 @@
 #include "FilterModel.h"
 #include "PhotoLibrary.h"
 
+#include <algorithm>
+
 namespace pixora {
 
 FilterModel::FilterModel(QObject *parent)
@@ -15,13 +17,32 @@ FilterModel::FilterModel(QObject *parent)
 }
 
 int FilterModel::minRating() const { return m_minRating; }
+QVariantList FilterModel::ratings() const
+{
+    // 升序输出，QML 侧可直接判断包含关系
+    QVariantList out;
+    QList<int> sorted = m_ratings.values();
+    std::sort(sorted.begin(), sorted.end());
+    for (int r : sorted) out.append(r);
+    return out;
+}
 int FilterModel::colorLabel() const { return m_colorLabel; }
+
+QVariantList FilterModel::colorLabels() const
+{
+    QVariantList out;
+    QList<int> sorted = m_colorLabels.values();
+    std::sort(sorted.begin(), sorted.end());
+    for (int c : sorted) out.append(c);
+    return out;
+}
 QString FilterModel::format() const { return m_format; }
 QString FilterModel::searchText() const { return m_searchText; }
 int FilterModel::reviewState() const { return m_reviewState; }
 bool FilterModel::active() const
 {
-    return m_minRating > 0 || m_colorLabel != 0 || m_reviewState >= 0 ||
+    return m_minRating > 0 || !m_ratings.isEmpty() || m_colorLabel != 0 ||
+           !m_colorLabels.isEmpty() || m_reviewState >= 0 ||
            !m_format.isEmpty() || !m_searchText.isEmpty();
 }
 int FilterModel::count() const { return rowCount(); }
@@ -31,18 +52,86 @@ bool FilterModel::ascending() const { return m_ascending; }
 
 void FilterModel::setMinRating(int value)
 {
-    if (m_minRating == value) return;
-    m_minRating = qBound(0, value, 5);
+    const int clamped = qBound(0, value, 5);
+    if (m_minRating == clamped && m_ratings.isEmpty()) return;
+    m_minRating = clamped;
+    m_ratings.clear();   // 两种语义互斥：选了「最低星级」就丢掉精确集合
     invalidateFilter();
     emit filterChanged();
 }
 
-void FilterModel::setColorLabel(int value)
+void FilterModel::setRatings(const QVariantList &values)
 {
-    if (m_colorLabel == value) return;
-    m_colorLabel = qBound(0, value, 6);
+    QSet<int> next;
+    for (const QVariant &v : values) {
+        bool ok = false;
+        const int r = v.toInt(&ok);
+        if (ok && r >= 0 && r <= 5) next.insert(r);
+    }
+    if (next == m_ratings && m_minRating == 0) return;
+    m_ratings = next;
+    m_minRating = 0;     // 与最低星级互斥
     invalidateFilter();
     emit filterChanged();
+}
+
+void FilterModel::toggleRating(int value)
+{
+    const int r = qBound(0, value, 5);
+    QSet<int> next = m_ratings;
+    if (next.contains(r)) next.remove(r);
+    else next.insert(r);
+    m_ratings = next;
+    m_minRating = 0;
+    invalidateFilter();
+    emit filterChanged();
+}
+
+bool FilterModel::hasRating(int value) const
+{
+    return m_ratings.contains(value);
+}
+
+void FilterModel::setColorLabel(int value)
+{
+    const int clamped = qBound(0, value, 6);
+    if (m_colorLabel == clamped && m_colorLabels.isEmpty()) return;
+    m_colorLabel = clamped;
+    m_colorLabels.clear();   // 单值与集合互斥
+    invalidateFilter();
+    emit filterChanged();
+}
+
+void FilterModel::setColorLabels(const QVariantList &values)
+{
+    QSet<int> next;
+    for (const QVariant &v : values) {
+        bool ok = false;
+        const int c = v.toInt(&ok);
+        if (ok && c >= 0 && c <= 6) next.insert(c);
+    }
+    if (next == m_colorLabels && m_colorLabel == 0) return;
+    m_colorLabels = next;
+    m_colorLabel = 0;
+    invalidateFilter();
+    emit filterChanged();
+}
+
+void FilterModel::toggleColorLabel(int value)
+{
+    const int c = qBound(0, value, 6);
+    QSet<int> next = m_colorLabels;
+    if (next.contains(c)) next.remove(c);
+    else next.insert(c);
+    m_colorLabels = next;
+    m_colorLabel = 0;
+    invalidateFilter();
+    emit filterChanged();
+}
+
+bool FilterModel::hasColorLabel(int value) const
+{
+    return m_colorLabels.contains(value);
 }
 
 void FilterModel::setReviewState(int value)
@@ -87,7 +176,9 @@ void FilterModel::setAscending(bool value)
 void FilterModel::clear()
 {
     m_minRating = 0;
+    m_ratings.clear();
     m_colorLabel = 0;
+    m_colorLabels.clear();
     m_reviewState = -1;
     m_format.clear();
     m_searchText.clear();
@@ -133,8 +224,18 @@ bool FilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParen
         src->data(idx, PhotoLibrary::RatingRole).toInt() < m_minRating)
         return false;
 
+    // 精确多选：命中集合内任意一档即通过（0 = 未评级）
+    if (!m_ratings.isEmpty() &&
+        !m_ratings.contains(src->data(idx, PhotoLibrary::RatingRole).toInt()))
+        return false;
+
     if (m_colorLabel != 0 &&
         src->data(idx, PhotoLibrary::ColorRole).toInt() != m_colorLabel)
+        return false;
+
+    // 精确多选颜色：命中集合内任意一色即通过（0 = 无标签）
+    if (!m_colorLabels.isEmpty() &&
+        !m_colorLabels.contains(src->data(idx, PhotoLibrary::ColorRole).toInt()))
         return false;
 
     if (m_reviewState >= 0 &&

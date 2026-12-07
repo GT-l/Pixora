@@ -112,5 +112,83 @@ void TestPhotoManager::selection()
     QCOMPARE(lib.selectedIds().size(), 0);
 }
 
+
+void TestPhotoManager::multiRatingFilter()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
+    const auto items = seed(12);   // rating = i % 6 → 0..5 各两张
+    PhotoLibrary lib;
+    lib.setPhotos(items);
+    FilterModel filter;
+    filter.setSourceModel(&lib);
+
+    // 选 3 星与 5 星：两档都要在（这是「选多种星级只导出一档」的回归锁）
+    filter.setRatings({ 3, 5 });
+    QCOMPARE(filter.rowCount(), 4);
+    for (int r = 0; r < filter.rowCount(); ++r) {
+        const int rating = lib.data(filter.mapToSource(filter.index(r, 0)),
+                                    PhotoLibrary::RatingRole).toInt();
+        QVERIFY(rating == 3 || rating == 5);
+    }
+
+    // 再加「未评级」
+    filter.toggleRating(0);
+    QCOMPARE(filter.rowCount(), 6);
+
+    // 取消一档
+    filter.toggleRating(3);
+    QCOMPARE(filter.rowCount(), 4);
+
+    // 清空
+    filter.clear();
+    QCOMPARE(filter.rowCount(), 12);
+    QVERIFY(!filter.active());
+}
+
+void TestPhotoManager::multiColorFilter()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
+    const auto items = seed(14);   // colorLabel = i % 7
+    PhotoLibrary lib;
+    lib.setPhotos(items);
+    FilterModel filter;
+    filter.setSourceModel(&lib);
+
+    filter.setColorLabels({ 1, 2 });
+    QCOMPARE(filter.rowCount(), 4);
+    for (int r = 0; r < filter.rowCount(); ++r) {
+        const int color = lib.data(filter.mapToSource(filter.index(r, 0)),
+                                   PhotoLibrary::ColorRole).toInt();
+        QVERIFY(color == 1 || color == 2);
+    }
+    filter.toggleColorLabel(3);
+    QCOMPARE(filter.rowCount(), 6);
+    filter.clear();
+    QCOMPARE(filter.rowCount(), 14);
+}
+
+void TestPhotoManager::ratingSetAndMinRatingExclusive()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
+    const auto items = seed(12);
+    PhotoLibrary lib;
+    lib.setPhotos(items);
+    FilterModel filter;
+    filter.setSourceModel(&lib);
+
+    filter.setRatings({ 5 });
+    QCOMPARE(filter.rowCount(), 2);
+    // 切回「最低星级」语义时，精确集合必须被清掉，否则两个条件叠加会互相抵消
+    filter.setMinRating(4);
+    QCOMPARE(filter.rowCount(), 4);          // rating >= 4
+    QVERIFY(filter.ratings().isEmpty());
+    filter.setRatings({ 1 });
+    QCOMPARE(filter.minRating(), 0);
+    QCOMPARE(filter.rowCount(), 2);
+}
+
 #include "tst_photomanager.moc"
 using namespace pixora;

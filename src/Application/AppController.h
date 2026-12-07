@@ -48,6 +48,8 @@ class AppController : public QObject
                    NOTIFY pairProcessingChanged)
     // 缩略图/预览解码队列中剩余任务数（加载进度条）
     Q_PROPERTY(int pendingImageTasks READ pendingImageTasks NOTIFY pendingImageTasksChanged)
+    // 最近打开的文件夹（MRU，最多 10 条，持久化在 QSettings）
+    Q_PROPERTY(QStringList recentFolders READ recentFolders NOTIFY recentFoldersChanged)
 
 public:
     // 审阅到末尾后的动作
@@ -79,6 +81,11 @@ public:
     bool pairProcessing() const;
     void setPairProcessing(bool enabled);
     int pendingImageTasks() const;
+    QStringList recentFolders() const;
+
+    // 最近打开记录
+    Q_INVOKABLE void clearRecentFolders();
+    Q_INVOKABLE void removeRecentFolder(const QString &path);
 
     // 审阅界面内改星级/颜色：同步审阅队列徽标与主界面网格
     Q_INVOKABLE void reviewSetRating(int rating);
@@ -123,6 +130,15 @@ public:
     Q_INVOKABLE QVariant organizeHistory(int limit) const;
 
     Q_INVOKABLE QVariantMap organizeReport() const;
+
+    // ---- 导出 ----
+    // 数据源优先级：已选中照片 → 当前筛选结果（全部可见照片）。
+    // 旧版只有「分类整理」且只吃选中项，用户按星级筛选后没全选就只导出一档（v1.5.0）。
+    Q_INVOKABLE int exportCount() const;
+    // 返回 {count, conflicts, scope, scopeText, targetDir}
+    Q_INVOKABLE QVariantMap exportPreview(const QString &targetDir) const;
+    Q_INVOKABLE bool exportPhotos(const QString &targetDir, bool move, int conflictPolicy);
+
     Q_INVOKABLE QString lastError() const;
     Q_INVOKABLE void clearError();
 
@@ -139,6 +155,7 @@ signals:
     void pendingImageTasksChanged(int pending);
     void organizeFinished(const QVariantMap &report);
     void organizePreviewReady(const QVariant &preview);
+    void recentFoldersChanged();
 
 private slots:
     void onScanFinished(const QVector<PhotoRecord> &photos, const pixora::Error &error);
@@ -149,6 +166,9 @@ private:
     void setStatus(const QString &status);
     void setError(const QString &message);
     QVector<PhotoRecord> selectedPhotos() const;
+    QVector<PhotoRecord> exportScopePhotos(bool *fromSelection = nullptr) const;
+    void pushRecentFolder(const QString &folder);
+    void loadRecentFolders();
     void applyPendingSelection();
     void advancePastReviewEnd();
     QString nextFolderWithPhotos(const QString &currentFolder) const;
@@ -163,6 +183,7 @@ private:
     UpdateChecker *m_updater = nullptr;
 
     QString m_currentFolder;
+    QStringList m_recentFolders;
     QStringList m_pendingSelection;
     QString m_status;
     QString m_lastError;

@@ -8,10 +8,14 @@ ApplicationWindow {
     id: window
     width: 1480
     height: 940
-    minimumWidth: 1180
-    minimumHeight: 680
+    // 筛选栏的星级/颜色平铺后需要更宽的中间区，1180 会把路径标题挤没
+    minimumWidth: 1280
+    minimumHeight: 720
     visible: true
-    title: qsTr("Pixora — 专业照片审阅与管理")
+    // HIG toolbars.md › Titles：标题要说明「人在哪」，不要只写应用名
+    title: App.currentFolder !== ""
+           ? qsTr("%1 — Pixora").arg(App.currentFolder.split("/").filter(function(s) { return s !== "" }).pop() || App.currentFolder)
+           : qsTr("Pixora — 专业照片审阅与管理")
     color: theme.bg
 
     property var theme: PixoraTheme {}
@@ -21,12 +25,12 @@ ApplicationWindow {
     // ------------------------------------------------------------------
     component PixoraMenu: Menu {
         width: 232
-        padding: 7
+        padding: 6
         background: Rectangle {
-            color: "#161B25"
-            radius: 12
+            color: theme.surface
+            radius: theme.radiusLg
             border.width: 1
-            border.color: "#323B52"
+            border.color: theme.borderStrong
         }
     }
     component PixoraMenuItem: MenuItem {
@@ -37,15 +41,15 @@ ApplicationWindow {
         contentItem: Text {
             text: pixMenuItem.text
             color: pixMenuItem.enabled
-                   ? (pixMenuItem.highlighted ? "#F2F5FB" : "#BFC8DA")
-                   : "#5E6779"
+                   ? (pixMenuItem.highlighted ? theme.text : theme.textSub)
+                   : theme.textMuted
             font.pixelSize: 12
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
         background: Rectangle {
             radius: 7
-            color: pixMenuItem.highlighted && pixMenuItem.enabled ? "#26304A" : "transparent"
+            color: pixMenuItem.highlighted && pixMenuItem.enabled ? theme.accentSoft : "transparent"
             // 悬停左侧强调条
             Rectangle {
                 visible: pixMenuItem.highlighted && pixMenuItem.enabled
@@ -55,7 +59,7 @@ ApplicationWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
                 anchors.leftMargin: 4
-                color: "#6C8CFF"
+                color: theme.accent
             }
         }
     }
@@ -79,8 +83,8 @@ ApplicationWindow {
             Text {
                 text: colorItem.text
                 color: colorItem.enabled
-                       ? (colorItem.highlighted ? "#F2F5FB" : "#BFC8DA")
-                       : "#5E6779"
+                       ? (colorItem.highlighted ? "#F2F2F3" : "#A6A6AB")
+                       : "#8A8A90"
                 font.pixelSize: 12
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -106,7 +110,7 @@ ApplicationWindow {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 height: 1
-                color: "#232C3E"
+                color: "#26262A"
             }
         }
         Label {
@@ -114,7 +118,7 @@ ApplicationWindow {
             anchors.leftMargin: 22
             anchors.verticalCenter: parent.verticalCenter
             text: headerRoot.titleText
-            color: "#EEF2FA"
+            color: "#F2F2F3"
             font.pixelSize: 15
             font.bold: true
         }
@@ -127,9 +131,9 @@ ApplicationWindow {
             onClicked: headerRoot.closeRequested()
             background: Rectangle {
                 radius: 15
-                color: parent.hovered ? "#2A3346" : "transparent"
+                color: parent.hovered ? "#26262A" : "transparent"
                 border.width: 1
-                border.color: parent.hovered ? "#3A465E" : "transparent"
+                border.color: parent.hovered ? "#3C3C42" : "transparent"
             }
             contentItem: PixoraIcon { name: "close"; size: 12; opacity: 0.85; anchors.centerIn: parent }
             ToolTip.visible: hovered
@@ -156,7 +160,7 @@ ApplicationWindow {
     menuBar: MenuBar {
         height: 34
         background: Rectangle {
-            color: "#141821"
+            color: theme.bg
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: theme.border }
         }
         delegate: MenuBarItem {
@@ -166,7 +170,7 @@ ApplicationWindow {
             rightPadding: 10
             contentItem: Text {
                 text: barItem.text
-                color: barItem.highlighted ? "#EEF2FA" : "#AEB8CC"
+                color: barItem.highlighted ? "#F2F2F3" : "#A6A6AB"
                 font.pixelSize: 12
                 verticalAlignment: Text.AlignVCenter
             }
@@ -195,6 +199,17 @@ ApplicationWindow {
                 icon.width: 14; icon.height: 14
                 text: qsTr("在文件管理器中显示")
                 onTriggered: App.revealInFileManager(currentPhoto.path || "")
+            }
+            // v1.5.0：独立导出入口。数据源 = 已选中 → 否则当前筛选结果，
+            // 配合筛选栏的星级/颜色多选，解决「选多种星级只导出一档」。
+            PixoraMenuItem {
+                icon.source: "qrc:/icons/folder-open.png"
+                icon.width: 14; icon.height: 14
+                text: App.photos.selectedCount > 0
+                      ? qsTr("导出所选 %1 张…").arg(App.photos.selectedCount)
+                      : qsTr("导出当前筛选结果…")
+                enabled: App.filtered.count > 0
+                onTriggered: window.openExport()
             }
             PixoraMenuSeparator {}
             PixoraMenuItem {
@@ -295,223 +310,12 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 spacing: 0
 
-                Rectangle {
+                FilterBar {
+                    id: filterBar
                     Layout.fillWidth: true
-                    Layout.preferredHeight: theme.filterHeight
-                    color: theme.bg
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
-                        spacing: 8
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 1
-                            Label {
-                                Layout.fillWidth: true
-                                text: App.currentFolder !== "" ? App.currentFolder : qsTr("尚未打开文件夹")
-                                color: theme.text
-                                font.pixelSize: 12
-                                font.bold: true
-                                elide: Text.ElideMiddle
-                            }
-                            Label {
-                                text: qsTr("%1 张照片 · 已选 %2 张")
-                                      .arg(App.filtered.count)
-                                      .arg(App.photos.selectedCount)
-                                color: theme.textMuted
-                                font.pixelSize: 10
-                            }
-                        }
-
-                        TextField {
-                            id: searchField
-                            Layout.preferredWidth: 190
-                            Layout.preferredHeight: 32
-                            placeholderText: qsTr("搜索文件名 / 路径")
-                            color: theme.text
-                            font.pixelSize: 12
-                            selectByMouse: true
-                            leftPadding: 30
-                            rightPadding: 10
-                            onTextChanged: App.filtered.setSearchText(text)
-                            background: Rectangle {
-                                radius: 16
-                                color: theme.surfaceLight
-                                border.width: 1
-                                border.color: searchField.activeFocus ? theme.accent : theme.border
-                                PixoraIcon {
-                                    anchors.left: parent.left
-                                    anchors.leftMargin: 10
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    name: "search"
-                                    size: 14
-                                    opacity: 0.7
-                                }
-                            }
-                        }
-
-                        PixoraComboBox {
-                            id: ratingFilter
-                            Layout.preferredWidth: 96
-                            model: [qsTr("全部星级"), "★", "★★", "★★★", "★★★★", "★★★★★"]
-                            onActivated: function(index) { App.filtered.setMinRating(index) }
-                            // 双向同步：筛选状态在别处被程序性修改时，下拉框显示跟随
-                            Connections {
-                                target: App.filtered
-                                function onFilterChanged() {
-                                    if (ratingFilter.currentIndex !== App.filtered.minRating)
-                                        ratingFilter.currentIndex = App.filtered.minRating
-                                }
-                            }
-                        }
-                        PixoraComboBox {
-                            id: colorFilter
-                            Layout.preferredWidth: 88
-                            model: [qsTr("全部颜色"), qsTr("红"), qsTr("橙"), qsTr("黄"), qsTr("绿"), qsTr("蓝"), qsTr("紫")]
-                            onActivated: function(index) { App.filtered.setColorLabel(index) }
-                            Connections {
-                                target: App.filtered
-                                function onFilterChanged() {
-                                    if (colorFilter.currentIndex !== App.filtered.colorLabel)
-                                        colorFilter.currentIndex = App.filtered.colorLabel
-                                }
-                            }
-                        }
-                        PixoraComboBox {
-                            id: reviewStateFilter
-                            Layout.preferredWidth: 88
-                            model: [qsTr("全部状态"), qsTr("待审"), qsTr("保留"), qsTr("剔除")]
-                            onActivated: function(index) { App.filtered.setReviewState(index - 1) }
-                            Connections {
-                                target: App.filtered
-                                function onFilterChanged() {
-                                    if (reviewStateFilter.currentIndex !== App.filtered.reviewState + 1)
-                                        reviewStateFilter.currentIndex = App.filtered.reviewState + 1
-                                }
-                            }
-                        }
-                        PixoraComboBox {
-                            id: sortCombo
-                            Layout.preferredWidth: 94
-                            model: [qsTr("文件名"), qsTr("大小"), qsTr("时间"), qsTr("尺寸"), qsTr("星级"), qsTr("拍摄")]
-                            onActivated: function(index) { App.filtered.setSortKey(index) }
-                            Connections {
-                                target: App.filtered
-                                function onSortChanged() {
-                                    if (sortCombo.currentIndex !== App.filtered.sortKey)
-                                        sortCombo.currentIndex = App.filtered.sortKey
-                                }
-                            }
-                        }
-                        Button {
-                            id: resetFilterButton
-                            // 表意明确：重置的是「搜索 + 筛选 + 排序」，不涉及删除照片
-                            readonly property bool hasAnythingToReset:
-                                App.filtered.active || searchField.text !== ""
-                                || App.filtered.sortKey !== 0 || !App.filtered.ascending
-                            property bool justReset: false
-
-                            text: justReset ? qsTr("已重置") : qsTr("重置筛选")
-                            Layout.preferredHeight: 32
-                            leftPadding: 12
-                            rightPadding: 12
-                            // 没有可重置内容时置灰：点不动 = 一眼看出「现在没东西可清」
-                            enabled: hasAnythingToReset || justReset
-                            onClicked: {
-                                searchField.text = ""
-                                App.filtered.clear()
-                                App.filtered.setSortKey(0)
-                                App.filtered.setAscending(true)
-                                // 兜底同步：即使信号链路未触发，也强制回写四个下拉框显示
-                                ratingFilter.currentIndex = 0
-                                colorFilter.currentIndex = 0
-                                reviewStateFilter.currentIndex = 0
-                                sortCombo.currentIndex = 0
-                                justReset = true
-                                resetFeedback.restart()
-                            }
-                            Timer {
-                                id: resetFeedback
-                                interval: 1200
-                                onTriggered: resetFilterButton.justReset = false
-                            }
-                            background: Rectangle {
-                                radius: theme.radiusSm
-                                color: resetFilterButton.justReset
-                                       ? theme.accentSoft
-                                       : (resetFilterButton.enabled && resetFilterButton.hovered
-                                          ? theme.surfaceHover : "transparent")
-                                border.width: 1
-                                border.color: resetFilterButton.enabled ? theme.border : "transparent"
-                            }
-                            contentItem: Text {
-                                text: resetFilterButton.text
-                                color: resetFilterButton.justReset
-                                       ? theme.accent
-                                       : (resetFilterButton.enabled ? theme.textSub : theme.textMuted)
-                                font.pixelSize: 11
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-                            ToolTip.visible: hovered
-                            ToolTip.text: qsTr("清除搜索、星级、颜色、审阅状态筛选，并恢复默认排序")
-                        }
-
-                        Rectangle {
-                            Layout.preferredWidth: 66
-                            Layout.preferredHeight: 30
-                            radius: 8
-                            color: theme.surfaceLight
-                            border.width: 1
-                            border.color: theme.border
-
-                            Row {
-                                anchors.fill: parent
-                                anchors.margins: 2
-                                spacing: 2
-                                Button {
-                                    width: 30; height: 24
-                                    checkable: true
-                                    checked: window.viewMode === 2
-                                    onClicked: window.viewMode = 2
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: parent.checked ? theme.accentSoft : "transparent"
-                                    }
-                                    contentItem: PixoraIcon {
-                                        name: "grid"; size: 14
-                                        opacity: parent.checked ? 1.0 : 0.5
-                                        anchors.centerIn: parent
-                                    }
-                                }
-                                Button {
-                                    width: 30; height: 24
-                                    checkable: true
-                                    checked: window.viewMode === 1
-                                    onClicked: window.viewMode = 1
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: parent.checked ? theme.accentSoft : "transparent"
-                                    }
-                                    contentItem: PixoraIcon {
-                                        name: "list"; size: 14
-                                        opacity: parent.checked ? 1.0 : 0.5
-                                        anchors.centerIn: parent
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: 1
-                        color: theme.border
-                    }
+                    Layout.preferredHeight: 76
+                    viewMode: window.viewMode
+                    onViewModeRequested: function(mode) { window.viewMode = mode }
                 }
 
                 Item {
@@ -618,15 +422,12 @@ ApplicationWindow {
                                 onClicked: nativeFolderDialog.open()
                                 background: Rectangle {
                                     radius: 10
-                                    gradient: Gradient {
-                                        orientation: Gradient.Horizontal
-                                        GradientStop { position: 0.0; color: "#7C5CFF" }
-                                        GradientStop { position: 1.0; color: "#22D3EE" }
-                                    }
+                                    // 强调色统一为纯色：同一个颜色只表示一件事（color.md）
+                                    color: parent.hovered ? theme.accentHover : theme.accent
                                 }
                                 contentItem: Text {
                                     text: parent.text
-                                    color: "#FFFFFF"
+                                    color: "#0B0B0C"
                                     font.pixelSize: 13
                                     font.bold: true
                                     horizontalAlignment: Text.AlignHCenter
@@ -652,16 +453,7 @@ ApplicationWindow {
                             Button {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: qsTr("重置筛选")
-                                onClicked: {
-                                    searchField.text = ""
-                                    App.filtered.clear()
-                                    App.filtered.setSortKey(0)
-                                    App.filtered.setAscending(true)
-                                    ratingFilter.currentIndex = 0
-                                    colorFilter.currentIndex = 0
-                                    reviewStateFilter.currentIndex = 0
-                                    sortCombo.currentIndex = 0
-                                }
+                                onClicked: filterBar.resetAll()
                                 background: Rectangle { radius: 8; color: theme.surfaceLight }
                                 contentItem: Text {
                                     text: parent.text
@@ -747,14 +539,17 @@ ApplicationWindow {
                                     spacing: 6
                                     leftPadding: 12
                                     rightPadding: 12
-                                    Rectangle {
-                                        width: 11; height: 11; radius: 5.5
+                                    // 颜色入口标识：三个纯色点，不用渐变（渐变会让「一个颜色=一件事」失效）
+                                    Row {
+                                        spacing: 2
                                         anchors.verticalCenter: parent.verticalCenter
-                                        gradient: Gradient {
-                                            orientation: Gradient.Horizontal
-                                            GradientStop { position: 0.0; color: "#F87171" }
-                                            GradientStop { position: 0.5; color: "#FBBF24" }
-                                            GradientStop { position: 1.0; color: "#38BDF8" }
+                                        Repeater {
+                                            model: [1, 3, 5]
+                                            delegate: Rectangle {
+                                                required property int modelData
+                                                width: 5; height: 5; radius: 2.5
+                                                color: theme.labelColors[modelData]
+                                            }
                                         }
                                     }
                                     Text {
@@ -778,8 +573,37 @@ ApplicationWindow {
                             }
 
                             Button {
+                                text: qsTr("导出")
+                                Layout.preferredHeight: theme.controlHeightLarge
+                                onClicked: window.openExport()
+                                background: Rectangle {
+                                    radius: theme.radius
+                                    color: parent.hovered ? theme.surfaceHover : theme.surfaceLight
+                                }
+                                contentItem: Row {
+                                    spacing: 6
+                                    leftPadding: 12
+                                    rightPadding: 12
+                                    PixoraGlyph {
+                                        glyph: filterBar.icons.exportIcon
+                                        color: theme.textSub
+                                        width: 13; height: 13
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
+                                    Text {
+                                        text: qsTr("导出")
+                                        color: theme.text
+                                        font.pixelSize: theme.fontBody
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
+                                }
+                                ToolTip.visible: hovered
+                                ToolTip.text: qsTr("把选中的照片复制到指定文件夹")
+                            }
+
+                            Button {
                                 text: qsTr("分类整理")
-                                Layout.preferredHeight: 34
+                                Layout.preferredHeight: theme.controlHeightLarge
                                 onClicked: window.openOrganize()
                                 background: Rectangle {
                                     radius: 17
@@ -805,11 +629,8 @@ ApplicationWindow {
                                 onClicked: window.enterReview()
                                 background: Rectangle {
                                     radius: 17
-                                    gradient: Gradient {
-                                        orientation: Gradient.Horizontal
-                                        GradientStop { position: 0.0; color: "#7C5CFF" }
-                                        GradientStop { position: 1.0; color: "#22D3EE" }
-                                    }
+                                    // 强调色统一为纯色：同一个颜色只表示一件事（color.md）
+                                    color: parent.hovered ? theme.accentHover : theme.accent
                                 }
                                 contentItem: Row {
                                     spacing: 6
@@ -818,7 +639,7 @@ ApplicationWindow {
                                     PixoraIcon { name: "play-white"; size: 11; anchors.verticalCenter: parent.verticalCenter }
                                     Text {
                                         text: qsTr("开始审阅")
-                                        color: "#FFFFFF"
+                                        color: "#0B0B0C"
                                         font.pixelSize: 11
                                         font.bold: true
                                         anchors.verticalCenter: parent.verticalCenter
@@ -947,6 +768,13 @@ ApplicationWindow {
         }
     }
 
+    ExportDialog {
+        id: exportDialog
+        onExportRequested: function(dir, move, policy) {
+            App.exportPhotos(dir, move, policy)
+        }
+    }
+
     // 系统原生文件夹选择器（macOS NSOpenPanel）：用户亲自选择即授予该目录访问权，
     // 可避免自带路径输入框直接读取「桌面 / 文稿 / 下载」时反复触发 TCC 权限请求。
     FolderDialog {
@@ -978,10 +806,10 @@ ApplicationWindow {
         function openTab(i) { activeTab = i; open() }
 
         background: Rectangle {
-            color: "#121822"
+            color: "#141416"
             radius: 18
             border.width: 1
-            border.color: "#2E3A52"
+            border.color: "#3C3C42"
         }
 
         contentItem: RowLayout {
@@ -991,7 +819,7 @@ ApplicationWindow {
             Rectangle {
                 Layout.preferredWidth: 224
                 Layout.fillHeight: true
-                color: "#0E1420"
+                color: "#0B0B0C"
                 radius: 18
                 // 只保留左侧圆角视觉：右上角用同色方块盖住
                 Rectangle {
@@ -999,7 +827,7 @@ ApplicationWindow {
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     width: 18
-                    color: "#0E1420"
+                    color: "#0B0B0C"
                 }
 
                 ColumnLayout {
@@ -1020,13 +848,13 @@ ApplicationWindow {
                             spacing: 0
                             Label {
                                 text: "Pixora"
-                                color: "#F2F5FB"
+                                color: "#F2F2F3"
                                 font.pixelSize: 15
                                 font.bold: true
                             }
                             Label {
                                 text: "v" + AppVersion
-                                color: "#68748C"
+                                color: "#8A8A90"
                                 font.pixelSize: 11
                             }
                         }
@@ -1056,7 +884,7 @@ ApplicationWindow {
                                 radius: 2
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
-                                color: "#6C8CFF"
+                                color: "#7AA2FF"
                             }
 
                             RowLayout {
@@ -1073,13 +901,13 @@ ApplicationWindow {
                                     spacing: 1
                                     Label {
                                         text: modelData.title
-                                        color: navItem.active ? "#F2F5FB" : "#AEB8CC"
+                                        color: navItem.active ? "#F2F2F3" : "#A6A6AB"
                                         font.pixelSize: 13
                                         font.bold: navItem.active
                                     }
                                     Label {
                                         text: modelData.desc
-                                        color: "#5E6779"
+                                        color: "#8A8A90"
                                         font.pixelSize: 10
                                     }
                                 }
@@ -1110,7 +938,7 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 Layout.topMargin: 20
                 Layout.bottomMargin: 20
-                color: "#232C3E"
+                color: "#26262A"
             }
 
             // ===== 右：内容区 =====
@@ -1126,21 +954,21 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("审阅模式")
-                        color: "#6C8CFF"
+                        color: "#7AA2FF"
                         font.pixelSize: 11
                         font.bold: true
                         font.letterSpacing: 1.2
                     }
                     Label {
                         text: qsTr("到达最后一个文件后")
-                        color: "#F2F5FB"
+                        color: "#F2F2F3"
                         font.pixelSize: 20
                         font.bold: true
                     }
                     Label {
                         Layout.fillWidth: true
                         text: qsTr("到达末尾后不再强制停留，按你的习惯继续。")
-                        color: "#8B96AC"
+                        color: "#A6A6AB"
                         font.pixelSize: 12
                         wrapMode: Text.WordWrap
                     }
@@ -1159,11 +987,11 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 68
                             radius: 12
-                            color: reviewCard.selected ? "#1B2540"
-                                 : reviewCard.hovered ? "#171E2C" : "#141A26"
+                            color: reviewCard.selected ? "#26262A"
+                                 : reviewCard.hovered ? "#171E2C" : "#141416"
                             border.width: 1
-                            border.color: reviewCard.selected ? "#4F6FE0"
-                                         : reviewCard.hovered ? "#333E56" : "#232C3E"
+                            border.color: reviewCard.selected ? "#7AA2FF"
+                                         : reviewCard.hovered ? "#333E56" : "#26262A"
 
                             RowLayout {
                                 anchors.fill: parent
@@ -1172,14 +1000,14 @@ ApplicationWindow {
 
                                 Rectangle {
                                     width: 18; height: 18; radius: 9
-                                    color: reviewCard.selected ? "#6C8CFF" : "transparent"
+                                    color: reviewCard.selected ? "#7AA2FF" : "transparent"
                                     border.width: 1
-                                    border.color: reviewCard.selected ? "#6C8CFF" : "#3A465E"
+                                    border.color: reviewCard.selected ? "#7AA2FF" : "#3C3C42"
                                     Rectangle {
                                         visible: reviewCard.selected
                                         width: 6; height: 6; radius: 3
                                         anchors.centerIn: parent
-                                        color: "#FFFFFF"
+                                        color: "#0B0B0C"
                                     }
                                 }
                                 ColumnLayout {
@@ -1187,14 +1015,14 @@ ApplicationWindow {
                                     spacing: 3
                                     Label {
                                         text: modelData.title
-                                        color: "#E8EDF7"
+                                        color: "#F2F2F3"
                                         font.pixelSize: 13
                                         font.bold: true
                                     }
                                     Label {
                                         Layout.fillWidth: true
                                         text: modelData.desc
-                                        color: "#8B96AC"
+                                        color: "#A6A6AB"
                                         font.pixelSize: 11
                                         wrapMode: Text.WordWrap
                                     }
@@ -1218,21 +1046,21 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("协同处理")
-                        color: "#6C8CFF"
+                        color: "#7AA2FF"
                         font.pixelSize: 11
                         font.bold: true
                         font.letterSpacing: 1.2
                     }
                     Label {
                         text: qsTr("同名 JPG 与 RAW 视为同一张")
-                        color: "#F2F5FB"
+                        color: "#F2F2F3"
                         font.pixelSize: 20
                         font.bold: true
                     }
                     Label {
                         Layout.fillWidth: true
                         text: qsTr("开启后列表只显示一张（优先 JPG），复制或移动时 RAW 自动同步处理。")
-                        color: "#8B96AC"
+                        color: "#A6A6AB"
                         font.pixelSize: 12
                         wrapMode: Text.WordWrap
                     }
@@ -1251,11 +1079,11 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 68
                             radius: 12
-                            color: pairCard.selected ? "#1B2540"
-                                 : pairCard.hovered ? "#171E2C" : "#141A26"
+                            color: pairCard.selected ? "#26262A"
+                                 : pairCard.hovered ? "#171E2C" : "#141416"
                             border.width: 1
-                            border.color: pairCard.selected ? "#4F6FE0"
-                                         : pairCard.hovered ? "#333E56" : "#232C3E"
+                            border.color: pairCard.selected ? "#7AA2FF"
+                                         : pairCard.hovered ? "#333E56" : "#26262A"
 
                             RowLayout {
                                 anchors.fill: parent
@@ -1264,14 +1092,14 @@ ApplicationWindow {
 
                                 Rectangle {
                                     width: 18; height: 18; radius: 9
-                                    color: pairCard.selected ? "#6C8CFF" : "transparent"
+                                    color: pairCard.selected ? "#7AA2FF" : "transparent"
                                     border.width: 1
-                                    border.color: pairCard.selected ? "#6C8CFF" : "#3A465E"
+                                    border.color: pairCard.selected ? "#7AA2FF" : "#3C3C42"
                                     Rectangle {
                                         visible: pairCard.selected
                                         width: 6; height: 6; radius: 3
                                         anchors.centerIn: parent
-                                        color: "#FFFFFF"
+                                        color: "#0B0B0C"
                                     }
                                 }
                                 ColumnLayout {
@@ -1279,14 +1107,14 @@ ApplicationWindow {
                                     spacing: 3
                                     Label {
                                         text: modelData.title
-                                        color: "#E8EDF7"
+                                        color: "#F2F2F3"
                                         font.pixelSize: 13
                                         font.bold: true
                                     }
                                     Label {
                                         Layout.fillWidth: true
                                         text: modelData.desc
-                                        color: "#8B96AC"
+                                        color: "#A6A6AB"
                                         font.pixelSize: 11
                                         wrapMode: Text.WordWrap
                                     }
@@ -1308,7 +1136,7 @@ ApplicationWindow {
                         radius: 10
                         color: "#131A26"
                         border.width: 1
-                        border.color: "#20293A"
+                        border.color: "#1C1C1F"
                         RowLayout {
                             anchors.fill: parent
                             anchors.margins: 12
@@ -1332,7 +1160,7 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("关于与更新")
-                        color: "#6C8CFF"
+                        color: "#7AA2FF"
                         font.pixelSize: 11
                         font.bold: true
                         font.letterSpacing: 1.2
@@ -1351,27 +1179,27 @@ ApplicationWindow {
                             spacing: 3
                             Label {
                                 text: "Pixora " + AppVersion
-                                color: "#F2F5FB"
+                                color: "#F2F2F3"
                                 font.pixelSize: 20
                                 font.bold: true
                             }
                             Label {
                                 text: qsTr("专业照片审阅 · 评级 · 整理")
-                                color: "#8B96AC"
+                                color: "#A6A6AB"
                                 font.pixelSize: 12
                             }
                         }
                     }
 
-                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: "#232C3E" }
+                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: "#26262A" }
 
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: 12
-                        color: "#141A26"
+                        color: "#141416"
                         border.width: 1
-                        border.color: "#232C3E"
+                        border.color: "#26262A"
 
                         ColumnLayout {
                             anchors.fill: parent
@@ -1382,7 +1210,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 Label {
                                     text: qsTr("软件更新")
-                                    color: "#E8EDF7"
+                                    color: "#F2F2F3"
                                     font.pixelSize: 13
                                     font.bold: true
                                 }
@@ -1403,7 +1231,7 @@ ApplicationWindow {
                             Label {
                                 Layout.fillWidth: true
                                 text: App.updater.status
-                                color: App.updater.updateAvailable ? "#8FB0FF" : "#8B96AC"
+                                color: App.updater.updateAvailable ? "#8FB0FF" : "#A6A6AB"
                                 font.pixelSize: 11
                                 wrapMode: Text.WordWrap
                             }
@@ -1413,7 +1241,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 4
                                 radius: 2
-                                color: "#232C3E"
+                                color: "#26262A"
                                 visible: App.updater.busy && App.updater.totalBytes > 0
                                 Rectangle {
                                     anchors.top: parent.top
@@ -1423,11 +1251,8 @@ ApplicationWindow {
                                          * (App.updater.totalBytes > 0
                                             ? App.updater.downloadedBytes / App.updater.totalBytes : 0)
                                     radius: 2
-                                    gradient: Gradient {
-                                        orientation: Gradient.Horizontal
-                                        GradientStop { position: 0.0; color: "#6C8CFF" }
-                                        GradientStop { position: 1.0; color: "#22D3EE" }
-                                    }
+                                    // 强调色统一为纯色：同一个颜色只表示一件事（color.md）
+                                    color: parent.hovered ? theme.accentHover : theme.accent
                                 }
                             }
 
@@ -1439,7 +1264,7 @@ ApplicationWindow {
                                 TextArea {
                                     readOnly: true
                                     text: App.updater.releaseNotes
-                                    color: "#8B96AC"
+                                    color: "#A6A6AB"
                                     font.pixelSize: 11
                                     wrapMode: Text.Wrap
                                     background: null
@@ -1458,13 +1283,13 @@ ApplicationWindow {
                                     background: Rectangle {
                                         radius: 9
                                         color: parent.enabled
-                                               ? (parent.hovered ? "#252D3E" : "#1B2230") : "#141A26"
+                                               ? (parent.hovered ? "#26262A" : "#1C1C1F") : "#141416"
                                         border.width: 1
-                                        border.color: parent.enabled ? "#2E3A52" : "#20293A"
+                                        border.color: parent.enabled ? "#3C3C42" : "#1C1C1F"
                                     }
                                     contentItem: Text {
                                         text: parent.text
-                                        color: parent.enabled ? "#D6DEEA" : "#5E6779"
+                                        color: parent.enabled ? "#A6A6AB" : "#8A8A90"
                                         font.pixelSize: 12
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
@@ -1483,25 +1308,18 @@ ApplicationWindow {
                                         else App.updater.openReleasePage()
                                     }
                                     background: Rectangle {
-                                        radius: 9
-                                        gradient: (App.updater.hotUpdateReady || App.updater.updateAvailable)
-                                                  ? grad : null
+                                        radius: theme.radius
                                         color: (App.updater.hotUpdateReady || App.updater.updateAvailable)
-                                               ? "#6C8CFF" : (parent.hovered ? "#252D3E" : "#1B2230")
+                                               ? (parent.hovered ? theme.accentHover : theme.accent)
+                                               : (parent.hovered ? theme.surfaceHover : theme.surfaceLight)
                                         border.width: 1
                                         border.color: (App.updater.hotUpdateReady || App.updater.updateAvailable)
-                                                      ? "transparent" : "#2E3A52"
-                                        Gradient {
-                                            id: grad
-                                            orientation: Gradient.Horizontal
-                                            GradientStop { position: 0.0; color: "#7C5CFF" }
-                                            GradientStop { position: 1.0; color: "#22D3EE" }
-                                        }
+                                                      ? "transparent" : theme.borderStrong
                                     }
                                     contentItem: Text {
                                         text: parent.text
                                         color: (App.updater.hotUpdateReady || App.updater.updateAvailable)
-                                               ? "#FFFFFF" : "#D6DEEA"
+                                               ? "#0B0B0C" : theme.textSub
                                         font.pixelSize: 12
                                         font.bold: App.updater.hotUpdateReady || App.updater.updateAvailable
                                         horizontalAlignment: Text.AlignHCenter
@@ -1529,10 +1347,10 @@ ApplicationWindow {
         }
         property var ui: PixoraTheme {}
         background: Rectangle {
-            color: "#121822"
+            color: "#141416"
             radius: 18
             border.width: 1
-            border.color: "#2E3A52"
+            border.color: "#3C3C42"
         }
         ListView {
             anchors.fill: parent
@@ -1577,10 +1395,10 @@ ApplicationWindow {
         }
         property var ui: PixoraTheme {}
         background: Rectangle {
-            color: "#121822"
+            color: "#141416"
             radius: 18
             border.width: 1
-            border.color: "#2E3A52"
+            border.color: "#3C3C42"
         }
 
         ColumnLayout {
@@ -1686,10 +1504,10 @@ ApplicationWindow {
             onCloseRequested: errorDialog.close()
         }
         background: Rectangle {
-            color: "#121822"
+            color: "#141416"
             radius: 18
             border.width: 1
-            border.color: "#2E3A52"
+            border.color: "#3C3C42"
         }
         Label {
             id: errorLabel
@@ -1777,7 +1595,7 @@ ApplicationWindow {
     // 交互函数
     // ------------------------------------------------------------------
     readonly property bool ratingShortcutEnabled:
-        !searchField.activeFocus && !App.review.active
+        !filterBar.searchFocused && !App.review.active
         && currentPhoto && (currentPhoto.photoId || "") !== ""
 
     function applyRatingShortcut(value) {
@@ -1842,18 +1660,29 @@ ApplicationWindow {
         organizeDialog.refreshPreview()
     }
 
+    // 导出：数据源 = 已选中 → 否则当前筛选结果（AppController 内部判定）。
+    // 默认目标放在当前文件夹下的「导出结果」，用户可改。
+    function openExport() {
+        if (App.filtered.count === 0) {
+            errorLabel.text = qsTr("当前没有可导出的照片")
+            errorDialog.open()
+            return
+        }
+        exportDialog.openWith(App.currentFolder ? App.currentFolder + "/导出结果" : "")
+    }
+
     // 全局快捷键
     Shortcut { sequence: "Ctrl+O"; onActivated: nativeFolderDialog.open() }
     Shortcut { sequence: "Ctrl+,"; onActivated: settingsDialog.open() }
-    Shortcut { sequence: "Ctrl+F"; onActivated: searchField.forceActiveFocus() }
+    Shortcut { sequence: "Ctrl+F"; onActivated: filterBar.focusSearch() }
     Shortcut {
         sequence: "Ctrl+A"
-        enabled: !searchField.activeFocus && !App.review.active
+        enabled: !filterBar.searchFocused && !App.review.active
         onActivated: App.photos.selectAll()
     }
     Shortcut {
         sequence: "Esc"
-        enabled: !App.review.active && !searchField.activeFocus
+        enabled: !App.review.active && !filterBar.searchFocused
                  && App.photos.selectedCount > 0
         onActivated: {
             App.photos.clearSelection()
@@ -1864,7 +1693,7 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+2"; onActivated: viewMode = 2 }
     Shortcut {
         sequence: "R"
-        enabled: !searchField.activeFocus && !App.review.active
+        enabled: !filterBar.searchFocused && !App.review.active
         onActivated: window.enterReview()
     }
 

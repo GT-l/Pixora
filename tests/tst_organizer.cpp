@@ -109,5 +109,25 @@ void TestOrganizer::noSilentOverwrite()
     QFile::remove(source);
 }
 
+
+void TestOrganizer::exportFlattened()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/o.sqlite3"));
+    const auto items = seedForOrganize(dir.path());
+    pixora::Organizer organizer;
+    const QString target = dir.path() + QStringLiteral("/exported");
+
+    // 导出：直接落到目标目录本身，不建任何分类子目录（与分类整理的区别）
+    const auto report = organizer.exportTo(target, items, false);
+    QCOMPARE(report.succeeded, 4);
+    QVERIFY(QFile::exists(target + QStringLiteral("/p0.jpg")));
+    QVERIFY(QFile::exists(target + QStringLiteral("/p3.jpg")));
+    // 不应出现「3星照片」这类分类子目录
+    QVERIFY(!QDir(target).exists(QStringLiteral("3星照片")));
+    // 导出是复制：原文件仍在
+    QVERIFY(QFile::exists(dir.path() + QStringLiteral("/p0.jpg")));
+}
+
 #include "tst_organizer.moc"
 using namespace pixora;

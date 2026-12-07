@@ -13,6 +13,8 @@ constexpr quint16 kTagImageWidth = 0x0100;
 constexpr quint16 kTagImageLength = 0x0101;
 constexpr quint16 kTagOrientation = 0x0112;
 constexpr quint16 kTagExifIfdPointer = 0x8769;
+constexpr quint16 kTagExifImageWidth = 0xA002;   // ExifImageWidth
+constexpr quint16 kTagExifImageLength = 0xA003;  // ExifImageLength
 
 quint16 readU16(const QByteArray &data, int offset, bool little)
 {
@@ -31,13 +33,20 @@ quint32 readU32(const QByteArray &data, int offset, bool little)
     return (quint8(p[0]) << 24) | (quint8(p[1]) << 16) | (quint8(p[2]) << 8) | quint8(p[3]);
 }
 
+// 判断一段字节是不是「TIFF 结构的 RAW 容器」。
+// 标准 TIFF magic 是 42，但厂商 RAW 各有私有 magic：
+//   - 奥林巴斯 ORF：字节序标记后是 "RO"（小端文件写 "IIRO"，大端文件写 "MMOR"）
+//   - 松下 RW2：字节序标记后是 "U\0"（小端文件写 "IIU\0"，大端文件写 "MM\0U"）
+// 注意这些标记本身是对称的，按各自字节序读出来是同一个数值，
+// 所以判定与 little 无关。只认 42 会让 ORF/RW2 整个落到「非 TIFF」分支，
+// 尺寸与方向全部拿不到（v1.5.0 修复）。
 bool looksLikeTiff(const QByteArray &data)
 {
-    if (data.startsWith("II") || data.startsWith("MM")) {
-        const quint16 magic = readU16(data, 2, data.startsWith("II"));
-        return magic == 42;
-    }
-    return false;
+    if (!(data.startsWith("II") || data.startsWith("MM"))) return false;
+    const quint16 magic = readU16(data, 2, data.startsWith("II"));
+    return magic == 42       // 标准 TIFF / DNG / NEF / ARW / CR2
+        || magic == 0x4F52   // ORF（"RO" / "OR"）
+        || magic == 0x0055;  // RW2（"U\0" / "\0U"）
 }
 
 // 在一段 TIFF 数据（文件本体或 Exif 块内容）里解析 IFD0 的方向与宽高。
@@ -45,6 +54,8 @@ struct TiffQuick {
     int orientation = 0;    // 0 = 未找到
     int width = 0;
     int height = 0;
+    int exifWidth = 0;      // Exif 子 IFD 的 ExifImageWidth/Length（部分机型只在 Exif 里写真实尺寸）
+    int exifHeight = 0;
 };
 
 // 解析单个 IFD 的方向标签（宽高只在 IFD0 有意义，由调用方限制）
@@ -63,6 +74,25 @@ int parseIfdOrientation(const QByteArray &data, quint32 ifdOffset, bool little)
         }
     }
     return 0;
+}
+
+// 解析 Exif 子 IFD 的 ExifImageWidth(0xA002) / ExifImageLength(0xA003)
+void parseIfdExifSize(const QByteArray &data, quint32 ifdOffset, bool little, TiffQuick &out)
+{
+    if (ifdOffset == 0 || int(ifdOffset) + 2 > data.size()) return;
+    const quint16 count = readU16(data, int(ifdOffset), little);
+    for (quint16 i = 0; i < count; ++i) {
+        const int entry = int(ifdOffset) + 2 + i * 12;
+        if (entry + 12 > data.size()) break;
+        const quint16 tag = readU16(data, entry, little);
+        if (tag != kTagExifImageWidth && tag != kTagExifImageLength) continue;
+        const quint16 type = readU16(data, entry + 2, little);
+        const int value = (type == 3) ? readU16(data, entry + 8, little)
+                                      : int(readU32(data, entry + 8, little));
+        if (value <= 0) continue;
+        if (tag == kTagExifImageWidth) out.exifWidth = value;
+        else out.exifHeight = value;
+    }
 }
 
 TiffQuick parseTiffIfd0(const QByteArray &data)
@@ -97,6 +127,7 @@ TiffQuick parseTiffIfd0(const QByteArray &data)
     // 回退：部分机型（ARW/NEF 等）把 Orientation 放在 Exif 子 IFD
     if (out.orientation == 0 && exifIfdOffset != 0)
         out.orientation = parseIfdOrientation(data, exifIfdOffset, little);
+    if (exifIfdOffset != 0) parseIfdExifSize(data, exifIfdOffset, little, out);
     return out;
 }
 
@@ -162,18 +193,37 @@ RawMetadata::QuickInfo RawMetadata::quickInfo(const QString &path)
     QuickInfo info;
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) return info;
-    // 2MB 通常足够覆盖 IFD0 与 Exif 块头部
-    const QByteArray head = file.read(2 * 1024 * 1024);
+    // 4MB 足够覆盖 IFD0、Exif 块与绝大多数机型的内嵌预览 JPEG 头部
+    // （2MB 时部分 ORF 的预览 JPEG 落在读取范围之外，SOF 兜底会失效）
+    const QByteArray head = file.read(4 * 1024 * 1024);
     file.close();
+
+    // 尺寸优先级：IFD0 → Exif 子 IFD → 内嵌 JPEG SOF。
+    // IFD0 的 ImageWidth/Length 在部分机型（含奥林巴斯）里描述的是缩略图，
+    // 小于 1000 像素时不能当作照片真实尺寸，必须继续往后找。
+    const auto betterThan = [](int w, int h, int cw, int ch) {
+        if (w <= 0 || h <= 0) return false;
+        if (cw <= 0 || ch <= 0) return true;
+        return qMax(w, h) > qMax(cw, ch);
+    };
 
     if (looksLikeTiff(head)) {
         const TiffQuick t = parseTiffIfd0(head);
         if (t.orientation >= 1 && t.orientation <= 8) info.orientation = t.orientation;
-        if (t.width > 0 && t.height > 0) info.pixelSize = QSize(t.width, t.height);
-        if (info.pixelSize.isValid()) return info;
-        // 少数 DNG 把真实尺寸放在内嵌 JPEG：取第一段 JPEG 的 SOF 兜底
+        int w = t.width;
+        int h = t.height;
+        if (betterThan(t.exifWidth, t.exifHeight, w, h)) { w = t.exifWidth; h = t.exifHeight; }
+        if (betterThan(w, h, info.pixelSize.width(), info.pixelSize.height()))
+            info.pixelSize = QSize(w, h);
+        if (info.pixelSize.isValid() && qMax(info.pixelSize.width(), info.pixelSize.height()) >= 1000)
+            return info;
+        // 少数 RAW（含 DNG / 部分 ORF）把真实尺寸放在内嵌 JPEG：取第一段 JPEG 的 SOF 兜底
         const QByteArray jpeg = findFirstJpeg(head);
-        if (!jpeg.isEmpty()) info.pixelSize = parseJpegSof(jpeg);
+        if (!jpeg.isEmpty()) {
+            const QSize sof = parseJpegSof(jpeg);
+            if (betterThan(sof.width(), sof.height(), info.pixelSize.width(), info.pixelSize.height()))
+                info.pixelSize = sof;
+        }
         return info;
     }
 
@@ -182,11 +232,19 @@ RawMetadata::QuickInfo RawMetadata::quickInfo(const QString &path)
     if (!exifTiff.isEmpty()) {
         const TiffQuick t = parseTiffIfd0(exifTiff);
         if (t.orientation >= 1 && t.orientation <= 8) info.orientation = t.orientation;
-        if (t.width > 0 && t.height > 0) info.pixelSize = QSize(t.width, t.height);
+        int w = t.width;
+        int h = t.height;
+        if (betterThan(t.exifWidth, t.exifHeight, w, h)) { w = t.exifWidth; h = t.exifHeight; }
+        if (betterThan(w, h, info.pixelSize.width(), info.pixelSize.height()))
+            info.pixelSize = QSize(w, h);
     }
-    if (!info.pixelSize.isValid()) {
+    if (!info.pixelSize.isValid() || qMax(info.pixelSize.width(), info.pixelSize.height()) < 1000) {
         const QByteArray jpeg = findFirstJpeg(head);
-        if (!jpeg.isEmpty()) info.pixelSize = parseJpegSof(jpeg);
+        if (!jpeg.isEmpty()) {
+            const QSize sof = parseJpegSof(jpeg);
+            if (betterThan(sof.width(), sof.height(), info.pixelSize.width(), info.pixelSize.height()))
+                info.pixelSize = sof;
+        }
     }
     return info;
 }

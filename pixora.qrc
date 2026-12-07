@@ -12,6 +12,10 @@
         <file alias="qml/components/PixoraComboBox.qml">qml/components/PixoraComboBox.qml</file>
         <file alias="qml/components/PixoraIcon.qml">qml/components/PixoraIcon.qml</file>
         <file alias="qml/components/CrossfadeImage.qml">qml/components/CrossfadeImage.qml</file>
+        <file alias="qml/components/FilterBar.qml">qml/components/FilterBar.qml</file>
+        <file alias="qml/components/ExportDialog.qml">qml/components/ExportDialog.qml</file>
+        <file alias="qml/components/PixoraGlyph.qml">qml/components/PixoraGlyph.qml</file>
+        <file alias="qml/components/PixoraIcons.qml">qml/components/PixoraIcons.qml</file>
         <file alias="images/AppIcon.svg">resources/AppIcon.svg</file>
         <file alias="images/AppIcon.png">resources/AppIcon.png</file>
 

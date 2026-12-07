@@ -1,6 +1,7 @@
 #include "TestClasses.h"
 #include "FileOperations.h"
 #include "FileScanner.h"
+#include "RawMetadata.h"
 
 #include <QTest>
 #include <QSignalSpy>
@@ -99,6 +100,73 @@ void TestFileSystem::trashKeepsOriginal()
 }
 
 void TestFileSystem::cleanupTestCase() {}
+
+
+void TestFileSystem::rawExtensionsCoverAllVendors()
+{
+    // 扫描白名单必须与 RawMetadata::isRawSuffix / PixoraTypes::isRawFormat 一致：
+    // 缺一个后缀 = 该厂商的 RAW 根本不出现在列表里（奥林巴斯 ORF 就是这样漏掉的）。
+    const auto exts = pixora::FileScanner::supportedExtensions();
+    for (const QString &raw : { QStringLiteral("orf"), QStringLiteral("rw2"),
+                                QStringLiteral("pef"), QStringLiteral("srw"),
+                                QStringLiteral("crw"), QStringLiteral("nrw"),
+                                QStringLiteral("dng"), QStringLiteral("cr2"),
+                                QStringLiteral("cr3"), QStringLiteral("nef"),
+                                QStringLiteral("arw"), QStringLiteral("raf") }) {
+        QVERIFY2(exts.contains(raw), qPrintable(QStringLiteral("缺少 RAW 后缀：%1").arg(raw)));
+        QVERIFY2(pixora::RawMetadata::isRawSuffix(raw), qPrintable(raw));
+        QVERIFY2(pixora::isRawFormat(raw.toUpper()), qPrintable(raw));
+    }
+}
+
+void TestFileSystem::scanIncludesOlympusOrf()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    // 最小 ORF：IIRO 私有 magic + IFD0（方向 6，5184×3888）
+    QByteArray orf;
+    orf += QByteArray("IIRO", 4);
+    orf += char(0x08); orf += char(0x00); orf += char(0x00); orf += char(0x00);
+    orf += char(0x03); orf += char(0x00);
+    const auto entryShort = [](quint16 tag, quint16 value) {
+        QByteArray e;
+        e += char(tag & 0xFF); e += char((tag >> 8) & 0xFF);
+        e += char(0x03); e += char(0x00);
+        e += char(0x01); e += char(0x00); e += char(0x00); e += char(0x00);
+        e += char(value & 0xFF); e += char((value >> 8) & 0xFF);
+        e += char(0x00); e += char(0x00);
+        return e;
+    };
+    const auto entryLong = [](quint16 tag, quint32 value) {
+        QByteArray e;
+        e += char(tag & 0xFF); e += char((tag >> 8) & 0xFF);
+        e += char(0x04); e += char(0x00);
+        e += char(0x01); e += char(0x00); e += char(0x00); e += char(0x00);
+        e += char(value & 0xFF); e += char((value >> 8) & 0xFF);
+        e += char((value >> 16) & 0xFF); e += char((value >> 24) & 0xFF);
+        return e;
+    };
+    orf += entryShort(0x0112, 6);
+    orf += entryLong(0x0100, 5184);
+    orf += entryLong(0x0101, 3888);
+    orf += char(0x00); orf += char(0x00); orf += char(0x00); orf += char(0x00);
+
+    QFile f(dir.path() + QStringLiteral("/PA123456.ORF"));
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(orf);
+    f.close();
+
+    pixora::FileScanner scanner;
+    QSignalSpy spy(&scanner, &pixora::FileScanner::finished);
+    scanner.scan(dir.path(), false);
+    QVERIFY(spy.wait(5000));
+    const auto photos = spy.at(0).at(0).value<QVector<pixora::PhotoRecord>>();
+    QCOMPARE(photos.size(), 1);
+    QCOMPARE(photos.at(0).format, QStringLiteral("ORF"));
+    // 方向 6 → 显示宽高交换
+    QCOMPARE(photos.at(0).width, 3888);
+    QCOMPARE(photos.at(0).height, 5184);
+}
 
 #include "tst_filesystem.moc"
 using namespace pixora;

@@ -178,6 +178,44 @@ OrganizeReport Organizer::organizeCustom(const QString &categoryName, const QVec
     return report;
 }
 
+OrganizeReport Organizer::exportTo(const QString &targetDir, const QVector<PhotoRecord> &photos,
+                                   bool move, ConflictPolicy policy) const
+{
+    OrganizeReport report;
+    if (targetDir.trimmed().isEmpty()) {
+        report.failed = photos.size();
+        report.failures << QStringLiteral("目标文件夹为空");
+        return report;
+    }
+    FileOperations ops;
+    OperationRepository history;
+    QDir().mkpath(targetDir);
+    int done = 0;
+    for (const PhotoRecord &p : photos) {
+        const QString target = QDir(targetDir).filePath(p.fileName);
+        const FileOpResult r = move ? ops.move(p.path, target, policy)
+                                    : ops.copy(p.path, target, policy);
+        if (r.ok && r.error == QStringLiteral("skipped:exists")) {
+            ++report.skipped;
+        } else if (r.ok) {
+            ++report.succeeded;
+            if (r.target != target) ++report.renamed;
+            history.log(move ? QStringLiteral("export-move") : QStringLiteral("export-copy"),
+                        p.path, r.target, true);
+        } else {
+            ++report.failed;
+            report.failures << QStringLiteral("%1: %2").arg(p.fileName, r.error);
+            history.log(move ? QStringLiteral("export-move") : QStringLiteral("export-copy"),
+                        p.path, target, false, r.error);
+        }
+        emitProgress(++done, photos.size());
+        // 协同处理：同名 RAW 伴生文件与主文件同步复制/移动
+        if (!p.companionPath.isEmpty())
+            processCompanion(p, targetDir, move, policy, ops, history, report);
+    }
+    return report;
+}
+
 void Organizer::emitProgress(int done, int total) const
 {
     // signal 在 const 成员中通过 const_cast 发出（signal 本身不改变对象状态）

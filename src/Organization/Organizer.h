@@ -33,6 +33,13 @@ public:
                                   const QString &baseDir, bool move,
                                   ConflictPolicy policy = ConflictPolicy::AutoRename) const;
 
+    // 导出：把指定照片直接复制/移动到目标目录本身，不建任何分类子目录。
+    // 与 organizeCustom 的区别就在这里——导出要的是「原样搬过去」，
+    // 分类整理要的是「按标记分桶」。伴生 RAW 同样同步处理。
+    OrganizeReport exportTo(const QString &targetDir, const QVector<PhotoRecord> &photos,
+                            bool move,
+                            ConflictPolicy policy = ConflictPolicy::AutoRename) const;
+
     QJsonArray history(int limit = 50) const;
 
     void emitProgress(int done, int total) const;
