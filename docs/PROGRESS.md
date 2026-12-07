@@ -1,7 +1,7 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-07 11:10 (GMT+8) — **v1.5.0 已发版（CI run 47739621920 四 job 全绿，四资产齐）**
+> 最近更新：2026-12-07 13:40 (GMT+8) — **v1.5.0 已发版；补修「Release 被排到列表中部」的 created_at 复用问题**
 
 ## -00. 2026-12-07 v1.5.0（本轮：UI 重设计 + ORF + 最近打开 + 星级多选导出）
 
@@ -57,6 +57,14 @@
 - CI run **47739621920**：Verify / Build macOS arm64 / Build Windows x64 / Create Release **四个 job 全 success**。
 - v1.5.0 Release 四资产：`Pixora-1.5.0-macOS-arm64.dmg`(61.2MB)、`-macOS-arm64.zip`(50.8MB)、`-Windows-x64-Setup.exe`(52.1MB)、`-Windows-x64.zip`(66.6MB)。
 - `docs/RELEASE_NOTES.md` 新增 v1.5.0 全套说明（用户问题↔根因↔修复对照表 + 新增/修改/删除/优化/判定依据/安全边界/验证）。
+
+### 补修：Release 在列表页看不到（2026-12-07 13:30，用户反馈「我没看到发的包啊」）
+
+- **现象**：Releases 页面顶部是 v1.4.9，v1.5.0 被排在第 7 位（v1.4.4 之后），用户翻不到安装包。资产本身没问题：API 确认 4 个资产齐全，直链 `HTTP 206` 能取到真实 DMG 字节。
+- **根因**：GitHub Releases 列表按 release 对象的 **`created_at`** 排序，而 `softprops/action-gh-release` 遇到**已存在的同名 tag** 会复用旧 release 对象、只替换 body 与资产。查 v1.5.0 release（id `471764459`）得到 `created_at = 2026-12-03T13:51:44Z`、`published_at = 2026-12-07T03:12:50Z` —— 12-03 那次把版本号从 1.5.0 回退成 1.4.1 时，`v1.5.0` 的 tag 和空壳 release 没删干净。
+- **连带问题**：tag `v1.5.0` 指向 commit `def58577`（12-03「版本号改为补丁版本 1.4.1」），Release 页面的源码快照与二进制不是同一次构建。
+- **修复（workflow 永久加固）**：release job 在创建前新增 `Drop stale release and tag for this version` 步骤 —— 有同版本 release 就 `gh release delete --yes --cleanup-tag`，残留 tag 用 `git push origin :refs/tags/...` 清掉；并给 action 加 `make_latest: true`。**以后每次发版 created_at 都是本次构建时间、tag 一定指向当前 HEAD。**
+- **红线**：判断「用户能不能看到发布包」不能只看 API 有没有资产，必须看 release 的 `created_at` 与 tag 指向的 commit。API 全绿 ≠ 用户可见。
 
 ## -0. 2026-12-06 v1.4.9（本轮：缩略图失败卡死 + 直读绕过兜底 + provider 占位图）
 
