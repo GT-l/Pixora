@@ -1,6 +1,7 @@
 #include "SystemIconProvider.h"
 
 #include <QPainter>
+#include <QPolygon>
 #include <QDir>
 #include <QStandardPaths>
 
