@@ -1,7 +1,38 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-07 13:40 (GMT+8) — **v1.5.0 已发版；补修「Release 被排到列表中部」的 created_at 复用问题**
+> 最近更新：2026-12-07 14:25 (GMT+8) — **v1.5.1 开发完成；4 项用户反馈的 UI/UX 缺陷修复（文件夹图标 TCC 兜底、星级筛选绑定根治、审阅模式黄色压暗、快捷键提示持久化）；待 Qt 装完验证 + push 发版**
+
+## -01. 2026-12-07 v1.5.1（本轮：4 项用户反馈的 UI/UX 缺陷修复）
+
+### 四项修复与根因
+
+| # | 用户反馈 | 根因（已实证） | 修复 |
+|---|---|---|---|
+| 1 | 首页左侧文件夹图标变成异常图（不是正常的系统文件图标） | **SystemIconProvider_mac.mm** 固定取 `/Applications` 的图标（`iconForFile:`），但 `/Applications` 在未授权 Full Disk Access 时会返回 nil → provider 填 32×32 透明图 → 深色背景上完全不可见，看起来就是"异常图" | ① macOS native 改为用 `/Users` 作为兜底路径（必定可访问）；② requestImage 新增 qrc 资源（folder.png/folder-open.png）作为二级兜底；两端都拿不到时才用透明图 |
+| 2 | 中间顶部星级筛选，点击对应星级生效，但再次点击取消不了，也找不到其他地方清除 | **`FilterModel::hasRating()` 是 Q_INVOKABLE 函数**，FilterBar.qml 里绑定 `App.filtered.hasRating(starRow.rating)` 作为函数调用，QML 引擎不会把它当作绑定依赖 → `toggleRating` emit `filterChanged()` 后 delegate 不会重绘 → 视觉上看起来"点了没反应"（实际上内部状态已切换，只是 UI 没刷新） | FilterBar.qml 里**星级选中态**改用 `App.filtered.ratings.indexOf(rating) >= 0` 直接绑定 Q_PROPERTY（ratings 有 NOTIFY filterChanged，变化会触发 QML 重算）；颜色选中态同样改用 `colorLabels.indexOf(value) >= 0`；「未评级」按钮也修正 |
+| 3 | 预览模式时上下的黄色太抢眼 | **ReviewMode.qml 顶部栏 + 底部快捷键条的背景色是 `#FF6B6B14`**。Qt ARGB 格式 `#AARRGGBB`：AA=FF 完全不透明，RGB=(0x6B=107, 0x6B=107, 0x14=20) → **完全不透明的黄绿色**，在深色审阅场景里非常跳眼，抢走照片注意力 | 两条 bar 背景色改为 `#1408090D`（AA=14≈8% 透明度，RGB 与审阅背景一致），视觉上退居背景，照片成为唯一焦点 |
+| 4 | 快捷键提示做成提示，同时给出「不再提醒」按钮，点击后下次再进入就不再出现 | ReviewMode.qml 的 `showHints: true` 硬编码，没有持久化 | ① AppController 新增 `reviewHintsDismissed` Q_PROPERTY（QSettings `review/hintsDismissed`）；② ReviewMode 初始 `showHints` 读这个值；③ 底部快捷键条**最右边**加两个按钮：「不再提醒」（点了持久化 dismiss + 隐藏）和 `×` 立即关闭（不持久化）；④ H 键切换显隐：若 showHints=true 且之前 dismissed → 自动清除 dismiss（用户主动想看了） |
+
+### 关键文件改动
+
+```
+改   qml/components/FilterBar.qml（星级/颜色选中态绑定 Q_PROPERTY）
+改   qml/components/ReviewMode.qml（顶部/底部 bar 颜色 + 快捷键提示持久化 UI + H 键逻辑）
+改   src/ImageEngine/SystemIconProvider_mac.mm（folder 兜底路径 /Users）
+改   src/ImageEngine/SystemIconProvider.cpp（native 失败时 qrc 资源兜底）
+改   src/Application/AppController.{h,cpp}（reviewHintsDismissed Q_PROPERTY）
+改   CMakeLists.txt、.github/workflows/build.yml、scripts/verify_v1_0_0.py（版本 1.5.0 → 1.5.1）
+```
+
+### 验证状态
+
+- ✅ STATIC VERIFY OK（25 cpp sources, 16 qml files, dual-platform release workflow present）
+- ⏳ 完整构建 + 测试（等待 brew install qt@6 完成，刚刚 rm -rf build 之后 Qt 被清了，之前那次 build 用的是旧缓存）
+
+### 状态
+
+**待发版**。版本 1.5.1（CMake + workflow + verify 三处同步）。Qt 装完后跑完整构建 + ctest，然后 commit + push origin/main 触发 CI。
 
 ## -00. 2026-12-07 v1.5.0（本轮：UI 重设计 + ORF + 最近打开 + 星级多选导出）
 

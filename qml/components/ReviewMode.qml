@@ -12,7 +12,8 @@ Rectangle {
     id: root
     color: "#08090D"
     property var theme: PixoraTheme {}
-    property bool showHints: true
+    // v1.5.1：根据用户持久化的「不再提醒」决定初始显示
+    property bool showHints: !App.reviewHintsDismissed
     signal exited()
 
     // ===== B3 快速连按防跳格 =====
@@ -352,7 +353,9 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         height: 60
-        color: "#FF6B6B14"
+        // v1.5.1：原 #FF6B6B14 是完全不透明的黄绿 (107,107,20)，深色场景太抢眼
+        // 改为极低透明度的深色，让信息条退居背景、照片成为唯一视觉焦点
+        color: "#1408090D"
 
         Rectangle {
             anchors.bottom: parent.bottom
@@ -450,7 +453,8 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         height: 52
-        color: "#FF6B6B14"
+        // v1.5.1：同顶部，原完全不透明黄色太抢眼
+        color: "#1408090D"
         visible: root.showHints
 
         Rectangle {
@@ -461,41 +465,97 @@ Rectangle {
         }
 
         RowLayout {
-            anchors.centerIn: parent
+            anchors.fill: parent
+            anchors.leftMargin: 22
+            anchors.rightMargin: 14
             spacing: 16
-            Repeater {
-                model: [
-                    ["←", qsTr("上一张")],
-                    ["→", qsTr("下一张")],
-                    ["↑", qsTr("剔除")],
-                    ["↓", qsTr("保留")],
-                    ["Enter", qsTr("确认")],
-                    ["Esc", qsTr("退出")],
-                    ["H", qsTr("隐藏")]
-                ]
-                Row {
-                    spacing: 6
-                    Rectangle {
-                        width: modelData[0].length > 2 ? 44 : 26
-                        height: 24
-                        radius: 6
-                        color: "#1C1C1F"
-                        border.width: 1
-                        border.color: "#26262A"
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 16
+                Repeater {
+                    model: [
+                        ["←", qsTr("上一张")],
+                        ["→", qsTr("下一张")],
+                        ["↑", qsTr("剔除")],
+                        ["↓", qsTr("保留")],
+                        ["Enter", qsTr("确认")],
+                        ["Esc", qsTr("退出")],
+                        ["H", qsTr("隐藏")]
+                    ]
+                    Row {
+                        spacing: 6
+                        Rectangle {
+                            width: modelData[0].length > 2 ? 44 : 26
+                            height: 24
+                            radius: 6
+                            color: "#1C1C1F"
+                            border.width: 1
+                            border.color: "#26262A"
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData[0]
+                                color: root.theme.text
+                                font.pixelSize: 10
+                            }
+                        }
                         Text {
-                            anchors.centerIn: parent
-                            text: modelData[0]
-                            color: root.theme.text
+                            text: modelData[1]
+                            color: root.theme.textMuted
                             font.pixelSize: 10
+                            anchors.verticalCenter: parent.verticalCenter
                         }
                     }
+                }
+            }
+
+            // v1.5.1：不再提醒按钮 —— 点了之后持久化，下次进入审阅默认隐藏
+            Rectangle {
+                height: 28
+                radius: root.theme.radiusSm
+                color: dismissMouse.containsMouse ? root.theme.surfaceHover : "transparent"
+                RowLayout {
+                    anchors.centerIn: parent
+                    spacing: 4
                     Text {
-                        text: modelData[1]
+                        text: qsTr("不再提醒")
                         color: root.theme.textMuted
                         font.pixelSize: 10
-                        anchors.verticalCenter: parent.verticalCenter
                     }
                 }
+                MouseArea {
+                    id: dismissMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        root.showHints = false
+                        App.setReviewHintsDismissed(true)
+                    }
+                }
+                ToolTip.visible: dismissMouse.containsMouse
+                ToolTip.text: qsTr("按 H 键可随时重新显示")
+            }
+
+            // 立即隐藏（点一下关掉，但不持久化）
+            Rectangle {
+                width: 28
+                height: 28
+                radius: root.theme.radiusSm
+                color: hideMouse.containsMouse ? root.theme.surfaceHover : "transparent"
+                Text {
+                    anchors.centerIn: parent
+                    text: "×"
+                    color: root.theme.textMuted
+                    font.pixelSize: 12
+                }
+                MouseArea {
+                    id: hideMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: root.showHints = false
+                }
+                ToolTip.visible: hideMouse.containsMouse
+                ToolTip.text: qsTr("隐藏快捷键提示（按 H 可恢复）")
             }
         }
     }
@@ -590,7 +650,11 @@ Rectangle {
             event.accepted = true
             break
         case Qt.Key_H:
+            // v1.5.1：H 是临时切换，显示时清除 dismissed 让用户能再次看到；
+            // 不持久化 dismiss（和右侧「不再提醒」按钮区分）
             root.showHints = !root.showHints
+            if (root.showHints && App.reviewHintsDismissed)
+                App.setReviewHintsDismissed(false)
             event.accepted = true
             break
         default:

@@ -256,15 +256,18 @@ Rectangle {
                         width: 24
                         height: 24
                         radius: theme.radiusSm
-                        color: App.filtered.hasRating(starRow.rating)
+                        // v1.5.1：直接绑定 ratings Q_PROPERTY，NOTIFY filterChanged 会触发重算
+                        // 避免 hasRating() 作为 Q_INVOKABLE 函数不参与 QML 绑定依赖
+                        readonly property bool starSelected: App.filtered.ratings.indexOf(starRow.rating) >= 0
+                        color: starSelected
                                ? theme.starSoft
                                : (starMouse.containsMouse ? theme.surfaceHover : "transparent")
                         // 选中态：实心琥珀星；未选中：空心描边星 —— 形状变化而非只靠颜色
                         PixoraGlyph {
                             anchors.centerIn: parent
                             glyph: root.icons.star
-                            filled: App.filtered.hasRating(starRow.rating)
-                            color: App.filtered.hasRating(starRow.rating) ? theme.star : theme.textMuted
+                            filled: starSelected
+                            color: starSelected ? theme.star : theme.textMuted
                             width: 15; height: 15
                         }
                         MouseArea {
@@ -290,15 +293,16 @@ Rectangle {
                 width: 54
                 height: 24
                 radius: theme.radiusSm
-                color: App.filtered.hasRating(0)
+                readonly property bool unratedSelected: App.filtered.ratings.indexOf(0) >= 0
+                color: unratedSelected
                        ? theme.accentSoft
                        : (unratedMouse.containsMouse ? theme.surfaceHover : "transparent")
-                border.width: App.filtered.hasRating(0) ? 1 : 0
+                border.width: unratedSelected ? 1 : 0
                 border.color: theme.accent
                 Text {
                     anchors.centerIn: parent
                     text: qsTr("未评级")
-                    color: App.filtered.hasRating(0) ? theme.accent : theme.textMuted
+                    color: unratedSelected ? theme.accent : theme.textMuted
                     font.pixelSize: theme.fontCaption
                 }
                 MouseArea {
@@ -329,14 +333,16 @@ Rectangle {
                         height: 24
                         radius: theme.radiusSm
                         color: colorMouse.containsMouse ? theme.surfaceHover : "transparent"
+                        // v1.5.1：直接绑定 colorLabels Q_PROPERTY
+                        readonly property bool labelSelected: App.filtered.colorLabels.indexOf(colorRow.value) >= 0
                         Rectangle {
                             anchors.centerIn: parent
-                            width: colorRow.selected ? 14 : 11
+                            width: labelSelected ? 14 : 11
                             height: width
                             radius: width / 2
                             color: theme.labelColors[colorRow.value]
                             // 未选中也要有描边：深色底上纯色点对比度不可靠
-                            border.width: colorRow.selected ? 0 : 1
+                            border.width: labelSelected ? 0 : 1
                             border.color: Qt.rgba(1, 1, 1, 0.28)
                         }
                         // 选中态：外圈环 —— 形状变化，不靠颜色单独表达
@@ -346,7 +352,7 @@ Rectangle {
                             height: 20
                             radius: 10
                             color: "transparent"
-                            border.width: colorRow.selected ? 2 : 0
+                            border.width: labelSelected ? 2 : 0
                             border.color: theme.text
                         }
                         MouseArea {
@@ -360,7 +366,6 @@ Rectangle {
                         QtObject {
                             id: colorRow
                             readonly property int value: index + 1
-                            readonly property bool selected: App.filtered.hasColorLabel(index + 1)
                         }
                     }
                 }

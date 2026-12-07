@@ -82,6 +82,7 @@ AppController::AppController(QObject *parent)
                                               static_cast<int>(ReviewLoop)).toInt(),
                                static_cast<int>(ReviewNextFolder));
     m_pairProcessing = settings.value(QStringLiteral("photos/pairProcessing"), false).toBool();
+    m_reviewHintsDismissed = settings.value(QStringLiteral("review/hintsDismissed"), false).toBool();
     loadRecentFolders();
 
     connect(m_scanner, &FileScanner::finished, this, &AppController::onScanFinished);
@@ -177,6 +178,17 @@ void AppController::setReviewEndAction(int action)
     QSettings settings;
     settings.setValue(QStringLiteral("review/endAction"), value);
     emit reviewEndActionChanged();
+}
+
+bool AppController::reviewHintsDismissed() const { return m_reviewHintsDismissed; }
+
+void AppController::setReviewHintsDismissed(bool dismissed)
+{
+    if (m_reviewHintsDismissed == dismissed) return;
+    m_reviewHintsDismissed = dismissed;
+    QSettings settings;
+    settings.setValue(QStringLiteral("review/hintsDismissed"), dismissed);
+    emit reviewHintsDismissedChanged();
 }
 
 void AppController::setStatus(const QString &status)

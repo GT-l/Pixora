@@ -73,8 +73,22 @@ QImage SystemIconProvider::requestImage(const QString &id, QSize *size,
     QImage img = m_cache.value(kind);
     if (img.isNull()) {
         img = nativeSystemIcon(kind);
-        if (img.isNull())
-            img = QImage(32, 32, QImage::Format_ARGB32_Premultiplied);
+        // v1.5.1：native 取不到时从 qrc 加载设计风格图标兜底，
+        // 避免 TCC 权限/路径不可达导致透明占位图（"异常图"观感）
+        if (img.isNull()) {
+            QString qrcPath;
+            if (kind == QStringLiteral("folder-open"))
+                qrcPath = QStringLiteral(":/icons/folder-open.png");
+            else if (kind == QStringLiteral("folder"))
+                qrcPath = QStringLiteral(":/icons/folder.png");
+            if (!qrcPath.isEmpty()) {
+                QImage fallback(qrcPath);
+                if (!fallback.isNull())
+                    img = fallback;
+            }
+            if (img.isNull())
+                img = QImage(32, 32, QImage::Format_ARGB32_Premultiplied);
+        }
         m_cache.insert(kind, img);
     }
     if (requestedSize.isValid() && requestedSize.width() > 0)

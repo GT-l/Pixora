@@ -64,13 +64,15 @@ QImage nativeSystemIcon(const QString &kind)
 {
     @autoreleasepool {
         NSWorkspace *ws = [NSWorkspace sharedWorkspace];
-        NSString *path = nil;
         const QString p = wellKnownPath(kind);
-        if (p.isEmpty()) {
-            // 普通/打开态文件夹：对任意已存在目录取图标（系统蓝色文件夹）
-            path = @"/Applications";
-        } else {
+        NSString *path = nil;
+        if (!p.isEmpty()) {
             path = p.toNSString();
+        } else {
+            // folder / folder-open：用 /Users 作为兜底 ——
+            // 必定存在且可访问，iconForFile 返回标准蓝色文件夹；
+            // 不依赖 /Applications（TCC 未授权时会返回 nil）
+            path = @"/Users";
         }
         NSImage *icon = path ? [ws iconForFile:path] : nil;
         if (!icon) return QImage();

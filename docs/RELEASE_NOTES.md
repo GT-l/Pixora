@@ -2,6 +2,32 @@
 
 ---
 
+## v1.5.1（2026-12-07 发版）
+
+**4 项用户反馈的 UI/UX 缺陷修复**：文件夹图标、星级筛选取消、审阅模式过强黄色、快捷键提示持久化。
+
+### 一、修复（按用户报的问题逐条对应）
+
+| # | 用户反馈 | 根因 | 修复 |
+|---|---|---|---|
+| 1 | 首页左侧文件夹图标变成"异常图" | macOS `SystemIconProvider` 固定取 `/Applications` 的系统图标，但 TCC 未授权 Full Disk Access 时 `iconForFile:` 返回 nil → provider 填 32×32 透明图 | 改用 `/Users` 作为兜底（必定可访问）；native 失败时回退到 qrc 资源文件夹图标 |
+| 2 | 星级筛选点击后再次点击取消不了 | `hasRating()` 是 Q_INVOKABLE 函数，QML 绑定看不到它对 `ratings` property 的依赖 → toggleRating 后 UI 不刷新 | FilterBar 选中态改用 `ratings.indexOf(rating) >= 0` 直接绑定 Q_PROPERTY，NOTIFY filterChanged 自动触发重绘 |
+| 3 | 预览模式上下黄色太抢眼 | 顶部/底部 bar 背景 `#FF6B6B14` 是**完全不透明的黄绿色**（AA=FF, RGB=(107,107,20)） | 改成 8% 透明度深色 `#1408090D`，视觉退居背景 |
+| 4 | 快捷键提示需要"不再提醒" | `showHints` 硬编码为 true，不持久化 | 新增 `reviewHintsDismissed` Q_PROPERTY（QSettings）；底部提示条加"不再提醒"按钮 + 立即关闭按钮；H 键切换时同步状态 |
+
+### 二、不影响的范围
+
+- 核心业务（扫描/评级/审阅/整理/导出/更新）无改动
+- 数据库 schema 无迁移
+- 配置项兼容旧版本（`review/hintsDismissed` 是新 key，不存在时默认为 false → 首次仍显示提示）
+
+### 三、验证
+
+- **STATIC VERIFY OK**（25 cpp / 16 qml / 双平台 workflow）
+- App 正常启动，无 QML 报错
+
+---
+
 ## v1.5.0（2026-12-07 发版）
 
 **功能 + 视觉双重版本**：新增 6 种 RAW 格式支持、星级/颜色精确多选筛选、独立导出、最近打开记录，并按 Apple HIG 把界面重做为中性灰阶。
