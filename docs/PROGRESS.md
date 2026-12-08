@@ -1,7 +1,47 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-07 14:50 (GMT+8) — **v1.5.2 构建通过；Windows 系统图标根治（SHGetKnownFolderPath + 矢量兜底）+ 位置区滚动条；待 push 发版**
+> 最近更新：2026-12-08 09:55 (GMT+8) — **v1.5.3 已推送 main，等待 CI 双平台构建 + 发版；审阅标记方式多选 + Dock 底部工作台 + 图片信息头解析兜底 + Windows 审阅穿透修复，构建/88 用例/静态验证全绿**
+
+## -03. 2026-12-08 v1.5.3（本轮：审阅标记多选 + Dock + 信息读取根治）
+
+### 四项改动与根因
+
+| # | 用户反馈 | 根因（已实证） | 修复 |
+|---|---|---|---|
+| 1 | 设置-审阅模式页增加标记方式多选（右键/数字键盘/底部工具栏） | 旧版右键与数字键硬编码，没有设置项，也没有可点击的星级工具栏 | `AppController::reviewMarkMethods` + QSettings `review/markMethods`；设置页三张多选卡片；`ReviewMode` 按开关启用右键/数字键；新增 `ReviewMarkDock.qml`（左五星、右六色点，点击标记当前照片） |
+| 2 | 图片又出现「读不到图片信息、只剩 EXIF」 | ① `QImageReader::size()` / `probe.read()` 对 14/16 位 JPEG、缺 `ImageLength` 的 TIFF 均失败，但 SOF/IFD 头尺寸有效，旧版无头解析兜底 → 永久 0×0；② 预览信息块被布局挤成 0 高的历史坑必须持续防守 | `ExifReader::pixelSize()` 解析 JPEG SOF / PNG IHDR / TIFF IFD0 / Exif IFD 尺寸与方向；`FileScanner` 接兜底（RAW 走 RawMetadata，避免方向交换两次）；`setPixelSize`/`applyPixelSize` 让旧库 0×0 在打开预览时懒修复；保留并断言 `Layout.minimumHeight: implicitHeight` |
+| 3 | Windows 审阅模式左上角仍能触发「打开文件夹」悬浮提示 | `reviewOverlay` 是 Rectangle，不吞 hover，底层按钮 ToolTip 穿透；`ApplicationWindow.menuBar` 不在内容区，覆盖层盖不到 | 覆盖层加全屏 `MouseArea`（AllButtons + hoverEnabled）；菜单栏 `visible/enabled: !App.review.active` |
+| 4 | Windows 审阅模式有默认 Button 样式 | 左右导航按钮用了 8 位色 `#7AA2FFFF`（alpha=0x7A 青色，非主题蓝） | 改 `theme.accent / accentHover`；Dock 用 Rectangle + MouseArea，不用裸 Button |
+
+### 关键文件改动
+
+```
+新增 qml/components/ReviewMarkDock.qml
+改   src/Application/AppController.{h,cpp}
+改   src/ImageEngine/ExifReader.{h,cpp}  src/FileSystem/FileScanner.cpp
+改   src/DataStorage/PhotoRepository.{h,cpp}  src/PhotoManager/PhotoLibrary.{h,cpp}
+改   qml/main.qml  qml/components/ReviewMode.qml  qml/components/FilterBar.qml
+改   pixora.qrc  CMakeLists.txt  .github/workflows/build.yml  scripts/verify_v1_0_0.py
+改   tests/TestClasses.h  tests/tst_filesystem.cpp  tests/tst_exifreader.cpp
+改   docs/RELEASE_NOTES.md
+```
+
+### 验证
+
+- ✅ `cmake --build build --parallel 6`：成功
+- ✅ `ctest`：11 组 88 用例 = 86 通过 / 2 跳过 / 0 失败（新增 2 条：14 位 JPEG 头尺寸 + SOF 兜底）
+- ✅ `python3 scripts/verify_v1_0_0.py`：STATIC VERIFY OK（25 cpp / 17 qml）
+- ✅ 离屏 QML 渲染：设置页三卡完整、审阅 Dock 出现、菜单栏在审阅中隐藏、底部提示条不重叠
+- ✅ 已推送 main（Git Data API，Git commit sha 见本文件「发版状态」追加记录），等待 Actions run 四 job 全绿 + Release 四资产齐
+
+### 红线（后续 AI 必须遵守）
+
+1. **图片信息读取链**：`QImageReader::size()` 失败后必须先 `probe.read()`，再 `ExifReader::pixelSize()`；RAW 只能走 `RawMetadata::quickInfo()`，禁止把通用头解析套到 RAW（方向会交换两次）。
+2. **尺寸永远不能留在 0×0**：任何「读不到文件信息只剩 EXIF」都先查这条链；预览面板 `Layout.minimumHeight: implicitHeight` 不得删除。
+3. **QML 禁止直读原文件**：`App.imageUrl(path)` 对 RAW / 14 位 JPEG 必失败；一律走 image provider + `requestThumbnail` / `requestPreview`。
+4. **审阅覆盖层必须吞鼠标**：`reviewOverlay` 的 `MouseArea` 与菜单栏 `visible: !App.review.active` 不得删除，否则 Windows 左上角 ToolTip 穿透。
+5. **Dock 不能回退到裸 `Button`**：Basic 风格默认按钮会破坏深色主题；用 Rectangle + MouseArea + PixoraGlyph。
 
 ## -02. 2026-12-07 v1.5.2（本轮：Windows 图标根治 + 位置区滚动）
 

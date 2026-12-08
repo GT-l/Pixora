@@ -2,6 +2,50 @@
 
 ---
 
+## v1.5.3（2026-12-08 发版）
+
+**审阅标记方式可多选 + Dock 底部工作台 + 图片信息读取根治 + Windows 审阅覆盖层修复**。
+
+### 一、新增 / 修复（按用户反馈逐条对应）
+
+| # | 用户反馈 | 根因 | 修复 |
+|---|---|---|---|
+| 1 | 审阅模式只支持固定标记方式，希望设置里勾选「右键 / 数字键盘 / 底部工具栏」 | 旧版右键与数字键盘硬编码启用，没有设置项；底部也没有可点击的星级工作台 | ① `AppController` 新增 `reviewMarkMethods`（QSettings `review/markMethods`，默认右键 + 数字键盘）与 `toggleReviewMarkMethod`；② 设置-审阅模式页新增三个可多选卡片；③ `ReviewMode` 按设置项启用右键、数字键（0–5 星级，R/G/B/Y/P/V 颜色）；④ 新增 `ReviewMarkDock.qml`：Dock 风格工作台，左侧五颗矢量星、右侧六个颜色点，点击即标记当前照片，再次点击同色取消 |
+| 2 | 又出现「图片读不到文件信息，只剩 EXIF」 | 两个独立根因：① `QImageReader::size()` / `probe.read()` 对 14/16 位精度 JPEG、缺 `ImageLength` 的 TIFF 都会失败，但文件头 SOF / IFD 里的宽高有效——旧版没有头部解析兜底，尺寸永久留 0×0；② 预览面板的非 fillHeight 信息块一旦被挤成 0 高就会整块消失（v1.4.8 曾修过，本次把红线写死） | ① `ExifReader::pixelSize()` 从 JPEG SOF / PNG IHDR / TIFF IFD0 / Exif 子 IFD 直接解析宽高并带回方向；② `FileScanner` 在解码兜底失败后调用它（RAW 仍走 `RawMetadata`，避免方向交换两次）；③ `PhotoRepository::setPixelSize` + `PhotoLibrary::applyPixelSize` 支持旧库 0×0 懒修复；④ `requestPreview` 打开老照片时自动补尺寸并 `dataChanged` 刷新预览；⑤ 保留 `Layout.minimumHeight: implicitHeight` 并加静态断言 |
+| 3 | Windows 审阅模式左上角仍能触发「打开文件夹」悬浮提示，且有默认 Button 样式 | ① `reviewOverlay` 是矩形，本身不吞鼠标 hover，底层主界面的「打开文件夹」Button 仍收到 ToolTip；② `ApplicationWindow.menuBar` 不属于内容区，覆盖层盖不到，Windows 下仍显示「文件/审阅/整理/帮助」；③ 审阅左右导航按钮用了 8 位色 `#7AA2FFFF`（alpha=0x7A 的青色，不是主题蓝） | ① 覆盖层加全尺寸 `MouseArea`（`acceptedButtons: Qt.AllButtons` + `hoverEnabled`）吞掉穿透；② 菜单栏 `visible/enabled: !App.review.active`；③ 导航按钮改 `theme.accent / accentHover` |
+
+### 二、判定规则依据
+
+- 标记方式默认保留右键 + 数字键盘：老用户升级后操作习惯不变；全部关闭时强制保留右键，避免「开了审阅却无法标记」。
+- 底部工作台纯点击、不使用 `Button` 默认样式：延续 v1.4.8「弹窗/菜单主题一致」要求，避免 Basic 风格灰白按钮。
+- 尺寸兜底优先级：文件头解析 > 解码读整图 > 留 0；RAW 不混用通用头解析，方向只交换一次。
+- 审阅覆盖层吞鼠标：review 是模态体验，底层主界面在审阅期间不应响应 hover/click。
+
+### 三、修改文件
+
+```
+新增 qml/components/ReviewMarkDock.qml
+改   src/Application/AppController.{h,cpp}（reviewMarkMethods + 尺寸懒修复）
+改   src/ImageEngine/ExifReader.{h,cpp}（pixelSize 头解析）
+改   src/FileSystem/FileScanner.cpp（尺寸兜底链）
+改   src/DataStorage/PhotoRepository.{h,cpp}（setPixelSize）
+改   src/PhotoManager/PhotoLibrary.{h,cpp}（applyPixelSize）
+改   qml/main.qml（设置多选卡片 + 菜单栏隐藏 + 覆盖层 MouseArea）
+改   qml/components/ReviewMode.qml（标记方式开关 + Dock + 导航按钮配色）
+改   qml/components/FilterBar.qml（未评级文字父作用域绑定修正）
+改   pixora.qrc / CMakeLists.txt / workflow / verify（新组件与版本 1.5.3）
+改   tests/TestClasses.h / tst_filesystem.cpp / tst_exifreader.cpp（2 条回归）
+```
+
+### 四、安全边界 / 隐私 / 验证
+
+- 只读文件头（前 4MB）解析尺寸，不上传、不联网、不修改原图；数据库只写 Pixora 自己的索引与尺寸字段。
+- 覆盖层 MouseArea 只在该 `reviewOverlay` 内生效，退出审阅立即恢复主界面交互。
+- `ctest` 11 组 88 用例：86 通过 / 2 跳过 / 0 失败；`STATIC VERIFY OK`（25 cpp / 17 qml）。
+- 离屏 QML 渲染实测：设置页三个卡片文字完整、末尾行为两卡未挤压；审阅模式顶部菜单栏消失、底部 Dock 出现且不遮挡照片。
+
+---
+
 ## v1.5.2（2026-12-07 发版）
 
 **2 项 Windows 专项修复 + 侧栏滚动体验优化**：Windows 位置栏图标从通用目录图标升级为专属 shell 图标；位置区条目过多自动滚动。

@@ -14,6 +14,10 @@ Rectangle {
     property var theme: PixoraTheme {}
     // v1.5.1：根据用户持久化的「不再提醒」决定初始显示
     property bool showHints: !App.reviewHintsDismissed
+    // v1.5.3：标记方式由设置页多选决定；默认保留右键 + 数字键盘。
+    readonly property bool markByRightClick: App.reviewMarkMethods.indexOf("rightClick") >= 0
+    readonly property bool markByNumberPad: App.reviewMarkMethods.indexOf("numberPad") >= 0
+    readonly property bool markByBottomBar: App.reviewMarkMethods.indexOf("bottomBar") >= 0
     signal exited()
 
     // ===== B3 快速连按防跳格 =====
@@ -240,7 +244,7 @@ Rectangle {
                 // 右键标星（仅中央槽位）
                 MouseArea {
                     anchors.fill: parent
-                    enabled: slot === 0
+                    enabled: slot === 0 && root.markByRightClick
                     acceptedButtons: Qt.RightButton
                     onPressed: function(mouse) {
                         if (mouse.button !== Qt.RightButton) return
@@ -323,9 +327,9 @@ Rectangle {
         onClicked: App.reviewPrevious()
         background: Rectangle {
             radius: 23
-            color: parent.hovered ? "#7AA2FFFF" : "#7AA2FFFF"
+            color: parent.hovered ? theme.accentHover : theme.accent
             border.width: 1
-            border.color: "#7AA2FFFF"
+            border.color: theme.accent
         }
         contentItem: PixoraIcon { name: "chevron-left-white"; size: 18 }
     }
@@ -340,9 +344,9 @@ Rectangle {
         onClicked: App.reviewNext()
         background: Rectangle {
             radius: 23
-            color: parent.hovered ? "#7AA2FFFF" : "#7AA2FFFF"
+            color: parent.hovered ? theme.accentHover : theme.accent
             border.width: 1
-            border.color: "#7AA2FFFF"
+            border.color: theme.accent
         }
         contentItem: PixoraIcon { name: "chevron-right-white"; size: 18 }
     }
@@ -616,6 +620,21 @@ Rectangle {
         }
     }
 
+    // ===== 底部工作台（程序坞）=====
+    // v1.5.3：设置里勾选「底部工具栏」才出现；与快捷键提示条上下错开，互不遮挡。
+    ReviewMarkDock {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: root.showHints ? 64 : 14
+        visible: root.markByBottomBar
+        z: 30
+        onRatingClicked: function(rating) { App.reviewSetRating(rating) }
+        onColorClicked: function(color) {
+            const current = App.review.currentPhoto ? (App.review.currentPhoto.colorLabel || 0) : 0
+            App.reviewSetColor(current === color ? 0 : color)
+        }
+    }
+
     // ===== 键盘交互 =====
     focus: visible
     onVisibleChanged: if (visible) forceActiveFocus()
@@ -658,12 +677,20 @@ Rectangle {
             event.accepted = true
             break
         default:
-            if (event.key >= Qt.Key_1 && event.key <= Qt.Key_5) {
+            // 数字键盘标记由设置项控制；关闭后不再吞掉按键，其它快捷键照常工作。
+            if (root.markByNumberPad && event.key >= Qt.Key_1 && event.key <= Qt.Key_5) {
                 App.reviewSetRating(event.key - Qt.Key_0)
                 event.accepted = true
-            } else if (event.key === Qt.Key_0) {
+            } else if (root.markByNumberPad && event.key === Qt.Key_0) {
                 App.reviewSetRating(0)
                 event.accepted = true
+            } else if (root.markByNumberPad && event.text) {
+                const key = event.text.toLowerCase()
+                const colorMap = { r: 1, g: 2, b: 3, y: 4, p: 5, v: 6 }
+                if (colorMap[key] !== undefined) {
+                    App.reviewSetColor(colorMap[key])
+                    event.accepted = true
+                }
             }
         }
     }

@@ -302,7 +302,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: qsTr("未评级")
-                    color: unratedSelected ? theme.accent : theme.textMuted
+                    color: parent.unratedSelected ? theme.accent : theme.textMuted
                     font.pixelSize: theme.fontCaption
                 }
                 MouseArea {

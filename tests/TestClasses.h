@@ -8,7 +8,7 @@ using namespace pixora;
 
 class TestDatabase : public QObject { Q_OBJECT private slots: void initTestCase(); void schema(); void photoCrud(); void reviewSession(); void cleanupTestCase(); };
 class TestReviewEngine : public QObject { Q_OBJECT private slots: void initTestCase(); void keepAndReject(); void noPhysicalDelete(); void canReverseState(); void removeProgress(); void wrapAtEnd(); void sessionPersist(); void ratingSnapshotSync(); void ratingSignalCounts(); void resumeKeepsRating(); void cleanupTestCase(); };
-class TestFileSystem : public QObject { Q_OBJECT private slots: void supportedFormats(); void rawExtensionsCoverAllVendors(); void fileIdentityStable(); void scanFolder(); void scanIncludesOlympusOrf(); void copyAndConflict(); void trashKeepsOriginal(); void cleanupTestCase(); };
+class TestFileSystem : public QObject { Q_OBJECT private slots: void supportedFormats(); void rawExtensionsCoverAllVendors(); void fileIdentityStable(); void scanFolder(); void scanIncludesOlympusOrf(); void scanRecoversSizeForUnsupportedJpeg(); void copyAndConflict(); void trashKeepsOriginal(); void cleanupTestCase(); };
 class TestImageCache : public QObject {
     Q_OBJECT
 private slots:
@@ -51,6 +51,7 @@ private slots:
     void asciiNoTrailingNul();        // Make/Model/Lens 的 ASCII 尾部 NUL 不得显示成乱码
     void inlineAsciiGpsRef();         // count<=4 的内联 ASCII（GPS N/S、E/W）按值读取而非当偏移
     void missingFieldsStayEmpty();    // 无 EXIF 的文件不生成虚假信息
+    void pixelSizeFromHeader();       // 解码失败的文件仍能从 SOF/IFD 头拿到尺寸
 };
 class TestSelfUpdater : public QObject {
     Q_OBJECT

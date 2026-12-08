@@ -57,6 +57,38 @@ void TestFileSystem::scanFolder()
     QCOMPARE(photos[0].format, QStringLiteral("JPEG"));
 }
 
+void TestFileSystem::scanRecoversSizeForUnsupportedJpeg()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    // 14 位精度 JPEG：Qt 的 size()/read() 都可能失败，但 SOF 头仍有 6000×4000。
+    // 这是「EXIF 有、文件信息没有」的真实样本形态（v1.5.3 回归）。
+    QByteArray jpeg;
+    jpeg.append(char(0xFF)); jpeg.append(char(0xD8));
+    jpeg.append(char(0xFF)); jpeg.append(char(0xC0));
+    jpeg.append(char(0x00)); jpeg.append(char(0x11));
+    jpeg.append(char(0x0E));
+    jpeg.append(char(0x0F)); jpeg.append(char(0xA0));   // height 4000
+    jpeg.append(char(0x17)); jpeg.append(char(0x70));   // width 6000
+    jpeg.append(char(0x03));
+    for (int i = 0; i < 9; ++i) jpeg.append(char(0x00));
+    jpeg.append(char(0xFF)); jpeg.append(char(0xD9));
+
+    QFile f(dir.path() + QStringLiteral("/precision14.jpg"));
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(jpeg);
+    f.close();
+
+    pixora::FileScanner scanner;
+    QSignalSpy spy(&scanner, &pixora::FileScanner::finished);
+    scanner.scan(dir.path(), false);
+    QVERIFY(spy.wait(5000));
+    const auto photos = spy.at(0).at(0).value<QVector<pixora::PhotoRecord>>();
+    QCOMPARE(photos.size(), 1);
+    QVERIFY2(photos.at(0).width == 6000, "扫描阶段必须保留 SOF 头尺寸，不能留 0");
+    QVERIFY2(photos.at(0).height == 4000, "扫描阶段必须保留 SOF 头尺寸，不能留 0");
+}
+
 void TestFileSystem::copyAndConflict()
 {
     QTemporaryDir dir;

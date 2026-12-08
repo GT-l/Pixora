@@ -6,6 +6,7 @@
         <file alias="qml/components/PhotoList.qml">qml/components/PhotoList.qml</file>
         <file alias="qml/components/PreviewPane.qml">qml/components/PreviewPane.qml</file>
         <file alias="qml/components/ReviewMode.qml">qml/components/ReviewMode.qml</file>
+        <file alias="qml/components/ReviewMarkDock.qml">qml/components/ReviewMarkDock.qml</file>
         <file alias="qml/components/ResultDialog.qml">qml/components/ResultDialog.qml</file>
         <file alias="qml/components/OrganizeDialog.qml">qml/components/OrganizeDialog.qml</file>
         <file alias="qml/components/PixoraTheme.qml">qml/components/PixoraTheme.qml</file>

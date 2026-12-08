@@ -25,6 +25,8 @@ public:
     Error setColorLabel(const QString &id, ColorLabel label) const;
     Error setColorLabelBatch(const QStringList &ids, ColorLabel label) const;
     Error setReviewState(const QString &id, ReviewState state) const;
+    // 尺寸回填：扫描阶段拿不到尺寸、但后续从文件头解析成功时写回，避免永久 0×0。
+    Error setPixelSize(const QString &id, int width, int height) const;
     Error setExifJson(const QString &id, const QString &json) const;
 
     Error removeMissing(const QStringList &existingPaths) const;

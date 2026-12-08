@@ -223,8 +223,8 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onSortChanged" in read("qml/components/FilterBar.qml"), "排序下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.5.2" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.5.2")
-    check("VERSION 1.5.2" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.5.2")
+    check("PIXORA_VERSION: 1.5.3" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.5.3")
+    check("VERSION 1.5.3" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.5.3")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
@@ -375,6 +375,45 @@ def main() -> int:
     check('alias="qml/components/FilterBar.qml"' in read("pixora.qrc"), "FilterBar.qml 未注册到 qrc")
     check('alias="qml/components/ExportDialog.qml"' in read("pixora.qrc"), "ExportDialog.qml 未注册到 qrc")
     check('alias="qml/components/PixoraGlyph.qml"' in read("pixora.qrc"), "PixoraGlyph.qml 未注册到 qrc")
+
+    # 5.17 v1.5.3：审阅标记方式多选 + 底部工作台 + 图片信息兜底 + 覆盖层事件隔离
+    verify_app_h = read("src/Application/AppController.h")
+    verify_app_cpp = read("src/Application/AppController.cpp")
+    check("reviewMarkMethods" in verify_app_h, "AppController 缺少 reviewMarkMethods 多选设置")
+    check("toggleReviewMarkMethod" in verify_app_h, "缺少标记方式切换接口")
+    check("review/markMethods" in verify_app_cpp, "标记方式未持久化到 QSettings")
+    verify_main = read("qml/main.qml")
+    check("标记方式（可多选）" in verify_main, "设置-审阅模式页缺少标记方式多选")
+    check('"bottomBar"' in verify_main, "设置页缺少底部工具栏选项")
+    check("visible: !App.review.active" in verify_main,
+          "审阅模式未隐藏窗口内菜单栏（Windows 左上角仍可触发打开文件夹）")
+    check("acceptedButtons: Qt.AllButtons" in verify_main,
+          "审阅覆盖层未吞掉鼠标事件，底层按钮 ToolTip 会穿透")
+    verify_review = read("qml/components/ReviewMode.qml")
+    check("markByRightClick" in verify_review and "markByNumberPad" in verify_review,
+          "审阅模式未按设置项启用右键/数字键盘标记")
+    check("ReviewMarkDock" in verify_review and "markByBottomBar" in verify_review,
+          "审阅模式缺少底部工作台开关")
+    check('alias="qml/components/ReviewMarkDock.qml"' in read("pixora.qrc"),
+          "ReviewMarkDock.qml 未注册到 qrc")
+    verify_dock = read("qml/components/ReviewMarkDock.qml")
+    check("App.review.currentPhoto" in verify_dock, "底部工作台未绑定 NOTIFY 驱动的当前照片")
+    check("PixoraGlyph" in verify_dock and "labelColors" in verify_dock,
+          "底部工作台缺少矢量星标或颜色标签")
+    check("App.imageUrl" not in verify_dock, "底部工作台禁止直读原文件")
+    # 图片信息红线：尺寸永不能因为 Qt 解码器不支持而永久留 0
+    verify_exif = read("src/ImageEngine/ExifReader.cpp")
+    check("pixelSize(" in read("src/ImageEngine/ExifReader.h"), "ExifReader 缺少文件头尺寸兜底")
+    check("jpegSofSize" in verify_exif and "kTagExifImageWidth" in verify_exif,
+          "尺寸兜底未覆盖 JPEG SOF / Exif IFD")
+    check("ExifReader::pixelSize" in scanner_cpp, "扫描器未接文件头尺寸兜底")
+    check("setPixelSize" in read("src/DataStorage/PhotoRepository.cpp"), "缺少尺寸回填持久化")
+    check("applyPixelSize" in read("src/PhotoManager/PhotoLibrary.cpp"), "缺少尺寸回填模型刷新")
+    check("ExifReader::pixelSize" in verify_app_cpp, "预览请求未修复旧库 0×0 尺寸")
+    check("scanRecoversSizeForUnsupportedJpeg" in read("tests/tst_filesystem.cpp"),
+          "缺少非常规精度 JPEG 尺寸回归测试")
+    check("pixelSizeFromHeader" in read("tests/tst_exifreader.cpp"),
+          "缺少 EXIF 文件头尺寸兜底测试")
 
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")

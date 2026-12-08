@@ -159,6 +159,11 @@ ApplicationWindow {
     // ------------------------------------------------------------------
     menuBar: MenuBar {
         height: 34
+        // 审阅覆盖层只覆盖内容区；菜单栏是 ApplicationWindow 的独立区域。
+        // 不隐藏会在 Windows 审阅模式里留下「文件」菜单，鼠标划过仍能触发
+        // 底层「打开文件夹」的 ToolTip / 菜单（v1.5.3 修复）。
+        visible: !App.review.active
+        enabled: !App.review.active
         background: Rectangle {
             color: theme.bg
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: theme.border }
@@ -716,6 +721,14 @@ ApplicationWindow {
         anchors.fill: parent
         visible: App.review.active
         z: 100
+        // 覆盖层必须吞掉鼠标事件：Rectangle 本身不接收 hover，
+        // 否则左上角主界面的「打开文件夹」Button 仍能收到 ToolTip（Windows 实测）。
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            hoverEnabled: true
+            z: -1
+        }
         ReviewMode {
             anchors.fill: parent
             onExited: {
@@ -802,6 +815,7 @@ ApplicationWindow {
             onCloseRequested: settingsDialog.close()
         }
         property var ui: PixoraTheme {}
+        property var icons: PixoraIcons {}
         property int activeTab: 0
         function openTab(i) { activeTab = i; open() }
 
@@ -960,6 +974,98 @@ ApplicationWindow {
                         font.letterSpacing: 1.2
                     }
                     Label {
+                        text: qsTr("标记方式")
+                        color: "#F2F2F3"
+                        font.pixelSize: 20
+                        font.bold: true
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("标记方式（可多选）：关闭的方式在审阅中完全不响应。")
+                        color: "#A6A6AB"
+                        font.pixelSize: 12
+                        wrapMode: Text.WordWrap
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Repeater {
+                            model: [
+                                { key: "rightClick", title: qsTr("右键菜单"), desc: qsTr("点击右键选星级/颜色") },
+                                { key: "numberPad", title: qsTr("数字键盘"), desc: qsTr("0–5 评级，字母标色") },
+                                { key: "bottomBar", title: qsTr("底部工具栏"), desc: qsTr("Dock 工作台，点击星/色标记") }
+                            ]
+                            delegate: Rectangle {
+                                id: methodCard
+                                property bool checked: App.reviewMarkMethods.indexOf(modelData.key) >= 0
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 62
+                                radius: theme.radiusLg
+                                color: methodCard.checked ? "#1D2740"
+                                     : methodMouse.containsMouse ? "#171E2C" : "#141416"
+                                border.width: 1
+                                border.color: methodCard.checked ? theme.accent
+                                             : methodMouse.containsMouse ? "#333E56" : "#26262A"
+
+                                Rectangle {
+                                    width: 16; height: 16; radius: 8
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 12
+                                    anchors.top: parent.top
+                                    anchors.topMargin: 12
+                                    color: methodCard.checked ? theme.accent : "transparent"
+                                    border.width: 1
+                                    border.color: methodCard.checked ? theme.accent : "#3C3C42"
+                                    PixoraGlyph {
+                                        anchors.centerIn: parent
+                                        width: 10; height: 10
+                                        glyph: settingsDialog.icons.check
+                                        color: "#0B0B0C"
+                                        visible: methodCard.checked
+                                    }
+                                }
+                                Label {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 35
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 10
+                                    anchors.top: parent.top
+                                    anchors.topMargin: 9
+                                    text: modelData.title
+                                    color: "#F2F2F3"
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                    elide: Text.ElideRight
+                                }
+                                Label {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 35
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 10
+                                    anchors.bottom: parent.bottom
+                                    anchors.bottomMargin: 8
+                                    text: modelData.desc
+                                    color: "#8A8A90"
+                                    font.pixelSize: 10
+                                    wrapMode: Text.WordWrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                }
+                                MouseArea {
+                                    id: methodMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: App.toggleReviewMarkMethod(modelData.key)
+                                }
+                            }
+                        }
+                    }
+
+                    Label {
+                        Layout.topMargin: 6
                         text: qsTr("到达最后一个文件后")
                         color: "#F2F2F3"
                         font.pixelSize: 20
@@ -1662,6 +1768,8 @@ ApplicationWindow {
 
     // 导出：数据源 = 已选中 → 否则当前筛选结果（AppController 内部判定）。
     // 默认目标放在当前文件夹下的「导出结果」，用户可改。
+    function openSettingsReview() { settingsDialog.openTab(0) }
+
     function openExport() {
         if (App.filtered.count === 0) {
             errorLabel.text = qsTr("当前没有可导出的照片")

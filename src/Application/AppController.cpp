@@ -83,6 +83,13 @@ AppController::AppController(QObject *parent)
                                static_cast<int>(ReviewNextFolder));
     m_pairProcessing = settings.value(QStringLiteral("photos/pairProcessing"), false).toBool();
     m_reviewHintsDismissed = settings.value(QStringLiteral("review/hintsDismissed"), false).toBool();
+    // 标记方式可多选；缺省保持老行为（右键 + 数字键盘），底部工作台不打扰老用户。
+    const QStringList savedMethods = settings.value(QStringLiteral("review/markMethods"))
+                                         .toStringList();
+    m_reviewMarkMethods = savedMethods.isEmpty()
+                              ? (QStringList() << QStringLiteral("rightClick")
+                                               << QStringLiteral("numberPad"))
+                              : savedMethods;
     loadRecentFolders();
 
     connect(m_scanner, &FileScanner::finished, this, &AppController::onScanFinished);
@@ -189,6 +196,39 @@ void AppController::setReviewHintsDismissed(bool dismissed)
     QSettings settings;
     settings.setValue(QStringLiteral("review/hintsDismissed"), dismissed);
     emit reviewHintsDismissedChanged();
+}
+
+QStringList AppController::reviewMarkMethods() const { return m_reviewMarkMethods; }
+
+// 白名单约束：避免 QSettings 被手工改坏后出现「所有方式都不可用」或未知键污染 UI。
+void AppController::setReviewMarkMethods(const QStringList &methods)
+{
+    static const QStringList allowed = {
+        QStringLiteral("rightClick"), QStringLiteral("numberPad"), QStringLiteral("bottomBar")
+    };
+    QStringList cleaned;
+    for (const QString &method : methods) {
+        if (allowed.contains(method) && !cleaned.contains(method)) cleaned << method;
+    }
+    if (cleaned.isEmpty()) cleaned << QStringLiteral("rightClick");   // 至少保留一种方式
+    if (cleaned == m_reviewMarkMethods) return;
+    m_reviewMarkMethods = cleaned;
+    QSettings settings;
+    settings.setValue(QStringLiteral("review/markMethods"), cleaned);
+    emit reviewMarkMethodsChanged();
+}
+
+bool AppController::reviewMarkMethodEnabled(const QString &method) const
+{
+    return m_reviewMarkMethods.contains(method);
+}
+
+void AppController::toggleReviewMarkMethod(const QString &method)
+{
+    QStringList next = m_reviewMarkMethods;
+    if (next.contains(method)) next.removeAll(method);
+    else next << method;
+    setReviewMarkMethods(next);
 }
 
 void AppController::setStatus(const QString &status)
@@ -561,8 +601,19 @@ void AppController::requestThumbnail(const QString &photoId, int size)
 void AppController::requestPreview(const QString &photoId)
 {
     PhotoRepository repo;
-    const PhotoRecord p = repo.findById(photoId);
+    PhotoRecord p = repo.findById(photoId);
     if (p.id.isEmpty()) return;
+    // 老版本数据库可能残留 0×0（扫描时 QImageReader 解码失败）。
+    // 每次打开预览都尝试从文件头补尺寸，补成功后走模型 dataChanged 即时刷新。
+    if (p.width <= 0 || p.height <= 0) {
+        int orientation = 1;
+        const QSize size = ExifReader::pixelSize(p.path, &orientation);
+        if (size.isValid()) {
+            p.width = size.width();
+            p.height = size.height();
+            m_library->applyPixelSize(photoId, p.width, p.height);
+        }
+    }
     m_images->requestPreview(p);
 
     // 预先解码相邻照片：向左/右切换时直接命中缓存，不再等待

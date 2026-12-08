@@ -3,6 +3,7 @@
 #include "PixoraTypes.h"
 
 #include <QJsonObject>
+#include <QSize>
 #include <QString>
 
 namespace pixora {
@@ -29,6 +30,12 @@ public:
     };
 
     static Data read(const QString &filePath);
+
+    // 尺寸兜底：直接从文件头解析 JPEG SOF / PNG IHDR / TIFF IFD0 / Exif IFD。
+    // 红线：QImageReader::size() / read() 对 14/16 位 JPEG、缺 ImageLength 的 TIFF
+    // 会失败，但文件本身完全可读；不能把这些照片的尺寸永久留在 0×0。
+    // orientation 非空时同步带回 EXIF 方向（1–8），调用方负责交换宽高。
+    static QSize pixelSize(const QString &filePath, int *orientation = nullptr);
     static bool hasExiv2();
 };
 

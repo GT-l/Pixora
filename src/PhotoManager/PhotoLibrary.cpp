@@ -251,6 +251,23 @@ void PhotoLibrary::applyReviewState(const QString &photoId, int state)
     }
 }
 
+void PhotoLibrary::applyPixelSize(const QString &photoId, int width, int height)
+{
+    if (width <= 0 || height <= 0) return;
+    for (int row = 0; row < m_photos.size(); ++row) {
+        if (m_photos.at(row).id != photoId) continue;
+        if (m_photos[row].width == width && m_photos[row].height == height) return;
+        m_photos[row].width = width;
+        m_photos[row].height = height;
+        // 预览面板「详细信息」绑 WidthRole/HeightRole，dataChanged 后必须即时重算
+        emit dataChanged(index(row), index(row), { WidthRole, HeightRole });
+        persistFieldAsync(photoId, [width, height](PhotoRepository &repo, const QString &id) {
+            return repo.setPixelSize(id, width, height);
+        });
+        return;
+    }
+}
+
 void PhotoLibrary::refreshFromDatabase()
 {
     PhotoRepository repo;

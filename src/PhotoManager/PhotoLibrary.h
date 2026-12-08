@@ -68,6 +68,8 @@ public:
 
     // 审阅模式改状态（保留/剔除）后由 AppController 调用，同步主界面模型
     void applyReviewState(const QString &photoId, int state);
+    // 尺寸回填：扫描时拿不到、后续由文件头解析成功时补上，界面立即刷新。
+    void applyPixelSize(const QString &photoId, int width, int height);
 
     QVector<PhotoRecord> photos() const;
 

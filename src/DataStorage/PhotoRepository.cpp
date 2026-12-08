@@ -198,6 +198,19 @@ Error PhotoRepository::setReviewState(const QString &id, ReviewState state) cons
     return Error::ok();
 }
 
+Error PhotoRepository::setPixelSize(const QString &id, int width, int height) const
+{
+    QSqlQuery q(Database::instance().database());
+    q.prepare(QStringLiteral("UPDATE photos SET width = :w, height = :h, updated_at = :now "
+                             "WHERE id = :id"));
+    q.bindValue(QStringLiteral(":w"), width);
+    q.bindValue(QStringLiteral(":h"), height);
+    q.bindValue(QStringLiteral(":now"), nowIso());
+    q.bindValue(QStringLiteral(":id"), id);
+    if (!q.exec()) return Error::db(q.lastError().text());
+    return Error::ok();
+}
+
 Error PhotoRepository::setExifJson(const QString &id, const QString &json) const
 {
     QSqlQuery q(Database::instance().database());

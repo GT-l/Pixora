@@ -1,4 +1,5 @@
 #include "FileScanner.h"
+#include "ExifReader.h"
 #include "RawMetadata.h"
 
 #include <QCryptographicHash>
@@ -183,17 +184,27 @@ void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> 
         // 尺寸只在扫描时写入一次，若此处留 0 则数据库里永久是 0×0
         // （预览面板「详细信息」显示「无法读取」，用户以为文件信息丢失）。
         // 用「仅取尺寸」的轻量 read 兜底，避免永久 0 尺寸；失败才放弃。
+        int headerOrientation = 0;
         if (!size.isValid() && !RawMetadata::isRawSuffix(fi.suffix())) {
             QImageReader probe(fi.absoluteFilePath());
             probe.setAutoTransform(false);
             const QImage decoded = probe.read();
             if (!decoded.isNull()) size = decoded.size();
         }
+        // 最后一道兜底：14/16 位 JPEG、缺 ImageLength 的 TIFF，QImageReader 的
+        // size()/read() 都失败，但文件头里的 SOF/IFD 尺寸有效。缺了这一步就会出现
+        // 「EXIF 有内容、文件信息永远 0×0（无法读取）」（v1.5.3 修复）。
+        // RAW 不走这条：RawMetadata 的 IFD0/Exif 尺寸更权威，且它自己处理方向；
+        // 混用会让方向 6 的照片交换两次宽高（v1.5.3 回归测试锁死）。
+        if (!size.isValid() && !RawMetadata::isRawSuffix(fi.suffix())) {
+            size = ExifReader::pixelSize(fi.absoluteFilePath(), &headerOrientation);
+        }
         if (size.isValid()) {
             // EXIF 方向为 90°/270° 时，显示尺寸需要交换宽高，否则竖拍照片会显示成横的
             const QImageIOHandler::Transformations t = reader.transformation();
             const bool rotated = t.testFlag(QImageIOHandler::TransformationRotate90)
-                              || t.testFlag(QImageIOHandler::TransformationRotate270);
+                              || t.testFlag(QImageIOHandler::TransformationRotate270)
+                              || (headerOrientation >= 5 && headerOrientation <= 8);
             p.width = rotated ? size.height() : size.width();
             p.height = rotated ? size.width() : size.height();
         } else if (RawMetadata::isRawSuffix(fi.suffix())) {

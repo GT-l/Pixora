@@ -49,6 +49,10 @@ class AppController : public QObject
     // 审阅模式快捷键提示：用户点过「不再提醒」后持久化，下次不再显示
     Q_PROPERTY(bool reviewHintsDismissed READ reviewHintsDismissed
                    WRITE setReviewHintsDismissed NOTIFY reviewHintsDismissedChanged)
+    // 审阅标记方式（可多选）：rightClick / numberPad / bottomBar。
+    // 位标志存 QSettings，0 视为缺省（右键 + 数字键盘），底部工作台默认关闭。
+    Q_PROPERTY(QStringList reviewMarkMethods READ reviewMarkMethods
+                   WRITE setReviewMarkMethods NOTIFY reviewMarkMethodsChanged)
     // 缩略图/预览解码队列中剩余任务数（加载进度条）
     Q_PROPERTY(int pendingImageTasks READ pendingImageTasks NOTIFY pendingImageTasksChanged)
     // 最近打开的文件夹（MRU，最多 10 条，持久化在 QSettings）
@@ -85,6 +89,10 @@ public:
     void setPairProcessing(bool enabled);
     bool reviewHintsDismissed() const;
     Q_INVOKABLE void setReviewHintsDismissed(bool dismissed);
+    QStringList reviewMarkMethods() const;
+    void setReviewMarkMethods(const QStringList &methods);
+    Q_INVOKABLE bool reviewMarkMethodEnabled(const QString &method) const;
+    Q_INVOKABLE void toggleReviewMarkMethod(const QString &method);
     int pendingImageTasks() const;
     QStringList recentFolders() const;
 
@@ -158,6 +166,7 @@ signals:
     void reviewEndActionChanged();
     void pairProcessingChanged();
     void reviewHintsDismissedChanged();
+    void reviewMarkMethodsChanged();
     void pendingImageTasksChanged(int pending);
     void organizeFinished(const QVariantMap &report);
     void organizePreviewReady(const QVariant &preview);
@@ -197,6 +206,7 @@ private:
     int m_reviewEndAction = ReviewLoop;
     bool m_pairProcessing = false;
     bool m_reviewHintsDismissed = false;
+    QStringList m_reviewMarkMethods;
     bool m_scanning = false;
     int m_scanProgress = 0;
     int m_skippedEmptyFiles = 0;   // 本次扫描跳过的 0 字节空文件数量

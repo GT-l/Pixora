@@ -120,6 +120,33 @@ void TestExifReader::inlineAsciiGpsRef()
     QVERIFY(qAbs(d.latitude + 39.9) < 0.01);
 }
 
+void TestExifReader::pixelSizeFromHeader()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("sof14.jpg");
+    // 14 位精度 JPEG：Qt 解码器不支持，但 SOF 头里的 6000×4000 是有效信息。
+    // 不构造半合法 PNG（libpng 在 CI 可能 abort），只写足以解析头部的 JPEG。
+    QByteArray jpeg;
+    jpeg.append(char(0xFF)); jpeg.append(char(0xD8));                 // SOI
+    jpeg.append(char(0xFF)); jpeg.append(char(0xC0));                 // SOF0
+    jpeg.append(char(0x00)); jpeg.append(char(0x11));                 // length=17
+    jpeg.append(char(0x0E));                                         // precision 14
+    jpeg.append(char(0x0F)); jpeg.append(char(0xA0));                 // height 4000
+    jpeg.append(char(0x17)); jpeg.append(char(0x70));                 // width 6000
+    jpeg.append(char(0x03));                                         // components
+    for (int i = 0; i < 9; ++i) jpeg.append(char(0x00));
+    jpeg.append(char(0xFF)); jpeg.append(char(0xD9));                 // EOI
+
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    QCOMPARE(f.write(jpeg), qint64(jpeg.size()));
+    f.close();
+
+    const QSize size = ExifReader::pixelSize(path);
+    QVERIFY2(size == QSize(6000, 4000), "解码失败时尺寸必须从 SOF 头兜底，不能留在 0×0");
+}
+
 void TestExifReader::missingFieldsStayEmpty()
 {
     QTemporaryDir dir;

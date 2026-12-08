@@ -36,6 +36,46 @@ namespace {
 
 // 从 JPEG 中提取 APP1 Exif 段（TIFF header + IFD0/ExifIFD），只读取需要的少量字段。
 // 不依赖第三方库，缺失字段一律留空，不生成虚假信息。
+// JPEG SOF：不解码像素也能拿到真实宽高。14/16 位精度 Qt 解码器不支持，
+// 但头里的尺寸是有效的，EXIF 也能读——这正是「只显示 EXIF、没有文件信息」的根因。
+QSize jpegSofSize(const QByteArray &data)
+{
+    if (data.size() < 4 || quint8(data[0]) != 0xFF || quint8(data[1]) != 0xD8) return QSize();
+    int i = 2;
+    while (i + 9 < data.size()) {
+        if (quint8(data[i]) != 0xFF) { ++i; continue; }
+        const quint8 marker = quint8(data[i + 1]);
+        if (marker == 0xFF) { ++i; continue; }
+        if (marker == 0xD8 || (marker >= 0xD0 && marker <= 0xD9)) { i += 2; continue; }
+        if (i + 4 > data.size()) break;
+        const quint16 length = (quint8(data[i + 2]) << 8) | quint8(data[i + 3]);
+        // SOF0/1/2/3/5/6/7/9/10/11/13/14/15（排除 DHT=C4 / JPG=C8 / DAC=CC）
+        const bool sof = (marker >= 0xC0 && marker <= 0xCF)
+                         && marker != 0xC4 && marker != 0xC8 && marker != 0xCC;
+        if (sof && length >= 7 && i + 9 <= data.size()) {
+            const int h = (quint8(data[i + 5]) << 8) | quint8(data[i + 6]);
+            const int w = (quint8(data[i + 7]) << 8) | quint8(data[i + 8]);
+            if (w > 0 && h > 0) return QSize(w, h);
+            return QSize();
+        }
+        i += 2 + length;
+    }
+    return QSize();
+}
+
+// PNG IHDR：宽高固定在大端偏移 16/20，和解码器无关。
+QSize pngIhdrSize(const QByteArray &head)
+{
+    static const QByteArray sig("\x89PNG\r\n\x1a\n", 8);
+    if (!head.startsWith(sig) || head.size() < 24) return QSize();
+    const auto be32 = [&head](int offset) {
+        return int((quint8(head[offset]) << 24) | (quint8(head[offset + 1]) << 16)
+                   | (quint8(head[offset + 2]) << 8) | quint8(head[offset + 3]));
+    };
+    const int w = be32(16), h = be32(20);
+    return (w > 0 && h > 0) ? QSize(w, h) : QSize();
+}
+
 QByteArray extractJpegExif(const QString &path)
 {
     QFile file(path);
@@ -112,6 +152,13 @@ struct TiffReader {
         return QString::fromUtf8(raw).trimmed();
     }
 
+    // 读取数值型 tag（SHORT/LONG），count<=1 时值内联在 value 字段。
+    int numericValue(int valueField, quint16 type) const {
+        if (type == 3) return u16(valueField);
+        if (type == 4) return int(u32(valueField));
+        return 0;
+    }
+
     // 遍历 IFD，回调 tag/type/count/valueFieldOffset（value 字段在 data 中的绝对位置）
     template <typename Fn>
     void visitIfd(quint32 ifdOffset, Fn fn) const {
@@ -143,8 +190,66 @@ constexpr quint16 kTagGpsLatitude = 0x0002;
 constexpr quint16 kTagGpsLongitude = 0x0004;
 constexpr quint16 kTagGpsLatRef = 0x0001;
 constexpr quint16 kTagGpsLonRef = 0x0003;
+constexpr quint16 kTagImageWidth = 0x0100;
+constexpr quint16 kTagImageLength = 0x0101;
+constexpr quint16 kTagOrientation = 0x0112;
+constexpr quint16 kTagExifImageWidth = 0xA002;
+constexpr quint16 kTagExifImageLength = 0xA003;
 
 } // namespace
+
+QSize ExifReader::pixelSize(const QString &filePath, int *orientation)
+{
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly)) return QSize();
+    // 4MB：覆盖 IFD0 / Exif 子 IFD / JPEG APP1，不解码整张图。
+    const QByteArray head = file.read(4 * 1024 * 1024);
+    file.close();
+    if (head.size() < 8) return QSize();
+    if (const QSize png = pngIhdrSize(head); png.isValid()) {
+        if (orientation) *orientation = 1;
+        return png;
+    }
+
+    QByteArray tiff;
+    if (quint8(head[0]) == 0xFF && quint8(head[1]) == 0xD8)
+        tiff = extractJpegExif(filePath);
+    else if (head.startsWith("II") || head.startsWith("MM"))
+        tiff = head;
+    else {
+        const int pos = head.indexOf("Exif\x00\x00");
+        if (pos >= 0) tiff = head.mid(pos + 6);
+    }
+
+    int w = 0, h = 0, exifW = 0, exifH = 0, orient = 0;
+    if (tiff.size() >= 8) {
+        const TiffReader t(tiff);
+        quint32 exifIfd = 0;
+        t.visitIfd(t.u32(4), [&](quint16 tag, quint16 type, quint32, int valueField) {
+            if (tag == kTagImageWidth) w = t.numericValue(valueField, type);
+            if (tag == kTagImageLength) h = t.numericValue(valueField, type);
+            if (tag == kTagOrientation) orient = t.numericValue(valueField, type);
+            if (tag == kTagExifIfdPointer) exifIfd = t.u32(valueField);
+        });
+        if (exifIfd) {
+            t.visitIfd(exifIfd, [&](quint16 tag, quint16 type, quint32, int valueField) {
+                if (tag == kTagExifImageWidth) exifW = t.numericValue(valueField, type);
+                if (tag == kTagExifImageLength) exifH = t.numericValue(valueField, type);
+                if (tag == kTagOrientation && orient == 0) orient = t.numericValue(valueField, type);
+            });
+        }
+    }
+    // Exif 子 IFD 的宽高优先（IFD0 可能是缩略图尺寸）
+    if (exifW > 0 && exifH > 0) { w = exifW; h = exifH; }
+    if (w <= 0 || h <= 0) {
+        const QSize sof = jpegSofSize(head);
+        w = sof.width(); h = sof.height();
+    }
+    if (orientation) *orientation = (orient >= 1 && orient <= 8) ? orient : 1;
+    if (w <= 0 || h <= 0) return QSize();
+    if (orient >= 5 && orient <= 8) return QSize(h, w);   // 竖拍方向：交换显示宽高
+    return QSize(w, h);
+}
 
 ExifReader::Data ExifReader::read(const QString &filePath)
 {
