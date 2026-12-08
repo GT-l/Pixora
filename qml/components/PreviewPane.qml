@@ -287,139 +287,102 @@ Rectangle {
 
         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.theme.border }
 
-        // ===== 详细信息 =====
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.minimumHeight: implicitHeight
+        // ===== 文件信息 + 拍摄参数（同一滚动区，信息再多也不会把布局挤爆）=====
+        Row {
             spacing: 6
-            PixoraIcon { name: "info"; size: 12; opacity: 0.6 }
+            Layout.minimumHeight: implicitHeight
+            PixoraIcon { name: "info"; size: 12; opacity: 0.6; anchors.verticalCenter: parent.verticalCenter }
             Label {
                 text: qsTr("详细信息")
                 color: root.theme.textMuted
                 font.pixelSize: 11
                 font.bold: true
-            }
-        }
-
-        GridLayout {
-            Layout.fillWidth: true
-            Layout.minimumHeight: implicitHeight
-            columns: 2
-            columnSpacing: 8
-            rowSpacing: 3
-            visible: root.hasPhoto
-
-            Label { text: qsTr("尺寸"); color: root.theme.textMuted; font.pixelSize: 11 }
-            Label {
-                Layout.fillWidth: true
-                text: ((root.viewPhoto.width || 0) > 0 && (root.viewPhoto.height || 0) > 0)
-                      ? (root.viewPhoto.width || 0) + " × " + (root.viewPhoto.height || 0)
-                      : qsTr("—（无法读取）")
-                color: root.theme.textSub; font.pixelSize: 11
-            }
-            Label { text: qsTr("格式"); color: root.theme.textMuted; font.pixelSize: 11 }
-            Label {
-                Layout.fillWidth: true
-                text: (root.viewPhoto.format || qsTr("—"))
-                      + (root.viewPhoto.companionFormat ? "  + " + root.viewPhoto.companionFormat : "")
-                color: root.theme.textSub; font.pixelSize: 11
-            }
-            Label { text: qsTr("大小"); color: root.theme.textMuted; font.pixelSize: 11 }
-            Label {
-                Layout.fillWidth: true
-                text: (root.viewPhoto.fileSize || 0) > 0 ? formatBytes(root.viewPhoto.fileSize) : qsTr("—")
-                color: root.theme.textSub; font.pixelSize: 11
-            }
-            Label { text: qsTr("修改时间"); color: root.theme.textMuted; font.pixelSize: 11 }
-            Label {
-                Layout.fillWidth: true
-                text: root.viewPhoto.modified || "—"
-                color: root.theme.textSub; font.pixelSize: 11
-                elide: Text.ElideRight
-            }
-            Label { text: qsTr("位置"); color: root.theme.textMuted; font.pixelSize: 11 }
-            Label {
-                Layout.fillWidth: true
-                text: root.viewPhoto.path || "—"
-                color: root.theme.textSub; font.pixelSize: 11
-                elide: Text.ElideMiddle
-            }
-            // 解析失败时明确给出状态，而不是让用户对着空白图猜
-            Label {
-                text: qsTr("状态")
-                visible: previewImage.status === Image.Error && lowRes.status !== Image.Ready
-                color: root.theme.textMuted; font.pixelSize: 11
-            }
-            Label {
-                Layout.fillWidth: true
-                visible: previewImage.status === Image.Error && lowRes.status !== Image.Ready
-                text: qsTr("无法解析（文件可能已损坏或为非常规编码）")
-                color: root.theme.danger; font.pixelSize: 11
-                wrapMode: Text.WordWrap
-            }
-            Label {
-                text: qsTr("伴生 RAW")
-                visible: (root.viewPhoto.companionPath || "") !== ""
-                color: root.theme.textMuted; font.pixelSize: 11
-            }
-            Label {
-                Layout.fillWidth: true
-                visible: (root.viewPhoto.companionPath || "") !== ""
-                text: root.viewPhoto.companionPath || ""
-                color: root.theme.textSub; font.pixelSize: 11
-                elide: Text.ElideMiddle
-            }
-        }
-
-        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.theme.border }
-
-        // ===== EXIF =====
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.minimumHeight: implicitHeight
-            spacing: 6
-            PixoraIcon { name: "search"; size: 12; opacity: 0.6 }
-            Label {
-                text: qsTr("EXIF")
-                color: root.theme.textMuted
-                font.pixelSize: 11
-                font.bold: true
+                anchors.verticalCenter: parent.verticalCenter
             }
         }
 
         ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: 80
+            Layout.minimumHeight: 120
             clip: true
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: 6
 
+                // ---- 文件 / 存储层面 ----
                 Repeater {
-                    model: root.hasPhoto ? Object.keys(App.exif(root.viewPhoto.photoId || "")) : []
+                    model: root.detailRows
                     Row {
                         width: parent.width
                         spacing: 6
                         Label {
-                            width: 84
-                            text: exifLabel(modelData)
+                            width: 76
+                            text: modelData.k
                             color: root.theme.textMuted
                             font.pixelSize: 11
                             elide: Text.ElideRight
                         }
                         Label {
-                            width: parent.width - 90
-                            text: {
-                                const d = App.exif(root.hasPhoto ? root.viewPhoto.photoId : "")
-                                const v = d[modelData]
-                                return (typeof v === "boolean") ? (v ? qsTr("是") : qsTr("否")) : String(v)
-                            }
-                            color: root.theme.textSub
+                            width: Math.max(0, parent.width - 82)
+                            text: modelData.v
+                            color: modelData.warn ? root.theme.danger : root.theme.textSub
+                            font.pixelSize: 11
+                            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                        }
+                    }
+                }
+
+                // ---- 拍摄参数（EXIF）----
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: root.theme.border
+                    visible: root.hasPhoto
+                }
+
+                Row {
+                    spacing: 6
+                    visible: root.hasPhoto
+                    PixoraIcon { name: "search"; size: 12; opacity: 0.6; anchors.verticalCenter: parent.verticalCenter }
+                    Label {
+                        text: qsTr("拍摄参数（EXIF）")
+                        color: root.theme.textMuted
+                        font.pixelSize: 11
+                        font.bold: true
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+
+                Label {
+                    width: parent.width
+                    visible: root.hasPhoto && root.exifRows.length === 0
+                    text: qsTr("此文件不含可读的 EXIF 拍摄参数")
+                    color: root.theme.textMuted
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                }
+
+                Repeater {
+                    model: root.exifRows
+                    Row {
+                        width: parent.width
+                        spacing: 6
+                        Label {
+                            width: 76
+                            text: modelData.k
+                            color: root.theme.textMuted
                             font.pixelSize: 11
                             elide: Text.ElideRight
+                        }
+                        Label {
+                            width: Math.max(0, parent.width - 82)
+                            text: modelData.v
+                            color: root.theme.textSub
+                            font.pixelSize: 11
+                            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         }
                     }
                 }
@@ -487,20 +450,135 @@ Rectangle {
         }
     }
 
+    // ===== 文件信息行（只输出有值的项，按固定顺序，避免顺序随文件变化）=====
+    readonly property var detailRows: {
+        if (!hasPhoto) return []
+        const p = viewPhoto
+        const info = App.fileInfo(p.photoId || "")
+        const rows = []
+        const add = function (k, v, warn) {
+            if (v === undefined || v === null) return
+            const s = String(v)
+            if (s === "") return
+            rows.push({ k: k, v: s, warn: warn === true })
+        }
+        const w = p.width || 0
+        const h = p.height || 0
+        const hasSize = w > 0 && h > 0
+        add(qsTr("文件名"), p.fileName)
+        add(qsTr("扩展名"), info.suffix)
+        add(qsTr("格式"), (p.format || "") + (p.companionFormat ? " + " + p.companionFormat : ""))
+        add(qsTr("尺寸"), hasSize ? (w + " × " + h) : qsTr("—（无法读取）"), !hasSize)
+        if (hasSize) {
+            add(qsTr("像素"), formatMegapixels(w, h))
+            add(qsTr("宽高比"), aspectRatio(w, h))
+        }
+        add(qsTr("大小"), (p.fileSize || 0) > 0 ? formatBytes(p.fileSize) : "")
+        add(qsTr("创建时间"), info.birthTime)
+        add(qsTr("修改时间"), info.modified || p.modified)
+        add(qsTr("访问时间"), info.accessed)
+        add(qsTr("文件权限"), info.permissions)
+        add(qsTr("所在文件夹"), info.folder)
+        add(qsTr("完整路径"), p.path)
+        add(qsTr("伴生 RAW"), p.companionPath)
+        add(qsTr("审阅状态"), reviewStateText)
+        return rows
+    }
+
+    // ===== EXIF 行：key 顺序固定，标签全部中文化 =====
+    readonly property var exifKeys: [
+        "cameraMake", "cameraModel", "bodySerial", "lensMake", "lensModel", "lensSerial",
+        "focalLength", "focalLength35", "aperture", "maxAperture", "shutterSpeed", "iso",
+        "exposureBias", "exposureProgram", "exposureMode", "meteringMode", "flash",
+        "whiteBalance", "lightSource", "subjectDistance", "digitalZoom", "sceneCaptureType",
+        "captured", "modified", "digitized", "colorSpace", "resolution", "orientation",
+        "software", "artist", "copyright", "imageDescription", "uniqueId",
+        "latitude", "longitude", "gpsAltitude", "gpsTimestamp"
+    ]
+
+    readonly property var exifRows: {
+        if (!hasPhoto) return []
+        const d = App.exif(viewPhoto.photoId || "")
+        const rows = []
+        for (let i = 0; i < exifKeys.length; ++i) {
+            const key = exifKeys[i]
+            const value = d[key]
+            if (value === undefined || value === null || value === "") continue
+            rows.push({ k: exifLabel(key), v: formatExifValue(key, value) })
+        }
+        return rows
+    }
+
+    function formatExifValue(key, value) {
+        if (typeof value === "boolean") return value ? qsTr("是") : qsTr("否")
+        if (key === "latitude" || key === "longitude") return Number(value).toFixed(6)
+        if (key === "captured" || key === "modified" || key === "digitized") {
+            // EXIF 原始时间是 "2024:06:23 18:28:03"，统一成 "2024-06-23 18:28:03"
+            let s = String(value).replace("T", " ")
+            s = s.replace(/^(\d{4}):(\d{2}):(\d{2})/, "$1-$2-$3")
+            return s.length >= 19 ? s.substring(0, 19) : s
+        }
+        if (key === "iso") return "ISO " + value
+        return String(value)
+    }
+
     function exifLabel(key) {
         const labels = {
             cameraMake: qsTr("相机品牌"),
             cameraModel: qsTr("相机型号"),
-            lensModel: qsTr("镜头"),
+            bodySerial: qsTr("机身序列号"),
+            lensMake: qsTr("镜头品牌"),
+            lensModel: qsTr("镜头型号"),
+            lensSerial: qsTr("镜头序列号"),
             focalLength: qsTr("焦距"),
+            focalLength35: qsTr("等效焦距"),
             aperture: qsTr("光圈"),
-            shutterSpeed: qsTr("快门"),
+            maxAperture: qsTr("最大光圈"),
+            shutterSpeed: qsTr("快门速度"),
             iso: "ISO",
+            exposureBias: qsTr("曝光补偿"),
+            exposureProgram: qsTr("曝光程序"),
+            exposureMode: qsTr("曝光模式"),
+            meteringMode: qsTr("测光模式"),
+            flash: qsTr("闪光灯"),
+            whiteBalance: qsTr("白平衡"),
+            lightSource: qsTr("光源"),
+            subjectDistance: qsTr("主体距离"),
+            digitalZoom: qsTr("数码变焦"),
+            sceneCaptureType: qsTr("场景类型"),
             captured: qsTr("拍摄时间"),
+            modified: qsTr("文件内时间"),
+            digitized: qsTr("数字化时间"),
+            colorSpace: qsTr("色彩空间"),
+            resolution: qsTr("影像分辨率"),
+            orientation: qsTr("方向"),
+            software: qsTr("处理软件"),
+            artist: qsTr("作者"),
+            copyright: qsTr("版权"),
+            imageDescription: qsTr("图像描述"),
+            uniqueId: qsTr("图像唯一 ID"),
             latitude: qsTr("纬度"),
-            longitude: qsTr("经度")
+            longitude: qsTr("经度"),
+            gpsAltitude: qsTr("海拔"),
+            gpsTimestamp: qsTr("GPS 时间")
         }
         return labels[key] !== undefined ? labels[key] : key
+    }
+
+    function formatMegapixels(w, h) {
+        const mp = (w * h) / 1000000
+        return (mp >= 10 ? mp.toFixed(1) : mp.toFixed(2)) + " MP"
+    }
+
+    function aspectRatio(w, h) {
+        const gcd = function (a, b) { return b === 0 ? a : gcd(b, a % b) }
+        const g = gcd(w, h)
+        if (g <= 0) return "—"
+        const rw = w / g
+        const rh = h / g
+        // 化简后分母过大时用小数形式更直观（如 16:9 之外的怪异比例）
+        if (rw > 50 || rh > 50) return (w / h).toFixed(2) + " : 1"
+        return rw + " : " + rh
     }
 
     function formatBytes(bytes) {

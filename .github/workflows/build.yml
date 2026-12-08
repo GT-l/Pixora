@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.5.4
+  PIXORA_VERSION: 1.5.5
   QT_VERSION: 6.9.3
 
 jobs:
@@ -275,76 +275,35 @@ jobs:
           name: Pixora v${{ env.PIXORA_VERSION }}（macOS + Windows 双平台）
           make_latest: true
           body: |
-            # Pixora v${{ env.PIXORA_VERSION }}
+            **RAF（富士 RAW）无法解析修复 + 审阅进度胶囊布局修复 + 详细信息完整化**。稳定性补丁版；v1.5.4 的 Dock 宽度与微信 RAW 缩略图修复全部保留。
 
-            Pixora 是一款跨平台专业照片管理软件，核心是 Adobe Bridge 风格的 **Review Mode（审阅模式）**。
+            ### 一、修复（按用户反馈逐条对应）
 
-            v1.5.4 是一次**稳定性补丁版**：修复审阅 Dock 工作台组件溢出，以及「微信转过的 RAW 能预览、首页却看不到缩略图」的问题。v1.5.3 的审阅标记方式多选、Dock 工作台、图片信息兜底等功能全部保留。
+            | # | 用户反馈 | 根因 | 修复 |
+            |---|---|---|---|
+            | 1 | RAF 文件无法解析 | RAW 解码靠「扫描文件里的 JPEG 段（SOI..EOI）」取内嵌预览。旧实现**裸扫 `FF D9`** 判断段结束；而富士 RAF 的预览 JPEG 在 APP1(Exif) 段里嵌着一张完整的 EXIF 缩略图（自带 SOI..EOI）——扫描器在缩略图的 EOI 处误判主图结束，把段截断在 APP1 中间，解码必然失败。文件本身完全正常 | ① 新增 `jpegExtentAt()`：按 JPEG marker 结构逐段遍历，带长度的段（含 APP1）整段跳过，只有 SOS 之后的熵编码数据才找 EOI，并正确跳过 `FF00` 转义；② 新增 `RawMetadata::rafPreviewRange()`：直接读 RAF 文件头 84/88 处的预览偏移/长度作为首选候选段（小端/大端双尝试 + 「偏移处必须是 JPEG SOI」硬校验）；③ `RawMetadata::findFirstJpeg()` 同样改为结构遍历，尺寸兜底不再被缩略图截断 |
+            | 2 | 审阅模式「几分之几」胶囊装不下文字，还会和文件名互相覆盖 | `RowLayout` 只认 `Layout.preferredWidth`；旧代码只写了 `width: positionLabel.implicitWidth + 16`，Rectangle 的 `implicitWidth` 为 0 → 布局按 0 宽排版，文字溢出胶囊并压到文件名上 | 改 `Layout.preferredWidth` + `Layout.preferredHeight/maximumHeight: 22` + 垂直居中；文件名补 `Layout.minimumWidth: 0` 保证可压缩 + `ElideMiddle` |
+            | 3 | 文件信息展示不够详细 | EXIF 只解析 10 个字段；文件系统层面只有修改时间与路径 | ① `ExifReader::Data` 扩展到 35 个字段（曝光补偿、曝光程序/模式、测光、闪光灯、白平衡、光源、主体距离、数码变焦、场景类型、色彩空间、影像分辨率、方向、35mm 等效焦距、最大光圈、镜头品牌/序列号、机身序列号、软件、作者、版权、图像描述、唯一 ID、GPS 海拔/UTC 时间、数字化时间等）；② 新增 `AppController::fileInfo()`：创建时间、访问时间、文件权限、所在文件夹、扩展名、是否 RAW、是否成组；③ 预览面板把「详细信息」与「拍摄参数（EXIF）」合并进同一滚动区，新增像素总数、宽高比、无 EXIF 时的明确提示；④ EXIF 标签全部中文化，时间统一 |
 
-            ## 下载
+            ### 二、判定规则依据
 
-            | 平台 | 安装包 | 系统要求 |
-            |---|---|---|
-            | macOS | `Pixora-${{ env.PIXORA_VERSION }}-macOS-arm64.dmg` | macOS 14+，Apple Silicon |
-            | Windows | `Pixora-${{ env.PIXORA_VERSION }}-Windows-x64-Setup.exe` | Windows 10/11 x64（含安装程序） |
-            | Windows 便携版 | `Pixora-${{ env.PIXORA_VERSION }}-Windows-x64.zip` | 解压后运行 `Pixora/Pixora.exe` |
+            - **为什么不能裸扫 `FF D9`**：JPEG 允许在 APP1/APPn 段内存放任意二进制（EXIF 缩略图就是完整 JPEG）。只有按 marker 语义分段遍历，才能区分「段内数据」与「段结束标记」。
+            - **RAF 字节序**：dcraw/libraw 用全局 `order`（小端）读取头内 84/88 字段，部分第三方文档写大端。实现两种都试，并用「偏移处必须是 `FF D8 FF`」硬校验，错解几乎不可能命中。
+            - **RAF 两处必须一致**：解码路径（`ImageDecodeTask`）与元数据路径（`RawMetadata::quickInfo`）共用同一份 `rafPreviewRange`，避免「能预览但信息里没尺寸」。
+            - 结构遍历在熵编码区用块内 `indexOf` 跳跃，不做逐字节比较；17MB ARW 全文件扫描在毫秒级。
 
-            > **macOS 请先把 Pixora 拖入「应用程序」再打开。** 首次打开若提示「无法验证开发者」，右键 → 打开即可；这是未做 Apple 公证的正常提示，不是文件损坏。
+            ### 三、安全边界 / 隐私
 
-            ## 修复
+            - 只读解析文件头与内嵌 JPEG 字节，**绝不修改原始文件**；不写 XMP、不改 EXIF。
+            - 段扫描有 512MB 上限、头读取 4MB 上限，防止异常文件造成内存峰值。
+            - 照片、评级、审阅会话、EXIF 全部只存本机；仅在「检查更新」时访问 GitHub Releases。
 
-            ### 1. 审阅 Dock 工作台组件溢出
+            ### 四、验证
 
-            - **问题**：开启底部工具栏后，星级/颜色组件超出了工作台圆角边界——最后一个色点贴边甚至越界。
-            - **根因**：工作台容器固定 `width: 520`，但内部元素实际占位约 **587px**：左右边距 36 + 星级标签 22 + 五星 `5×42+4×4=226` + 分隔线 1 + 颜色标签 22 + 六色点 `6×30+5×8=220` + 5 处间距 60。最初没有逐项计算，直接拍了个 520。
-            - **修复**：按实际内容算出自然宽度 **600px**；内容按固定 600 布局后整体等比缩放（`fitScale`）到容器实际宽度，容器宽度取 `min(600, 父宽-24)`。这样无论窗口多窄，内部组件都不会越界。
-            - 静态验证新增断言：`naturalWidth: 600` 与 `scale: dock.fitScale` 缺一即报错，防止回退。
-
-            ### 2. 微信转码的 RAW「能预览、首页看不到缩略图」
-
-            - **问题**：经微信传输/转码的 `.ARW` 等 RAW 文件，右侧预览和审阅模式都能正常显示，但首页网格里缩略图是黑的，状态栏报「无法解码」。
-            - **根因**：RAW 没有通用解码器，Pixora 从文件里扫描内嵌 JPEG 段生成缩略图。旧逻辑对缩略图**只挑一段**：优先「≥48KB 中最小的一段」，若文件里所有段都小于 48KB（微信转码后很常见），就退回**最小段**——而最小段往往是损坏或极小的片段，解码必然失败。预览走的是「最大段」，所以预览正常、缩略图黑屏，两边表现不一致。
-            - **修复**：改成**候选段按优先级排序、逐个尝试解码**，任一成功即返回：
-              - 缩略图：先试 ≥48KB 中最小段（够清晰又不解码全尺寸预览），再按长度降序试其余段（大段通常更完整）；
-              - 预览：仍按长度降序，最大段优先保证画质。
-            - 新增回归测试 `rawThumbnailFallsBackToLargerSegment`：构造「损坏小段在前 + 有效大段在后」的伪 RAW，验证缩略图跳过坏段、命中大段、不产生 `imageFailed`。
-
-            ## 说明（非缺陷）
-
-            - 有用户问审阅模式顶部「1 / 34」下面那个**椭圆形/胶囊**是什么：它是**当前照片位置指示**（第几张 / 共几张），外层是 `radius: 11` 的圆角胶囊背景，属于正常的进度显示，不是异常元素。
-            - 首页网格照片右下角的**蓝色圆形**是**选中标记**，表示该照片已被选中，所以底部浮条会显示「已选 N 张」。
-
-            ## 修改文件
-
-            ```
-            改   qml/components/ReviewMarkDock.qml（宽度按内容算清 + 等比缩放）
-            改   src/ImageEngine/ImageDecodeTask.cpp（RAW 缩略图候选段逐个试解码）
-            改   tests/TestClasses.h / tests/tst_imagecache.cpp（新增回退回归测试）
-            改   scripts/verify_v1_0_0.py（5.18 新增 4 项断言）
-            改   CMakeLists.txt / .github/workflows/build.yml（版本 1.5.4）
-            ```
-
-            ## 判定规则依据
-
-            - **容器宽度必须由内容反推**：先逐项算清子元素占位再加安全余量，不能凭感觉给固定值；窄窗口用等比缩放兜底，而不是让 RowLayout 挤压。
-            - **RAW 内嵌段不能只信一段**：段的「大小」与「可解码」是两回事；小段省内存但可能损坏，必须准备降级链。缩略图与预览的选段目标不同（省时 vs 画质），分开处理。
-            - **用户反馈的「异常元素」先分类再动手**：进度胶囊、选中标记属于设计内元素，改前先确认，避免把正常功能当 bug 修掉。
-
-            ## 安全边界 / 隐私
-
-            - 缩略图候选段逐个试解码，只读内存中的 JPEG 字节，不改动原文件；最多尝试有限个段，不会无限重试。
-            - 修复只影响本地索引缓存与显示，不上传任何照片数据。
-            - 其他安全边界、隐私策略与 v1.5.3 一致：照片、评级、审阅会话全部只存本机，仅在「检查更新」时访问 GitHub Releases。
-
-            ## 验证
-
-            - 本地 macOS arm64：CMake + Ninja 构建通过。
-            - 单元测试 **11 个测试类共 89 个用例**（87 通过 / 2 跳过 / **0 失败**），本轮新增 1 条 RAW 缩略图回退回归。
-            - 静态 verify **OK**：25 cpp / 17 qml，新增 Dock 宽度与 RAW 选段断言。
-            - 离屏 QML 渲染实测：Dock 五星、分隔线、六色点全部在工作台圆角边界内，无溢出。
-            - 本 Release 关联的 Actions run 包含 macOS + Windows 双平台构建与单元测试结果。
-
-            反馈请附：系统版本 + 复现步骤 + Actions run 链接。
+            - `ctest` 11 组 92 用例：90 通过 / 2 跳过 / 0 失败。
+            - 新增回归测试 `rafPreviewWithExifThumbnail`：构造「RAF 头 + 预览 JPEG（APP1 内含完整 EXIF 缩略图）+ CFA 数据」，断言段边界取到真实 EOI、缩略图解码尺寸 240×160（误用内嵌缩略图会得到 160×120）；同一测试覆盖小端与大端两种头写法。
+            - `STATIC VERIFY OK`（25 cpp / 17 qml），新增断言：结构解析存在、禁止裸扫 `FF D9`、`rafPreviewRange` 被使用、进度胶囊必须用 `Layout.preferredWidth`、预览面板必须按行模型展示且使用 `fileInfo`。
+            - 离屏渲染：真实 SONY ARW 详细信息完整（14 行文件信息 + 24 条 EXIF）；模拟 RAF 在主界面网格与审阅模式均正常显示；审阅顶部「1 / 5」胶囊完整包住文字，与文件名不重叠。
           files: |
             release-assets/**/*.dmg
             release-assets/**/*.zip

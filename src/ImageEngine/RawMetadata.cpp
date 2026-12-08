@@ -140,14 +140,41 @@ QByteArray findEmbeddedExifTiff(const QByteArray &head)
     return head.mid(pos + marker.size());
 }
 
+// 在字节块里按 JPEG marker 结构求段边界（返回 EOI 之后的位置，不完整返回 -1）。
+// 绝不能裸扫 FF D9：APP1(Exif) 段内部常嵌一张完整的 EXIF 缩略图（自带 SOI..EOI），
+// 裸扫会在缩略图的 EOI 处误判主图结束，把段截断在 APP1 中间。
+// 富士 RAF 的预览 JPEG 就是这种结构（v1.5.5）。
+int jpegExtentInData(const QByteArray &d, int soi)
+{
+    int pos = soi + 2;
+    while (pos + 1 < d.size()) {
+        if (quint8(d[pos]) != 0xFF) {
+            pos = d.indexOf('\xFF', pos);   // 熵编码数据整段跳过
+            if (pos < 0) return -1;
+            continue;
+        }
+        const quint8 m = quint8(d[pos + 1]);
+        if (m == 0xFF) { ++pos; continue; }                            // 填充字节
+        if (m == 0xD9) return pos + 2;                                 // EOI
+        if (m == 0xD8 || m == 0x01 || m == 0x00
+            || (m >= 0xD0 && m <= 0xD7)) { pos += 2; continue; }        // 无长度段 / FF00 转义
+        if (pos + 3 >= d.size()) return -1;
+        const int len = (quint8(d[pos + 2]) << 8) | quint8(d[pos + 3]);
+        if (len < 2) return -1;
+        pos += 2 + len;                                                // 整段跳过（含 APP1 内嵌缩略图）
+    }
+    return -1;
+}
+
 // 在一段字节里找第一个完整 JPEG（SOI..EOI），用于 DNG/RAF 尺寸兜底
 QByteArray findFirstJpeg(const QByteArray &data)
 {
-    const int soi = data.indexOf("\xFF\xD8\xFF");
+    static const QByteArray soiMark("\xFF\xD8\xFF");
+    int soi = data.indexOf(soiMark);
     if (soi < 0) return QByteArray();
-    const int eoi = data.indexOf("\xFF\xD9", soi + 3);
-    if (eoi < 0) return QByteArray();
-    return data.mid(soi, eoi - soi + 2);
+    const int end = jpegExtentInData(data, soi);
+    if (end <= soi) return QByteArray();   // 段不完整时不拿半截数据猜尺寸
+    return data.mid(soi, end - soi);
 }
 
 // 从 JPEG 字节流里解析 SOF0/SOF2 拿宽高（不解码像素）
@@ -188,9 +215,47 @@ bool RawMetadata::isRawSuffix(const QString &suffix)
     return rawSuffixes.contains(suffix.toLower());
 }
 
-RawMetadata::QuickInfo RawMetadata::quickInfo(const QString &path)
+// 富士 RAF 文件头布局：
+//   0..15  "FUJIFILMCCD-RAW "
+//   20..27 机型字符串
+//   84..87 预览 JPEG 偏移，88..91 预览 JPEG 长度
+//   92..95 CFA 偏移，96..99 CFA 长度
+//
+// 字节序：dcraw/libraw 在这里用全局 order（小端 0x4949）读，部分第三方文档写大端。
+// 两种都试，并用「该偏移处必须是 JPEG SOI(FF D8 FF)」做硬校验——错解出的偏移
+// 几乎不可能刚好落在 JPEG 起点上。校验失败就返回 0，由调用方退回结构扫描。
+QPair<qint64, qint64> RawMetadata::rafPreviewRange(const QString &path)
 {
-    QuickInfo info;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) return { 0, 0 };
+    const QByteArray header = file.read(100);
+    if (header.size() < 100 || !header.startsWith("FUJIFILMCCD-RAW")) return { 0, 0 };
+    const qint64 total = file.size();
+
+    for (int pass = 0; pass < 2; ++pass) {
+        const bool little = (pass == 0);
+        const auto u32 = [&header, little](int off) {
+            const auto *p = header.constData() + off;
+            if (little)
+                return qint64(quint8(p[0]) | (quint8(p[1]) << 8)
+                              | (quint8(p[2]) << 16) | (quint8(p[3]) << 24));
+            return qint64((quint8(p[0]) << 24) | (quint8(p[1]) << 16)
+                          | (quint8(p[2]) << 8) | quint8(p[3]));
+        };
+        const qint64 start = u32(84);
+        const qint64 length = u32(88);
+        if (start <= 0 || length <= 1024 || start + length > total) continue;
+        if (!file.seek(start)) continue;
+        const QByteArray soi = file.read(3);
+        if (soi.size() == 3 && quint8(soi[0]) == 0xFF && quint8(soi[1]) == 0xD8
+            && quint8(soi[2]) == 0xFF)
+            return { start, length };
+    }
+    return { 0, 0 };
+}
+
+RawMetadata::QuickInfo RawMetadata::quickInfo(const QString &path)
+{    QuickInfo info;
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) return info;
     // 4MB 足够覆盖 IFD0、Exif 块与绝大多数机型的内嵌预览 JPEG 头部
@@ -225,6 +290,20 @@ RawMetadata::QuickInfo RawMetadata::quickInfo(const QString &path)
                 info.pixelSize = sof;
         }
         return info;
+    }
+
+    // RAF：文件头里直接写着预览段偏移，seek 过去读 SOF 最准
+    // （head 只有 4MB，预览段往往更长，靠 findFirstJpeg 常常取不到）
+    if (head.startsWith("FUJIFILMCCD-RAW")) {
+        const QPair<qint64, qint64> range = rafPreviewRange(path);
+        if (range.second > 0) {
+            QFile preview(path);
+            if (preview.open(QIODevice::ReadOnly) && preview.seek(range.first)) {
+                const QByteArray jpegHead = preview.read(256 * 1024);
+                const QSize sof = parseJpegSof(jpegHead);
+                if (sof.isValid()) info.pixelSize = sof;
+            }
+        }
     }
 
     // CR3 / RAF：找 Exif 块

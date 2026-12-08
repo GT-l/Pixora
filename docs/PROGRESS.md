@@ -1,9 +1,32 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-08 10:40 (GMT+8) — **v1.5.4 本地完成待发版：Dock 宽度溢出修复 + 微信转码 RAW 缩略图黑屏修复；89 用例（87 通过 / 2 跳过）/ 静态验证全绿**
+> 最近更新：2026-12-08 14:20 (GMT+8) — **v1.5.5 本地完成待发版：RAF 段边界结构解析 + 审阅进度胶囊布局 + 详细信息完整化（92 用例 90 通过 / 2 跳过）**
 
-## -04. 2026-12-08 v1.5.4（本轮：Dock 溢出 + 微信 RAW 缩略图）
+## -05. 2026-12-08 v1.5.5（本轮：RAF 解析 + 进度胶囊 + 详细信息）
+
+### 三项用户反馈
+
+| # | 反馈 | 根因 | 处理 |
+|---|---|---|---|
+| 1 | RAF 文件无法解析 | RAW 预览靠扫 JPEG 段；旧实现裸扫 `FF D9`，RAF 预览 JPEG 的 APP1(Exif) 里嵌着完整 EXIF 缩略图（自带 SOI..EOI），扫描在缩略图 EOI 处截断主图 → 解码必失败 | `jpegExtentAt()` 按 marker 结构遍历（带长度段整段跳过，SOS 后熵编码才找 EOI，跳过 `FF00`）；`RawMetadata::rafPreviewRange()` 读头 84/88 预览段（小端/大端双试 + SOI 硬校验）；`findFirstJpeg()` 同步改结构遍历 |
+| 2 | 「几分之几」胶囊装不下文字、与文件名重叠 | `RowLayout` 只认 `Layout.preferredWidth`；旧代码只写 `width`，Rectangle 的 `implicitWidth` 为 0 → 按 0 宽排版 | `Layout.preferredWidth: positionLabel.implicitWidth + 18` + `preferredHeight/maximumHeight: 22` + 垂直居中；文件名补 `Layout.minimumWidth: 0` |
+| 3 | 文件信息展示不够详细 | EXIF 只解析 10 个字段；文件级信息只有修改时间/路径 | `ExifReader::Data` 扩到 35 字段；新增 `AppController::fileInfo()`（创建/访问时间、权限、所在文件夹、扩展名、是否 RAW）；预览面板「详细信息 + EXIF」合并为统一滚动区，加像素数/宽高比/无 EXIF 提示 |
+
+### 红线（新增，禁止改坏）
+
+1. **禁止裸扫 `FF D9` 判断 JPEG 段结束**——APP1/APPn 段内可嵌完整 JPEG（EXIF 缩略图），必须按 marker 结构遍历。`ImageDecodeTask` 与 `RawMetadata` 两处都要保持结构解析。
+2. **RAF 字节序不能硬编码**：头内 84/88 两种字节序都试，用「偏移处必须是 `FF D8 FF`」校验，否则换机型就失效。
+3. **RAF 解码与元数据必须共用 `rafPreviewRange`**，否则会出现「能预览但详细信息里没有尺寸」。
+4. **RowLayout 里的固定尺寸控件必须用 `Layout.preferredWidth/preferredHeight`**，只写 `width/height` 会被布局忽略（胶囊、标签徽章都踩过）。
+
+### 验证
+
+- `cmake --build build` 通过；`ctest` 11 组 92 用例 = 90 通过 / 2 跳过 / 0 失败（新增 `rafPreviewWithExifThumbnail`）。
+- `STATIC VERIFY OK`（25 cpp / 17 qml），新增 12 条断言（结构解析、禁止裸扫、胶囊布局、行模型展示、fileInfo）。
+- 离屏渲染：真实 SONY ARW 详细信息 14 行 + 24 条 EXIF；小端模拟 RAF 在主界面与审阅模式均显示缩略图；「1 / 5」胶囊完整不重叠。
+
+## -04. 2026-12-08 v1.5.4（提前一轮：Dock 溢出 + 微信 RAW 缩略图）
 
 ### 三项用户反馈
 
@@ -29,6 +52,7 @@
 - ✅ `ctest`：11 组 89 用例 = 87 通过 / 2 跳过 / 0 失败（新增 1 条 RAW 缩略图回退）
 - ✅ `python3 scripts/verify_v1_0_0.py`：STATIC VERIFY OK（25 cpp / 17 qml）
 - ✅ 离屏 QML 渲染：Dock 五星、分隔线、六色点全部在圆角边界内，无溢出
+- ✅ 已发版：commit `f796c6e`，CI run `47974573593` 四 job 全绿；Release `v1.5.4` created_at `2026-12-08T02:54:17Z`，四资产齐，tag 指向本次 commit，列表第一
 
 ### 红线
 

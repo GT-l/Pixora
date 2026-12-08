@@ -388,10 +388,14 @@ Rectangle {
             }
             Rectangle { width: 1; height: 20; color: "#26262A" }
 
-            // 当前序号
+            // 当前序号胶囊。
+            // RowLayout 只认 Layout.preferredWidth；旧版只写 width（implicitWidth=0），
+            // 布局按 0 宽排版 → 文字左右溢出胶囊、并直接压到后面的文件名上（v1.5.5 修复）。
             Rectangle {
-                height: 22
-                width: positionLabel.implicitWidth + 16
+                Layout.preferredWidth: positionLabel.implicitWidth + 18
+                Layout.preferredHeight: 22
+                Layout.maximumHeight: 22
+                Layout.alignment: Qt.AlignVCenter
                 radius: 11
                 color: "#1C1C1F"
                 border.width: 1
@@ -409,6 +413,7 @@ Rectangle {
 
             Label {
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
                 text: App.review.currentPhoto && App.review.currentPhoto.fileName
                       ? App.review.currentPhoto.fileName : ""
                 color: root.theme.textSub

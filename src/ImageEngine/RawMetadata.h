@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QImage>
+#include <QPair>
 #include <QSize>
 #include <QString>
 #include <QVector>
@@ -12,8 +13,8 @@ namespace pixora {
 // - CR3 / RAF：在文件前部搜索 "Exif\0\0" 后的 TIFF 块解析方向；
 // - 只读文件前几 MB 的头信息，不整文件读入，扫描阶段开销可控。
 //
-// 已知边界（待确认）：RAF 无 EXIF 块时方向/尺寸可能取不到（返回 1 / 无效尺寸），
-// 解码仍会走内嵌 JPEG 预览兜底。
+// RAF 专用：富士在文件头 84/88 处直接写预览 JPEG 的偏移与长度，
+// 读取它比全文件扫描更快、也不会被 EXIF 缩略图干扰（见 rafPreviewRange）。
 class RawMetadata
 {
 public:
@@ -29,6 +30,10 @@ public:
 
     // 解码阶段用：允许读前 4MB 找 Exif 块，返回 1~8
     static int orientation(const QString &path);
+
+    // 富士 RAF：返回内嵌预览 JPEG 的 {偏移, 长度}（大端写在文件头 84/88 处）。
+    // 容器不符或数值不可信时返回 {0, 0}。
+    static QPair<qint64, qint64> rafPreviewRange(const QString &path);
 
     // 按 EXIF Orientation 变换图像（镜像/旋转），与 QImageReader::autoTransform 语义一致
     static QImage applyOrientation(const QImage &image, int orientation);

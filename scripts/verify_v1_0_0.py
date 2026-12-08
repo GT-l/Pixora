@@ -223,8 +223,8 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onSortChanged" in read("qml/components/FilterBar.qml"), "排序下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.5.4" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.5.4")
-    check("VERSION 1.5.4" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.5.4")
+    check("PIXORA_VERSION: 1.5.5" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.5.5")
+    check("VERSION 1.5.5" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.5.5")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
@@ -424,6 +424,37 @@ def main() -> int:
           "缺少非常规精度 JPEG 尺寸回归测试")
     check("pixelSizeFromHeader" in read("tests/tst_exifreader.cpp"),
           "缺少 EXIF 文件头尺寸兜底测试")
+
+    # 5.19 v1.5.5：RAF 段边界按 marker 结构解析 + 进度胶囊布局 + 信息完整展示
+    check("jpegExtentAt" in verify_decode and "ByteCursor" in verify_decode,
+          "RAW 段边界未按 JPEG marker 结构解析（RAF 会被 EXIF 缩略图的 EOI 截断）")
+    check('indexOf("\\xFF\\xD9"' not in verify_decode,
+          "ImageDecodeTask 仍在裸扫 FF D9，APP1 内嵌缩略图会导致段被截断")
+    check("rafPreviewRange" in read("src/ImageEngine/RawMetadata.h"),
+          "RawMetadata 缺少 RAF 预览段解析（头内 84/88 偏移）")
+    check("RawMetadata::rafPreviewRange" in verify_decode,
+          "ImageDecodeTask 未使用 RAF 头声明的预览段")
+    check('indexOf("\\xFF\\xD9", soi' not in read("src/ImageEngine/RawMetadata.cpp"),
+          "RawMetadata 仍在裸扫 FF D9，RAF/DNG 尺寸兜底会被缩略图截断")
+    check("rafPreviewWithExifThumbnail" in read("tests/tst_imagecache.cpp"),
+          "缺少 RAF 内嵌 EXIF 缩略图回归测试")
+    verify_review_bar = read("qml/components/ReviewMode.qml")
+    check("Layout.preferredWidth: positionLabel.implicitWidth" in verify_review_bar,
+          "审阅进度胶囊未设置 Layout.preferredWidth（RowLayout 会按 0 宽排版，文字溢出）")
+    check("width: positionLabel.implicitWidth + 16" not in verify_review_bar,
+          "审阅进度胶囊仍用 width 而非 Layout.preferredWidth")
+    check("Layout.minimumWidth: 0" in verify_review_bar,
+          "审阅文件名未允许压缩，胶囊与文件名会互相覆盖")
+    verify_preview = read("qml/components/PreviewPane.qml")
+    check("detailRows" in verify_preview and "exifRows" in verify_preview,
+          "预览面板未按行模型展示文件信息/EXIF（信息项写死会漏字段）")
+    check("App.fileInfo(" in verify_preview, "预览面板未使用文件级详细信息接口")
+    check("fileInfo" in read("src/Application/AppController.h"),
+          "AppController 缺少 fileInfo 文件级信息接口")
+    check("formatMegapixels" in verify_preview and "aspectRatio" in verify_preview,
+          "预览面板缺少像素总数/宽高比")
+    check("此文件不含可读的 EXIF 拍摄参数" in verify_preview,
+          "缺少无 EXIF 时的明确提示")
 
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")

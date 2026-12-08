@@ -661,6 +661,45 @@ QVariantMap AppController::exif(const QString &photoId) const
     return ExifReader::read(p.path).toJson().toVariantMap();
 }
 
+QVariantMap AppController::fileInfo(const QString &photoId) const
+{
+    PhotoRepository repo;
+    const PhotoRecord p = repo.findById(photoId);
+    if (p.id.isEmpty()) return QVariantMap();
+
+    QVariantMap out;
+    const QFileInfo fi(p.path);
+    if (fi.exists()) {
+        out.insert(QStringLiteral("birthTime"),
+                   fi.birthTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss")));
+        out.insert(QStringLiteral("accessed"),
+                   fi.lastRead().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss")));
+        out.insert(QStringLiteral("modified"),
+                   fi.lastModified().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss")));
+        out.insert(QStringLiteral("folder"), fi.absolutePath());
+        out.insert(QStringLiteral("suffix"), fi.suffix().toUpper());
+        // 人类可读权限串（如 rw-r--r--），比数字更好懂
+        QString perms;
+        const QFile::Permissions pm = fi.permissions();
+        const auto bit = [&perms, pm](QFile::Permission r, QFile::Permission w, QFile::Permission x,
+                                      char rc, char wc, char xc) {
+            perms += (pm & r) ? rc : '-';
+            perms += (pm & w) ? wc : '-';
+            perms += (pm & x) ? xc : '-';
+        };
+        bit(QFile::ReadOwner, QFile::WriteOwner, QFile::ExeOwner, 'r', 'w', 'x');
+        bit(QFile::ReadGroup, QFile::WriteGroup, QFile::ExeGroup, 'r', 'w', 'x');
+        bit(QFile::ReadOther, QFile::WriteOther, QFile::ExeOther, 'r', 'w', 'x');
+        out.insert(QStringLiteral("permissions"), perms);
+        out.insert(QStringLiteral("readable"), fi.isReadable());
+    }
+    out.insert(QStringLiteral("isRaw"), isRawFormat(p.format));
+    out.insert(QStringLiteral("hasCompanion"), !p.companionPath.isEmpty());
+    if (!p.captured.isNull())
+        out.insert(QStringLiteral("captured"), p.captured.toString(QStringLiteral("yyyy-MM-dd HH:mm:ss")));
+    return out;
+}
+
 void AppController::revealInFileManager(const QString &path) const
 {
     PlatformAdapter::instance().revealInFileManager(path);

@@ -1,5 +1,6 @@
 #include "TestClasses.h"
 #include "ImageCache.h"
+#include "RawMetadata.h"
 
 #include <QTest>
 #include <QSignalSpy>
@@ -229,6 +230,122 @@ void TestImageCache::rawThumbnailFallsBackToLargerSegment()
     const QImage decoded = qvariant_cast<QImage>(spy.first().at(1));
     QVERIFY(!decoded.isNull());
     QVERIFY(decoded.width() <= 160);
+}
+
+void TestImageCache::rafPreviewWithExifThumbnail()
+{
+    // 回归 v1.5.5：富士 RAF 的预览 JPEG 在 APP1(Exif) 段里嵌着一张完整的 EXIF 缩略图。
+    // 旧实现裸扫 FFD9 求段边界，会在缩略图的 EOI 处误判主图结束，把段截断在 APP1 中间，
+    // 结果 RAF「完全无法解析」——而文件本身完全正常。
+    QTemporaryDir dir;
+
+    const auto makeJpeg = [](int w, int h, int quality) {
+        QImage img(w, h, QImage::Format_RGB32);
+        for (int y = 0; y < h; ++y) {
+            for (int x = 0; x < w; ++x)
+                img.setPixel(x, y, qRgb((x * 7 + y * 13) % 256,
+                                        (x * 29 + y * 3) % 256,
+                                        (x * 11 + y * 17) % 256));
+        }
+        QByteArray out;
+        QBuffer buffer(&out);
+        buffer.open(QIODevice::WriteOnly);
+        img.save(&buffer, "JPG", quality);
+        return out;
+    };
+
+    const QByteArray thumb = makeJpeg(160, 120, 80);
+    QByteArray preview = makeJpeg(480, 320, 92);
+    QVERIFY(preview.startsWith(QByteArray::fromHex("ffd8ff")));
+
+    // 把缩略图塞进 APP1(Exif) 段：真实文件里 EXIF IFD 指向它，字节层面就是一段完整 JPEG
+    QByteArray app1Payload = QByteArray("Exif\0\0", 6) + thumb;
+    QByteArray app1 = QByteArray::fromHex("ffe1");
+    const int app1Len = app1Payload.size() + 2;
+    app1.append(char((app1Len >> 8) & 0xFF));
+    app1.append(char(app1Len & 0xFF));
+    app1.append(app1Payload);
+
+    int insertAt = 2;
+    if (quint8(preview[2]) == 0xFF && quint8(preview[3]) == 0xE0) {   // 跳过已有 APP0(JFIF)
+        const int app0Len = (quint8(preview[4]) << 8) | quint8(preview[5]);
+        insertAt = 2 + 2 + app0Len;
+    }
+    preview.insert(insertAt, app1);
+
+    QByteArray header(100, '\0');
+    header.replace(0, 16, "FUJIFILMCCD-RAW ");
+    header.replace(16, 4, "0201");
+    header.replace(20, 8, "X-T5    ");
+    const qint64 jpegOffset = 100;
+    // RAF 头里的偏移/长度按 dcraw 的全局小端读取（部分文档写大端，
+    // 实现里两种都试并用 JPEG SOI 校验，本测试同时覆盖两种写法）
+    const auto putLe32 = [](QByteArray &b, int off, qint64 v) {
+        b[off] = char(v & 0xFF);
+        b[off + 1] = char((v >> 8) & 0xFF);
+        b[off + 2] = char((v >> 16) & 0xFF);
+        b[off + 3] = char((v >> 24) & 0xFF);
+    };
+    putLe32(header, 84, jpegOffset);                  // 预览 JPEG 偏移
+    putLe32(header, 88, preview.size());              // 预览 JPEG 长度
+    putLe32(header, 92, jpegOffset + preview.size()); // CFA 偏移
+    putLe32(header, 96, 4096);                        // CFA 长度
+
+    const QString path = dir.path() + QStringLiteral("/DSCF0001.RAF");
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(header);
+    file.write(preview);
+    file.write(QByteArray(4096, '\x2A'));   // 模拟 CFA 数据
+    file.close();
+
+    // 头里声明的预览段必须被正确解析出来
+    const QPair<qint64, qint64> range = RawMetadata::rafPreviewRange(path);
+    QCOMPARE(range.first, jpegOffset);
+    QCOMPARE(range.second, qint64(preview.size()));
+
+    // 大端写法的变体：实现必须同样能识别（字节序不能硬编码）
+    QByteArray beHeader = header;
+    const auto putBe32 = [](QByteArray &b, int off, qint64 v) {
+        b[off] = char((v >> 24) & 0xFF);
+        b[off + 1] = char((v >> 16) & 0xFF);
+        b[off + 2] = char((v >> 8) & 0xFF);
+        b[off + 3] = char(v & 0xFF);
+    };
+    putBe32(beHeader, 84, jpegOffset);
+    putBe32(beHeader, 88, preview.size());
+    const QString bePath = dir.path() + QStringLiteral("/BE0001.RAF");
+    QFile beFile(bePath);
+    QVERIFY(beFile.open(QIODevice::WriteOnly));
+    beFile.write(beHeader);
+    beFile.write(preview);
+    beFile.write(QByteArray(4096, '\x2A'));
+    beFile.close();
+    const QPair<qint64, qint64> beRange = RawMetadata::rafPreviewRange(bePath);
+    QCOMPARE(beRange.first, jpegOffset);
+    QCOMPARE(beRange.second, qint64(preview.size()));
+
+    // 扫描出的段长度必须覆盖整张预览图（截断在 EXIF 缩略图处就会明显更短）
+    const QSize quick = RawMetadata::quickInfo(path).pixelSize;
+    QCOMPARE(quick, QSize(480, 320));
+
+    PhotoRecord p;
+    p.id = QStringLiteral("raf-1");
+    p.path = path;
+    p.fileName = QStringLiteral("DSCF0001.RAF");
+    p.format = QStringLiteral("RAF");
+
+    ImageCache cache;
+    cache.configure(dir.path() + QStringLiteral("/cache"));
+    QSignalSpy spy(&cache, &ImageCache::imageReady);
+    QSignalSpy failSpy(&cache, &ImageCache::imageFailed);
+    cache.requestThumbnail(p, QSize(240, 240));
+    QTRY_VERIFY_WITH_TIMEOUT(!spy.isEmpty() || !failSpy.isEmpty(), 5000);
+    QVERIFY2(failSpy.isEmpty(), "RAF 缩略图不应失败");
+    const QImage decoded = qvariant_cast<QImage>(spy.first().at(1));
+    QVERIFY(!decoded.isNull());
+    // 480×320 限宽 240 → 240×160；若误用内嵌缩略图会得到 160×120
+    QCOMPARE(decoded.size(), QSize(240, 160));
 }
 
 void TestImageCache::thumbnailFailureClearsPending()

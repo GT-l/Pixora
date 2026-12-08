@@ -134,6 +134,9 @@ public:
     // 供 main.cpp 注册 image provider（引擎接管所有权）
     QQuickImageProvider *previewProvider();
     Q_INVOKABLE QVariantMap exif(const QString &photoId) const;
+    // 文件级详细信息（创建/访问时间、所在目录、扩展名、是否 RAW 等）。
+    // EXIF 只覆盖拍摄参数，文件系统层面的信息必须单独给出，否则「详细信息」永远不完整。
+    Q_INVOKABLE QVariantMap fileInfo(const QString &photoId) const;
     Q_INVOKABLE void revealInFileManager(const QString &path) const;
 
     Q_INVOKABLE bool organize(int rule, const QString &baseDir, bool move, int conflictPolicy);

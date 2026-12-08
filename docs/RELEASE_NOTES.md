@@ -2,6 +2,40 @@
 
 ---
 
+## v1.5.5（2026-12-08 发版）
+
+**RAF（富士 RAW）无法解析修复 + 审阅进度胶囊布局修复 + 详细信息完整化**。稳定性补丁版；v1.5.4 的 Dock 宽度与微信 RAW 缩略图修复全部保留。
+
+### 一、修复（按用户反馈逐条对应）
+
+| # | 用户反馈 | 根因 | 修复 |
+|---|---|---|---|
+| 1 | RAF 文件无法解析 | RAW 解码靠「扫描文件里的 JPEG 段（SOI..EOI）」取内嵌预览。旧实现**裸扫 `FF D9`** 判断段结束；而富士 RAF 的预览 JPEG 在 APP1(Exif) 段里嵌着一张完整的 EXIF 缩略图（自带 SOI..EOI）——扫描器在缩略图的 EOI 处误判主图结束，把段截断在 APP1 中间，解码必然失败。文件本身完全正常 | ① 新增 `jpegExtentAt()`：按 JPEG marker 结构逐段遍历，带长度的段（含 APP1）整段跳过，只有 SOS 之后的熵编码数据才找 EOI，并正确跳过 `FF00` 转义 → 段边界精确到真实 EOI；② 新增 `RawMetadata::rafPreviewRange()`：直接读 RAF 文件头 84/88 处的预览偏移/长度作为首选候选段（小端/大端双尝试 + 「该偏移处必须是 JPEG SOI」硬校验），跳过全文件扫描；③ `RawMetadata::findFirstJpeg()` 同样改为结构遍历，RAF/DNG 的尺寸兜底不再被缩略图截断 |
+| 2 | 审阅模式「几分之几」胶囊装不下文字，还会和文件名互相覆盖 | `RowLayout` 只认 `Layout.preferredWidth`；旧代码只写了 `width: positionLabel.implicitWidth + 16`，而 Rectangle 的 `implicitWidth` 为 0 → 布局按 0 宽排版，文字左右溢出胶囊并压到文件名上 | 改 `Layout.preferredWidth: positionLabel.implicitWidth + 18` + `Layout.preferredHeight/maximumHeight: 22` + `Layout.alignment: AlignVCenter`；文件名 `Label` 补 `Layout.minimumWidth: 0` 保证可压缩 + `ElideMiddle` |
+| 3 | 文件信息展示不够详细 | EXIF 只解析 10 个字段，文件系统层面信息只有修改时间与路径 | ① `ExifReader::Data` 扩展到 35 个字段：曝光补偿、曝光程序/模式、测光模式、闪光灯、白平衡、光源、主体距离、数码变焦、场景类型、色彩空间、影像分辨率、方向、35mm 等效焦距、最大光圈、镜头品牌/序列号、机身序列号、软件、作者、版权、图像描述、唯一 ID、GPS 海拔/UTC 时间、数字化时间；② 新增 `AppController::fileInfo()`：创建时间、访问时间、文件权限、所在文件夹、扩展名、是否 RAW、是否成组；③ 预览面板把「详细信息」与「拍摄参数（EXIF）」合并进同一滚动区，新增像素总数、宽高比、无 EXIF 时的明确提示；④ EXIF 标签全部中文化，时间统一为 `yyyy-MM-dd HH:mm:ss` |
+
+### 二、判定规则依据 / 技术细节
+
+- **为什么不能裸扫 `FF D9`**：JPEG 允许在 APP1/APPn 段内存放任意二进制（EXIF 缩略图就是完整 JPEG）。只有按 marker 语义分段遍历，才能区分「段内数据」与「段结束标记」。
+- **RAF 字节序**：dcraw/libraw 用全局 `order`（小端）读取头内 84/88 字段，部分第三方文档写大端。实现两种都试，并用「偏移处必须是 `FF D8 FF`」做硬校验，错解几乎不可能命中。
+- **RAF 两处必须一致**：解码路径（`ImageDecodeTask`）与元数据路径（`RawMetadata::quickInfo`）都使用同一份 `rafPreviewRange`，避免「能预览但信息里没尺寸」。
+- 结构遍历的熵编码区用块内 `indexOf` 跳跃，不做逐字节比较；17MB ARW 全文件扫描在毫秒级。
+
+### 三、安全边界 / 隐私
+
+- 只读解析文件头与内嵌 JPEG 字节，**绝不修改原始文件**；仍不写 XMP、不改 EXIF。
+- 段扫描有 512MB 上限与 4MB 头读取上限，防止异常文件造成内存峰值。
+- 照片、评级、审阅会话、EXIF 全部只存本机；仅在「检查更新」时访问 GitHub Releases。
+
+### 四、验证
+
+- `ctest` 11 组 92 用例：90 通过 / 2 跳过 / 0 失败。
+- 新增回归测试 `rafPreviewWithExifThumbnail`：构造「RAF 头 + 预览 JPEG（APP1 内含完整 EXIF 缩略图）+ CFA 数据」，断言段边界取到真实 EOI、`rafPreviewRange` 正确、缩略图解码尺寸为 240×160（误用内嵌缩略图会得到 160×120）。同一测试覆盖小端与大端两种头写法。
+- `STATIC VERIFY OK`（25 cpp / 17 qml），新增断言：`jpegExtentAt` 结构解析存在、禁止裸扫 `FF D9`、`rafPreviewRange` 被使用、进度胶囊必须用 `Layout.preferredWidth`、预览面板必须按行模型展示 + 使用 `fileInfo`。
+- 离屏渲染：真实 SONY ARW 的详细信息完整（14 行文件信息 + 24 条 EXIF）；模拟 RAF 在主界面网格与审阅模式下均正常显示缩略图；审阅顶部「1 / 5」胶囊完整包住文字，与文件名不重叠。
+
+---
+
 ## v1.5.4（2026-12-08 发版）
 
 **审阅 Dock 宽度溢出修复 + 微信转码 RAW 缩略图黑屏修复**。稳定性补丁版；v1.5.3 的标记方式多选 / Dock 工作台 / 图片信息兜底全部保留。

@@ -57,45 +57,121 @@ struct JpegSegment {
     qint64 length = 0;
 };
 
-// 流式扫描文件内的 JPEG 段（SOI..EOI），只按块读取，不整文件驻留内存。
-// JPEG 熵编码区内 FF 后必跟 00 或 RST，因此 FFD8/FFD9 不会在扫描数据里误报。
+// 带窗口缓冲的顺序字节游标：避免逐字节 read() 的系统调用开销。
+struct ByteCursor {
+    QFile &file;
+    qint64 limit = 0;
+    qint64 base = 0;
+    QByteArray buf;
+    static constexpr int kChunk = 256 * 1024;
+
+    ByteCursor(QFile &f, qint64 l) : file(f), limit(l) {}
+
+    int at(qint64 pos)
+    {
+        if (pos < 0 || pos >= limit) return -1;
+        if (pos >= base && pos < base + buf.size()) return quint8(buf.at(int(pos - base)));
+        if (!file.seek(pos)) return -1;
+        buf = file.read(qMin<qint64>(kChunk, limit - pos));
+        base = pos;
+        if (buf.isEmpty()) return -1;
+        return quint8(buf.at(0));
+    }
+
+    // 从 pos 起找下一个 value 字节的绝对位置；找不到返回 -1。
+    // 熵编码区有连续几 MB 的非 marker 数据，逐字节 at() 太慢，靠块内 indexOf 跳。
+    qint64 findByte(qint64 pos, char value)
+    {
+        while (pos >= 0 && pos < limit) {
+            if (pos < base || pos >= base + buf.size()) {
+                if (!file.seek(pos)) return -1;
+                buf = file.read(qMin<qint64>(kChunk, limit - pos));
+                base = pos;
+                if (buf.isEmpty()) return -1;
+            }
+            const int idx = buf.indexOf(value, int(pos - base));
+            if (idx >= 0) return base + idx;
+            pos = base + buf.size();
+        }
+        return -1;
+    }
+};
+
+// 按 JPEG marker 结构遍历，返回包含 EOI 的真实结束偏移（不完整返回 -1）。
+//
+// 为什么不能用「裸扫 FF D9」：APP1(Exif) 段内部常常嵌着一张完整的 EXIF 缩略图
+// （自己的 SOI..EOI）。裸扫会在缩略图的 EOI 处误判主图结束，把段截断在
+// APP1 中间——解码必然失败。富士 RAF 的预览 JPEG 正是这种结构，所以旧版
+// 出现「RAF 完全无法解析」（v1.5.5 修复）。
+// 正确做法：每个带长度的段整段跳过（段内嵌的任何字节都不参与判断），
+// 只有 SOS 之后的熵编码数据才逐字节找 EOI，并正确跳过 FF00 转义。
+qint64 jpegExtentAt(ByteCursor &cur, qint64 soiStart)
+{
+    qint64 pos = soiStart + 2;           // 跳过 SOI
+    while (pos + 1 < cur.limit) {
+        const int b0 = cur.at(pos);
+        if (b0 < 0) return -1;
+        if (b0 != 0xFF) {
+            // 熵编码数据：跳到下一个 0xFF（可能是 marker 或 FF00 转义）
+            const qint64 next = cur.findByte(pos, char(0xFF));
+            if (next < 0) return -1;
+            pos = next;
+            continue;
+        }
+        const int m = cur.at(pos + 1);
+        if (m < 0) return -1;
+        if (m == 0xFF) { ++pos; continue; }                       // 填充字节
+        if (m == 0xD9) return pos + 2;                            // EOI：段结束
+        if (m == 0xD8) { pos += 2; continue; }                    // 异常嵌套 SOI，跳过
+        if (m >= 0xD0 && m <= 0xD7) { pos += 2; continue; }       // RSTn 无长度
+        if (m == 0x01) { pos += 2; continue; }                    // TEM 无长度
+        if (m == 0x00) { pos += 2; continue; }                    // 熵编码区 FF00 转义
+        const int l0 = cur.at(pos + 2);
+        const int l1 = cur.at(pos + 3);
+        if (l0 < 0 || l1 < 0) return -1;
+        const int len = (l0 << 8) | l1;
+        if (len < 2) return -1;
+        pos += 2 + len;                                           // 整段跳过（含 SOS 头）
+        if (pos > cur.limit) return -1;
+    }
+    return -1;
+}
+
+// 扫描文件内的 JPEG 段（SOI..EOI），每段用结构遍历确定真实边界。
 QVector<JpegSegment> scanJpegSegments(const QString &path, qint64 maxBytes)
 {
     QVector<JpegSegment> segments;
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) return segments;
     const qint64 limit = qMin<qint64>(file.size(), maxBytes);
+    ByteCursor cur(file, limit);
 
-    static constexpr qint64 kChunk = 4 * 1024 * 1024;
-    QByteArray carry;
-    qint64 base = 0;             // 本块第一个字节的绝对偏移
-    bool inSegment = false;
-    qint64 segStart = -1;
-
-    while (base < limit) {
-        const qint64 readLen = qMin(kChunk, limit - base);
-        const QByteArray chunk = file.read(readLen);
-        if (chunk.isEmpty()) break;
-        const QByteArray data = carry + chunk;
-        const qint64 dataBase = base - carry.size();
-        for (int i = 0; i + 1 < data.size(); ++i) {
-            if (quint8(data[i]) != 0xFF) continue;
-            const quint8 next = quint8(data[i + 1]);
-            if (next == 0xD8) {
-                if (!inSegment) { inSegment = true; segStart = dataBase + i; }
-            } else if (next == 0xD9) {
-                if (inSegment) {
-                    segments.append({ segStart, dataBase + i + 2 - segStart });
-                    inSegment = false;
-                }
-            }
+    qint64 pos = 0;
+    while (pos + 1 < limit) {
+        const int b0 = cur.at(pos);
+        if (b0 < 0) break;
+        if (b0 != 0xFF) {
+            const qint64 next = cur.findByte(pos, char(0xFF));
+            if (next < 0) break;
+            pos = next;
+            continue;
         }
-        carry = data.right(2);
-        base += chunk.size();
-        if (carry.size() < 2) break;
+        const int b1 = cur.at(pos + 1);
+        if (b1 < 0) break;
+        if (b1 != 0xD8) { ++pos; continue; }
+        const qint64 end = jpegExtentAt(cur, pos);
+        if (end > pos) {
+            segments.append({ pos, end - pos });
+            pos = end;
+        } else {
+            ++pos;
+        }
     }
     return segments;
 }
+
+// 富士 RAF：文件头里直接写着预览 JPEG 的偏移与长度（见 RawMetadata::rafPreviewRange），
+// 比全文件扫描更快也更可靠，作为首选候选段。
 
 QImage decodeJpegBytes(QByteArray jpeg, const QSize &maxSize, bool highRes)
 {
@@ -129,7 +205,17 @@ static QImage extractEmbeddedJpeg(const QString &path, const QSize &maxSize, boo
     if (!fi.exists() || fi.size() <= 0 || fi.size() > 512LL * 1024 * 1024)
         return QImage();   // 常见 RAW 在 20–120MB；超过 512MB 不做扫描，避免内存峰值
 
-    const QVector<JpegSegment> segments = scanJpegSegments(path, fi.size());
+    QVector<JpegSegment> segments = scanJpegSegments(path, fi.size());
+    // RAF 头里写明的预览段最权威：扫描可能因为容器布局拿不到，或拿到的边界不理想。
+    const QPair<qint64, qint64> rafRange = RawMetadata::rafPreviewRange(path);
+    const JpegSegment raf{ rafRange.first, rafRange.second };
+    if (raf.length > 0) {
+        bool duplicated = false;
+        for (const JpegSegment &s : segments) {
+            if (s.start == raf.start) { duplicated = true; break; }
+        }
+        if (!duplicated) segments.prepend(raf);
+    }
     if (segments.isEmpty()) return QImage();
 
     // 选段：先过滤过小的噪声片段
@@ -144,23 +230,33 @@ static QImage extractEmbeddedJpeg(const QString &path, const QSize &maxSize, boo
     // 内嵌段常常全部 <48KB，最小段往往是损坏/极小片段，导致缩略图永久黑屏，
     // 而预览走最大段正常，于是出现「能预览、首页看不到图」（v1.5.3 用户实测）。
     QVector<JpegSegment> candidates;
+    const auto isRafSegment = [&raf](const JpegSegment &s) {
+        return raf.length > 0 && s.start == raf.start;
+    };
+    if (raf.length > 0) candidates.append(raf);   // RAF 头声明段永远第一优先
+
+    QVector<JpegSegment> pool;
+    for (const JpegSegment &s : valid) {
+        if (!isRafSegment(s)) pool.append(s);
+    }
+
     if (highRes) {
         // 预览：最大段优先，画质最好
-        candidates = valid;
-        std::sort(candidates.begin(), candidates.end(),
+        std::sort(pool.begin(), pool.end(),
                   [](const JpegSegment &a, const JpegSegment &b) { return a.length > b.length; });
+        candidates.append(pool);
     } else {
         // 缩略图：先试 ≥48KB 中最小的一段（够清晰又不解码全尺寸预览）
         JpegSegment preferred;
         bool found = false;
-        for (const JpegSegment &s : valid) {
+        for (const JpegSegment &s : pool) {
             if (s.length < 48 * 1024) continue;
             if (!found || s.length < preferred.length) { preferred = s; found = true; }
         }
         if (found) candidates.append(preferred);
         // 再按长度降序加入其余段作为兜底：大段通常更完整、可解码
         QVector<JpegSegment> rest;
-        for (const JpegSegment &s : valid) {
+        for (const JpegSegment &s : pool) {
             if (found && s.start == preferred.start && s.length == preferred.length) continue;
             rest.append(s);
         }
