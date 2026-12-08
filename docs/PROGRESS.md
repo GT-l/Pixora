@@ -1,7 +1,7 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-08 09:55 (GMT+8) — **v1.5.3 已推送 main，等待 CI 双平台构建 + 发版；审阅标记方式多选 + Dock 底部工作台 + 图片信息头解析兜底 + Windows 审阅穿透修复，构建/88 用例/静态验证全绿**
+> 最近更新：2026-12-08 10:15 (GMT+8) — **v1.5.3 已发版！CI run 47966414776 四 job 全绿，Release v1.5.3 四资产齐、tag 指向本次 commit、列表排第一**
 
 ## -03. 2026-12-08 v1.5.3（本轮：审阅标记多选 + Dock + 信息读取根治）
 
@@ -33,7 +33,7 @@
 - ✅ `ctest`：11 组 88 用例 = 86 通过 / 2 跳过 / 0 失败（新增 2 条：14 位 JPEG 头尺寸 + SOF 兜底）
 - ✅ `python3 scripts/verify_v1_0_0.py`：STATIC VERIFY OK（25 cpp / 17 qml）
 - ✅ 离屏 QML 渲染：设置页三卡完整、审阅 Dock 出现、菜单栏在审阅中隐藏、底部提示条不重叠
-- ✅ 已推送 main（Git Data API，Git commit sha 见本文件「发版状态」追加记录），等待 Actions run 四 job 全绿 + Release 四资产齐
+- ✅ 已发版：远端 commit `e90c9b1`，Actions run `47966414776` 四 job 全绿；Release `v1.5.3` 四资产齐、created_at `2026-12-08T01:54:03Z`、tag 指向 `e90c9b1`、Releases 列表第一
 
 ### 红线（后续 AI 必须遵守）
 
@@ -42,6 +42,14 @@
 3. **QML 禁止直读原文件**：`App.imageUrl(path)` 对 RAW / 14 位 JPEG 必失败；一律走 image provider + `requestThumbnail` / `requestPreview`。
 4. **审阅覆盖层必须吞鼠标**：`reviewOverlay` 的 `MouseArea` 与菜单栏 `visible: !App.review.active` 不得删除，否则 Windows 左上角 ToolTip 穿透。
 5. **Dock 不能回退到裸 `Button`**：Basic 风格默认按钮会破坏深色主题；用 Rectangle + MouseArea + PixoraGlyph。
+
+### 发版状态（2026-12-08）
+
+- **远端 commit**：`e90c9b1d2d23c28f38d659fb21f325dca2a796ee`（Git Data API 推送 22 文件，含新增 `ReviewMarkDock.qml`）。
+- **CI**：Actions run `47966414776`，四 job 全绿（Verify / Build macOS arm64 / Build Windows x64 / Create GitHub Release）。
+- **Release**：`v1.5.3`，created_at `2026-12-08T01:54:03Z`，published_at `2026-12-08T01:57:59Z`；四资产齐（macOS dmg 64.3MB / zip 53.3MB、Windows Setup 54.7MB / 便携 zip 69.8MB）；tag 指向本次 commit；Releases 列表第一（`make_latest: true` + 发布前删残留生效）。
+- **Release body**：workflow 内嵌正文已从 v1.5.0 全文整体替换为 v1.5.3（新增 / 修复 / 修改 / 删除 / 优化 / 判定规则依据 / 安全边界 / 验证 / 隐私）；发版前必须核对这段，否则 Release 页面文不对题。
+- **本地仓库坑（本次新增）**：`git fetch` 经代理报 `Empty reply from server`，直连报 `Operation timed out`；此时**绝不能 `git reset --hard origin/main`**（本地 origin/main 还是旧 commit，会误回退工作区）。恢复方法：用 GitHub API 取远端 commit 的 tree，下载 22 个变更 blob 写入工作区 + `git hash-object -w` + `git update-index --cacheinfo`，`git write-tree` 校验 tree sha 一致后用 `git commit-tree` 重建等价 commit 并 `update-ref`。本次本地等价 commit `e3e37d8`（tree 与远端 `9d5c4ec` 完全一致），工作区 clean。
 
 ## -02. 2026-12-07 v1.5.2（本轮：Windows 图标根治 + 位置区滚动）
 
