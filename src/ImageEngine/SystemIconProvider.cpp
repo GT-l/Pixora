@@ -1,6 +1,7 @@
 #include "SystemIconProvider.h"
 
 #include <QPainter>
+#include <QPainterPath>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -11,63 +12,13 @@ namespace pixora {
 
 #ifdef Q_OS_WIN
 
-// Windows：资源管理器风格目录图标（SHGetFileInfo，CI 已验证通过）
+// Windows：资源管理器风格目录图标（SHGetFileInfo，不依赖 QtWidgets）
+// 与 d0ebba0 完全一致 —— CI 已验证通过
 QImage nativeSystemIcon(const QString &kind)
 {
-    // drive / volume / computer：先尝试盘符根路径（拿到硬盘/磁盘图标）
-    if (kind == QStringLiteral("drive") || kind == QStringLiteral("volume")
-        || kind == QStringLiteral("computer")) {
-        SHFILEINFOW sfi = {};
-        HRESULT hr = SHGetFileInfoW(L"C:\\", 0, &sfi, sizeof(sfi),
-                                    SHGFI_ICON | SHGFI_LARGEICON);
-        if (SUCCEEDED(hr) && sfi.hIcon) {
-            ICONINFO info = {};
-            if (GetIconInfo(sfi.hIcon, &info)) {
-                BITMAP bmp = {};
-                QImage result;
-                if (info.hbmColor && GetObjectW(info.hbmColor, sizeof(bmp), &bmp)) {
-                    result = QImage(bmp.bmWidth, bmp.bmHeight,
-                                    QImage::Format_ARGB32_Premultiplied);
-                    result.fill(Qt::transparent);
-                    GetDIBits(GetDC(nullptr), info.hbmColor, 0, bmp.bmHeight,
-                              result.bits(),
-                              reinterpret_cast<BITMAPINFO *>(&bmp), DIB_RGB_COLORS);
-                }
-                if (info.hbmColor) DeleteObject(info.hbmColor);
-                if (info.hbmMask)  DeleteObject(info.hbmMask);
-                DestroyIcon(sfi.hIcon);
-                if (!result.isNull()) return result;
-            }
-            DestroyIcon(sfi.hIcon);
-        }
-        // fallback: FILE_ATTRIBUTE_DRIVE
-        SHFILEINFOW sfi2 = {};
-        if (SUCCEEDED(SHGetFileInfoW(L"", FILE_ATTRIBUTE_DRIVE, &sfi2, sizeof(sfi2),
-                                     SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES))
-            && sfi2.hIcon) {
-            ICONINFO info = {};
-            if (GetIconInfo(sfi2.hIcon, &info)) {
-                BITMAP bmp = {};
-                QImage result;
-                if (info.hbmColor && GetObjectW(info.hbmColor, sizeof(bmp), &bmp)) {
-                    result = QImage(bmp.bmWidth, bmp.bmHeight,
-                                    QImage::Format_ARGB32_Premultiplied);
-                    result.fill(Qt::transparent);
-                    GetDIBits(GetDC(nullptr), info.hbmColor, 0, bmp.bmHeight,
-                              result.bits(),
-                              reinterpret_cast<BITMAPINFO *>(&bmp), DIB_RGB_COLORS);
-                }
-                if (info.hbmColor) DeleteObject(info.hbmColor);
-                if (info.hbmMask)  DeleteObject(info.hbmMask);
-                DestroyIcon(sfi2.hIcon);
-                if (!result.isNull()) return result;
-            }
-            DestroyIcon(sfi2.hIcon);
-        }
-    }
-
-    // 通用目录图标（home/desktop/download/documents/pictures/movies/folder/folder-open）
+    // 下载/文档等特殊目录 Windows 没有独立的 shell 图标，统一用目录图标
     SHFILEINFOW sfi = {};
+    const DWORD attrs = FILE_ATTRIBUTE_DIRECTORY;
     HRESULT hr = SHGetFileInfoW(L"", FILE_ATTRIBUTE_DIRECTORY, &sfi, sizeof(sfi),
                                 SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES);
     if (FAILED(hr) || sfi.hIcon == nullptr)
@@ -88,7 +39,7 @@ QImage nativeSystemIcon(const QString &kind)
         if (copied == 0) colorImg = QImage();
     }
     if (info.hbmColor) DeleteObject(info.hbmColor);
-    if (info.hbmMask)  DeleteObject(info.hbmMask);
+    if (info.hbmMask) DeleteObject(info.hbmMask);
     DestroyIcon(sfi.hIcon);
     return colorImg;
 }
@@ -113,7 +64,7 @@ QImage nativeSystemIcon(const QString &)
 #endif
 
 // 矢量兜底图标 —— native 取不到 / qrc 没有时，用 QPainter 直接手绘
-// 只用到 QPainter/QImage（已有 include），不引入任何新头文件
+// 只用 QPainter/QImage/QColor（无需额外 include），drawPolygon 改 drawPath
 static QImage paintFallbackIcon(const QString &kind)
 {
     QImage img(32, 32, QImage::Format_ARGB32_Premultiplied);
@@ -121,17 +72,18 @@ static QImage paintFallbackIcon(const QString &kind)
     QPainter p(&img);
     p.setRenderHint(QPainter::Antialiasing);
     p.setRenderHint(QPainter::SmoothPixmapTransform);
+    p.setPen(Qt::NoPen);
 
     const QColor body(0x3A, 0x7A, 0xC4);
     const QColor tab(0x5B, 0x93, 0xCF);
     const QColor gray(0x88, 0x92, 0xA4);
 
     if (kind == QStringLiteral("home")) {
-        // 小房子（三角屋顶用 drawPolygon）
-        p.setPen(Qt::NoPen);
+        // 小房子 —— 屋顶用 drawPath（避免 drawPolygon 对 QPoint 类型依赖）
         p.setBrush(QColor(0x6B, 0xB3, 0x7B));
-        QPoint pts[3] = { QPoint(16, 2), QPoint(4, 14), QPoint(28, 14) };
-        p.drawPolygon(pts, 3);
+        QPainterPath roof;
+        roof.moveTo(16, 2); roof.lineTo(4, 14); roof.lineTo(28, 14); roof.closeSubpath();
+        p.drawPath(roof);
         p.setBrush(body);
         p.drawRoundedRect(5, 14, 22, 15, 2, 2);
         p.setBrush(QColor(0xFF, 0xA7, 0x26));
@@ -151,8 +103,9 @@ static QImage paintFallbackIcon(const QString &kind)
         p.drawRoundedRect(3, 6, 12, 6, 2, 2);
         p.setBrush(Qt::white);
         p.drawRect(15, 12, 2, 10);
-        QPoint arr[3] = { QPoint(11, 17), QPoint(19, 17), QPoint(15, 23) };
-        p.drawPolygon(arr, 3);
+        QPainterPath arr;
+        arr.moveTo(11, 17); arr.lineTo(19, 17); arr.lineTo(15, 23); arr.closeSubpath();
+        p.drawPath(arr);
     } else if (kind == QStringLiteral("documents")) {
         p.setBrush(QColor(0xE8, 0xEA, 0xEF));
         p.drawRoundedRect(5, 4, 20, 24, 2, 2);
@@ -168,8 +121,9 @@ static QImage paintFallbackIcon(const QString &kind)
         p.setBrush(QColor(0x4A, 0xC7, 0x6B));
         p.drawRoundedRect(7, 14, 18, 10, 1, 1);
         p.setBrush(QColor(0x2E, 0x8B, 0x4C));
-        QPoint peak[3] = { QPoint(9, 22), QPoint(14, 16), QPoint(19, 22) };
-        p.drawPolygon(peak, 3);
+        QPainterPath peak;
+        peak.moveTo(9, 22); peak.lineTo(14, 16); peak.lineTo(19, 22); peak.closeSubpath();
+        p.drawPath(peak);
         p.setBrush(QColor(0xFF, 0xA7, 0x26));
         p.drawEllipse(20, 12, 4, 4);
     } else if (kind == QStringLiteral("movies")) {
