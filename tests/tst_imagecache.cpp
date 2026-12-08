@@ -177,6 +177,60 @@ void TestImageCache::rawEmbeddedJpeg()
 }
 
 
+void TestImageCache::rawThumbnailFallsBackToLargerSegment()
+{
+    // 回归 v1.5.3：微信转码过的 RAW 内嵌 JPEG 段全部 <48KB，
+    // 旧版缩略图选段退回「最小段」，若该段损坏就永久黑屏，而预览走最大段正常。
+    // 本测试构造「损坏小段在前 + 有效大段在后」，验证缩略图逐个候选解码成功。
+    QTemporaryDir dir;
+
+    QImage preview(300, 220, QImage::Format_RGB32);
+    for (int y = 0; y < preview.height(); ++y) {
+        for (int x = 0; x < preview.width(); ++x)
+            preview.setPixel(x, y, qRgb((x * 5 + y * 11) % 256,
+                                        (x * 17 + y * 7) % 256,
+                                        (x * 3 + y * 23) % 256));
+    }
+    QByteArray goodJpeg;
+    {
+        QBuffer buffer(&goodJpeg);
+        buffer.open(QIODevice::WriteOnly);
+        QVERIFY(preview.save(&buffer, "JPG", 90));
+    }
+
+    // 损坏小段：有 SOI/EOI 标记但中间是垃圾数据（长度 <48KB）
+    QByteArray badSegment;
+    badSegment.append(QByteArray::fromHex("ffd8"));
+    badSegment.append(QByteArray(2048, char(0x7F)));
+    badSegment.append(QByteArray::fromHex("ffd9"));
+
+    const QString path = dir.path() + QStringLiteral("/wechat.arw");
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(QByteArray(1024, '#'));   // 伪 RAW 头
+    file.write(badSegment);              // 小段（旧版会选它并失败）
+    file.write(QByteArray(512, '#'));    // 段间噪声
+    file.write(goodJpeg);                // 有效大段
+    file.write(QByteArray(512, '#'));    // 尾部
+    file.close();
+
+    PhotoRecord p;
+    p.id = QStringLiteral("raw-wechat");
+    p.path = path;
+    p.format = QStringLiteral("ARW");
+
+    ImageCache cache;
+    cache.configure(dir.path() + QStringLiteral("/cache"));
+    QSignalSpy spy(&cache, &ImageCache::imageReady);
+    QSignalSpy failSpy(&cache, &ImageCache::imageFailed);
+    cache.requestThumbnail(p, QSize(160, 160));
+    QTRY_VERIFY_WITH_TIMEOUT(!spy.isEmpty(), 5000);
+    QCOMPARE(failSpy.count(), 0);
+    const QImage decoded = qvariant_cast<QImage>(spy.first().at(1));
+    QVERIFY(!decoded.isNull());
+    QVERIFY(decoded.width() <= 160);
+}
+
 void TestImageCache::thumbnailFailureClearsPending()
 {
     // 回归 v1.4.9 的核心 bug：onFailed 曾硬编码 "full:"+id 校验 generation，

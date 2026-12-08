@@ -223,8 +223,8 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onSortChanged" in read("qml/components/FilterBar.qml"), "排序下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.5.3" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.5.3")
-    check("VERSION 1.5.3" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.5.3")
+    check("PIXORA_VERSION: 1.5.4" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.5.4")
+    check("VERSION 1.5.4" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.5.4")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
@@ -376,7 +376,7 @@ def main() -> int:
     check('alias="qml/components/ExportDialog.qml"' in read("pixora.qrc"), "ExportDialog.qml 未注册到 qrc")
     check('alias="qml/components/PixoraGlyph.qml"' in read("pixora.qrc"), "PixoraGlyph.qml 未注册到 qrc")
 
-    # 5.17 v1.5.3：审阅标记方式多选 + 底部工作台 + 图片信息兜底 + 覆盖层事件隔离
+    # 5.17 v1.5.4：审阅标记方式多选 + 底部工作台 + 图片信息兜底 + 覆盖层事件隔离
     verify_app_h = read("src/Application/AppController.h")
     verify_app_cpp = read("src/Application/AppController.cpp")
     check("reviewMarkMethods" in verify_app_h, "AppController 缺少 reviewMarkMethods 多选设置")
@@ -401,6 +401,16 @@ def main() -> int:
     check("PixoraGlyph" in verify_dock and "labelColors" in verify_dock,
           "底部工作台缺少矢量星标或颜色标签")
     check("App.imageUrl" not in verify_dock, "底部工作台禁止直读原文件")
+    check("naturalWidth: 600" in verify_dock,
+          "底部工作台内容宽度未算清（旧 520 导致组件溢出）")
+    check("fitScale" in verify_dock and "scale: dock.fitScale" in verify_dock,
+          "底部工作台窄窗口未做等比缩放，内部组件仍会越界")
+    # RAW 缩略图红线：内嵌段全部 <48KB 时不能退回最小段导致黑屏
+    verify_decode = read("src/ImageEngine/ImageDecodeTask.cpp")
+    check("candidates" in verify_decode and "std::sort" in verify_decode,
+          "RAW 缩略图未改为按优先级逐个试解码")
+    check("rawThumbnailFallsBackToLargerSegment" in read("tests/tst_imagecache.cpp"),
+          "缺少微信转码 RAW 缩略图回退回归测试")
     # 图片信息红线：尺寸永不能因为 Qt 解码器不支持而永久留 0
     verify_exif = read("src/ImageEngine/ExifReader.cpp")
     check("pixelSize(" in read("src/ImageEngine/ExifReader.h"), "ExifReader 缺少文件头尺寸兜底")

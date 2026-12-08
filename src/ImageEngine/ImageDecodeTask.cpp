@@ -8,6 +8,8 @@
 #include <QImageReader>
 #include <QTemporaryDir>
 
+#include <algorithm>
+
 #ifdef Q_OS_MACOS
 #include <QProcess>
 #endif
@@ -137,42 +139,54 @@ static QImage extractEmbeddedJpeg(const QString &path, const QSize &maxSize, boo
     }
     if (valid.isEmpty()) return QImage();
 
-    const JpegSegment chosen = [&]() {
-        JpegSegment best = valid.first();
+    // 候选段按优先级排序，逐个尝试解码：任一成功就返回。
+    // 旧版只挑一段，且在没有 ≥48KB 段时退回「最小段」——微信转码过的 RAW
+    // 内嵌段常常全部 <48KB，最小段往往是损坏/极小片段，导致缩略图永久黑屏，
+    // 而预览走最大段正常，于是出现「能预览、首页看不到图」（v1.5.3 用户实测）。
+    QVector<JpegSegment> candidates;
+    if (highRes) {
+        // 预览：最大段优先，画质最好
+        candidates = valid;
+        std::sort(candidates.begin(), candidates.end(),
+                  [](const JpegSegment &a, const JpegSegment &b) { return a.length > b.length; });
+    } else {
+        // 缩略图：先试 ≥48KB 中最小的一段（够清晰又不解码全尺寸预览）
+        JpegSegment preferred;
+        bool found = false;
         for (const JpegSegment &s : valid) {
-            if (highRes) {
-                if (s.length > best.length) best = s;   // 预览：最大段
-            } else if (s.length < best.length) {
-                best = s;
-            }
+            if (s.length < 48 * 1024) continue;
+            if (!found || s.length < preferred.length) { preferred = s; found = true; }
         }
-        // 缩略图优先用 ≥48KB 中最小的一段（排除 160×120 级小图，又不解码全尺寸预览）
-        if (!highRes) {
-            JpegSegment target;
-            bool found = false;
-            for (const JpegSegment &s : valid) {
-                if (s.length < 48 * 1024) continue;
-                if (!found || s.length < target.length) { target = s; found = true; }
-            }
-            if (found) return target;
+        if (found) candidates.append(preferred);
+        // 再按长度降序加入其余段作为兜底：大段通常更完整、可解码
+        QVector<JpegSegment> rest;
+        for (const JpegSegment &s : valid) {
+            if (found && s.start == preferred.start && s.length == preferred.length) continue;
+            rest.append(s);
         }
-        return best;
-    }();
+        std::sort(rest.begin(), rest.end(),
+                  [](const JpegSegment &a, const JpegSegment &b) { return a.length > b.length; });
+        candidates.append(rest);
+    }
 
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) return QImage();
-    file.seek(chosen.start);
-    QByteArray jpeg = file.read(chosen.length);
+    for (const JpegSegment &segment : candidates) {
+        file.seek(segment.start);
+        const QByteArray jpeg = file.read(segment.length);
+        if (jpeg.isEmpty()) continue;
+        QImage image = decodeJpegBytes(jpeg, maxSize, highRes);
+        if (image.isNull()) continue;   // 这段坏了，继续试下一段
+        file.close();
+
+        // RAW 自身的 EXIF Orientation 才是权威方向（内嵌 JPEG 多半没有 EXIF），
+        // 按相机方向做镜像/旋转，保证与实际拍摄方向一致。
+        const int orientation = RawMetadata::orientation(path);
+        if (orientation > 1) image = RawMetadata::applyOrientation(image, orientation);
+        return image;
+    }
     file.close();
-
-    QImage image = decodeJpegBytes(jpeg, maxSize, highRes);
-    if (image.isNull()) return QImage();
-
-    // RAW 自身的 EXIF Orientation 才是权威方向（内嵌 JPEG 多半没有 EXIF），
-    // 按相机方向做镜像/旋转，保证与实际拍摄方向一致。
-    const int orientation = RawMetadata::orientation(path);
-    if (orientation > 1) image = RawMetadata::applyOrientation(image, orientation);
-    return image;
+    return QImage();
 }
 
 ImageDecodeTask::ImageDecodeTask(QString photoId, QString path, QSize requestedSize,

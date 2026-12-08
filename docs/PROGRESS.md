@@ -1,7 +1,40 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-08 10:15 (GMT+8) — **v1.5.3 已发版！CI run 47966414776 四 job 全绿，Release v1.5.3 四资产齐、tag 指向本次 commit、列表排第一**
+> 最近更新：2026-12-08 10:40 (GMT+8) — **v1.5.4 本地完成待发版：Dock 宽度溢出修复 + 微信转码 RAW 缩略图黑屏修复；89 用例（87 通过 / 2 跳过）/ 静态验证全绿**
+
+## -04. 2026-12-08 v1.5.4（本轮：Dock 溢出 + 微信 RAW 缩略图）
+
+### 三项用户反馈
+
+| # | 反馈 | 结论 / 根因 | 处理 |
+|---|---|---|---|
+| 1 | 审阅模式「几分之几」下面的椭圆形是什么 | 是顶部 `1 / N` 进度胶囊（`radius: 11`），正常功能，非缺陷 | 不改动，在 Release notes 里说明 |
+| 2 | Dock 组件超出工作台长度 | 容器固定 520px，内部实际约 587px（未逐项计算） | 自然宽度按内容算清 = 600px；内容固定布局 + `fitScale` 等比缩放到容器；窄窗口不越界 |
+| 3 | 微信转过的 RAW 能预览能审阅，首页看不到缩略图 | 缩略图选段无 ≥48KB 段时退回**最小段**，微信转码后最小段损坏/极小 → 解码失败；预览走最大段故正常 | 候选段按优先级逐个试解码，任一成功即返回；新增 `rawThumbnailFallsBackToLargerSegment` 回归 |
+
+### 关键文件
+
+```
+改   qml/components/ReviewMarkDock.qml（naturalWidth 600 + fitScale 等比缩放）
+改   src/ImageEngine/ImageDecodeTask.cpp（RAW 缩略图候选段逐个试解码 + <algorithm>）
+改   tests/TestClasses.h / tests/tst_imagecache.cpp（新增回退回归测试）
+改   scripts/verify_v1_0_0.py（5.18 新增 4 项断言）
+改   CMakeLists.txt / .github/workflows/build.yml / docs/RELEASE_NOTES.md（版本 1.5.4）
+```
+
+### 验证
+
+- ✅ `cmake --build build --parallel 6`：成功
+- ✅ `ctest`：11 组 89 用例 = 87 通过 / 2 跳过 / 0 失败（新增 1 条 RAW 缩略图回退）
+- ✅ `python3 scripts/verify_v1_0_0.py`：STATIC VERIFY OK（25 cpp / 17 qml）
+- ✅ 离屏 QML 渲染：Dock 五星、分隔线、六色点全部在圆角边界内，无溢出
+
+### 红线
+
+1. **容器宽度必须由内容反推**：先逐项算清子元素占位 + 安全余量，不能拍脑袋给固定值；窄窗口用等比缩放兜底。
+2. **RAW 内嵌段不能只信一段**：段「大小」与「可解码」是两回事，`extractEmbeddedJpeg` 必须保留候选段逐个试解码链，禁止退回「只选最小段」。
+3. 用户反馈的「异常元素」先分类（进度胶囊 / 选中标记属于设计内元素），别把正常功能当 bug 修。
 
 ## -03. 2026-12-08 v1.5.3（本轮：审阅标记多选 + Dock + 信息读取根治）
 

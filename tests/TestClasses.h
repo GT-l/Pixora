@@ -19,6 +19,7 @@ private slots:
     void previewCacheHit();        // 预览解码后进入缓存，二次请求不再解码
     void previewSurvivesRestart(); // 磁盘预览缓存可跨实例复用
     void rawEmbeddedJpeg();        // 不支持解码的 RAW 容器：提取内嵌 JPEG
+    void rawThumbnailFallsBackToLargerSegment(); // 小段损坏时缩略图须回退大段（v1.5.3 微信 RAW）
     void thumbnailFailureClearsPending(); // 缩略图解码失败必须发信号并清 pending（v1.4.9）
     void cleanupTestCase();
 };

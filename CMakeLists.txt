@@ -5,7 +5,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(Pixora
-    VERSION 1.5.3
+    VERSION 1.5.4
     DESCRIPTION "Pixora — Adobe Bridge 风格跨平台照片审阅与管理工具"
     LANGUAGES CXX)
 
