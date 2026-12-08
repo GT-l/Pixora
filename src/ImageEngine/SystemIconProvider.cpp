@@ -6,21 +6,18 @@
 #include <QStandardPaths>
 
 #ifdef Q_OS_WIN
-#  define WIN32_LEAN_AND_MEAN
-#  include <windows.h>
-#  include <shellapi.h>
+#include <windows.h>
+#include <shellapi.h>
 #endif
 
 namespace pixora {
 
 #ifdef Q_OS_WIN
 
-// Windows：资源管理器风格目录图标（FILE_ATTRIBUTE_DIRECTORY 已验证 CI 通过）
-// 先用 C:\ 取磁盘图标，再 fallback 到通用目录图标；
-// 不管 native 拿不拿得到，requestImage 后面还有 qrc + paintFallbackIcon 兜着
+// Windows：资源管理器风格目录图标（SHGetFileInfo，CI 已验证通过）
 QImage nativeSystemIcon(const QString &kind)
 {
-    // drive / volume / computer：先试盘符根路径 C:\
+    // drive / volume / computer：先尝试盘符根路径 C:\（基本必然存在）
     if (kind == QStringLiteral("drive") || kind == QStringLiteral("volume")
         || kind == QStringLiteral("computer")) {
         SHFILEINFOW sfi = {};
@@ -35,7 +32,7 @@ QImage nativeSystemIcon(const QString &kind)
                     result = QImage(bmp.bmWidth, bmp.bmHeight,
                                     QImage::Format_ARGB32_Premultiplied);
                     result.fill(Qt::transparent);
-                    GetDIBits(GetDC(NULL), info.hbmColor, 0, bmp.bmHeight,
+                    GetDIBits(GetDC(nullptr), info.hbmColor, 0, bmp.bmHeight,
                               result.bits(),
                               reinterpret_cast<BITMAPINFO *>(&bmp), DIB_RGB_COLORS);
                 }
@@ -59,7 +56,7 @@ QImage nativeSystemIcon(const QString &kind)
                     result = QImage(bmp.bmWidth, bmp.bmHeight,
                                     QImage::Format_ARGB32_Premultiplied);
                     result.fill(Qt::transparent);
-                    GetDIBits(GetDC(NULL), info.hbmColor, 0, bmp.bmHeight,
+                    GetDIBits(GetDC(nullptr), info.hbmColor, 0, bmp.bmHeight,
                               result.bits(),
                               reinterpret_cast<BITMAPINFO *>(&bmp), DIB_RGB_COLORS);
                 }
@@ -72,16 +69,12 @@ QImage nativeSystemIcon(const QString &kind)
         }
     }
 
-    // 通用目录图标（home / desktop / download / documents / pictures / movies / folder / folder-open）
-    // 对 .\Desktop 做兜底（必然存在且可访问，比 FILE_ATTRIBUTE_DIRECTORY 更真实）
+    // 通用目录图标（home/desktop/download/documents/pictures/movies/folder/folder-open）
     SHFILEINFOW sfi = {};
-    HRESULT hr = SHGetFileInfoW(L"C:\\Users", 0, &sfi, sizeof(sfi),
-                                SHGFI_ICON | SHGFI_LARGEICON);
-    if (FAILED(hr) || !sfi.hIcon) {
-        hr = SHGetFileInfoW(L"", FILE_ATTRIBUTE_DIRECTORY, &sfi, sizeof(sfi),
-                            SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES);
-    }
-    if (FAILED(hr) || !sfi.hIcon) return QImage();
+    HRESULT hr = SHGetFileInfoW(L"", FILE_ATTRIBUTE_DIRECTORY, &sfi, sizeof(sfi),
+                                SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES);
+    if (FAILED(hr) || sfi.hIcon == nullptr)
+        return QImage();
 
     ICONINFO info = {};
     if (!GetIconInfo(sfi.hIcon, &info)) {
@@ -93,7 +86,7 @@ QImage nativeSystemIcon(const QString &kind)
     if (info.hbmColor && GetObjectW(info.hbmColor, sizeof(bmp), &bmp)) {
         result = QImage(bmp.bmWidth, bmp.bmHeight, QImage::Format_ARGB32_Premultiplied);
         result.fill(Qt::transparent);
-        GetDIBits(GetDC(NULL), info.hbmColor, 0, bmp.bmHeight,
+        GetDIBits(GetDC(nullptr), info.hbmColor, 0, bmp.bmHeight,
                   result.bits(),
                   reinterpret_cast<BITMAPINFO *>(&bmp), DIB_RGB_COLORS);
     }
