@@ -17,7 +17,6 @@
 #endif
 
 [Setup]
-Unicode=True
 AppId={{7C1E2A54-93F1-4E4A-9C6D-1D9D2B8F5A10}}
 AppName={#MyAppName}
 AppVersion={#APP_VERSION}
