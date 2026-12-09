@@ -42,14 +42,14 @@
     <string>${MACOSX_BUNDLE_COPYRIGHT}</string>
 
     <key>NSDesktopFolderUsageDescription</key>
-    <string>城淵镜 需要读取你在「桌面」中选择的照片文件夹，用于浏览、审阅、评级与整理。照片只在本机处理，不会上传。</string>
+    <string>Pixora 需要读取你在「桌面」中选择的照片文件夹，用于浏览、审阅、评级与整理。照片只在本机处理，不会上传。</string>
     <key>NSDocumentsFolderUsageDescription</key>
-    <string>城淵镜 需要读取你在「文稿」中选择的照片文件夹，用于浏览、审阅、评级与整理。照片只在本机处理，不会上传。</string>
+    <string>Pixora 需要读取你在「文稿」中选择的照片文件夹，用于浏览、审阅、评级与整理。照片只在本机处理，不会上传。</string>
     <key>NSDownloadsFolderUsageDescription</key>
-    <string>城淵镜 需要读取你在「下载」中选择的照片文件夹，用于浏览、审阅、评级与整理。照片只在本机处理，不会上传。</string>
+    <string>Pixora 需要读取你在「下载」中选择的照片文件夹，用于浏览、审阅、评级与整理。照片只在本机处理，不会上传。</string>
     <key>NSRemovableVolumesUsageDescription</key>
-    <string>城淵镜 需要读取你选择的外部磁盘 / 相机存储卡中的照片，用于浏览、审阅、评级与整理。</string>
+    <string>Pixora 需要读取你选择的外部磁盘 / 相机存储卡中的照片，用于浏览、审阅、评级与整理。</string>
     <key>NSNetworkVolumesUsageDescription</key>
-    <string>城淵镜 需要读取你选择的网络磁盘中的照片，用于浏览、审阅、评级与整理。</string>
+    <string>Pixora 需要读取你选择的网络磁盘中的照片，用于浏览、审阅、评级与整理。</string>
 </dict>
 </plist>

@@ -96,16 +96,26 @@ set_target_properties(Pixora PROPERTIES
     WIN32_EXECUTABLE TRUE
     MACOSX_BUNDLE_GUI_IDENTIFIER com.pixora.photomanager
     MACOSX_BUNDLE_BUNDLE_NAME "Pixora"
-    MACOSX_BUNDLE_DISPLAY_NAME "城淵镜"
+    MACOSX_BUNDLE_DISPLAY_NAME "Pixora"
     MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
     MACOSX_BUNDLE_COPYRIGHT "© 2026 Pixora"
 )
 
 if(WIN32)
-    # 嵌入 .ico 与版本信息：否则 exe / 任务栏 / 快捷方式显示默认空白图标
-    set(PIXORA_WIN_RC "${CMAKE_CURRENT_SOURCE_DIR}/../resources/windows/pixora.rc")
-    target_sources(Pixora PRIVATE ${PIXORA_WIN_RC})
+    # 嵌入 .ico 与版本信息：否则 exe / 任务栏 / 快捷方式显示默认空白图标。
+    # .rc 由模板在配置阶段生成 —— 版本号不再手写，杜绝「发版后 exe 属性仍是旧版本」。
+    file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../resources/windows/AppIcon.ico" PIXORA_ICON_PATH)
+    if(PROJECT_VERSION MATCHES "^([0-9]+)\\.([0-9]+)\\.([0-9]+)")
+        set(PIXORA_RC_VERSION "${CMAKE_MATCH_1},${CMAKE_MATCH_2},${CMAKE_MATCH_3},0")
+    else()
+        set(PIXORA_RC_VERSION "0,0,0,0")
+    endif()
+    configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/../resources/windows/pixora.rc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/pixora.rc"
+        @ONLY)
+    target_sources(Pixora PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/pixora.rc")
 endif()
 
 if(APPLE)

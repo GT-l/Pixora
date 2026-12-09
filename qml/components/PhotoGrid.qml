@@ -5,7 +5,24 @@ Rectangle {
     id: root
     color: "transparent"
     property var theme: PixoraTheme {}
+    // cellSize 是「目标缩略图边长」，不是硬性单元格宽度：
+    // 实际单元格宽度由可用宽度等分得出，窗口变宽会自动增加列数。
     property int cellSize: 168
+
+    // ---- 网格几何（单一真相源，卡片/缩略图全部从这三个数推导） ----
+    readonly property int cellGap: 10        // 单元格内左右留白（每侧 5）
+    readonly property int cardPad: 8         // 卡片内缩略图留白
+    readonly property int vExtent: 60        // 缩略图下方（文件名 + 星级）占用的高度
+
+    // 列数：按当前可用宽度能放下几个目标尺寸的单元格
+    readonly property int columns: Math.max(1, Math.floor((grid.width + cellGap) / (cellSize + cellGap)))
+    // 单元格宽度：把可用宽度等分，余数摊到各列里（不会在右侧留一条空白）
+    readonly property int colWidth: Math.max(cellSize + cellGap, Math.floor(grid.width / Math.max(1, columns)))
+    // 缩略图边长：卡片内心宽再减去左右 cardPad —— 保证永不超出卡片，也就不会被裁
+    readonly property int thumbSide: Math.max(72, colWidth - cellGap - 2 * cardPad)
+    // 解码请求边长：随单元格变化，2 倍给高 DPI 留余量
+    readonly property int thumbPixels: Math.max(320, Math.round(thumbSide * 2))
+
     signal photoClicked(int row, int modifiers)
     signal photoDoubleClicked(int row)
 
@@ -19,10 +36,11 @@ Rectangle {
         id: grid
         anchors.fill: parent
         anchors.margins: 18
+        anchors.rightMargin: 30      // 给右侧滚动条让位，避免压住最后一列卡片
         clip: true
         model: App.filtered
-        cellWidth: root.cellSize + 20
-        cellHeight: root.cellSize + 62
+        cellWidth: root.colWidth
+        cellHeight: root.thumbSide + root.vExtent
         cacheBuffer: 600
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {
@@ -40,30 +58,35 @@ Rectangle {
             // 星级快照：Repeater 的 model:5 会遮蔽外层 model.rating，必须先取到 delegate 作用域
             property int cardRating: model.rating || 0
 
-            onPhotoIdChanged: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, 420)
-            Component.onCompleted: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, 420)
+            onPhotoIdChanged: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, root.thumbPixels)
+            Component.onCompleted: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, root.thumbPixels)
 
             Rectangle {
                 id: card
                 anchors.fill: parent
-                anchors.margins: 5
+                anchors.margins: root.cellGap / 2
                 radius: root.theme.radiusLg
                 color: cell.hovering ? root.theme.cardHover : root.theme.card
                 border.width: model.selected ? 2 : 1
-                border.color: model.selected ? root.theme.accent : root.theme.border
-                scale: cell.hovering ? 1.012 : 1.0
+                border.color: model.selected ? root.theme.accent
+                                            : cell.hovering ? root.theme.borderStrong
+                                                            : root.theme.border
 
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                // v1.6.1：取消 hover 时的 scale 放大。卡片宽 = cellWidth，放大后
+                // 会越出单元格被 GridView 的 clip 切掉（表现为右侧边框缺失），
+                // 改用边框加亮 + 底色变化表达 hover。
                 Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on border.color { ColorAnimation { duration: 120 } }
 
                 Rectangle {
                     id: thumbBg
                     anchors.top: parent.top
                     anchors.left: parent.left
-                    anchors.topMargin: 9
-                    anchors.leftMargin: 9
-                    width: root.cellSize
-                    height: root.cellSize
+                    anchors.right: parent.right
+                    anchors.topMargin: root.cardPad
+                    anchors.leftMargin: root.cardPad
+                    anchors.rightMargin: root.cardPad
+                    height: width          // 正方形：永远等于卡片内心宽，不会溢出
                     radius: root.theme.radius
                     color: root.theme.bgDeep
                     clip: true
@@ -74,8 +97,8 @@ Rectangle {
                         fillMode: Image.PreserveAspectFit
                         asynchronous: true
                         cache: true
-                        sourceSize.width: root.cellSize * 2
-                        sourceSize.height: root.cellSize * 2
+                        sourceSize.width: Math.max(64, Math.round(thumbBg.width * 2))
+                        sourceSize.height: Math.max(64, Math.round(thumbBg.width * 2))
                         source: {
                             // 依赖缩略图版本号：异步生成完成后自动切换为缓存缩略图
                             const version = App.thumbnailVersion

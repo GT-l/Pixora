@@ -288,16 +288,37 @@ Rectangle {
         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.theme.border }
 
         // ===== 文件信息 + 拍摄参数（同一滚动区，信息再多也不会把布局挤爆）=====
-        Row {
+        // v1.6.1：默认只显示核心 6 项，其余（权限 / 创建访问时间 / 完整路径 …）折叠。
+        // 之前把 16 项一次性铺开，窄面板里视觉密度突然翻了三倍，看着像排版坏了。
+        RowLayout {
             spacing: 6
+            Layout.fillWidth: true
             Layout.minimumHeight: implicitHeight
-            PixoraIcon { name: "info"; size: 12; opacity: 0.6; anchors.verticalCenter: parent.verticalCenter }
+            PixoraIcon { name: "info"; size: 12; opacity: 0.6; Layout.alignment: Qt.AlignVCenter }
             Label {
                 text: qsTr("详细信息")
                 color: root.theme.textMuted
                 font.pixelSize: 11
                 font.bold: true
-                anchors.verticalCenter: parent.verticalCenter
+                Layout.alignment: Qt.AlignVCenter
+            }
+            Item { Layout.fillWidth: true }
+            Label {
+                id: detailToggle
+                visible: root.hasPhoto && root.detailExtraCount > 0
+                text: root.detailExpanded ? qsTr("收起")
+                                          : qsTr("更多 %1 项").arg(root.detailExtraCount)
+                color: detailToggleArea.containsMouse ? root.theme.accent : root.theme.textMuted
+                font.pixelSize: 10
+                Layout.alignment: Qt.AlignVCenter
+                MouseArea {
+                    id: detailToggleArea
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.detailExpanded = !root.detailExpanded
+                }
             }
         }
 
@@ -318,6 +339,7 @@ Rectangle {
                     Row {
                         width: parent.width
                         spacing: 6
+                        visible: !modelData.extra || root.detailExpanded
                         Label {
                             width: 76
                             text: modelData.k
@@ -451,37 +473,48 @@ Rectangle {
     }
 
     // ===== 文件信息行（只输出有值的项，按固定顺序，避免顺序随文件变化）=====
+    // detailExpanded=false 时只显示核心项（extra=false），其余折叠成一行「更多 N 项」
+    property bool detailExpanded: false
+    readonly property int detailExtraCount: {
+        let n = 0
+        const rows = detailRows
+        for (let i = 0; i < rows.length; ++i) if (rows[i].extra) ++n
+        return n
+    }
+
     readonly property var detailRows: {
         if (!hasPhoto) return []
         const p = viewPhoto
         const info = App.fileInfo(p.photoId || "")
         const rows = []
-        const add = function (k, v, warn) {
+        const add = function (k, v, warn, extra) {
             if (v === undefined || v === null) return
             const s = String(v)
             if (s === "") return
-            rows.push({ k: k, v: s, warn: warn === true })
+            rows.push({ k: k, v: s, warn: warn === true, extra: extra === true })
         }
         const w = p.width || 0
         const h = p.height || 0
         const hasSize = w > 0 && h > 0
+        // ---- 核心项：日常审阅真正会看的信息 ----
         add(qsTr("文件名"), p.fileName)
-        add(qsTr("扩展名"), info.suffix)
         add(qsTr("格式"), (p.format || "") + (p.companionFormat ? " + " + p.companionFormat : ""))
         add(qsTr("尺寸"), hasSize ? (w + " × " + h) : qsTr("—（无法读取）"), !hasSize)
-        if (hasSize) {
-            add(qsTr("像素"), formatMegapixels(w, h))
-            add(qsTr("宽高比"), aspectRatio(w, h))
-        }
         add(qsTr("大小"), (p.fileSize || 0) > 0 ? formatBytes(p.fileSize) : "")
-        add(qsTr("创建时间"), info.birthTime)
         add(qsTr("修改时间"), info.modified || p.modified)
-        add(qsTr("访问时间"), info.accessed)
-        add(qsTr("文件权限"), info.permissions)
         add(qsTr("所在文件夹"), info.folder)
-        add(qsTr("完整路径"), p.path)
-        add(qsTr("伴生 RAW"), p.companionPath)
-        add(qsTr("审阅状态"), reviewStateText)
+        // ---- 折叠项：排查 / 归档时才需要 ----
+        add(qsTr("扩展名"), info.suffix, false, true)
+        if (hasSize) {
+            add(qsTr("像素"), formatMegapixels(w, h), false, true)
+            add(qsTr("宽高比"), aspectRatio(w, h), false, true)
+        }
+        add(qsTr("创建时间"), info.birthTime, false, true)
+        add(qsTr("访问时间"), info.accessed, false, true)
+        add(qsTr("文件权限"), info.permissions, false, true)
+        add(qsTr("完整路径"), p.path, false, true)
+        add(qsTr("伴生 RAW"), p.companionPath, false, true)
+        add(qsTr("审阅状态"), reviewStateText, false, true)
         return rows
     }
 

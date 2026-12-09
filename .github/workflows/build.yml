@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.6.0
+  PIXORA_VERSION: 1.6.1
   QT_VERSION: 6.9.3
 
 jobs:
@@ -275,49 +275,34 @@ jobs:
           name: Pixora v${{ env.PIXORA_VERSION }}（macOS + Windows 双平台）
           make_latest: true
           body: |
-            **城淵镜 v1.6.0**：不再使用数据库，星级直接写进照片文件（XMP）；根治更新下载慢/失败；新增用户可切换主题色；「城淵镜」灯塔标识成为软件标识。
+            **Pixora v1.6.1（城淵镜系列）**：修掉 v1.6.0 带出来的四处回归 —— 设置页结构错乱、系列名被当成软件名、首页网格选中被裁切、图标不更新；外加预览窗信息区密度突然翻三倍的问题。
 
-            ### 一、新增
+            ### 一、修复
 
-            - **XMP 星级写入**：`xmp:Rating`（0–5）遵循 Adobe 标准，Lightroom Classic 可直接读取；像素蛋糕按同一标准兼容（请以你端实测为准）。颜色标签同时写 `xmp:Label`（LrC 枚举）与私有 `pixora:ColorIndex`，审阅状态只写私有命名空间，不污染其他软件。
-            - **写入策略**：JPEG / PNG / TIFF / DNG 直接写进原文件的 XMP 块；RAW（ARW / NEF / CR2 / CR3 / RAF / ORF / RW2 / PEF / SRW / CRW / NRW）与 HEIC 写同目录 `<basename>.xmp` sidecar，不碰原文件。
-            - **主题色切换**：设置 → 外观，10 个预设色 + 自定义 HEX，即时生效并写入 QSettings `ui/accent`。`accentHover / accentSoft / onAccent` 自动派生，强调色底上的文字按相对亮度自动选深/浅。
-            - **城淵镜标识**：灯塔 + 手写标识做进应用图标（icns / ico / png）与关于页品牌图；窗口标题、菜单、状态栏、macOS Bundle 显示名、Windows 安装器显示名统一为「城淵镜」。内部标识、仓库名、Release 资产前缀仍为 Pixora，保证配置路径与自动更新链不受影响。
+            - **设置页结构错乱**（v1.6.0 回归）：外观页的内容被误插进「关于与更新」页的 ColumnLayout 内部，导致关于页组件堆叠、外观页整页空白。已把外观页拆成 StackLayout 的独立子页（导航第 4 项 → `currentIndex 3`），两页互不嵌套。
+            - **系列名与软件名分离**：「城淵镜」退回为**系列主名**，只在设置导航顶部与关于页标题上方以 `城淵镜系列` 出现；软件名、窗口标题、菜单、状态栏、macOS Bundle 显示名（`MACOSX_BUNDLE_DISPLAY_NAME`）、Windows 安装器 `MyAppName` 全部恢复为 `Pixora`。
+            - **首页网格选中被裁切 / 一行只有四列**：根因是缩略图容器把宽度写死成 `cellSize`（168），而卡片内心宽只有 `cellWidth - 10`；选中时边框从 1px 变 2px，再叠加 hover 的 `scale: 1.012`，右侧直接被顶出单元格、被 `clip` 切掉；列数又由固定 `cellWidth = cellSize + 20` 决定，窗口变宽不会增列，右侧永远留一大条空白。现改为 `columns / colWidth / thumbSide` 三个值统一推导：列数按可用宽度等分、单元格宽度取整分配、缩略图用 `anchors.left/right + height: width` 保证永远是卡片内心的正方形；同时取消 hover 放大，改用边框加亮 + 底色变化表达悬停。
+            - **快捷方式 / 任务栏图标不更新**：三个真因一起修。
+              1. 资源脚本用字符串 ID `IDI_ICON1`，而资源管理器按**数字 ID 升序**取主图标，字符串名不保证被优先选中 → 改为数字 ID `1 ICON`。
+              2. 版本资源硬编码 `FILEVERSION 1,4,1,0`，发到 1.6 之后 exe 属性里还写着 1.4.1，容易被判定成「文件没更新」→ 改为 `pixora.rc.in` 模板，由 CMake 在配置阶段注入 `PROJECT_VERSION`，版本号不再手写。
+              3. 热更新只替换 exe，外壳仍拿旧图标缓存 → Windows 更新脚本补 `ie4uinit.exe -show` 刷新图标缓存；macOS 更新脚本补 `touch` + `lsregister -f` 重新登记 bundle，Finder / Dock 才会读到新图标。
+            - **预览窗下方信息「格式突变」**：不是用户误操作，而是 v1.5.5 把原来 6 行的紧凑信息块改成了 16 行全量列表 + 滚动区；从 1.5.x 直接升到 1.6.0 的机器第一次看到，视觉密度瞬间翻三倍。现在改成**核心 6 项常显 + 其余折叠**：默认只显示文件名 / 格式 / 尺寸 / 大小 / 修改时间 / 所在文件夹，右上角「更多 N 项」展开扩展名、像素、宽高比、创建/访问时间、文件权限、完整路径、伴生 RAW、审阅状态。
 
             ### 二、修改
 
-            - **彻底去数据库**：`PhotoRepository / ReviewRepository / OperationRepository` 底层改为 XMP + 内存索引 + JSON（`state.json` / `history.json`）；审阅会话、操作历史不再依赖 SQLite。`Database` 仅保留一次性旧库迁移兼容层。
-            - **更新下载重写**：请求补 UserAgent 与 20 秒无数据超时；`readyRead` 流式写 `.part`，不再把 50–70MB 整包 `readAll` 进内存；失败重试 3 次并支持 `Range` 断点续传；直连失败后走可配置镜像（`update/mirrors`，默认含 ghfast.top / gh-proxy.com）；下载后校验 zip 魔数与最小体积，拒绝把错误页当更新包。
-            - **扫描合并逻辑**：星级/标签/审阅状态从文件 XMP 读取，不再用内存索引覆盖——其他软件刚改的星级也能立刻读到。
+            - 版本号 `1.6.0` → `1.6.1`（CMake、workflow、verify 断言同步）。
+            - `scripts/verify_v1_0_0.py` 新增 5.21 段静态断言：网格列数自适应、缩略图正方形约束、禁止 hover 放大、信息区分层、双平台图标缓存刷新；品牌断言拆成「软件名必须 Pixora + 关于页必须有 城淵镜系列」，防止两者再次混用。
 
-            ### 三、删除
+            ### 三、验证
 
-            - 删除 SQLite 建库/迁移/事务代码与运行时 `QSqlDatabase` 连接（仅旧库迁移保留只读连接）。
-            - 旧 `pixora.sqlite3`、`-wal`、`-shm` 与 `PixoraUpdates/*.part` 在初始化迁移成功后自动删除；迁移失败保留旧库并提示，绝不先删后迁。
+            - `ctest` 全绿（`100% tests passed`）。
+            - `STATIC VERIFY OK`（27 cpp / 17 qml）。
+            - 实机截图核对：选中卡片四边边框完整、4 列铺满无右侧留白、外观页独立成页不再与关于页重叠、信息区回到 6 行 + 「更多 8 项」、关于页品牌标识与系列名位置正确。
 
-            ### 四、优化
+            ### 四、升级说明
 
-            - 主题强调色全仓 token 化：原先散落的 `#7AA2FF` / `#0B0B0C` 文字色改为 `theme.accent` / `theme.onAccent`，换色后无残留旧蓝。
-            - 下载进度按「已落盘字节 + 本次偏移」显示，续传时进度条不回退。
-
-            ### 五、判定规则依据
-
-            - **为什么用 XMP 而不是 EXIF rating**：LrC 与主流修图软件以 `xmp:Rating` 为星级权威字段；EXIF `Rating` 兼容性分裂。
-            - **为什么 RAW 不写原文件**：RAW 私有容器原地改写会破坏厂商结构；sidecar 是 Adobe 为 RAW 定义的标准做法。DNG 是 TIFF 容器，可安全在 IFD0 追加 XMP 标签（0x02BC）。
-            - **为什么下载会「永远失败」**：旧实现下载请求无 UserAgent、无超时、整包读进内存后一次性写盘；`github.com/releases/download` 会 302 到 `objects.githubusercontent.com`，国内网络常见慢连/中断，无重试和续传时只能从头再来，卡住则永久 busy。系统代理在 `main.cpp` 已启用，排除代理未跟随。
-
-            ### 六、安全边界 / 隐私
-
-            - JPEG / PNG / TIFF / DNG 的原文件会被改写（仅追加/替换 XMP 元数据块，像素数据不变）；写入采用临时文件 + 原子替换，失败保留原文件。
-            - RAW / HEIC 原文件绝不改动，只写 sidecar。
-            - 旧库迁移按行读取，任一条写入失败即中止并保留旧库；只删用户照片以外的应用数据。
-            - 照片、评级、审阅会话全部只存本机；仅在用户主动检查更新时联网访问 GitHub Releases / 配置的镜像。
-
-            ### 七、验证
-
-            - `ctest` 11 组测试类：91 通过 / 2 跳过 / 0 失败；新增 XMP 读写、sidecar 不碰原文件、JSON 会话恢复、镜像与 zip 魔数等回归。
-            - `STATIC VERIFY OK`（27 cpp / 17 qml），新增 5.20 段断言：标准 `xmp:Rating`、双写策略、DNG IFD0 XMP、运行时仓储无 `QSqlDatabase`、下载流式/超时/续传/校验、主题色下发、品牌落地。
-            - 构建通过，离屏 QML 启动零报错。
+            - 覆盖安装或应用内热更新后，若桌面快捷方式 / 任务栏仍显示旧图标，这是系统图标缓存残留：本次更新脚本已自动执行刷新，个别机器需要注销或重启资源管理器（`taskkill /f /im explorer.exe && start explorer.exe`）才会立刻生效。
+          
           files: |
             release-assets/**/*.dmg
             release-assets/**/*.zip

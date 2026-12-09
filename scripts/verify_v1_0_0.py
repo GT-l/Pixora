@@ -168,10 +168,13 @@ def main() -> int:
     check("singleShot" in updater, "更新检查缺少超时保护")
 
     # 5.8 v1.5.0：Windows 图标资源、桌面快捷方式、RAW 内嵌预览、更新兜底、弹窗主题
-    check("IDI_ICON1" in open("resources/windows/pixora.rc").read(), "缺少 Windows 资源脚本（exe 图标）")
+    # v1.6.1：.rc 改为模板生成，图标必须使用数字 ID（字符串 ID 不保证被资源管理器优先选中）
+    rc_tpl = open("resources/windows/pixora.rc.in").read()
+    check("\n1 ICON " in rc_tpl, "缺少 Windows 资源脚本（exe 图标未用数字 ID）")
+    check("@PIXORA_RC_VERSION@" in rc_tpl, "资源版本号未由 CMake 注入（会停留在旧版本）")
     check(len(open("resources/windows/AppIcon.ico", "rb").read()) > 10000, "缺少 Windows .ico")
     src_cmake = read("src/CMakeLists.txt")
-    check("pixora.rc" in src_cmake, "CMake 未编译 Windows 资源脚本")
+    check("pixora.rc.in" in src_cmake, "CMake 未从模板生成 Windows 资源脚本")
     iss2 = read("installer/pixora.iss")
     check("userdesktop" in iss2, "安装器未创建用户桌面快捷方式")
     check("SetupIconFile" in iss2, "安装器缺少图标")
@@ -225,8 +228,8 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onSortChanged" in read("qml/components/FilterBar.qml"), "排序下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.6.0" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.6.0")
-    check("VERSION 1.6.0" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.6.0")
+    check("PIXORA_VERSION: 1.6.1" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.6.1")
+    check("VERSION 1.6.1" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.6.1")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
@@ -483,10 +486,28 @@ def main() -> int:
     check("App.themeAccent" in theme_qml and "onAccent" in theme_qml,
           "主题色未从 App 统一下发或缺少对比度文字色")
     check("// ---------- 外观 ----------" in read("qml/main.qml"), "设置页缺少外观 tab")
-    check("城淵镜" in read("qml/main.qml") and "BrandMark.png" in read("qml/main.qml"),
-          "城淵镜品牌标识未落地到窗口/关于页")
-    check("城淵镜" in read("src/CMakeLists.txt"), "macOS bundle 显示名未改")
-    check("#define MyAppName \"城淵镜\"" in read("installer/pixora.iss"), "Windows 安装器显示名未改")
+    # v1.6.1：城淵镜是「系列主名」，软件名仍是 Pixora —— 两者不能混用
+    check("BrandMark.png" in read("qml/main.qml"), "品牌标识未落地到关于页")
+    check("城淵镜系列" in read("qml/main.qml"), "设置/关于页缺少系列主名")
+    check('MACOSX_BUNDLE_DISPLAY_NAME "Pixora"' in read("src/CMakeLists.txt"),
+          "macOS bundle 显示名被改成系列名（软件名必须是 Pixora）")
+    check('#define MyAppName "Pixora"' in read("installer/pixora.iss"),
+          "Windows 安装器显示名被改成系列名（软件名必须是 Pixora）")
+
+    # 5.21 v1.6.1：网格自适应列数 + 选中不裁切 + 图标更新链路 + 信息区折叠
+    grid_qml = read("qml/components/PhotoGrid.qml")
+    check("readonly property int columns" in grid_qml and "colWidth" in grid_qml,
+          "照片网格未按可用宽度等分列宽（右侧会留白、窗口变宽不增列）")
+    check("height: width" in grid_qml, "缩略图未按卡片内心宽取正方形（选中时右侧会被裁）")
+    check("scale: cell.hovering" not in grid_qml,
+          "卡片 hover 仍在放大（会越出单元格被 clip 切掉右边框）")
+    prev_qml_fields = read("qml/components/PreviewPane.qml")
+    check("detailExpanded" in prev_qml_fields and "detailExtraCount" in prev_qml_fields,
+          "详细信息未做「核心项 + 折叠项」分层（16 行全铺开看着像排版坏了）")
+    win_adapter = read("src/PlatformAdapter/WindowsPlatformAdapter.cpp")
+    check("ie4uinit" in win_adapter, "Windows 覆盖更新后未刷新图标缓存（快捷方式/任务栏仍是旧图标）")
+    mac_adapter = read("src/PlatformAdapter/MacPlatformAdapter.cpp")
+    check("lsregister" in mac_adapter, "macOS 覆盖更新后未重新登记 bundle（Dock/Finder 仍是旧图标）")
 
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")

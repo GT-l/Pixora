@@ -171,6 +171,9 @@ Error MacPlatformAdapter::buildUpdateScript(const QString &stagingRoot, const QS
     script += QStringLiteral("  /usr/bin/codesign --force --deep --sign - \"$TARGET\" 2>/dev/null || true\n");
     // 清除隔离属性，避免替换后 Gatekeeper 再次拦截
     script += QStringLiteral("  /usr/bin/xattr -cr \"$TARGET\" 2>/dev/null || true\n");
+    // 让 LaunchServices 重新登记 bundle：否则 Finder / Dock 会继续显示上一版的图标缓存
+    script += QStringLiteral("  /usr/bin/touch \"$TARGET\" 2>/dev/null || true\n");
+    script += QStringLiteral("  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f \"$TARGET\" 2>/dev/null || true\n");
     script += QStringLiteral("  /usr/bin/open \"$TARGET\"\n");
     script += QStringLiteral("else\n");
     script += QStringLiteral("  echo \"copy failed\"\n");

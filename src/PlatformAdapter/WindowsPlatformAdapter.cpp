@@ -161,6 +161,9 @@ Error WindowsPlatformAdapter::buildUpdateScript(const QString &stagingRoot, cons
     // 覆盖安装目录
     script += QStringLiteral("Copy-Item -Path (Join-Path $staged '*') -Destination $appDir -Recurse -Force\n");
     script += QStringLiteral("Write-Output \"copied new files\"\n");
+    // 覆盖 exe 后资源管理器仍会用旧图标缓存（快捷方式 / 任务栏显示上一版图标），
+    // ie4uinit -show 让外壳重新读取图标；失败不影响启动。
+    script += QStringLiteral("try { Start-Process -FilePath 'ie4uinit.exe' -ArgumentList '-show' -NoNewWindow -Wait -ErrorAction SilentlyContinue } catch { }\n");
     script += QStringLiteral("Start-Process (Join-Path $appDir 'Pixora.exe')\n");
     script += QStringLiteral("Stop-Transcript | Out-Null\n");
 

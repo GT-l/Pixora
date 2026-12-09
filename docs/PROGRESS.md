@@ -1,7 +1,46 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-09 12:00 (GMT+8) — **v1.6.0 已发版：去数据库 + XMP 星级 + 更新下载根治 + 主题色 + 城淵镜品牌；CI run 48224381952 全绿**
+> 最近更新：2026-12-09 12:40 (GMT+8) — **v1.6.1 待发版：修 v1.6.0 四处回归（设置页结构 / 系列名与软件名 / 网格裁切 / 图标不更新）+ 预览信息区按核心/折叠分层**
+
+## -06. 2026-12-09 v1.6.1（本轮：v1.6.0 回归修复 + 五条用户反馈）
+
+### 用户反馈 → 根因 → 处理
+
+| # | 用户原话 | 根因（实证） | 处理 |
+|---|---|---|---|
+| 1 | 「外观 tab 内容加到关于与更新里面了，关于页组件堆叠，外观 tab 空白」 | 上一轮用脚本插入外观页时，整块 ColumnLayout 落在了关于页 ColumnLayout 内部（少切一层收尾括号） | 把「// ---------- 外观 ----------」整块剪出、去掉一级缩进，重新挂到 StackLayout 末尾成为独立子页（导航 index 3 ↔ currentIndex 3） |
+| 2 | 「不要把城淵镜作为软件名，要作为系列主名」 | 上一轮把 `appName` / 窗口标题 / 菜单 / 状态栏 / `MACOSX_BUNDLE_DISPLAY_NAME` / `MyAppName` 全改成了城淵镜，与用户「仅展示层」的本意跑偏 | 软件名全部回落 `Pixora`；新增 `城淵镜系列` 标签（设置导航顶部 + 关于页标题上方，`theme.accent` 9–10px letterspacing 1.2–1.5） |
+| 3 | 「导入文件后首页选中照片的边框右侧有裁切，一行只能显示四个，右侧留白较大」 | ① `thumbBg` 宽写死 `root.cellSize`(168)，卡片内心宽实为 `cellWidth-10`=178；② 选中时 `border.width` 1→2，`thumbBg` 9+168=177 已贴边；③ hover `scale: 1.012` 把 188 撑到 190.3，越出单元格被 GridView `clip` 切掉；④ `cellWidth = cellSize+20` 固定，窗口变宽不增列 | `PhotoGrid` 改为单一几何源：`columns = floor((grid.width+cellGap)/(cellSize+cellGap))`、`colWidth = floor(grid.width/columns)`、`thumbSide = colWidth-cellGap-2*cardPad`；`thumbBg` 改 `anchors.left/right + height: width`；删除 hover `scale`，改 `border.color` 加亮（新增 `Behavior on border.color`）；`anchors.rightMargin: 30` 给滚动条让位；缩略图解码边长随单元格（`thumbPixels`） |
+| 4 | 「没有更新软件快捷方式以及任务栏图标」 | ① `.rc` 用字符串资源 ID `IDI_ICON1`，资源管理器取主图标按**数字 ID 升序**，字符串名不保证选中；② 版本资源硬编码 `FILEVERSION 1,4,1,0`（发到 1.6 仍显示 1.4.1）；③ 热更新只覆盖 exe，Windows 图标缓存 / macOS LaunchServices 仍持旧图标 | `resources/windows/pixora.rc` → `pixora.rc.in` 模板：`1 ICON "@PIXORA_ICON_PATH@"` + `@PIXORA_RC_VERSION@`，由 `src/CMakeLists.txt` `configure_file` 注入 `PROJECT_VERSION`（正则拆 major/minor/patch）；`WindowsPlatformAdapter` 更新脚本补 `ie4uinit.exe -show`；`MacPlatformAdapter` 补 `touch "$TARGET"` + `lsregister -f` |
+| 5 | 「不知道做了什么操作导致预览窗下方的信息显示格式突变」 | 不是用户误操作：v1.5.5（commit 0ac6c9c）把原本 6 行 GridLayout 紧凑信息块改成 16 行全量列表（文件名/扩展名/权限/创建访问时间/完整路径…）塞进 ScrollView；用户从 1.5.1 直升 1.6.0，第一次看到密度×3 | `PreviewPane` 引入 `detailExpanded` / `detailExtraCount`：核心 6 项（文件名/格式/尺寸/大小/修改时间/所在文件夹）常显，其余 8 项按 `extra` 标记折叠，标题右侧「更多 N 项 / 收起」切换 |
+
+### 关键文件
+
+```
+改 qml/components/PhotoGrid.qml      （columns/colWidth/thumbSide 自适应、取消 hover 放大）
+改 qml/components/PreviewPane.qml    （detailExpanded 分层、标题行 Row→RowLayout + 折叠开关）
+改 qml/main.qml                      （外观页独立成 StackLayout 子页、软件名回落 Pixora、城淵镜系列标签）
+改 src/CMakeLists.txt                （configure_file 生成 pixora.rc）
+新 resources/windows/pixora.rc.in    （数字图标 ID + 版本占位符）
+删 resources/windows/pixora.rc       （硬编码 1.4.1 的旧脚本）
+改 src/PlatformAdapter/WindowsPlatformAdapter.cpp （ie4uinit -show 刷新图标缓存）
+改 src/PlatformAdapter/MacPlatformAdapter.cpp     （touch + lsregister -f 重新登记 bundle）
+改 CMakeLists.txt / .github/workflows/build.yml   （1.6.0 → 1.6.1，Release body 整体替换）
+改 scripts/verify_v1_0_0.py          （版本断言 + 5.21 段 + 品牌断言拆分）
+改 docs/{PROGRESS.md,RELEASE_NOTES.md}
+```
+
+### 本轮踩到的坑（后续别重犯）
+
+- **QML 结构改动必须复核括号归属**：上一轮插入外观页时把内容塞进了关于页的 ColumnLayout，QML 不报错（语法合法），运行时才表现为「关于页堆叠 + 外观页空白」。改用「先剪出 + 降缩进 + 重新挂」的方式，改完必须实机截图确认。
+- **`clip: true` + `scale` 必然切边**：GridView 单元格内的卡片做 hover 放大，只要放大后宽度超过 `cellWidth` 就会被切。要用放大动画就必须给 cell 预留放大余量，否则改边框/底色。
+- **`.rc` 图标 ID 用数字**：字符串 ID（`IDI_ICON1`）能被 `LoadIconByName` 找到，但 Explorer / 快捷方式取主图标是按数字 ID 升序枚举，字符串名可能排到最后甚至回落占位图标。
+- **资源版本号不要手写**：`FILEVERSION` 与 `PROJECT_VERSION` 分离过一次就必然再分叉，直接用 `configure_file` 从工程版本注入。
+- **改完 icon 还要刷缓存**：Windows 需要 `ie4uinit -show`，macOS 需要 `lsregister -f`，否则覆盖安装后外壳仍显示旧图标，用户会以为没更新。
+- **本地实机验证成本可接受**：`cmake --build build` + 直接跑 `build/src/Pixora.app/Contents/MacOS/Pixora <文件夹>` + `screencapture`，比猜 QML 快得多。临时用 `Timer` 自动选中首图 / 打开设置页截图，验证后立即删除。
+
+---
 
 ## -07. 2026-12-09 v1.6.0（本轮：四项用户需求）
 
