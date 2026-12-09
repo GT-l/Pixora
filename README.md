@@ -1,8 +1,8 @@
-# Pixora
+# 城淵镜（内部工程名 Pixora）
 
-**跨平台专业照片管理软件（macOS + Windows）** — 以 Adobe Bridge 风格 **Review Mode（审阅模式）** 为核心的照片浏览、审阅、评级、标记、筛选与分类整理工具。
+**跨平台专业照片管理软件（macOS + Windows）** — 以 Adobe Bridge 风格 **Review Mode（审阅模式）** 为核心的照片浏览、审阅、评级、标记、筛选与分类整理工具。v1.6 起软件显示名为「城淵镜」；仓库名、Release 资产前缀和内部标识仍保留 Pixora，以保证配置路径与自动更新链稳定。
 
-- 技术栈：C++17 / Qt 6.9.3 / Qt Quick + QML / CMake / SQLite / Qt Concurrent + QThreadPool
+- 技术栈：C++17 / Qt 6.9.3 / Qt Quick + QML / CMake / XMP + JSON / Qt Concurrent + QThreadPool
 - 仓库：<https://github.com/GT-l/Pixora>
 - 下载：[Releases 最新版本](https://github.com/GT-l/Pixora/releases/latest)
 - 使用说明：[`docs/使用说明.txt`](docs/使用说明.txt)

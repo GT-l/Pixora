@@ -9,10 +9,12 @@
 #include "Organizer.h"
 #include "PhotoLibrary.h"
 #include "PhotoRepository.h"
+#include "XmpMetadata.h"
 #include "PlatformAdapter.h"
 #include "ReviewEngine.h"
 #include "UpdateChecker.h"
 
+#include <QColor>
 #include <QDateTime>
 #include <QDebug>
 #include <QDir>
@@ -77,6 +79,8 @@ AppController::AppController(QObject *parent)
     m_filter->setSourceModel(m_library);
 
     QSettings settings;
+    const QString savedAccent = settings.value(QStringLiteral("ui/accent"), m_themeAccent).toString();
+    if (QColor(savedAccent).isValid()) m_themeAccent = savedAccent;
     m_reviewEndAction = qBound(static_cast<int>(ReviewLoop),
                                settings.value(QStringLiteral("review/endAction"),
                                               static_cast<int>(ReviewLoop)).toInt(),
@@ -126,7 +130,19 @@ AppController::AppController(QObject *parent)
 
 AppController::~AppController() = default;
 
-QString AppController::appName() const { return QStringLiteral("Pixora"); }
+QString AppController::appName() const { return QStringLiteral("城淵镜"); }
+QString AppController::themeAccent() const { return m_themeAccent; }
+
+void AppController::setThemeAccent(const QString &color)
+{
+    const QColor c(color);
+    if (!c.isValid() || color == m_themeAccent) return;
+    m_themeAccent = color;
+    QSettings settings;
+    settings.setValue(QStringLiteral("ui/accent"), m_themeAccent);
+    emit themeAccentChanged();
+}
+
 QString AppController::appVersion() const { return QStringLiteral(PIXORA_VERSION_STRING); }
 QString AppController::platform() const { return PlatformAdapter::instance().platformName(); }
 QString AppController::currentFolder() const { return m_currentFolder; }
@@ -420,16 +436,17 @@ void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pix
         return;
     }
 
-    // 保留已有的评级/标签/审阅状态：扫描结果以数据库记录为准补齐
+    // 评级/标签/审阅状态的唯一权威来源是文件 XMP（sidecar 或内嵌），
+    // 不能直接拿内存索引覆盖，否则其他软件刚改的星级在本机永远读不到。
     PhotoRepository repo;
     QVector<PhotoRecord> merged;
     merged.reserve(photos.size());
     for (PhotoRecord p : photos) {
-        const PhotoRecord existing = repo.findById(p.id);
-        if (!existing.id.isEmpty()) {
-            p.rating = existing.rating;
-            p.colorLabel = existing.colorLabel;
-            p.reviewState = existing.reviewState;
+        const XmpMetadata::Meta meta = XmpMetadata::read(p.path);
+        if (meta.found) {
+            p.rating = meta.rating;
+            p.colorLabel = meta.color;
+            p.reviewState = meta.state;
         }
         merged.push_back(p);
     }

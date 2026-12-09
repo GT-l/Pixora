@@ -1,7 +1,62 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-08 18:40 (GMT+8) — **文档更新：README 去掉版本号硬编码、新增 `docs/使用说明.txt`；未发版（commit 带 `[skip ci]`）**
+> 最近更新：2026-12-09 11:40 (GMT+8) — **v1.6.0：去数据库 + XMP 星级 + 更新下载根治 + 主题色 + 城淵镜品牌；已构建测试通过，待推送发版**
+
+## -07. 2026-12-09 v1.6.0（本轮：四项用户需求）
+
+### 用户拍板（AskUserQuestion 确认）
+
+| # | 决策 | 用户选择 |
+|---|---|---|
+| 1 | 星级写入位置 | **RAW 写 XMP sidecar；JPG / DNG 等写原文件** |
+| 2 | 更新时清理范围 | **旧数据库 + WAL + 更新半成品**（不删照片、不删缓存） |
+| 3 | 改名范围 | **仅展示层**；内部标识 / 仓库 / Release 资产前缀保持 Pixora |
+| 4 | 发版 | **验证后直接发 v1.6.0** |
+
+### 四项改动与根因
+
+| # | 需求 | 根因 / 结论 | 实现 |
+|---|---|---|---|
+| 1 | 不再使用数据库，星级写进文件，LrC / 像素蛋糕可读 | 星级原先只写 SQLite，其他软件完全读不到；库里还有会话/历史/文件夹表，必须一并迁移 | 新增 `XmpMetadata`（标准 `xmp:Rating` + `xmp:Label` + 私有命名空间）与 `MetadataStore`（XMP + 内存索引 + `state.json`/`history.json`）；三个 Repository 改薄封装；`Database` 只剩一次性迁移兼容层 |
+| 2 | 检查更新下载慢且永远失败 | **已实证**：`src/main.cpp:71` 系统代理已开，排除代理；旧下载请求无 UserAgent、无超时；`readAll()` 把 50–70MB 整包进内存再整体写盘（双倍 IO）；`github.com/releases/download` 302 到 `objects.githubusercontent.com` 国内慢/断，无重试无续传 → 卡住永久 busy、断了从头再来 | UserAgent + 20s 无数据超时 + `readyRead` 流式写 `.part` + 3 次重试 + `Range` 断点续传（206/200 分流）+ 镜像兜底（可配置 `update/mirrors`）+ zip 魔数/最小体积校验 |
+| 3 | 用户可修改切换主题色 | `PixoraTheme.qml` 是 `readonly property`，且多处 `PixoraTheme {}` 实例，单点改色只影响一个弹窗 | `AppController::themeAccent`（QSettings `ui/accent`）统一下发；`PixoraTheme` 派生 `accentHover/accentSoft/onAccent`；设置页新增「外观」tab（10 预设 + HEX）；全仓硬编码 `#7AA2FF` / 文字 `#0B0B0C` 改 token |
+| 4 | 「城淵镜」做成软件标识 | 用户给定灯塔 + 手写标识图片 | 生成方形 app icon（icns/ico/png）与横版 BrandMark；窗口标题、菜单、状态栏、关于页、Bundle 显示名、安装器显示名统一；内部标识与资产名不动 |
+
+### 关键文件
+
+```
+新增 src/DataStorage/XmpMetadata.{h,cpp}   （JPEG APP1 / PNG iTXt / TIFF-DNG IFD0 0x02BC / RAW sidecar）
+新增 src/DataStorage/MetadataStore.{h,cpp} （无库索引、JSON 会话/历史、旧库一次性迁移+清理）
+改   src/DataStorage/{Database,PhotoRepository,ReviewRepository,OperationRepository}.{h,cpp}
+改   src/Application/AppController.{h,cpp}  src/Application/UpdateChecker.{h,cpp}
+改   qml/components/PixoraTheme.qml  qml/main.qml  qml/components/{FolderPanel,ExportDialog,OrganizeDialog,ResultDialog}.qml
+改   resources/{Info.plist.in,AppIcon.png,AppIcon.icns,BrandMark.png,windows/AppIcon.ico}
+改   pixora.qrc  src/CMakeLists.txt  CMakeLists.txt  installer/pixora.iss（UTF-8 BOM + Unicode True）
+改   .github/workflows/build.yml（版本 1.6.0 + Release body 整体替换）
+改   scripts/verify_v1_0_0.py（版本断言 + 5.20 段）
+改   tests/{tst_database,tst_photomanager,tst_reviewengine,tst_updatechecker}.cpp  tests/TestClasses.h
+改   README.md  docs/{RELEASE_NOTES.md,PROGRESS.md,使用说明.txt}
+```
+
+### 红线（新增，禁止改坏）
+
+1. **星级权威来源是文件 XMP**：扫描合并禁止用内存索引覆盖文件（其他软件刚改的星级必须能读到）。
+2. **RAW / HEIC 绝不写原文件**，只写 `basename.xmp`；JPEG/PNG/TIFF/DNG 可嵌入但必须原子替换，失败保留原文件。
+3. **旧库迁移必须先写 XMP 成功再删库**；任一条失败保留 `pixora.sqlite3`，禁止先删后迁。
+4. **更新下载禁止 `readAll()` 整包进内存**；超时 / 重试 / 续传 / zip 校验四件套不得删除。
+5. **主题色只改强调色**，中性灰底板不变；文字对比度靠 `onAccent` 自动计算。
+6. **品牌改名只改展示层**：`QCoreApplication::setApplicationName`、bundle id、仓库名、Release 资产前缀 `Pixora-<ver>-...` 保持，否则 AppData 路径变化 + 更新器失效。
+
+### 验证
+
+- `cmake --build build --parallel 6` 通过；`ctest` 11 组 91 通过 / 2 跳过 / 0 失败。
+- `python3 scripts/verify_v1_0_0.py` → `STATIC VERIFY OK`（27 cpp / 17 qml）。
+- 离屏 QML 启动零报错；XMP 回归覆盖 JPEG/RAW sidecar、重扫恢复、DNG/TIFF IFD0。
+
+### 发版状态
+
+⏳ 待推送：本地构建与静态校验均通过，Release notes 已整体替换为 v1.6.0，等待 Git Data API 推送触发 CI。
 
 ## -06. 2026-12-08 文档：README 重写 + 使用说明（无需发版）
 

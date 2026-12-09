@@ -6,6 +6,8 @@ set(PIXORA_CORE_SOURCES
     Core/Error.cpp
 
     DataStorage/Database.cpp
+    DataStorage/XmpMetadata.cpp
+    DataStorage/MetadataStore.cpp
     DataStorage/PhotoRepository.cpp
     DataStorage/ReviewRepository.cpp
     DataStorage/OperationRepository.cpp
@@ -94,7 +96,7 @@ set_target_properties(Pixora PROPERTIES
     WIN32_EXECUTABLE TRUE
     MACOSX_BUNDLE_GUI_IDENTIFIER com.pixora.photomanager
     MACOSX_BUNDLE_BUNDLE_NAME "Pixora"
-    MACOSX_BUNDLE_DISPLAY_NAME "Pixora"
+    MACOSX_BUNDLE_DISPLAY_NAME "城淵镜"
     MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
     MACOSX_BUNDLE_COPYRIGHT "© 2026 Pixora"

@@ -5,17 +5,23 @@
 
 #include <QTest>
 #include <QTemporaryDir>
+#include <QImage>
 
 namespace {
-QVector<pixora::PhotoRecord> seedPhotos(int count)
+QVector<pixora::PhotoRecord> seedPhotos(const QTemporaryDir &dir, int count)
 {
     QVector<pixora::PhotoRecord> items;
     PhotoRepository repo;
     for (int i = 0; i < count; ++i) {
+        const QString name = QStringLiteral("rev-%1.jpg").arg(i);
+        const QString path = dir.filePath(name);
+        QImage image(8, 8, QImage::Format_RGB32);
+        image.fill(Qt::white);
+        image.save(path, "JPEG");
         pixora::PhotoRecord p;
         p.id = QStringLiteral("rev-%1").arg(i);
-        p.path = QStringLiteral("/photos/rev-%1.jpg").arg(i);
-        p.fileName = QStringLiteral("rev-%1.jpg").arg(i);
+        p.path = path;
+        p.fileName = name;
         p.format = QStringLiteral("JPEG");
         repo.upsert(p);
         items.push_back(p);
@@ -38,7 +44,7 @@ void TestReviewEngine::keepAndReject()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
-    const auto items = seedPhotos(5);
+    const auto items = seedPhotos(dir,5);
     ReviewEngine engine;
 
     QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
@@ -66,7 +72,7 @@ void TestReviewEngine::noPhysicalDelete()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
-    const auto items = seedPhotos(3);
+    const auto items = seedPhotos(dir,3);
     ReviewEngine engine;
     QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
     engine.reject();
@@ -79,7 +85,7 @@ void TestReviewEngine::canReverseState()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
-    const auto items = seedPhotos(3);
+    const auto items = seedPhotos(dir,3);
     ReviewEngine engine;
     QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
     engine.keep();
@@ -94,7 +100,7 @@ void TestReviewEngine::removeProgress()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
-    const auto items = seedPhotos(4);
+    const auto items = seedPhotos(dir,4);
     ReviewEngine engine;
     QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
     engine.next();
@@ -111,7 +117,7 @@ void TestReviewEngine::wrapAtEnd()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
-    const auto items = seedPhotos(3);
+    const auto items = seedPhotos(dir,3);
     ReviewEngine engine;
     QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
 
@@ -127,7 +133,7 @@ void TestReviewEngine::sessionPersist()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
-    const auto items = seedPhotos(6);
+    const auto items = seedPhotos(dir,6);
     ReviewEngine engine;
     QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
     engine.keep();
@@ -156,7 +162,7 @@ void TestReviewEngine::ratingSnapshotSync()
     // 这是 QML 绑定 currentPhoto 的星级 Row / 中心槽位即时刷新的根基
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
-    const auto items = seedPhotos(3);
+    const auto items = seedPhotos(dir,3);
     ReviewEngine engine;
     QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
 
@@ -184,7 +190,7 @@ void TestReviewEngine::ratingSignalCounts()
     // A 组：连续改两次星级 → cursorChanged / ratingsVersionChanged 各 +2
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
-    const auto items = seedPhotos(3);
+    const auto items = seedPhotos(dir,3);
     ReviewEngine engine;
     QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
 
@@ -212,7 +218,7 @@ void TestReviewEngine::resumeKeepsRating()
     // resume 重读 photos 表后星级不丢
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/r.sqlite3"));
-    const auto items = seedPhotos(4);
+    const auto items = seedPhotos(dir,4);
     ReviewEngine engine;
     QVERIFY(engine.start(idsOf(items), QStringLiteral("/photos")));
     engine.setRatingForId(items[1].id, 5);

@@ -12,8 +12,7 @@
 #include <QJsonObject>
 #include <QNetworkRequest>
 #include <QRegularExpression>
-#include <QTimer>
-#include <QSaveFile>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QVersionNumber>
@@ -23,11 +22,15 @@ namespace {
 const QString kReleasesApi = QStringLiteral("https://api.github.com/repos/GT-l/Pixora/releases/latest");
 const QString kReleasesPage = QStringLiteral("https://github.com/GT-l/Pixora/releases/latest");
 const QString kCurrentVersion = QStringLiteral(PIXORA_VERSION_STRING);
+constexpr int kStallTimeoutMs = 20000;
+constexpr int kMaxRetries = 3;
 } // namespace
 
 UpdateChecker::UpdateChecker(QObject *parent) : QObject(parent)
 {
     setStatus(QStringLiteral("尚未检查更新"));
+    m_stallTimer.setSingleShot(true);
+    connect(&m_stallTimer, &QTimer::timeout, this, &UpdateChecker::abortDownload);
 }
 
 bool UpdateChecker::busy() const { return m_busy; }
@@ -64,21 +67,16 @@ QString UpdateChecker::normalizeTagVersion(const QString &tag)
 {
     QString v = tag.trimmed();
     if (v.startsWith(QLatin1Char('v'), Qt::CaseInsensitive)) v = v.mid(1);
-    // 预发布（1.5.0-rc.1）与构建号（1.5.0+build2）不参与数值比较：
-    // releases/latest 不会返回预发布，Atom 兜底源可能返回，按主干版本处理
     const int cut = v.indexOf(QLatin1Char('-'));
     if (cut >= 0) v = v.left(cut);
     const int plus = v.indexOf(QLatin1Char('+'));
     if (plus >= 0) v = v.left(plus);
-    // 非数字主干（如 nightly / latest）视为无有效版本
     if (v.isEmpty() || !v.at(0).isDigit()) return QString();
     return v;
 }
 
 QString UpdateChecker::selectUpdateAsset(const QStringList &assetNames)
 {
-    // 优先 zip（热更新包），其次 DMG（macOS 手动安装兜底）。
-    // 通过平台标记精确匹配，避免误选其他平台的资产。
 #ifdef Q_OS_MACOS
     const QString platformTag = QStringLiteral("macOS-arm64");
 #else
@@ -90,13 +88,34 @@ QString UpdateChecker::selectUpdateAsset(const QStringList &assetNames)
         if (!name.contains(platformTag, Qt::CaseInsensitive)) continue;
         if (name.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive) && zipAsset.isEmpty())
             zipAsset = name;
-        // macOS 的热更新兜底是 DMG；Windows 的安装器（Setup.exe）不走热更新
 #ifdef Q_OS_MACOS
         if (name.endsWith(QStringLiteral(".dmg"), Qt::CaseInsensitive) && installerAsset.isEmpty())
             installerAsset = name;
 #endif
     }
     return zipAsset.isEmpty() ? installerAsset : zipAsset;
+}
+
+QStringList UpdateChecker::defaultMirrors()
+{
+    // 直连 GitHub Releases 在国内常被 CDN 重置；镜像仅作为失败后的兜底，
+    // 用户可在设置里改 update/mirrors（留空则只走直连）。
+    return QStringList() << QStringLiteral("https://ghfast.top/")
+                         << QStringLiteral("https://gh-proxy.com/");
+}
+
+QString UpdateChecker::applyMirror(const QString &url, const QString &mirrorBase)
+{
+    QString m = mirrorBase.trimmed();
+    if (m.isEmpty()) return url;
+    while (m.endsWith(QLatin1Char('/'))) m.chop(1);
+    return m + QLatin1Char('/') + url;
+}
+
+bool UpdateChecker::looksLikeZip(const QByteArray &head)
+{
+    return head.size() >= 4
+        && (head.startsWith("PK\x03\x04") || head.startsWith("PK\x05\x06") || head.startsWith("PK\x07\x08"));
 }
 
 bool UpdateChecker::hotUpdateReady() const { return m_hotUpdateReady; }
@@ -125,22 +144,18 @@ QString UpdateChecker::downloadDir() const
 void UpdateChecker::check()
 {
     if (m_busy) return;
-    m_triedAtom = false;   // 每次检查都允许走备用通道
+    m_triedAtom = false;
     setBusy(true);
     setStatus(QStringLiteral("正在检查更新…"));
     qInfo() << "[Update] 检查更新开始：" << kReleasesApi;
 
     QNetworkRequest request{QUrl{kReleasesApi}};
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Pixora-Updater/1.0"));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Pixora-Updater/1.6"));
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
     m_checkReply = m_manager.get(request);
     connect(m_checkReply, &QNetworkReply::finished, this, &UpdateChecker::onCheckFinished);
-
-    // 超时保护：网络被拦截时请求会长时间挂起，busy 一直为 true 会让按钮「点了没反应」
-    QTimer::singleShot(15000, this, [this]() {
-        if (m_checkReply) m_checkReply->abort();
-    });
+    QTimer::singleShot(15000, this, [this]() { if (m_checkReply) m_checkReply->abort(); });
 }
 
 void UpdateChecker::onCheckFinished()
@@ -157,7 +172,6 @@ void UpdateChecker::onCheckFinished()
         const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         qWarning() << "[Update] 检查请求失败：error =" << error
                    << "httpStatus =" << httpStatus << reply->errorString();
-        // API 限流 / 网络异常：改用无频率限制的 releases Atom 源兜底
         if (!m_triedAtom) {
             m_triedAtom = true;
             qInfo() << "[Update] 主通道失败，切换 Atom 兜底源";
@@ -183,7 +197,6 @@ void UpdateChecker::onCheckFinished()
     }
 
     const QJsonObject obj = doc.object();
-    // C4：tag 统一规范化（v 前缀 / 预发布 / 构建号）再比较，避免解析边界误判
     const QString tag = obj.value(QStringLiteral("tag_name")).toString();
     const QString version = normalizeTagVersion(tag);
     if (version.isEmpty()) {
@@ -235,70 +248,166 @@ void UpdateChecker::downloadAndInstall()
     setBusy(true);
     m_downloaded = 0;
     m_total = 0;
+    m_downloadBase = 0;
+    m_retryCount = 0;
+    m_expectingRange = false;
     setHotUpdateReady(false);
     emit downloadProgressChanged();
     setStatus(QStringLiteral("正在下载更新…"));
 
-    const QString fileName = QUrl(m_downloadUrl).fileName();
-    m_downloadPath = QDir(downloadDir()).filePath(fileName);
+    m_downloadPath = QDir(downloadDir()).filePath(QUrl(m_downloadUrl).fileName());
     if (QFile::exists(m_downloadPath)) QFile::remove(m_downloadPath);
-    qInfo() << "[Update] 开始下载：" << m_downloadUrl << "→" << m_downloadPath;
+    QSettings settings;
+    m_mirrors = settings.value(QStringLiteral("update/mirrors"), defaultMirrors()).toStringList();
 
-    QNetworkRequest request{QUrl{m_downloadUrl}};
+    qInfo() << "[Update] 开始下载：" << m_downloadUrl << "→" << m_downloadPath
+            << "镜像数：" << m_mirrors.size();
+    startDownload(0);
+}
+
+void UpdateChecker::startDownload(qint64 offset)
+{
+    QString url = m_downloadUrl;
+    if (m_retryCount > 0 && !m_mirrors.isEmpty()) {
+        const int idx = (m_retryCount - 1) % m_mirrors.size();
+        url = applyMirror(m_downloadUrl, m_mirrors.at(idx));
+    }
+    QNetworkRequest request{QUrl{url}};
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Pixora-Updater/1.6"));
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
+    if (offset > 0) {
+        request.setRawHeader("Range", QByteArray("bytes=") + QByteArray::number(offset) + QByteArray("-"));
+    }
+    m_expectingRange = offset > 0;
+    m_downloadBase = offset;
+
     m_downloadReply = m_manager.get(request);
+    connect(m_downloadReply, &QNetworkReply::readyRead, this, &UpdateChecker::onDownloadReadyRead);
     connect(m_downloadReply, &QNetworkReply::downloadProgress,
             this, &UpdateChecker::onDownloadProgress);
     connect(m_downloadReply, &QNetworkReply::finished,
             this, &UpdateChecker::onDownloadFinished);
+    m_stallTimer.start(kStallTimeoutMs);
+    qInfo() << "[Update] 下载请求：" << url << "offset =" << offset;
+}
+
+void UpdateChecker::abortDownload()
+{
+    if (!m_downloadReply) return;
+    qWarning() << "[Update] 下载 20 秒无数据，中止当前连接并重试";
+    m_downloadReply->abort();
+}
+
+void UpdateChecker::onDownloadReadyRead()
+{
+    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
+    if (!reply || reply != m_downloadReply) return;
+    m_stallTimer.start(kStallTimeoutMs);
+    const QByteArray bytes = reply->readAll();
+    if (bytes.isEmpty()) return;
+
+    if (!m_partFile.isOpen()) {
+        m_partFile.setFileName(m_downloadPath);
+        const auto mode = QIODevice::WriteOnly | QIODevice::Unbuffered
+                        | (m_downloadBase > 0 ? QIODevice::Append : QIODevice::Truncate);
+        if (!m_partFile.open(mode)) {
+            qWarning() << "[Update] 打开更新包失败：" << m_partFile.errorString();
+            reply->abort();
+            return;
+        }
+    }
+    if (m_partFile.write(bytes) != bytes.size()) {
+        qWarning() << "[Update] 写入更新包失败：" << m_partFile.errorString();
+        reply->abort();
+        return;
+    }
+    m_downloaded = m_downloadBase + m_partFile.size();
+    emit downloadProgressChanged();
 }
 
 void UpdateChecker::onDownloadProgress(qint64 received, qint64 total)
 {
-    m_downloaded = received;
-    m_total = total;
+    Q_UNUSED(received)
+    // Range 续传时 total 只是本次响应剩余字节数，加上已落盘偏移才是总大小
+    m_total = total > 0 ? total + m_downloadBase : 0;
     emit downloadProgressChanged();
 }
 
 void UpdateChecker::onDownloadFinished()
 {
-    setBusy(false);
-    QNetworkReply *reply = m_downloadReply;
-    m_downloadReply = nullptr;
+    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
     if (!reply) return;
-    const QByteArray body = reply->readAll();
+    m_stallTimer.stop();
+    const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     const QNetworkReply::NetworkError error = reply->error();
+    const QString errorText = reply->errorString();
+    const bool rangeIgnored = m_expectingRange && httpStatus == 200;
     reply->deleteLater();
+    if (m_downloadReply == reply) m_downloadReply = nullptr;
+    if (m_partFile.isOpen()) m_partFile.close();
 
-    if (error != QNetworkReply::NoError) {
-        qWarning() << "[Update] 下载失败：" << error << reply->errorString();
-        setStatus(QStringLiteral("下载失败：%1").arg(reply->errorString()));
+    if (rangeIgnored) {
+        // 服务器忽略 Range：从头重下，丢弃半成品
+        QFile::remove(m_downloadPath);
+        qWarning() << "[Update] 服务器忽略 Range，从头重下";
+    }
+
+    if (error != QNetworkReply::NoError || rangeIgnored) {
+        qint64 offset = QFileInfo(m_downloadPath).size();
+        if (m_retryCount < kMaxRetries) {
+            ++m_retryCount;
+            setStatus(QStringLiteral("下载中断，正在重试 %1/%2…").arg(m_retryCount).arg(kMaxRetries));
+            qInfo() << "[Update] 重试下载：" << m_retryCount << "offset =" << offset
+                    << "error =" << error << errorText;
+            QTimer::singleShot(600 * m_retryCount, this, [this, offset]() { startDownload(offset); });
+            return;
+        }
+        setBusy(false);
+        qWarning() << "[Update] 下载最终失败：" << error << errorText;
+        setStatus(QStringLiteral("下载失败：%1").arg(errorText));
         emit errorOccurred(status());
         return;
     }
 
-    QSaveFile file(m_downloadPath);
-    if (!file.open(QIODevice::WriteOnly) || file.write(body) != body.size() || !file.commit()) {
-        qWarning() << "[Update] 保存更新包失败：" << file.errorString() << "路径：" << m_downloadPath;
-        setStatus(QStringLiteral("保存更新包失败：%1").arg(file.errorString()));
+    if (httpStatus < 200 || httpStatus >= 300) {
+        setBusy(false);
+        setStatus(QStringLiteral("下载失败：HTTP %1").arg(httpStatus));
         emit errorOccurred(status());
         return;
     }
-    qInfo() << "[Update] 下载完成：" << body.size() << "字节 →" << m_downloadPath;
 
-    const bool isZip = m_downloadPath.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive);
+    QFile f(m_downloadPath);
+    if (!f.open(QIODevice::ReadOnly)) {
+        setBusy(false);
+        setStatus(QStringLiteral("保存更新包失败：%1").arg(f.errorString()));
+        emit errorOccurred(status());
+        return;
+    }
+    const QByteArray head = f.read(4);
+    const qint64 size = f.size();
+    f.close();
+    if (size < 1024 * 1024 || !looksLikeZip(head)) {
+        setBusy(false);
+        qWarning() << "[Update] 更新包校验失败：size =" << size << "head =" << head.toHex();
+        setStatus(QStringLiteral("下载内容不是有效更新包，请稍后重试"));
+        emit errorOccurred(status());
+        return;
+    }
+    m_downloaded = size;
+    m_total = size;
+    emit downloadProgressChanged();
+
+    qInfo() << "[Update] 下载完成：" << size << "字节 →" << m_downloadPath;
     setStatus(QStringLiteral("更新包已下载，正在准备热更新…"));
     const Error prepareError = PlatformAdapter::instance().prepareHotUpdate(m_downloadPath);
     if (prepareError) {
         qWarning() << "[Update] 热更新准备失败：" << prepareError.message();
-        // zip 热更新失败时，DMG/安装包兜底：直接打开让用户手动安装
-        if (!isZip) {
-            if (QDesktopServices::openUrl(QUrl::fromLocalFile(m_downloadPath))) {
-                setStatus(QStringLiteral("更新包已打开，请按提示手动完成安装"));
-                emit installed();
-                return;
-            }
+        const bool isZip = m_downloadPath.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive);
+        if (!isZip && QDesktopServices::openUrl(QUrl::fromLocalFile(m_downloadPath))) {
+            setStatus(QStringLiteral("更新包已打开，请按提示手动完成安装"));
+            emit installed();
+            return;
         }
         setStatus(prepareError.message());
         emit errorOccurred(status());
@@ -324,7 +433,6 @@ void UpdateChecker::restartToUpdate()
         emit errorOccurred(status());
         return;
     }
-    // 更新脚本已在后台运行（等待本进程退出后替换并重启），现在退出应用
     qInfo() << "[Update] 更新脚本已启动（detached），应用即将退出以完成替换";
     setStatus(QStringLiteral("正在退出应用并应用更新…"));
     QCoreApplication::exit(0);
@@ -332,19 +440,15 @@ void UpdateChecker::restartToUpdate()
 
 void UpdateChecker::tryAtomFeed()
 {
-    // GitHub Releases 的 Atom 源没有 API 频率限制，作为 API 403/超时的兜底。
-    // 只能拿到版本号与发布说明；下载地址按仓库既有资产命名规则推导。
     setBusy(true);
     setStatus(QStringLiteral("正在检查更新…"));
     QNetworkRequest request{QUrl{QStringLiteral("https://github.com/GT-l/Pixora/releases.atom")}};
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Pixora-Updater/1.0"));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Pixora-Updater/1.6"));
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
     m_atomReply = m_manager.get(request);
     connect(m_atomReply, &QNetworkReply::finished, this, &UpdateChecker::onAtomFinished);
-    QTimer::singleShot(15000, this, [this]() {
-        if (m_atomReply) m_atomReply->abort();
-    });
+    QTimer::singleShot(15000, this, [this]() { if (m_atomReply) m_atomReply->abort(); });
 }
 
 void UpdateChecker::onAtomFinished()
@@ -365,7 +469,6 @@ void UpdateChecker::onAtomFinished()
     }
 
     const QString xml = QString::fromUtf8(body);
-    // 取第一个 <entry> 里的 tag 链接（Atom 按时间倒序）
     QRegularExpression tagRe(QStringLiteral("/releases/tag/v?([0-9][0-9A-Za-z.\\-]*)"));
     const QRegularExpressionMatch tagMatch = tagRe.match(xml);
     if (!tagMatch.hasMatch()) {
@@ -373,7 +476,6 @@ void UpdateChecker::onAtomFinished()
         emit errorOccurred(status());
         return;
     }
-    // C4：与主通道一致走规范化（预发布后缀不参与比较）
     const QString version = normalizeTagVersion(tagMatch.captured(1));
     if (version.isEmpty()) {
         setStatus(QStringLiteral("更新信息缺少版本号"));
@@ -381,7 +483,6 @@ void UpdateChecker::onAtomFinished()
         return;
     }
 
-    // 发布说明：Atom 的 content 为 HTML，去标签后作为纯文本展示
     QString notes;
     const int contentStart = xml.indexOf(QStringLiteral("<content"));
     if (contentStart >= 0) {

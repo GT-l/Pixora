@@ -1,4 +1,4 @@
-; Pixora Windows installer (Inno Setup 6)
+﻿; Pixora Windows installer (Inno Setup 6)
 ; Per-user install: {localappdata}\Programs\Pixora
 ; No admin required. This is REQUIRED for the in-app hot update:
 ; the app replaces its own files at runtime, which needs write access
@@ -7,7 +7,7 @@
 ; Build (CI):
 ;   ISCC.exe /DAPP_VERSION=1.2.0 installer\pixora.iss
 
-#define MyAppName "Pixora"
+#define MyAppName "城淵镜"
 #define MyAppPublisher "Pixora"
 #define MyAppExeName "Pixora.exe"
 
@@ -17,6 +17,7 @@
 #endif
 
 [Setup]
+Unicode True
 AppId={{7C1E2A54-93F1-4E4A-9C6D-1D9D2B8F5A10}}
 AppName={#MyAppName}
 AppVersion={#APP_VERSION}

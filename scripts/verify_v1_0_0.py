@@ -33,6 +33,8 @@ def main() -> int:
     required_sources = [
         "src/Core/PixoraTypes.cpp",
         "src/DataStorage/Database.cpp",
+        "src/DataStorage/XmpMetadata.cpp",
+        "src/DataStorage/MetadataStore.cpp",
         "src/DataStorage/PhotoRepository.cpp",
         "src/DataStorage/ReviewRepository.cpp",
         "src/FileSystem/FileScanner.cpp",
@@ -223,8 +225,8 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onSortChanged" in read("qml/components/FilterBar.qml"), "排序下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.5.5" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.5.5")
-    check("VERSION 1.5.5" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.5.5")
+    check("PIXORA_VERSION: 1.6.0" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.6.0")
+    check("VERSION 1.6.0" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.6.0")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
@@ -237,7 +239,8 @@ def main() -> int:
     check("normalizeTagVersion" in read("src/Application/UpdateChecker.cpp"), "UpdateChecker 缺少版本规范化")
     check("fileMessageHandler" in read("src/main.cpp"), "main.cpp 缺少日志落盘消息处理器")
     check("QtConcurrent::run" in read("src/PhotoManager/PhotoLibrary.cpp"), "评级/颜色落库未移出 GUI 线程")
-    check("qHash(m_path)" in read("src/DataStorage/Database.cpp"), "Database 工作线程连接未绑定库路径")
+    check("migrateLegacyAndCleanup" in read("src/DataStorage/MetadataStore.cpp"),
+          "缺少旧数据库一次性迁移与清理（v1.6 去数据库）")
 
     # 5.12 v1.4.6：回退重复工具栏 / 保留 v1.4.5 网格星级快照与 EXIF ASCII 去 NUL
     main_qml5 = read("qml/main.qml")
@@ -455,6 +458,35 @@ def main() -> int:
           "预览面板缺少像素总数/宽高比")
     check("此文件不含可读的 EXIF 拍摄参数" in verify_preview,
           "缺少无 EXIF 时的明确提示")
+
+    # 5.20 v1.6.0：去数据库 + XMP 星级 + 更新下载根治 + 主题色 + 城淵镜标识
+    xmp_cpp = read("src/DataStorage/XmpMetadata.cpp")
+    check("xmp:Rating" in xmp_cpp, "星级未写 Adobe 标准 xmp:Rating（LrC / 像素蛋糕不认）")
+    check("writesEmbedded" in xmp_cpp and "sidecarPath" in xmp_cpp,
+          "RAW sidecar / JPG-DNG 内嵌的双写策略缺失")
+    check("writeTiff" in xmp_cpp and "0x02BC" in xmp_cpp, "DNG/TIFF 未写入 IFD0 XMP 标签")
+    for repo in ("PhotoRepository.cpp", "ReviewRepository.cpp", "OperationRepository.cpp"):
+        check("QSqlDatabase" not in read("src/DataStorage/" + repo),
+              repo + " 仍在直接使用数据库（v1.6 必须无库）")
+    check("state.json" in read("src/DataStorage/MetadataStore.cpp"), "审阅会话/历史未落 JSON")
+    check("PixoraUpdates" in read("src/DataStorage/MetadataStore.cpp"), "更新半成品清理缺失")
+    updater_cpp = read("src/Application/UpdateChecker.cpp")
+    check("readyRead" in updater_cpp and "Range" in updater_cpp,
+          "更新下载未做流式落盘/断点续传（会再次卡死或从头重下）")
+    check("looksLikeZip" in updater_cpp and "kStallTimeoutMs" in updater_cpp,
+          "更新下载缺少 zip 校验或 20s 无数据超时")
+    check("applyMirror" in updater_cpp, "更新下载缺少镜像兜底")
+    check("themeAccent" in read("src/Application/AppController.cpp")
+          and "ui/accent" in read("src/Application/AppController.cpp"),
+          "主题色未持久化到 QSettings")
+    theme_qml = read("qml/components/PixoraTheme.qml")
+    check("App.themeAccent" in theme_qml and "onAccent" in theme_qml,
+          "主题色未从 App 统一下发或缺少对比度文字色")
+    check("// ---------- 外观 ----------" in read("qml/main.qml"), "设置页缺少外观 tab")
+    check("城淵镜" in read("qml/main.qml") and "BrandMark.png" in read("qml/main.qml"),
+          "城淵镜品牌标识未落地到窗口/关于页")
+    check("城淵镜" in read("src/CMakeLists.txt"), "macOS bundle 显示名未改")
+    check("#define MyAppName \"城淵镜\"" in read("installer/pixora.iss"), "Windows 安装器显示名未改")
 
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")

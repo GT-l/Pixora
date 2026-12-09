@@ -7,7 +7,8 @@
 
 namespace pixora {
 
-// 照片元数据 Repository：所有评级/标签/审阅状态的持久化唯一入口。
+// 照片元数据入口（v1.6 起底层为文件 XMP + 内存索引，不再有数据库）。
+// 类名保持不变，避免大范围改动既有调用点。
 class PhotoRepository
 {
 public:
@@ -25,7 +26,6 @@ public:
     Error setColorLabel(const QString &id, ColorLabel label) const;
     Error setColorLabelBatch(const QStringList &ids, ColorLabel label) const;
     Error setReviewState(const QString &id, ReviewState state) const;
-    // 尺寸回填：扫描阶段拿不到尺寸、但后续从文件头解析成功时写回，避免永久 0×0。
     Error setPixelSize(const QString &id, int width, int height) const;
     Error setExifJson(const QString &id, const QString &json) const;
 

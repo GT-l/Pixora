@@ -6,19 +6,25 @@
 
 #include <QTest>
 #include <QTemporaryDir>
+#include <QImage>
 
 void TestPhotoManager::initTestCase() {}
 void TestPhotoManager::cleanupTestCase() {}
 
-static QVector<pixora::PhotoRecord> seed(int count)
+static QVector<pixora::PhotoRecord> seed(const QTemporaryDir &dir, int count)
 {
     QVector<pixora::PhotoRecord> items;
     PhotoRepository repo;
     for (int i = 0; i < count; ++i) {
+        const QString name = QStringLiteral("pm-%1.jpg").arg(i);
+        const QString path = dir.filePath(name);
+        QImage image(8, 8, QImage::Format_RGB32);
+        image.fill(Qt::white);
+        image.save(path, "JPEG");
         pixora::PhotoRecord p;
         p.id = QStringLiteral("pm-%1").arg(i);
-        p.path = QStringLiteral("/photos/pm-%1.jpg").arg(i);
-        p.fileName = QStringLiteral("pm-%1.jpg").arg(i);
+        p.path = path;
+        p.fileName = name;
         p.format = QStringLiteral("JPEG");
         p.rating = i % 6;
         p.colorLabel = static_cast<pixora::ColorLabel>(i % 7);
@@ -32,7 +38,7 @@ void TestPhotoManager::ratingPersist()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
-    const auto items = seed(3);
+    const auto items = seed(dir,3);
     PhotoLibrary lib;
     lib.setPhotos(items);
     QVERIFY(lib.setRatingForRow(0, 5));
@@ -45,7 +51,7 @@ void TestPhotoManager::colorPersist()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
-    const auto items = seed(3);
+    const auto items = seed(dir,3);
     PhotoLibrary lib;
     lib.setPhotos(items);
     QVERIFY(lib.setColorForRow(1, static_cast<int>(pixora::ColorLabel::Blue)));
@@ -58,7 +64,7 @@ void TestPhotoManager::asyncPersistModelFirst()
     // D1：applyRating 界面先行（模型立即可见），SQLite 写异步到达
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
-    const auto items = seed(2);
+    const auto items = seed(dir,2);
     PhotoLibrary lib;
     lib.setPhotos(items);
 
@@ -73,7 +79,7 @@ void TestPhotoManager::combinedFilter()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
-    const auto items = seed(20);
+    const auto items = seed(dir,20);
     PhotoLibrary lib;
     lib.setPhotos(items);
     FilterModel filter;
@@ -98,7 +104,7 @@ void TestPhotoManager::selection()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
-    const auto items = seed(6);
+    const auto items = seed(dir,6);
     PhotoLibrary lib;
     lib.setPhotos(items);
 
@@ -117,7 +123,7 @@ void TestPhotoManager::multiRatingFilter()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
-    const auto items = seed(12);   // rating = i % 6 → 0..5 各两张
+    const auto items = seed(dir,12);   // rating = i % 6 → 0..5 各两张
     PhotoLibrary lib;
     lib.setPhotos(items);
     FilterModel filter;
@@ -150,7 +156,7 @@ void TestPhotoManager::multiColorFilter()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
-    const auto items = seed(14);   // colorLabel = i % 7
+    const auto items = seed(dir,14);   // colorLabel = i % 7
     PhotoLibrary lib;
     lib.setPhotos(items);
     FilterModel filter;
@@ -173,7 +179,7 @@ void TestPhotoManager::ratingSetAndMinRatingExclusive()
 {
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
-    const auto items = seed(12);
+    const auto items = seed(dir,12);
     PhotoLibrary lib;
     lib.setPhotos(items);
     FilterModel filter;

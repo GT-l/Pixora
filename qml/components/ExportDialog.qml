@@ -133,7 +133,7 @@ Dialog {
                 }
                 contentItem: Text {
                     text: exportButton.text
-                    color: exportButton.enabled ? "#0B0B0C" : root.ui.textMuted
+                    color: exportButton.enabled ? root.ui.onAccent : root.ui.textMuted
                     font.pixelSize: root.ui.fontControl
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
@@ -256,7 +256,7 @@ Dialog {
                     border.color: moveCheck.checked ? root.ui.accent : root.ui.borderStrong
                     PixoraGlyph {
                         glyph: root.icons.check
-                        color: "#0B0B0C"
+                        color: root.ui.onAccent
                         width: 12; height: 12
                         anchors.centerIn: parent
                         visible: moveCheck.checked

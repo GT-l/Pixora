@@ -79,5 +79,23 @@ void TestUpdateChecker::tagNormalization()
     QVERIFY(UpdateChecker::normalizeTagVersion(QStringLiteral("nightly")).isEmpty());
 }
 
+void TestUpdateChecker::mirrorAndZipValidation()
+{
+    using pixora::UpdateChecker;
+    const QString direct = QStringLiteral("https://github.com/GT-l/Pixora/releases/download/v1.6.0/Pixora-1.6.0-macOS-arm64.zip");
+    QCOMPARE(UpdateChecker::applyMirror(direct, QString()), direct);
+    QCOMPARE(UpdateChecker::applyMirror(direct, QStringLiteral("https://ghfast.top/")),
+             QStringLiteral("https://ghfast.top/") + direct);
+    QCOMPARE(UpdateChecker::applyMirror(direct, QStringLiteral("https://proxy.example")),
+             QStringLiteral("https://proxy.example/") + direct);
+    QVERIFY(!UpdateChecker::defaultMirrors().isEmpty());
+
+    // 只认真 zip 魔数，拒绝 GitHub 错误页 / HTML
+    QVERIFY(UpdateChecker::looksLikeZip(QByteArray("PK\x03\x04rest")));
+    QVERIFY(UpdateChecker::looksLikeZip(QByteArray("PK\x05\x06")));
+    QVERIFY(!UpdateChecker::looksLikeZip(QByteArray("<!DO")));
+    QVERIFY(!UpdateChecker::looksLikeZip(QByteArray()));
+}
+
 #include "tst_updatechecker.moc"
 using namespace pixora;

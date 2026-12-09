@@ -11,7 +11,10 @@ import QtQuick 6.2
 //     3. 渐变只留给唯一的 signature 按钮（开始审阅），其余一律纯色。
 //   依据：dark-mode.md › Dark Mode colors（"In rare cases, consider using only a dark
 //   appearance... for an app that supports immersive media viewing"——照片审阅正属此类，
-//   故本应用保持永久深色，不提供应用内外观开关）。
+//   故本应用保持永久深色；v1.6 起仅允许用户换强调色，中性灰底板不变）。
+//
+// v1.6 主题色：accent 由 App.themeAccent 下发（QSettings ui/accent 持久化），
+// 所有 PixoraTheme 实例共同绑定，切换后全窗口即时生效。
 //
 // 无障碍（accessibility.md › Contrast；颜色值实测，非估算）：
 //   text      #F2F2F3 on bg #0B0B0C = 17.59:1
@@ -40,15 +43,23 @@ QtObject {
     readonly property color textMuted: "#8A8A90"
 
     // ---- 强调与信号（一个颜色只表示一件事） ----
-    readonly property color accent: "#7AA2FF"         // 选中 / 焦点 / 链接
-    readonly property color accentHover: "#9BBBFF"
-    readonly property color accentSoft: "#1E2A44"    // 选中态底色
-    readonly property color accent2: "#7AA2FF"        // 兼容旧引用（不再用紫色）
+    // 用户可选强调色；星级/危险/成功保持语义色，不随主题变化。
+    property color accent: App.themeAccent            // 选中 / 焦点 / 链接
+    readonly property color accentHover: Qt.lighter(accent, 1.22)
+    readonly property color accentSoft: Qt.darker(accent, 3.2)   // 选中态底色
+    readonly property color accent2: accent                       // 兼容旧引用
     readonly property color star: "#F5A524"           // 星级与「保留」
     readonly property color starSoft: "#3A2A0E"
     readonly property color danger: "#FF6B6B"
     readonly property color success: "#4ADE80"
     readonly property color warning: "#F5A524"
+
+    // 强调色底上的文字：按相对亮度自动选深/浅，保证对比度
+    function readableOn(c) {
+        const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+        return lum > 0.48 ? "#0B0B0C" : "#F2F2F3"
+    }
+    readonly property color onAccent: readableOn(accent)
 
     // ---- 尺寸（desktop 默认控件 28×28，最小 20×20 —— accessibility.md › Controls） ----
     readonly property int radius: 6          // 标准控件圆角（与工具栏圆角同心）

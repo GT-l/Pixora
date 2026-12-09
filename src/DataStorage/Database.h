@@ -3,27 +3,23 @@
 #include "Error.h"
 
 #include <QObject>
-#include <QSqlDatabase>
 #include <QString>
 
 namespace pixora {
 
-// 统一管理所有数据库访问。QML 禁止直接拼接 SQL，全部通过 Repository 层。
+// 兼容层：v1.6 起程序不再使用数据库。
+// open() 只负责初始化无库元数据存储，并在存在旧 pixora.sqlite3 时做一次性迁移 + 清理。
+// 保留类名与 API 是为了让既有调用点平滑过渡；内部已无 QSqlDatabase 连接。
 class Database final : public QObject
 {
     Q_OBJECT
 public:
     static Database &instance();
 
-    Error open(const QString &dbPath);          // 打开（必要时建库、迁移）
+    Error open(const QString &legacyDbPath);
     bool isOpen() const;
     QString lastError() const;
     QString path() const;
-
-    QSqlDatabase database() const;              // 供 Repository 使用（工作线程自动获得独立连接）
-    bool transaction();
-    bool commit();
-    bool rollback();
 
     int userVersion() const;
     static int schemaVersion();
@@ -32,12 +28,9 @@ private:
     explicit Database(QObject *parent = nullptr);
     Q_DISABLE_COPY(Database)
 
-    Error createSchema();
-    Error migrate(int fromVersion);
-
-    QString m_connectionName;
     QString m_path;
-    mutable QString m_lastError;   // 工作线程连接失败时也会写入，需 mutable
+    QString m_lastError;
+    bool m_opened = false;
 };
 
 } // namespace pixora

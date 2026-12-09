@@ -82,7 +82,7 @@ Dialog {
             background: Rectangle {
                 radius: 9
                 color: parent.highlighted
-                       ? (parent.hovered ? "#7AA2FF" : "#7AA2FF")
+                       ? (parent.hovered ? root.ui.accent : root.ui.accent)
                        : (parent.hovered ? "#26262A" : "#1C1C1F")
                 border.width: parent.highlighted ? 0 : 1
                 border.color: "#3C3C42"
@@ -198,7 +198,7 @@ Dialog {
                     radius: 9
                     color: "#0B0B0C"
                     border.width: 1
-                    border.color: targetField.activeFocus ? "#7AA2FF" : "#3C3C42"
+                    border.color: targetField.activeFocus ? root.ui.accent : "#3C3C42"
                 }
             }
             Button {
@@ -251,9 +251,9 @@ Dialog {
                     radius: 5
                     x: 0
                     y: parent.height / 2 - height / 2
-                    color: moveCheck.checked ? "#7AA2FF" : "#0B0B0C"
+                    color: moveCheck.checked ? root.ui.accent : "#0B0B0C"
                     border.width: 1
-                    border.color: moveCheck.checked ? "#7AA2FF" : "#3C3C42"
+                    border.color: moveCheck.checked ? root.ui.accent : "#3C3C42"
                     PixoraIcon {
                         name: "check-white"
                         size: 11
@@ -352,7 +352,7 @@ Dialog {
                 implicitWidth: Math.max(80, implicitContentWidth + 28)
                 text: qsTr("确定")
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
-                background: Rectangle { radius: 8; color: parent.hovered ? "#7AA2FF" : "#7AA2FF" }
+                background: Rectangle { radius: 8; color: parent.hovered ? root.ui.accent : root.ui.accent }
                 contentItem: Text {
                     text: parent.text
                     color: "#FFFFFF"

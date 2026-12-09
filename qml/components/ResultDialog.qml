@@ -200,8 +200,8 @@ Dialog {
                 radius: 10
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "#7AA2FF" }
-                    GradientStop { position: 1.0; color: "#7AA2FF" }
+                    GradientStop { position: 0.0; color: root.ui.accent }
+                    GradientStop { position: 1.0; color: root.ui.accent }
                 }
             }
             contentItem: Text {

@@ -19,6 +19,7 @@
         <file alias="qml/components/PixoraIcons.qml">qml/components/PixoraIcons.qml</file>
         <file alias="images/AppIcon.svg">resources/AppIcon.svg</file>
         <file alias="images/AppIcon.png">resources/AppIcon.png</file>
+        <file alias="images/BrandMark.png">resources/BrandMark.png</file>
 
         <file alias="icons/search.png">resources/icons/search.png</file>
         <file alias="icons/grid.png">resources/icons/grid.png</file>

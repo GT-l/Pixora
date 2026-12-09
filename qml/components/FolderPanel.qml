@@ -46,13 +46,13 @@ Rectangle {
                 anchors.centerIn: parent
                 PixoraGlyph {
                     glyph: root.icons.folderOpen
-                    color: "#0B0B0C"
+                    color: theme.onAccent
                     width: 15; height: 15
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
                     text: qsTr("打开文件夹")
-                    color: "#0B0B0C"
+                    color: theme.onAccent
                     font.pixelSize: theme.fontControl
                     font.bold: true
                     anchors.verticalCenter: parent.verticalCenter

@@ -190,19 +190,23 @@
 --------------------------------------------------------------------------------
 
   macOS：
-    ~/Library/Application Support/Pixora/pixora.sqlite3   照片库、评级、
-                                                          标记、审阅进度
+    ~/Library/Application Support/Pixora/state.json       审阅会话
+    ~/Library/Application Support/Pixora/history.json     操作历史
     ~/Library/Application Support/Pixora/pixora-log.txt   运行日志
                                                           （超过 1MB 自动截断）
     ~/Library/Caches/Pixora/thumbnails/                   缩略图与预览缓存
 
   Windows：
-    %APPDATA%\Pixora\pixora.sqlite3
+    %APPDATA%\Pixora\state.json
+    %APPDATA%\Pixora\history.json
     %APPDATA%\Pixora\pixora-log.txt
     %LOCALAPPDATA%\Pixora\cache\thumbnails\  （缓存目录随系统约定）
 
+  ★ v1.6 起不再使用数据库：星级/颜色标签写在照片文件里（JPEG/PNG/TIFF/DNG
+    写进原文件 XMP；RAW/HEIC 写同目录 <文件名>.xmp），Lightroom Classic 可读取。
   ★ 想重建缩略图缓存：关闭应用后删除 thumbnails 目录即可，照片本身不受影响。
-  ★ 想清空所有评级与审阅记录：删除 pixora.sqlite3（原始照片不会被删除）。
+  ★ 想清空所有评级：需要逐张清除星级（选中照片 → 取消评级），不要再找 pixora.sqlite3。
+  ★ 旧版 pixora.sqlite3 会在升级后首次启动时自动迁移并删除；迁移失败会保留旧库并提示。
 
 
 --------------------------------------------------------------------------------

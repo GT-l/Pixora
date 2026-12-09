@@ -14,8 +14,8 @@ ApplicationWindow {
     visible: true
     // HIG toolbars.md › Titles：标题要说明「人在哪」，不要只写应用名
     title: App.currentFolder !== ""
-           ? qsTr("%1 — Pixora").arg(App.currentFolder.split("/").filter(function(s) { return s !== "" }).pop() || App.currentFolder)
-           : qsTr("Pixora — 专业照片审阅与管理")
+           ? qsTr("%1 — 城淵镜").arg(App.currentFolder.split("/").filter(function(s) { return s !== "" }).pop() || App.currentFolder)
+           : qsTr("城淵镜 — 专业照片审阅与管理")
     color: theme.bg
 
     property var theme: PixoraTheme {}
@@ -278,7 +278,7 @@ ApplicationWindow {
             PixoraMenuItem {
                 icon.source: "qrc:/icons/info.png"
                 icon.width: 14; icon.height: 14
-                text: qsTr("关于 Pixora")
+                text: qsTr("关于城淵镜")
                 onTriggered: settingsDialog.openTab(2)
             }
         }
@@ -432,7 +432,7 @@ ApplicationWindow {
                                 }
                                 contentItem: Text {
                                     text: parent.text
-                                    color: "#0B0B0C"
+                                    color: theme.onAccent
                                     font.pixelSize: 13
                                     font.bold: true
                                     horizontalAlignment: Text.AlignHCenter
@@ -644,7 +644,7 @@ ApplicationWindow {
                                     PixoraIcon { name: "play-white"; size: 11; anchors.verticalCenter: parent.verticalCenter }
                                     Text {
                                         text: qsTr("开始审阅")
-                                        color: "#0B0B0C"
+                                        color: theme.onAccent
                                         font.pixelSize: 11
                                         font.bold: true
                                         anchors.verticalCenter: parent.verticalCenter
@@ -705,7 +705,7 @@ ApplicationWindow {
                     elide: Text.ElideRight
                 }
                 Label {
-                    text: App.platform + " · Pixora " + AppVersion
+                    text: App.platform + " · 城淵镜 " + AppVersion
                     color: theme.textMuted
                     font.pixelSize: 10
                 }
@@ -861,7 +861,7 @@ ApplicationWindow {
                         ColumnLayout {
                             spacing: 0
                             Label {
-                                text: "Pixora"
+                                text: "城淵镜"
                                 color: "#F2F2F3"
                                 font.pixelSize: 15
                                 font.bold: true
@@ -881,7 +881,9 @@ ApplicationWindow {
                             { icon: "grid",  title: qsTr("协同处理"),
                               desc: qsTr("JPG + RAW") },
                             { icon: "info",  title: qsTr("关于与更新"),
-                              desc: qsTr("版本 · 更新") }
+                              desc: qsTr("版本 · 更新") },
+                            { icon: "settings", title: qsTr("外观"),
+                              desc: qsTr("主题色") }
                         ]
                         delegate: Rectangle {
                             id: navItem
@@ -898,7 +900,7 @@ ApplicationWindow {
                                 radius: 2
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
-                                color: "#7AA2FF"
+                                color: theme.accent
                             }
 
                             RowLayout {
@@ -968,7 +970,7 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("审阅模式")
-                        color: "#7AA2FF"
+                        color: theme.accent
                         font.pixelSize: 11
                         font.bold: true
                         font.letterSpacing: 1.2
@@ -1022,7 +1024,7 @@ ApplicationWindow {
                                         anchors.centerIn: parent
                                         width: 10; height: 10
                                         glyph: settingsDialog.icons.check
-                                        color: "#0B0B0C"
+                                        color: theme.onAccent
                                         visible: methodCard.checked
                                     }
                                 }
@@ -1096,7 +1098,7 @@ ApplicationWindow {
                             color: reviewCard.selected ? "#26262A"
                                  : reviewCard.hovered ? "#171E2C" : "#141416"
                             border.width: 1
-                            border.color: reviewCard.selected ? "#7AA2FF"
+                            border.color: reviewCard.selected ? theme.accent
                                          : reviewCard.hovered ? "#333E56" : "#26262A"
 
                             RowLayout {
@@ -1106,14 +1108,14 @@ ApplicationWindow {
 
                                 Rectangle {
                                     width: 18; height: 18; radius: 9
-                                    color: reviewCard.selected ? "#7AA2FF" : "transparent"
+                                    color: reviewCard.selected ? theme.accent : "transparent"
                                     border.width: 1
-                                    border.color: reviewCard.selected ? "#7AA2FF" : "#3C3C42"
+                                    border.color: reviewCard.selected ? theme.accent : "#3C3C42"
                                     Rectangle {
                                         visible: reviewCard.selected
                                         width: 6; height: 6; radius: 3
                                         anchors.centerIn: parent
-                                        color: "#0B0B0C"
+                                        color: theme.onAccent
                                     }
                                 }
                                 ColumnLayout {
@@ -1152,7 +1154,7 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("协同处理")
-                        color: "#7AA2FF"
+                        color: theme.accent
                         font.pixelSize: 11
                         font.bold: true
                         font.letterSpacing: 1.2
@@ -1188,7 +1190,7 @@ ApplicationWindow {
                             color: pairCard.selected ? "#26262A"
                                  : pairCard.hovered ? "#171E2C" : "#141416"
                             border.width: 1
-                            border.color: pairCard.selected ? "#7AA2FF"
+                            border.color: pairCard.selected ? theme.accent
                                          : pairCard.hovered ? "#333E56" : "#26262A"
 
                             RowLayout {
@@ -1198,14 +1200,14 @@ ApplicationWindow {
 
                                 Rectangle {
                                     width: 18; height: 18; radius: 9
-                                    color: pairCard.selected ? "#7AA2FF" : "transparent"
+                                    color: pairCard.selected ? theme.accent : "transparent"
                                     border.width: 1
-                                    border.color: pairCard.selected ? "#7AA2FF" : "#3C3C42"
+                                    border.color: pairCard.selected ? theme.accent : "#3C3C42"
                                     Rectangle {
                                         visible: pairCard.selected
                                         width: 6; height: 6; radius: 3
                                         anchors.centerIn: parent
-                                        color: "#0B0B0C"
+                                        color: theme.onAccent
                                     }
                                 }
                                 ColumnLayout {
@@ -1266,7 +1268,7 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("关于与更新")
-                        color: "#7AA2FF"
+                        color: theme.accent
                         font.pixelSize: 11
                         font.bold: true
                         font.letterSpacing: 1.2
@@ -1284,7 +1286,7 @@ ApplicationWindow {
                         ColumnLayout {
                             spacing: 3
                             Label {
-                                text: "Pixora " + AppVersion
+                                text: "城淵镜 " + AppVersion
                                 color: "#F2F2F3"
                                 font.pixelSize: 20
                                 font.bold: true
@@ -1295,6 +1297,14 @@ ApplicationWindow {
                                 font.pixelSize: 12
                             }
                         }
+                    }
+
+                    Image {
+                        source: "qrc:/images/BrandMark.png"
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 110
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
                     }
 
                     Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: "#26262A" }
@@ -1425,7 +1435,7 @@ ApplicationWindow {
                                     contentItem: Text {
                                         text: parent.text
                                         color: (App.updater.hotUpdateReady || App.updater.updateAvailable)
-                                               ? "#0B0B0C" : theme.textSub
+                                               ? theme.onAccent : theme.textSub
                                         font.pixelSize: 12
                                         font.bold: App.updater.hotUpdateReady || App.updater.updateAvailable
                                         horizontalAlignment: Text.AlignHCenter
@@ -1433,6 +1443,127 @@ ApplicationWindow {
                                     }
                                 }
                             }
+                        }
+                    }
+
+                    // ---------- 外观 ----------
+                    ColumnLayout {
+                        spacing: 14
+
+                        Label {
+                            text: qsTr("外观")
+                            color: theme.accent
+                            font.pixelSize: 11
+                            font.bold: true
+                            font.letterSpacing: 1.2
+                        }
+                        Label {
+                            text: qsTr("主题色")
+                            color: "#F2F2F3"
+                            font.pixelSize: 20
+                            font.bold: true
+                        }
+                        Label {
+                            text: qsTr("只改变选中与焦点等强调色，中性灰底板保持不变，避免界面色相干扰照片判断。")
+                            color: theme.textSub
+                            font.pixelSize: 12
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
+
+                        GridLayout {
+                            columns: 5
+                            rowSpacing: 10
+                            columnSpacing: 10
+                            Layout.fillWidth: true
+                            Layout.topMargin: 6
+
+                            Repeater {
+                                model: [
+                                    { name: qsTr("冷蓝"), color: "#7AA2FF" },
+                                    { name: qsTr("青碧"), color: "#4CC9B0" },
+                                    { name: qsTr("琥珀"), color: "#E5A93B" },
+                                    { name: qsTr("紫藤"), color: "#A98BFF" },
+                                    { name: qsTr("玫瑰"), color: "#F2779B" },
+                                    { name: qsTr("松绿"), color: "#57B87B" },
+                                    { name: qsTr("天青"), color: "#5BA9E8" },
+                                    { name: qsTr("珊瑚"), color: "#F08A5D" },
+                                    { name: qsTr("石墨"), color: "#A6A6AB" },
+                                    { name: qsTr("靛蓝"), color: "#6C7AE8" }
+                                ]
+                                delegate: Rectangle {
+                                    Layout.preferredWidth: 96
+                                    Layout.preferredHeight: 62
+                                    radius: theme.radius
+                                    color: theme.surfaceLight
+                                    border.width: 1
+                                    border.color: App.themeAccent === modelData.color ? theme.accent : theme.border
+                                    Rectangle {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        anchors.top: parent.top
+                                        anchors.topMargin: 10
+                                        width: 30; height: 30; radius: 15
+                                        color: modelData.color
+                                    }
+                                    Label {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        anchors.bottom: parent.bottom
+                                        anchors.bottomMargin: 6
+                                        text: modelData.name
+                                        color: theme.textSub
+                                        font.pixelSize: 11
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        onClicked: App.themeAccent = modelData.color
+                                    }
+                                }
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 6
+                            spacing: 8
+                            Label {
+                                text: qsTr("自定义")
+                                color: theme.textSub
+                                font.pixelSize: 12
+                            }
+                            TextField {
+                                id: accentField
+                                Layout.preferredWidth: 140
+                                text: App.themeAccent
+                                color: theme.text
+                                font.pixelSize: 12
+                                onAccepted: App.themeAccent = text.trimmed()
+                                background: Rectangle {
+                                    radius: theme.radiusSm
+                                    color: theme.bg
+                                    border.width: 1
+                                    border.color: accentField.activeFocus ? theme.accent : theme.borderStrong
+                                }
+                            }
+                            Rectangle {
+                                Layout.preferredWidth: 64
+                                Layout.preferredHeight: theme.controlHeight
+                                radius: theme.radiusSm
+                                color: applyAccentMouse.containsMouse ? theme.accentHover : theme.accent
+                                Label {
+                                    anchors.centerIn: parent
+                                    text: qsTr("应用")
+                                    color: theme.onAccent
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                }
+                                MouseArea {
+                                    id: applyAccentMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: App.themeAccent = accentField.text.trimmed()
+                                }
+                            }
+                            Item { Layout.fillWidth: true }
                         }
                     }
                 }

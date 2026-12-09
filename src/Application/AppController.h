@@ -57,6 +57,8 @@ class AppController : public QObject
     Q_PROPERTY(int pendingImageTasks READ pendingImageTasks NOTIFY pendingImageTasksChanged)
     // 最近打开的文件夹（MRU，最多 10 条，持久化在 QSettings）
     Q_PROPERTY(QStringList recentFolders READ recentFolders NOTIFY recentFoldersChanged)
+    // 用户可选主题色（QSettings ui/accent 持久化，所有 PixoraTheme 实例共同绑定）
+    Q_PROPERTY(QString themeAccent READ themeAccent WRITE setThemeAccent NOTIFY themeAccentChanged)
 
 public:
     // 审阅到末尾后的动作
@@ -70,6 +72,8 @@ public:
     ~AppController() override;
 
     QString appName() const;
+    QString themeAccent() const;
+    void setThemeAccent(const QString &color);
     QString appVersion() const;
     QString platform() const;
     QString currentFolder() const;
@@ -174,6 +178,7 @@ signals:
     void organizeFinished(const QVariantMap &report);
     void organizePreviewReady(const QVariant &preview);
     void recentFoldersChanged();
+    void themeAccentChanged();
 
 private slots:
     void onScanFinished(const QVector<PhotoRecord> &photos, const pixora::Error &error);
@@ -205,6 +210,7 @@ private:
     QStringList m_pendingSelection;
     QString m_status;
     QString m_lastError;
+    QString m_themeAccent = QStringLiteral("#7AA2FF");
     bool m_pendingReviewAll = false;
     int m_reviewEndAction = ReviewLoop;
     bool m_pairProcessing = false;

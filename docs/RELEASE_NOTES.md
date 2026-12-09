@@ -1,4 +1,46 @@
-# Pixora 发版说明
+# 城淵镜（Pixora）发版说明
+
+---
+
+## v1.6.0（2026-12-09 发版）
+
+**城淵镜 v1.6.0**：不再使用数据库，星级直接写进照片文件（XMP）；根治更新下载慢/失败；新增用户可切换主题色；「城淵镜」灯塔标识成为软件标识。
+
+### 一、新增
+
+- **XMP 星级写入**：`xmp:Rating`（0–5）遵循 Adobe 标准，Lightroom Classic 可直接读取；像素蛋糕按同一标准兼容（需用户端实测确认）。颜色标签同时写 `xmp:Label` 与私有 `pixora:ColorIndex`，审阅状态只写私有命名空间。
+- **写入策略**：JPEG / PNG / TIFF / DNG 写进原文件 XMP 块；RAW（ARW/NEF/CR2/CR3/RAF/ORF/RW2/PEF/SRW/CRW/NRW）与 HEIC 写 `<basename>.xmp` sidecar，原文件不动。
+- **主题色切换**：设置 → 外观，10 预设 + 自定义 HEX，QSettings `ui/accent` 持久化，`onAccent` 自动保证对比度。
+- **城淵镜标识**：灯塔图标（icns/ico/png）+ 关于页品牌图；窗口标题、菜单、状态栏、Bundle 显示名、安装器显示名统一改名。内部工程名 / 仓库 / Release 资产前缀仍为 Pixora。
+
+### 二、修改
+
+- 三个 Repository 底层改为 XMP + 内存索引 + JSON（`state.json` / `history.json`），运行时不再有数据库连接。
+- 更新下载：UserAgent + 20s 无数据超时 + `readyRead` 流式写盘 + 3 次重试 + `Range` 续传 + 可配置镜像 + zip 魔数校验。
+- 扫描阶段星级从文件 XMP 读取，其他软件改过的星级能立刻反映。
+
+### 三、删除
+
+- SQLite 建库/事务/迁移代码与运行时连接（仅旧库只读迁移保留）。
+- 迁移成功后自动删除 `pixora.sqlite3` / `-wal` / `-shm` 与 `PixoraUpdates/*.part`；失败保留旧库并提示。
+
+### 四、判定规则依据
+
+- 星级用 `xmp:Rating` 而非 EXIF Rating：前者是 LrC 与主流修图软件的权威字段。
+- RAW 不写原文件：私有 RAW 容器原地改写风险高；sidecar 是 Adobe 标准做法。DNG 是 TIFF 容器，可在 IFD0 追加 XMP 标签 0x02BC。
+- 更新失败根因（实证）：`src/main.cpp:71` 系统代理已启用；旧 `UpdateChecker.cpp` 下载请求无 UserAgent/无超时，`readAll()` 整包进内存后再整体写盘；`github.com/releases/download` 302 到 `objects.githubusercontent.com` 国内慢/断，且无重试续传 → 卡住永久 busy、断了从头再来。
+
+### 五、安全边界 / 隐私
+
+- JPEG/PNG/TIFF/DNG 原文件会被改写（仅 XMP 元数据，像素不变），临时文件 + 原子替换；RAW/HEIC 原文件绝不改动。
+- 旧库迁移逐条读取，任一条失败即中止并保留旧库；只删应用数据，不碰用户照片。
+- 照片与评级只存本机；仅用户主动检查更新时联网访问 GitHub Releases 或配置镜像。
+
+### 六、验证
+
+- `ctest` 11 组：91 通过 / 2 跳过 / 0 失败。
+- `STATIC VERIFY OK`（27 cpp / 17 qml），新增 5.20 段断言。
+- 构建通过，离屏 QML 启动零报错。
 
 ---
 
