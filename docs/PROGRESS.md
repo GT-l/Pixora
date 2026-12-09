@@ -1,7 +1,7 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-09 12:40 (GMT+8) — **v1.6.1 待发版：修 v1.6.0 四处回归（设置页结构 / 系列名与软件名 / 网格裁切 / 图标不更新）+ 预览信息区按核心/折叠分层**
+> 最近更新：2026-12-09 12:40 (GMT+8) — **v1.6.1 已发版：修 v1.6.0 四处回归（设置页结构 / 系列名与软件名 / 网格裁切 / 图标不更新）+ 预览信息区核心/折叠分层；CI run 48228725728 四 job 全绿，Release id 474685452**
 
 ## -06. 2026-12-09 v1.6.1（本轮：v1.6.0 回归修复 + 五条用户反馈）
 
@@ -30,6 +30,13 @@
 改 scripts/verify_v1_0_0.py          （版本断言 + 5.21 段 + 品牌断言拆分）
 改 docs/{PROGRESS.md,RELEASE_NOTES.md}
 ```
+
+### 发版结果（v1.6.1）
+
+- 首轮 CI `48228509095` 失败：静态检查报「Windows 安装器显示名被改成系列名」。根因——本轮的 `installer/pixora.iss` 相对本地 HEAD 已是 `Pixora`（改动被上一轮状态吃掉，`git status` 不显示），但**远端仍残留 v1.6.0 的城淵镜版本**，推送清单按 `git status` 生成时漏掉了它。
+- 修法：改用「本地全部 tracked 文件 hash-object vs 远端 tree blob sha」逐文件对账再补推（脚本 `/tmp/pixora_sync_161.py`），本轮只差这 1 个文件。**结论：以后推送不要只看 `git status`，要按 tree 哈希对账**，因为本地 HEAD 与远端 main 长期不同源（fetch 不通、走 Data API 推送）。
+- 最终 CI `48228725728` 四 job 全绿；Release `v1.6.1` id `474685452`，`make_latest` 生效，四资产齐（dmg 63.0MB / mac zip 52.9MB / Setup.exe 54.6MB / win zip 69.9MB），tag 指向 `8788b9a`。
+- Windows 构建日志确认 `Building RC object src\CMakeFiles\Pixora.dir\pixora.rc.res`——即 CMake 生成的 `pixora.rc`（模板注入版本号）被真正编进 exe。
 
 ### 本轮踩到的坑（后续别重犯）
 
