@@ -1,79 +1,64 @@
-# Pixora 数据库设计
+# Pixora 元数据存储设计
 
-引擎：SQLite（Qt QSQLITE 驱动），WAL 模式，`synchronous=NORMAL`，`foreign_keys=ON`。
-`PRAGMA user_version = 1` 表示当前 schema 版本；`Database::migrate()` 按顺序升级。
+> 文件名沿用旧称以便旧链接不断。**v1.6 起 Pixora 不再使用数据库**：星级、颜色标签与审阅状态以照片文件的 XMP 为唯一权威来源；会话进度与操作历史存 JSON；内存只维护「路径 ↔ id」索引。旧 `pixora.sqlite3` 仅做一次性只读迁移，迁移成功后删除。
 
-## 表结构
+## 1. 三层存储职责
 
-### `folders` — 文件夹信息
+| 层 | 存储位置 | 内容 | 实现 |
+|---|---|---|---|
+| 权威元数据 | 照片文件本身 | 星级、颜色标签、审阅状态 | `src/DataStorage/XmpMetadata.cpp` |
+| 会话与历史 | 应用数据目录 JSON | 审阅会话 / 进度、文件操作记录 | `state.json` / `history.json`，`MetadataStore` |
+| 运行时索引 | 内存 | `id ↔ path`、尺寸、EXIF、筛选字段 | `QHash<QString, PhotoRecord>` + `QMutex` |
 
-| 字段 | 类型 | 说明 |
+照片 `id` 仍是稳定身份：规范化路径 + 大小 + 修改时间的摘要；同名但内容或时间不同的文件不会互相覆盖。
+
+## 2. XMP 字段
+
+| 字段 | 命名空间 | 取值 | 说明 |
+|---|---|---|---|
+| `xmp:Rating` | Adobe 标准 | 0～5 | 星级，Lightroom Classic / 像素蛋糕按此读取 |
+| `xmp:Label` | Adobe 标准 | 标准枚举 | 颜色标签，供其他软件识别 |
+| `pixora:ColorIndex` | 私有 | 0～6 | 颜色标签精确值：0 无 / 1 红 / 2 橙 / 3 黄 / 4 绿 / 5 蓝 / 6 紫 |
+| `pixora:ReviewState` | 私有 | 0 / 1 / 2 | 待定 / 保留 / 剔除；只写私有命名空间，避免污染其他软件 |
+
+写入时会先提取已有 XMP packet，只替换本软件负责的属性，保留第三方字段；不存在则生成标准 packet。
+
+## 3. 写入策略：内嵌 vs sidecar
+
+| 格式 | 写入方式 | 实现 |
 |---|---|---|
-| id | INTEGER PK AUTOINCREMENT | |
-| path | TEXT UNIQUE NOT NULL | 绝对路径 |
-| name | TEXT NOT NULL | 显示名 |
-| favorite | INTEGER DEFAULT 0 | 收藏状态 |
-| last_visited | TEXT | 最近访问时间 |
-| created_at | TEXT NOT NULL | |
+| JPEG / PNG / TIFF / DNG | 写进原文件的 XMP 元数据块，**不动图像像素** | JPEG 按 marker 遍历删旧 APP1 XMP 再插入；PNG iTXt（`XML:com.adobe.xmp`，CRC32）；TIFF / DNG 追加 IFD0 tag `0x02BC` 并改头指针 |
+| RAW（ARW / NEF / CR2 / CR3 / RAF / ORF / RW2 / PEF / SRW / CRW / NRW）与 HEIC / HEIF | 同目录 `<basename>.xmp` sidecar，Lightroom Classic 约定 | `QSaveFile` 原子写入 |
 
-### `photos` — 照片元数据（原始文件永不修改）
+所有写入都走「临时文件 + 原子替换」，失败不破坏原文件，并保留原权限。读取时优先 sidecar，其次原文件内嵌 XMP。
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| id | TEXT PK | 稳定身份：规范化路径 + 大小 + 修改时间的 SHA1 |
-| path | TEXT UNIQUE NOT NULL | 绝对路径 |
-| file_name | TEXT NOT NULL | 文件名 |
-| format | TEXT NOT NULL | JPEG/PNG/HEIC/... |
-| file_size | INTEGER | 字节 |
-| width / height | INTEGER | 像素 |
-| modified / captured | TEXT | ISO 日期 |
-| rating | INTEGER DEFAULT 0 | 0～5 星 |
-| color_label | INTEGER DEFAULT 0 | 0 无 / 1 红 / 2 橙 / 3 黄 / 4 绿 / 5 蓝 / 6 紫 |
-| review_state | INTEGER DEFAULT 0 | 0 Pending / 1 Kept / 2 Rejected |
-| exif_json | TEXT | EXIF JSON |
-| updated_at | TEXT NOT NULL | |
+## 4. JSON 文件
 
-索引：`idx_photos_rating`, `idx_photos_color`, `idx_photos_state`, `idx_photos_folder`。
+应用数据目录：
 
-### `review_sessions` — 审阅会话
+| 平台 | 路径 |
+|---|---|
+| macOS | `~/Library/Application Support/Pixora/` |
+| Windows | `%APPDATA%/Pixora/` |
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| id | INTEGER PK AUTOINCREMENT | |
-| started_at / finished_at | TEXT | ISO 时间 |
-| current_index | INTEGER | 当前照片位置 |
-| total | INTEGER | 队列总数 |
-| source_folder | TEXT | 来源文件夹 |
-| finished | INTEGER DEFAULT 0 | 是否已完成 |
+- `state.json`：审阅会话（来源文件夹、队列、每张照片状态、当前位置、是否完成）。`sessionPhotos()` 返回实时记录而非会话快照，避免暂停后星级显示旧值。
+- `history.json`：文件操作记录（copy / move / rename / custom、源路径、目标路径、是否成功、失败原因、时间）。
+- `pixora-log.txt`：运行日志，超过 1MB 自动截断。
 
-### `review_items` — 审阅队列与每张照片状态
+缩略图与预览缓存位于平台缓存目录（`~/Library/Caches/Pixora/thumbnails/`、`%LOCALAPPDATA%/Pixora/cache/`），删除后不影响照片本身。
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| session_id | INTEGER | FK → review_sessions(id) ON DELETE CASCADE |
-| photo_id | TEXT | 照片 ID |
-| position | INTEGER | 队列位置 |
-| state | INTEGER DEFAULT 0 | 0 Pending / 1 Kept / 2 Rejected |
+## 5. 旧库迁移与清理
 
-主键 `(session_id, photo_id)`；索引 `idx_review_items_session(session_id, position)`。
+`Database` 类保留为兼容层，`open()` 只调用 `MetadataStore::initialize()`。初始化流程：
 
-### `operation_history` — 文件操作记录
+1. 若存在旧 `pixora.sqlite3`，用唯一连接名 `pixora-legacy-<hash>` **只读**打开，读取旧的 photos / review / history 记录。
+2. 把旧记录转成 XMP 写入或 JSON 状态；迁移成功后才删除 `pixora.sqlite3`、其 `-wal` / `-shm` 以及 `PixoraUpdates/*.part` 半成品。
+3. 迁移失败时保留旧库并给出提示，不覆盖现有文件元数据。
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| id | INTEGER PK AUTOINCREMENT | |
-| kind | TEXT | copy / move / rename / custom |
-| source / target | TEXT | 路径 |
-| success | INTEGER | 是否成功 |
-| error | TEXT | 失败原因 |
-| created_at | TEXT | ISO 时间 |
+## 6. 数据一致性规则
 
-索引 `idx_history_created`。
-
-## 数据一致性规则
-
-1. **审阅状态与评级/标签独立**：分别存 `review_state` 与 `rating`/`color_label`，互不覆盖。
-2. **剔除不删除**：`Rejected` 只改 `review_state`，不从 `photos` 删除记录，更不删除磁盘文件。
-3. **事务批量写入**：`upsertBatch`、`setRatingBatch`、`setColorLabelBatch`、会话保存全部包在事务里。
-4. **迁移保护**：`user_version` 低于当前版本时按序执行 `migrate()`，不破坏已有数据。
-5. **文件身份**：扫描时以 `fileIdentity()` 为 `id`；同名但内容/时间不同的文件不会互相覆盖。
+1. **文件 XMP 是星级 / 颜色的唯一权威**：扫描合并时禁止用内存索引覆盖文件 XMP，其他软件改的星级必须被读到。
+2. **改「当前照片」的星级 / 颜色必须补发 `cursorChanged`**，否则预览区仍显示旧值。
+3. **审阅与评级独立**：剔除只写 `pixora:ReviewState`，不改星级，更不删除磁盘文件。
+4. **批量写入原子化**：XMP 单文件原子替换，JSON 整份写入；不在 UI 线程做重活。
+5. **不写死路径**：所有路径由 `PlatformAdapter::appDataDir()/cacheDir()` 提供，不在业务代码里拼字符串。
