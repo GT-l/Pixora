@@ -1,7 +1,7 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-11 13:20 (GMT+8) — **修复预览信息值列逐字换行（ScrollView 宽度循环绑定）；协同处理新增「一起 / 仅 JPG / 仅 RAW」范围，同时作用于星标、导出与整理**
+> 最近更新：2026-12-11 13:35 (GMT+8) — **v1.6.2 已发版：修复预览信息值列逐字换行（ScrollView 循环宽度绑定）；协同处理新增「一起 / 仅 JPG / 仅 RAW」范围，同时作用于星标、导出与整理；四平台资产已上线**
 
 ## -04. 2026-12-11 预览信息排版修复 + 协同处理目标范围（v1.6.1 之后的未发版改动）
 
@@ -40,9 +40,16 @@
 - 实机截图：`/tmp/pixora_repro/instrumented.png`（修复前，值列逐字换行）→ `/tmp/pixora_repro/fixed.png`（修复后，单行）；`/tmp/pixora_repro/settings3.png`（协同处理页三张卡片 + 仅 RAW 选中态，排版正常）。
 - 临时 Timer 自动打开目录 / 导出 / 打开设置页的调试代码已全部删除；QSettings `photos.pairProcessing=0`、`photos.pairTarget=0` 已复位。
 
-### 待办（未做外部动作）
+### 发版结果（v1.6.2，2026-12-11 13:35）
 
-- 本轮**未发版**：未 bump 版本号、未推 GitHub、未重建 Release 资产。用户确认后再按 v1.6.2 走发版流程（workflow body 整体替换 + 删除同名 release/tag + `make_latest: true` + Release notes 写全新增/修改/边界/验证/隐私）。
+- 版本号三处同步：`CMakeLists.txt` `PROJECT_VERSION 1.6.2`、workflow `PIXORA_VERSION: 1.6.2`、`scripts/verify_v1_0_0.py` 第 231/232 行断言。本地重建后 `Info.plist CFBundleShortVersionString` 实测 `1.6.2`。
+- **推送方式**：`git fetch` 仍被代理拦（`CONNECT tunnel failed, response 502`），按既定红线不走 reset；改为 GitHub API 重建 tree —— 取远端 main `3062dd3` 的 tree `8a65131` 作 `base_tree`，上传 19 个 blob，合成 tree `e7e508c3`，commit `4daefcd`，PATCH `refs/heads/main`。
+- **本地/远端一致性**：本地 commit `4153636` 的 tree 与远端 commit `4daefcd` 的 tree **同为 `e7e508c32710db0637b51e97090d56cca2b0a308`**，内容完全等价，仅 parent 不同导致 SHA 不同。下次推送仍按 blob 哈希对账。
+- 对账清单 19 项（含 `docs/使用说明.txt` —— 远端此前缺失，本地早已 commit，属长期不同源遗留，本次一并补上）。
+- workflow `body: |` 已 **整体替换**为 v1.6.2 全文（六节：修复 / 新增 / 行为边界 / 修改 / 验证 / 升级说明），YAML 经 `yaml.safe_load` 校验通过。
+- CI run `48720691731`：`Verify checked-out sources` / `Build macOS arm64` / `Build Windows x64` / `Create GitHub Release` **四 job 全绿**，耗时 4m13s。
+- Release `v1.6.2` id `477717971`，`make_latest` 生效（`releases/latest` 即返回该版本），tag 指向 `4daefcd`，published `2026-12-11T05:30:39Z`。四资产齐：dmg 60.6MB / mac zip 50.4MB / Setup.exe 52.0MB / win zip 66.6MB。
+- 发版前本地验证：`cmake --build build -j4` 通过、`STATIC VERIFY OK`（27 cpp / 17 qml）、`ctest 1/1 Passed`。
 
 ---
 
