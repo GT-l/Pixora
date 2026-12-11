@@ -17,6 +17,7 @@ set(PIXORA_CORE_SOURCES
     FileSystem/FolderTreeModel.cpp
 
     ImageEngine/ImageCache.cpp
+    ImageEngine/ColorProfile.cpp
     ImageEngine/ExifReader.cpp
     ImageEngine/ImageDecodeTask.cpp
     ImageEngine/SystemIconProvider.cpp

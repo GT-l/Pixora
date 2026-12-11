@@ -1,4 +1,5 @@
 #include "RawMetadata.h"
+#include "PhotoFormats.h"
 
 #include <QBuffer>
 #include <QFile>
@@ -206,13 +207,8 @@ QSize parseJpegSof(const QByteArray &jpeg)
 
 bool RawMetadata::isRawSuffix(const QString &suffix)
 {
-    static const QStringList rawSuffixes = {
-        QStringLiteral("dng"), QStringLiteral("cr2"), QStringLiteral("cr3"),
-        QStringLiteral("nef"), QStringLiteral("arw"), QStringLiteral("raf"),
-        QStringLiteral("orf"), QStringLiteral("rw2"), QStringLiteral("crw"),
-        QStringLiteral("nrw"), QStringLiteral("pef"), QStringLiteral("srw")
-    };
-    return rawSuffixes.contains(suffix.toLower());
+    // 哈苏 3FR / FFF 与其他中画幅 RAW 共用唯一清单（见 PhotoFormats.h）。
+    return formats::isRawSuffix(suffix);
 }
 
 // 富士 RAF 文件头布局：

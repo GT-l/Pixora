@@ -1,0 +1,186 @@
+#include <QTest>
+
+#include "TestClasses.h"
+#include "ColorProfile.h"
+#include "FileScanner.h"
+#include "PhotoFormats.h"
+#include "RawMetadata.h"
+#include "XmpMetadata.h"
+
+#include <QColorSpace>
+#include <QFile>
+#include <QImage>
+#include <QImageReader>
+#include <QTemporaryDir>
+
+using namespace pixora;
+
+namespace {
+
+void put32In(QByteArray &b, int off, quint32 v)
+{
+    for (int i = 0; i < 4; ++i)
+        b[off + i] = static_cast<char>((v >> (24 - i * 8)) & 0xFF);
+}
+
+// 构造最小 ICC：128 字节头 + 1 个 desc 标签，文本为 "Hasselblad RGB"
+QByteArray makeHasselbladIcc(const QByteArray &name)
+{
+    QByteArray icc(132, char(0));
+    auto put32 = [&icc](int off, quint32 v) {
+        for (int i = 0; i < 4; ++i)
+            icc[off + i] = static_cast<char>((v >> (24 - i * 8)) & 0xFF);
+    };
+    put32(0, static_cast<quint32>(150 + name.size()));
+    icc[36] = 'a'; icc[37] = 'c'; icc[38] = 's'; icc[39] = 'p';
+    put32(128, 1);
+    icc[132] = 'd'; icc[133] = 'e'; icc[134] = 's'; icc[135] = 'c';
+    put32(136, 144);
+    put32(140, static_cast<quint32>(12 + name.size()));
+
+    QByteArray desc(12, char(0));
+    desc[0] = 'd'; desc[1] = 'e'; desc[2] = 's'; desc[3] = 'c';
+    put32In(desc, 8, static_cast<quint32>(name.size() + 1));
+    desc += name;
+    desc += char(0);
+    return icc + desc;
+}
+
+} // namespace
+
+void TestColorProfile::hasselbladFormatsCovered()
+{
+    // 三处清单必须一致：扫描白名单 / RAW 后缀 / RAW 角标
+    for (const QString &raw : { QStringLiteral("3fr"), QStringLiteral("fff"),
+                                QStringLiteral("iiq"), QStringLiteral("mos"),
+                                QStringLiteral("x3f"), QStringLiteral("erf"),
+                                QStringLiteral("mef"), QStringLiteral("rwl") }) {
+        QVERIFY2(FileScanner::supportedExtensions().contains(raw), qPrintable(raw));
+        QVERIFY2(RawMetadata::isRawSuffix(raw), qPrintable(raw));
+        QVERIFY2(isRawFormat(raw.toUpper()), qPrintable(raw));
+        QVERIFY2(formats::isRawSuffix(raw), qPrintable(raw));
+    }
+}
+
+void TestColorProfile::detectHasselbladBySuffixAndHeader()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+
+    const QString raw = dir.filePath(QStringLiteral("A.3FR"));
+    QFile f(raw);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write("II*\0placeholder", 14);
+    f.close();
+    QVERIFY(ColorProfile::isHasselblad(raw));
+
+    const QString tiff = dir.filePath(QStringLiteral("B.tif"));
+    QFile t(tiff);
+    QVERIFY(t.open(QIODevice::WriteOnly));
+    QByteArray head(2048, char(0));
+    head.replace(0, 2, "II");
+    head.replace(256, 11, "Hasselblad");
+    t.write(head);
+    t.close();
+    QVERIFY(ColorProfile::isHasselblad(tiff));
+
+    const QString other = dir.filePath(QStringLiteral("C.jpg"));
+    QImage image(8, 8, QImage::Format_RGB32);
+    image.fill(Qt::white);
+    QVERIFY(image.save(other, "JPEG"));
+    QVERIFY(!ColorProfile::isHasselblad(other));
+}
+
+void TestColorProfile::iccDescriptionParsed()
+{
+    const QByteArray icc = makeHasselbladIcc(QByteArray("Hasselblad RGB"));
+    QCOMPARE(ColorProfile::iccDescription(icc), QStringLiteral("Hasselblad RGB"));
+    QVERIFY(ColorProfile::iccDescription(QByteArray()).isEmpty());
+}
+
+void TestColorProfile::displayConversion()
+{
+    // 内嵌 Adobe RGB（广色域）必须转成 sRGB 再显示，否则颜色发灰。
+    QImage wide(8, 8, QImage::Format_ARGB32);
+    wide.fill(QColor(255, 0, 0));
+    wide.setColorSpace(QColorSpace(QColorSpace::AdobeRgb));
+    QVERIFY(wide.colorSpace().isValid());
+
+    const QImage srgb = ColorProfile::toDisplayColorSpace(wide);
+    QVERIFY(!srgb.isNull());
+    QCOMPARE(srgb.format(), QImage::Format_ARGB32);
+    QCOMPARE(srgb.colorSpace(), QColorSpace(QColorSpace::SRgb));
+    QVERIFY(srgb.pixel(0, 0) != wide.pixel(0, 0));   // 像素值确实被转换
+
+    // 已为 sRGB 的图片不应被改动颜色
+    QImage normal(4, 4, QImage::Format_ARGB32);
+    normal.fill(QColor(10, 20, 30));
+    const QImage same = ColorProfile::toDisplayColorSpace(normal);
+    QCOMPARE(same.pixel(0, 0), normal.pixel(0, 0));
+}
+
+void TestColorProfile::jpegExportEmbedsIcc()
+{
+    QTemporaryDir dir;
+    const QString source = dir.filePath(QStringLiteral("C.tif"));
+
+    QImage image(32, 32, QImage::Format_RGB32);
+    image.fill(QColor(30, 80, 160));
+    QVERIFY(image.save(source, "TIFF"));
+
+    QByteArray jpeg;
+    QString error;
+    QVERIFY2(ColorProfile::encodeJpeg(source, jpeg, 95, &error), qPrintable(error));
+    const QString target = dir.filePath(QStringLiteral("C.jpg"));
+    QFile f(target);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    QCOMPARE(f.write(jpeg), jpeg.size());
+    f.close();
+
+    QCOMPARE(jpeg.left(2), QByteArray("\xFF\xD8"));
+    // 直接验证 ICC 注入：不依赖 Qt 写 TIFF 时是否顺便写了 ICC tag，测试才可重复。
+    const QByteArray icc = makeHasselbladIcc(QByteArray("Hasselblad RGB"));
+    QVERIFY(ColorProfile::injectIccIntoJpeg(jpeg, icc));
+    QVERIFY(jpeg.contains(QByteArray("ICC_PROFILE")));
+    QVERIFY(ColorProfile::injectIccIntoJpeg(jpeg, icc));   // 重复注入不应叠加多份
+    QCOMPARE(jpeg.count(QByteArray("ICC_PROFILE")), 1);
+    QImage decoded(target);
+    QVERIFY(!decoded.isNull());
+}
+
+void TestColorProfile::tiffXmpUsesSidecar()
+{
+    QTemporaryDir dir;
+    const QString tiff = dir.filePath(QStringLiteral("H.tif"));
+    QImage image(8, 8, QImage::Format_RGB32);
+    image.fill(Qt::red);
+    QVERIFY(image.save(tiff, "TIFF"));
+    QFile before(tiff);
+    QVERIFY(before.open(QIODevice::ReadOnly));
+    const QByteArray original = before.readAll();
+    before.close();
+
+    QVERIFY(!XmpMetadata::write(tiff, 4, ColorLabel::Green, ReviewState::Kept));
+    const QFileInfo fi(tiff);
+    QCOMPARE(QFileInfo(tiff).size(), original.size());
+    QVERIFY(QFile::exists(XmpMetadata::sidecarPath(tiff)));
+    QCOMPARE(XmpMetadata::read(tiff).rating, 4);
+    QCOMPARE(XmpMetadata::read(tiff).color, ColorLabel::Green);
+
+    QFile after(tiff);
+    QVERIFY(after.open(QIODevice::ReadOnly));
+    QCOMPARE(after.readAll(), original);   // 原文件字节完全不变
+}
+
+void TestColorProfile::jpegXmpStillEmbedded()
+{
+    QTemporaryDir dir;
+    const QString jpeg = dir.filePath(QStringLiteral("J.jpg"));
+    QImage image(8, 8, QImage::Format_RGB32);
+    image.fill(Qt::blue);
+    QVERIFY(image.save(jpeg, "JPEG"));
+    QVERIFY(!XmpMetadata::write(jpeg, 5, ColorLabel::Red, ReviewState::Rejected));
+    QVERIFY(XmpMetadata::writesEmbedded(jpeg));
+    QVERIFY(!QFile::exists(XmpMetadata::sidecarPath(jpeg)));
+    QCOMPARE(XmpMetadata::read(jpeg).rating, 5);
+}

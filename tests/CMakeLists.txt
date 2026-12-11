@@ -15,6 +15,7 @@ add_executable(pixora-tests
     tst_pairprocessing.cpp
     tst_rawmetadata.cpp
     tst_exifreader.cpp
+    tst_colorprofile.cpp
 )
 
 target_link_libraries(pixora-tests PRIVATE pixora_core Qt6::Test)

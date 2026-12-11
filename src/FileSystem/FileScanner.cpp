@@ -1,5 +1,6 @@
 #include "FileScanner.h"
 #include "ExifReader.h"
+#include "PhotoFormats.h"
 #include "RawMetadata.h"
 
 #include <QCryptographicHash>
@@ -37,20 +38,9 @@ FileScanner::~FileScanner()
 
 QStringList FileScanner::supportedExtensions()
 {
-    static const QStringList exts = {
-        QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("png"),
-        QStringLiteral("heic"), QStringLiteral("heif"), QStringLiteral("tif"),
-        QStringLiteral("tiff"), QStringLiteral("webp"), QStringLiteral("gif"),
-        QStringLiteral("bmp"), QStringLiteral("dng"), QStringLiteral("cr2"),
-        QStringLiteral("cr3"), QStringLiteral("nef"), QStringLiteral("arw"),
-        QStringLiteral("raf"),
-        // v1.5.0：奥林巴斯 ORF 等此前完全不被扫描（supportedExtensions 是唯一的入库白名单，
-        // 缺后缀 = 文件根本不出现在列表里，用户看到的就是「不支持该相机的 RAW」）。
-        // 这里的清单必须与 RawMetadata::isRawSuffix / PixoraTypes::isRawFormat 保持一致。
-        QStringLiteral("orf"), QStringLiteral("rw2"), QStringLiteral("pef"),
-        QStringLiteral("srw"), QStringLiteral("crw"), QStringLiteral("nrw")
-    };
-    return exts;
+    // v1.7：扫描白名单 / RAW 后缀 / RAW 角标三处共用 PhotoFormats 唯一清单，
+    // 杜绝「哈苏 3FR/FFF 或某厂商 RAW 根本没有入库」的漏后缀问题。
+    return formats::supportedSuffixes();
 }
 
 QString FileScanner::extensionFormat(const QString &suffix)

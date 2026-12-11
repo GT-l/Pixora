@@ -31,6 +31,7 @@ int main(int argc, char *argv[])
     auto *pairProcessing = new TestPairProcessing();
     auto *rawMetadata = new TestRawMetadata();
     auto *exifReader = new TestExifReader();
+    auto *colorProfile = new TestColorProfile();
 
     run(database, QStringLiteral("database"));
     run(review, QStringLiteral("review"));
@@ -43,6 +44,7 @@ int main(int argc, char *argv[])
     run(pairProcessing, QStringLiteral("pairprocessing"));
     run(rawMetadata, QStringLiteral("rawmetadata"));
     run(exifReader, QStringLiteral("exifreader"));
+    run(colorProfile, QStringLiteral("colorprofile"));
 
     delete database;
     delete review;
@@ -55,6 +57,7 @@ int main(int argc, char *argv[])
     delete pairProcessing;
     delete rawMetadata;
     delete exifReader;
+    delete colorProfile;
 
     return failures == 0 ? 0 : 1;
 }

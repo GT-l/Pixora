@@ -2,6 +2,37 @@
 
 ---
 
+## v1.7.0（2026-12-11 发版）
+
+**Pixora v1.7.0（城淵镜系列）**：根治哈苏 TIFF / 3FR / FFF 审阅打不开与色彩失真；补齐中画幅与其他厂商 RAW；导出时按哈苏文件强制提醒「原格式 / JPEG / 其他 RAW」三条保色路径。
+
+### 一、根因
+
+- 旧 `writeTiff()` 把整个 TIFF 读进内存，在尾部追加 IFD0 并改写 32 位头指针。哈苏 Phocus 导出的 16bit TIFF / BigTIFF 动辄数百 MB～数 GB，内存暴涨 + 偏移溢出会直接写坏原文件，表现为「审阅后打不开」。
+- 3FR / FFF 从未进入扫描白名单，文件根本不入库。
+- 内嵌 Hasselblad RGB / L*RGB 广色域 ICC 被 Qt 读进 `QImage`，但直接交给 QML 按 sRGB 显示，颜色发灰。
+- tiled / 16bit TIFF 的 `setScaledSize` 解码失败后旧代码直接报「无法解码」，没有全尺寸解码兜底。
+
+### 二、修复与新增
+
+- **格式清单唯一化**：新增 `src/Core/PhotoFormats.h`，扫描白名单 / RAW 判定 / RAW 角标三处共用；补齐 3FR / FFF / IIQ / MOS / X3F / ERF / MEF / RWL / KDC / K25 / DCR / GPR 等 30+ 缺失 RAW 后缀。
+- **色彩管线**：新增 `src/ImageEngine/ColorProfile.{h,cpp}`，读取 TIFF tag 0x8773（含 BigTIFF seek）与 JPEG APP2 ICC，解析 desc；显示前把内嵌色彩空间转 sRGB 并规整到 8bit；JPEG 导出时手工注入原始 ICC（含 L*RGB 曲线）。
+- **解码兜底**：`ImageDecodeTask` 在 scaledSize 失败时改为全尺寸读取再缩放；哈苏 3FR / FFF 走内嵌 JPEG 预览路径，Windows 下也能显示。
+- **元数据安全**：TIFF / DNG 改 sidecar XMP，原文件字节完全不变；修正 `writesEmbedded()` 用整条路径比较导致 JPEG 实际未写内嵌 XMP 的隐藏 bug。
+- **导出提醒**：导出范围含哈苏文件时弹窗显示警告与三选一：原格式（默认推荐，字节级保留 16bit + ICC + HNCS）、JPEG（嵌入原 ICC、8bit 有损）、其他 RAW / DNG（原样复制，提示用 Phocus 转换）。RAW 一律不做有损转码。
+
+### 三、哈苏正常流程（调研结论）
+
+3FR（机身原始）→ Phocus 导入转 FFF（大端 TIFF，带调整）→ HNCS 渲染 → 导出 16bit TIFF（内嵌 Hasselblad RGB / L*RGB ICC）。完整保色只有三条稳妥路径：16bit TIFF 原样保留；JPEG 必须嵌入原 ICC；RAW→其他 RAW 在 Phocus 完成。Pixora 不是 RAW 解码器，3FR / FFF 显示的是机身预览而非 HNCS 重新渲染。
+
+### 四、验证
+
+- `python3 scripts/verify_v1_0_0.py` → `STATIC VERIFY OK`（28 cpp / 17 qml）。
+- 新增 `tests/tst_colorprofile.cpp`：格式覆盖、哈苏识别、ICC 解析、广色域转 sRGB、JPEG ICC 注入幂等、TIFF XMP 原文件字节不变、JPEG 仍内嵌 XMP。
+- 双平台 CI 构建、单元测试与安装包以 GitHub Actions 本次运行记录为准。
+
+---
+
 ## v1.6.1（2026-12-09 发版）
 
 **Pixora v1.6.1（城淵镜系列）**：修掉 v1.6.0 带出来的四处回归 + 预览窗信息区密度突变。

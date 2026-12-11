@@ -228,8 +228,8 @@ def main() -> int:
     check("sysicons" in read("qml/components/FolderPanel.qml"), "左侧目录未用系统图标")
     main_qml3 = read("qml/main.qml")
     check("onSortChanged" in read("qml/components/FilterBar.qml"), "排序下拉框缺少双向同步")
-    check("PIXORA_VERSION: 1.6.2" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.6.2")
-    check("VERSION 1.6.2" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.6.2")
+    check("PIXORA_VERSION: 1.7.0" in read(".github/workflows/build.yml"), "workflow 版本未升到 1.7.0")
+    check("VERSION 1.7.0" in read("CMakeLists.txt"), "CMakeLists 版本未升到 1.7.0")
 
     # 5.11 v1.4.4：星标刷新根治 / 先立后破动效 / 更新检查加固 / 落库异步化
     re_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
@@ -312,10 +312,14 @@ def main() -> int:
 
     # 5.16 v1.5.0：ORF 支持 / 星级颜色平铺多选 / 导出 / 最近打开 / 中性灰阶主题
     # --- RAW 白名单三处一致：少一处 = 该厂商 RAW 根本不入库 ---
-    scanner_ext = scanner_cpp[scanner_cpp.index("supportedExtensions"):]
-    scanner_ext = scanner_ext[:scanner_ext.index("}")]
-    for raw_ext in ("orf", "rw2", "pef", "srw", "crw", "nrw"):
-        check('"%s"' % raw_ext in scanner_ext, "FileScanner 白名单缺少 RAW 后缀 %s" % raw_ext)
+    # v1.7：后缀清单收敛到 PhotoFormats.h，FileScanner 只做转发。
+    formats_h = read("src/Core/PhotoFormats.h")
+    scanner_ext = formats_h[formats_h.index("rawSuffixes"):]
+    scanner_ext = scanner_ext[:scanner_ext.index("return list;")]
+    check("formats::supportedSuffixes()" in scanner_cpp, "FileScanner 未使用统一格式清单")
+    for raw_ext in ("orf", "rw2", "pef", "srw", "crw", "nrw",
+                    "3fr", "fff", "iiq", "mos", "x3f", "erf", "mef", "rwl"):
+        check('"%s"' % raw_ext in scanner_ext, "格式清单缺少 RAW 后缀 %s" % raw_ext)
     raw_cpp = read("src/ImageEngine/RawMetadata.cpp")
     check("0x4F52" in raw_cpp and "IIRO" in raw_cpp, "RawMetadata 未识别 ORF 私有 magic（IIRO/MMOR 读出 0x4F52）")
     check("0x0055" in raw_cpp, "RawMetadata 未识别 RW2 私有 magic（IIU\\0）")
@@ -521,6 +525,29 @@ def main() -> int:
           "设置页 StackLayout 未设 clip（任一页超高时会画到弹窗边界外）")
     check("segmentItem" in settings_qml and "Layout.preferredHeight: 32" in settings_qml,
           "协同处理页的「星标 / 导出作用文件」未使用一行紧凑分段控件（大卡片会把整页撑出弹窗）")
+
+    # 5.23 v1.7.0：哈苏 TIFF 完整保色 + 格式清单唯一化 + 导出格式提醒
+    color_h = read("src/ImageEngine/ColorProfile.h")
+    color_cpp = read("src/ImageEngine/ColorProfile.cpp")
+    check("embeddedIcc" in color_h and "toDisplayColorSpace" in color_h
+          and "injectIccIntoJpeg" in color_h, "缺少 ICC 读取/显示转换/导出注入接口")
+    check("0x8773" in color_cpp and "ICC_PROFILE" in color_cpp,
+          "ICC 提取未覆盖 TIFF tag 0x8773 / JPEG APP2")
+    decode_cpp4 = read("src/ImageEngine/ImageDecodeTask.cpp")
+    check("readImageWithScaleFallback" in decode_cpp4
+          and "ColorProfile::toDisplayColorSpace" in decode_cpp4,
+          "TIFF 缩放解码无兜底，或显示前未转换内嵌色彩空间")
+    xmp_cpp2 = read("src/DataStorage/XmpMetadata.cpp")
+    check('QStringLiteral("PNG") }' in xmp_cpp2 and "改为 sidecar" in xmp_cpp2,
+          "TIFF/DNG 仍原地写 XMP（哈苏 16bit/BigTIFF 会被写坏）")
+    check("QFileInfo(pathOrFormat).suffix()" in xmp_cpp2,
+          "writesEmbedded 仍按整条路径比较（JPEG 内嵌 XMP 实际失效）")
+    export_qml = read("qml/components/ExportDialog.qml")
+    check("hasselbladCount" in export_qml and "formatMode" in export_qml,
+          "导出弹窗缺少哈苏色彩提醒与格式选择")
+    check("formatMode" in read("src/Application/AppController.h")
+          and "hasselbladCount" in app_cpp, "导出预检/执行未接入格式选择")
+    check("tst_colorprofile.cpp" in read("tests/CMakeLists.txt"), "缺少哈苏色彩回归测试")
 
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")

@@ -1,4 +1,5 @@
 #include "ImageDecodeTask.h"
+#include "ColorProfile.h"
 #include "RawMetadata.h"
 
 #include <QBuffer>
@@ -285,6 +286,38 @@ static QImage extractEmbeddedJpeg(const QString &path, const QSize &maxSize, boo
     return QImage();
 }
 
+// 哈苏 Phocus 导出的 TIFF 常见两种「Qt 第一次读不出来」的情况：
+// 1. tiled TIFF + setScaledSize：libtiff 的缩放读取路径对 tile 布局支持不完整；
+// 2. 16-bit / 非常规 photometric：scaledSize 解码失败但全尺寸解码正常。
+// 两种都先重试「不缩放读取 + 手动缩放」，绝不直接报「无法解码」。
+static QImage readImageWithScaleFallback(const QString &path, const QSize &maxSize,
+                                         QString *errorOut = nullptr,
+                                         QImageIOHandler::Transformations *transformOut = nullptr)
+{
+    if (transformOut) *transformOut = QImageIOHandler::TransformationNone;
+    QImageReader reader(path);
+    reader.setAutoTransform(true);   // EXIF Orientation 必须在解码时处理
+    if (maxSize.isValid() && maxSize.width() > 0) {
+        const QSize native = reader.size();
+        if (native.isValid() && native.width() > maxSize.width())
+            reader.setScaledSize(native.scaled(maxSize, Qt::KeepAspectRatio));
+    }
+    QImage image = reader.read();
+    if (image.isNull() && maxSize.isValid() && maxSize.width() > 0) {
+        QImageReader plain(path);
+        plain.setAutoTransform(true);
+        image = plain.read();
+        if (!image.isNull() && image.width() > maxSize.width())
+            image = image.scaled(maxSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        if (errorOut && image.isNull()) *errorOut = plain.errorString();
+        if (transformOut && !image.isNull()) *transformOut = plain.transformation();
+        return image;
+    }
+    if (errorOut && image.isNull()) *errorOut = reader.errorString();
+    if (transformOut && !image.isNull()) *transformOut = reader.transformation();
+    return image;
+}
+
 ImageDecodeTask::ImageDecodeTask(QString photoId, QString path, QSize requestedSize,
                                  bool highRes, quint64 generation)
     : m_photoId(std::move(photoId))
@@ -304,28 +337,21 @@ void ImageDecodeTask::run()
         return;
     }
 
-    QImageReader reader(m_path);
-    // 必须处理 EXIF Orientation：autoTransform 在解码时按方向旋转/镜像
-    reader.setAutoTransform(true);
-    if (m_requestedSize.isValid() && m_requestedSize.width() > 0) {
-        // 缩略图 / 预览图都走「读元数据 → 缩放解码」，避免一次性解出完整大图。
-        // JPEG 的 scaledSize 由 libjpeg 直接 DCT 缩放，速度远快于全尺寸解码。
-        const QSize native = reader.size();
-        if (native.isValid() && native.width() > m_requestedSize.width()) {
-            const QSize scaled = native.scaled(m_requestedSize, Qt::KeepAspectRatio);
-            reader.setScaledSize(scaled);
-        }
-    }
-
-    QImage image = reader.read();
+    QString decodeError;
+    QImageIOHandler::Transformations appliedTransform = QImageIOHandler::TransformationNone;
+    QImage image = readImageWithScaleFallback(m_path, m_requestedSize, &decodeError,
+                                              &appliedTransform);
     if (image.isNull()) {
         // RAW 容器：优先提取文件内嵌的 JPEG 预览（跨平台）。
+        // 哈苏 3FR/FFF 是 TIFF 容器，里面就有一张 IFD0 的 JPEG 预览，
+        // 走这条路径才能在 Windows 上也看到图（macOS 另有 ImageIO 兜底）。
         // 普通 JPEG/PNG 解码失败（14/16 位精度、损坏、非常规色彩空间）绝不能走这条路径：
         // 对普通 JPEG 扫描 SOI/EOI 会截出错误片段，产出花屏或二次失败（v1.4.8）。
         if (RawMetadata::isRawSuffix(fi.suffix())) {
             image = extractEmbeddedJpeg(m_path, m_requestedSize, m_highRes);
             if (!image.isNull()) {
-                emit decoded(m_photoId, image, m_highRes, m_generation);
+                emit decoded(m_photoId, ColorProfile::toDisplayColorSpace(image),
+                             m_highRes, m_generation);
                 return;
             }
         }
@@ -334,22 +360,23 @@ void ImageDecodeTask::run()
         // Qt 的 libjpeg 不支持 14/16 位精度 JPEG，这类文件只能靠系统解码。
         image = quickLookFallback(m_path, m_requestedSize, m_highRes);
         if (!image.isNull()) {
-            emit decoded(m_photoId, image, m_highRes, m_generation);
+            emit decoded(m_photoId, ColorProfile::toDisplayColorSpace(image),
+                         m_highRes, m_generation);
             return;
         }
 #endif
         // 仍然失败时给出明确错误，不崩溃、不伪造图片
         emit failed(m_photoId,
                     QStringLiteral("无法解码 %1（%2）：%3")
-                        .arg(fi.fileName(), fi.suffix(), reader.errorString()),
+                        .arg(fi.fileName(), fi.suffix(), decodeError),
                     m_generation);
         return;
     }
 
-    // 保险：RAW 容器解码成功、但插件不处理 EXIF 方向时，按容器 Orientation 手动校正。
-    // 插件已声明会旋转（transformation 非 None）时不能重复应用，避免双重旋转。
+    // QImageReader 未处理 EXIF 方向时，RAW 容器（含哈苏 3FR/FFF）按头信息补正。
+    // 插件已声明旋转时不能重复应用，避免双重旋转。
     if (RawMetadata::isRawSuffix(fi.suffix())
-        && reader.transformation() == QImageIOHandler::TransformationNone) {
+        && appliedTransform == QImageIOHandler::TransformationNone) {
         const int orientation = RawMetadata::orientation(m_path);
         if (orientation > 1) image = RawMetadata::applyOrientation(image, orientation);
     }
@@ -357,7 +384,12 @@ void ImageDecodeTask::run()
     if (!m_highRes && m_requestedSize.isValid() && image.width() > m_requestedSize.width()) {
         image = image.scaled(m_requestedSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     }
-    emit decoded(m_photoId, image, m_highRes, m_generation);
+
+    // 哈苏色还原的关键一步：把内嵌 ICC（Hasselblad RGB / L*RGB / ProPhoto）
+    // 转换到 sRGB 再交给 QML，否则宽色域像素会被当成 sRGB 显示，颜色发灰失真。
+    // 磁盘缓存与内存缓存都存转换后的 sRGB 图，原文件字节完全不动。
+    emit decoded(m_photoId, ColorProfile::toDisplayColorSpace(image),
+                 m_highRes, m_generation);
 }
 
 } // namespace pixora

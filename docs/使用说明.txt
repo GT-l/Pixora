@@ -137,6 +137,17 @@
   RAW 通过解析文件内嵌的预览图显示（不是解拜耳渲染），所以打开速度快、
   内存占用低。富士 RAF 使用文件头的预览段偏移直接定位，不受文件内部结构
   干扰。预览图尺寸即为显示尺寸，原图不会被修改。
+  支持哈苏 3FR / FFF（含 Phocus 内嵌预览）、Phase One IIQ、Leaf MOS、适马
+  X3F、EPSON ERF、Mamiya MEF、徕卡 RWL、柯达 KDC/K25/DCR、GoPro GPR 等
+  机身 RAW，具体清单以 README 的「支持格式」为准。
+
+【哈苏色彩（HNCS）说明】
+  哈苏的「哈苏色」由 Phocus 的 HNCS（自然色彩解决方案）渲染，结果保存在
+  16bit TIFF 的内嵌 ICC（Hasselblad RGB / Hasselblad L*RGB）里。Pixora 在
+  审阅时把内嵌 ICC 转换到 sRGB 显示，保证屏幕上看到的颜色与 Phocus 一致；
+  原文件的位深与 ICC 一律保持不变。
+  注意：Pixora 不是 RAW 解码器，3FR/FFF 显示的是机身内嵌预览，不是完整的
+  HNCS 重新渲染；需要 100% 还原哈苏色时请在 Phocus 中导出 TIFF-16。
 
 
 --------------------------------------------------------------------------------
@@ -150,6 +161,12 @@
 
 【导出】菜单「整理 → 导出照片…」
   把选中照片（未选中时为当前筛选结果）导出到指定目录，不建分类子目录。
+  当范围内含哈苏文件时，弹窗会显示色彩提醒并要求确认导出格式：
+    · 原格式（推荐）：逐字节复制，16bit / 内嵌 ICC / HNCS 结果全部保留；
+    · JPEG：8bit 有损，Pixora 会把原始 ICC 嵌入导出文件以保留色彩定义，
+      但位深无法保留，重要交付请回到 Phocus 重新导出；
+    · 其他 RAW/DNG：Pixora 不重新编码 RAW，仅原样复制，转换请用 Phocus。
+  无论选哪种，Pixora 都不会静默丢掉 ICC 或把广色域当成 sRGB 处理。
 
 【协同处理】（设置中开启）
   同一目录下同名的 JPG 与 RAW 视为同一张照片：预览只显示 JPG，复制或移动
@@ -241,7 +258,11 @@ Q5 审阅时按 ↑ 会不会删掉照片？
 
 Q6 支持哪些格式？
    普通图片：JPEG / PNG / HEIC / HEIF / TIFF / WEBP / GIF / BMP
-   RAW：DNG / CR2 / CR3 / CRW / NEF / NRW / ARW / SRW / RAF / ORF / RW2 / PEF
+   RAW：DNG / CR2 / CR3 / CRW / NEF / NRW / ARW / SRW / SRF / SR2 / RAF /
+        ORF / RW2 / RWL / PEF / PTX / 3FR / FFF / IIQ / CAP / EIP / MOS /
+        MEF / X3F / ERF / KDC / K25 / DCR / DRF / MRW / MWF / BAY / OBM /
+        PXN / GPR / RAW / ARI
+   （RAW 预览均来自文件内嵌 JPEG，不是完整 HNCS/CFA 渲染。）
 
 Q7 会出现照片被覆盖或丢失吗？
    不会静默覆盖。整理与导出遇到同名文件默认自动重命名；删除操作走系统废纸篓

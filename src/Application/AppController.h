@@ -166,7 +166,11 @@ public:
     Q_INVOKABLE int exportCount() const;
     // 返回 {count, conflicts, scope, scopeText, targetDir}
     Q_INVOKABLE QVariantMap exportPreview(const QString &targetDir) const;
-    Q_INVOKABLE bool exportPhotos(const QString &targetDir, bool move, int conflictPolicy);
+    // formatMode: 0 = 原格式（推荐，逐字节保留 ICC/位深），
+    //            1 = JPEG（嵌入原 ICC，8bit 有损），
+    //            2 = 其他 RAW/DNG（原样复制，提示用 Phocus 转换）。
+    Q_INVOKABLE bool exportPhotos(const QString &targetDir, bool move, int conflictPolicy,
+                                  int formatMode = 0);
 
     Q_INVOKABLE QString lastError() const;
     Q_INVOKABLE void clearError();

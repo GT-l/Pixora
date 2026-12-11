@@ -47,6 +47,17 @@ private slots:
     void olympusOrfMagic();           // 奥林巴斯 ORF 私有 magic（IIRO/MMOR）仍能解析方向/尺寸
     void exifIfdSizeFallback();       // IFD0 只有缩略图尺寸时，取 Exif 子 IFD 的真实尺寸
 };
+class TestColorProfile : public QObject {
+    Q_OBJECT
+private slots:
+    void hasselbladFormatsCovered();  // 哈苏 3FR/FFF 与其他 RAW 后缀三处清单一致
+    void detectHasselbladBySuffixAndHeader();
+    void iccDescriptionParsed();
+    void displayConversion();      // 广色域 → sRGB 显示转换，原像素不被改写
+    void jpegExportEmbedsIcc();       // JPEG 导出必须嵌入原始 ICC，否则丢哈苏色
+    void tiffXmpUsesSidecar();        // TIFF 写 XMP 不修改原文件字节（BigTIFF/16bit 安全）
+    void jpegXmpStillEmbedded();      // JPEG 仍写内嵌 XMP（兼容既有行为）
+};
 class TestExifReader : public QObject {
     Q_OBJECT
 private slots:

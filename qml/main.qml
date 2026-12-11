@@ -783,8 +783,8 @@ ApplicationWindow {
 
     ExportDialog {
         id: exportDialog
-        onExportRequested: function(dir, move, policy) {
-            App.exportPhotos(dir, move, policy)
+        onExportRequested: function(dir, move, policy, formatMode) {
+            App.exportPhotos(dir, move, policy, formatMode)
         }
     }
 

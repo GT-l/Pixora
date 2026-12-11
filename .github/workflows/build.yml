@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.6.2
+  PIXORA_VERSION: 1.7.0
   QT_VERSION: 6.9.3
 
 jobs:
@@ -275,50 +275,52 @@ jobs:
           name: Pixora v${{ env.PIXORA_VERSION }}（macOS + Windows 双平台）
           make_latest: true
           body: |
-            **Pixora v1.6.2（城淵镜系列）**：修掉预览窗详细信息「逐字换行」的排版塌陷，并给合并审阅加上文件范围选择 —— 开了合并审阅之后，星标、导出、整理都能自己决定是「JPG + RAW 一起」还是「只 JPG」「只 RAW」。
+            **Pixora v1.7.0（城淵镜系列）**：根治哈苏（Hasselblad）TIFF / 3FR / FFF 审阅打不开与色彩失真，补齐中画幅与其他厂商 RAW 格式支持，并在导出时强制提醒「原格式 / JPEG / 其他 RAW」三种保色路径。
 
-            ### 一、修复
+            ### 一、哈苏色彩链路（调研结论）
 
-            - **预览窗信息区「格式全乱」（值列逐字换行）**。用户反馈的现象是「点完导出再点照片，右侧信息就散成四五行」。实证结论：**和导出没有因果关系**。真因是 `PreviewPane` 里 `ScrollView` 与内部 `Column { width: parent.width }` 互相绑定形成**循环宽度依赖** —— `ScrollView` 先按内容的 `implicitWidth`（约 130px = 76px 标签列 + 值列最小宽）定 `contentWidth`，`Column` 再跟着收敛，值列只剩 40–60px，`WrapAtWordBoundaryOrAnywhere` 只能一个字一行。文件名、格式、尺寸、路径这类长值就表现为「四五行竖排」。
-              - 修复：给 `ScrollView` 加 `id: detailScroll`，`contentWidth` 与 `Column.width` 统一取 `detailScroll.availableWidth`，断开与 `contentItem` 的循环依赖。滚动条仍是 `AsNeeded`，超长路径照常换行并可滚动。
-              - 附带收益：这个问题与窗口缩放、导出、切换照片都无关，只是**面板变窄或重排后才容易触发**，所以以前没被稳定复现 —— 这轮用临时 QML Timer 走「打开目录 → 选中 → 导出 → 再选中」全链路，实机截图 100% 复现，改完再截图值列恢复单行。
+            - 哈苏色彩不是单一格式问题：机身 3FR（TIFF 容器 + CFA + 内嵌 JPEG 预览）→ Phocus 导入可转 FFF（大端 TIFF）→ HNCS（哈苏自然色彩方案）渲染 → 导出 16bit TIFF，内嵌 Hasselblad RGB / Hasselblad L*RGB ICC。
+            - Hasselblad RGB 色域比 Adobe RGB 更宽，L*RGB 使用 700 点采样曲线。完整保留哈苏色只有三条稳妥路径：**16bit TIFF 原样保留**、**JPEG 嵌入原始 ICC**、**RAW→其他 RAW 在 Phocus 内转换**。
+            - 明确边界：Pixora 是审阅 / 整理工具，不是 RAW 解码器。3FR / FFF 显示的是机身内嵌预览，不会用 HNCS 重新渲染；这一点已写入使用说明。
 
-            ### 二、新增
+            ### 二、修复：为什么哈苏 TIFF 会打不开 / 颜色不对
 
-            - **合并审阅的文件范围选项**（设置 → 协同处理，仅在「合并同名 JPG/RAW」开启时显示）：新增 `星标 / 导出作用文件` 三选一。
-              - **一起处理（默认）**：星标同时写 JPG 内嵌 XMP 与 RAW 的 `.xmp` sidecar；导出与分类整理把两份文件一起带走。**这是原有行为，默认值不动，老用户升级后习惯不变。**
-              - **仅 JPG**：星标只写 JPG；导出与整理只处理 JPG，RAW 留在原目录。
-              - **仅 RAW**：星标只写 RAW 的 `<basename>.xmp` sidecar，JPG 内嵌 XMP 不碰；导出与整理只处理 RAW。
-            - **一套范围，三处共用**：星标写入、导出、按评级/颜色/审阅结果整理**共用同一个设置**，避免「星标打了 JPG、导出却只出 RAW」这种自相矛盾的状态。配置键 `photos/pairTarget`，0=一起 / 1=仅 JPG / 2=仅 RAW。
+            - **XMP 原地写坏 TIFF（主因）**：旧 `writeTiff()` 把整个文件读进内存，在尾部追加 IFD0 并改写头指针。哈苏 16bit / BigTIFF 动辄数百 MB～数 GB，会内存暴涨并触发 32 位偏移溢出，直接毁掉原文件。现改为 TIFF / DNG 写同名 `.xmp` sidecar，**原文件字节完全不变**，Lightroom / Phocus 均按标准读取。
+            - **格式白名单漏掉哈苏**：3FR / FFF 从未进入扫描白名单，文件根本不入库。现把后缀清单收敛到 `src/Core/PhotoFormats.h`，扫描、RAW 判定、网格 RAW 角标三处共用，杜绝「某厂商 RAW 根本不出现」。
+            - **广色域被当 sRGB 显示**：内嵌 ICC 被 Qt 读进 `QImage::colorSpace()` 后直接交给 QML，宽色域像素被当成 sRGB 显示，颜色发灰。现解码后统一转换到 sRGB 再显示，磁盘 / 内存缓存也只存转换后的图。
+            - **缩放解码失败即放弃**：tiled / 16bit TIFF 的 `setScaledSize` 路径可能失败。现自动回退「全尺寸读取 + 手动缩放」，并在失败时按 RAW 容器提取内嵌 JPEG 预览。
 
-            ### 三、行为边界（重要）
+            ### 三、新增：导出色彩安全提醒
 
-            - **仅 RAW 模式下重扫不回弹**：界面星级写进 RAW 伴生 XMP，重新扫描或切换文件夹时从伴生 XMP 读回，星级不会变回 0。JPG 内嵌 XMP 在「仅 RAW」下保持原值不动。
-            - **同名 JPG/RAW 共用 `<basename>.xmp`**：若目录里已存在该 sidecar（Lightroom Classic 等软件写下的），`XmpMetadata::read(jpgPath)` 会优先读它 —— 这是既有 LrC 惯例，不是本轮引入。「仅 JPG」的**写盘目标严格只碰 JPG**，但**显示值**可能受已有 sidecar 影响，属预期。
-            - **导出计数只算真正执行的文件**：仅 RAW 且该照片没有伴生 RAW 时，记 0 成功、不计失败，符合「只导出 RAW」的语义。
-            - **像素数据永不修改**：RAW 只写 sidecar；JPEG/PNG/TIFF/DNG 写原文件 XMP。沿用 v1.6 起的安全边界，EXIF 拍摄参数不动。
+            - 导出范围检测到 3FR / FFF 或 Hasselblad Make / ICC 时，导出弹窗自动展开色彩提醒，给出三个选项：
+              - **原格式（推荐）**：逐字节复制，16bit 位深、内嵌 ICC 与 HNCS 结果全部保留。
+              - **JPEG（嵌入 ICC，8bit 有损）**：Pixora 把原始 ICC 以 APP2/ICC_PROFILE 段嵌入导出文件；16bit 位深无法保留。
+              - **其他 RAW / DNG（原样复制）**：文件字节不变，并提示用户到 Phocus 做 RAW→RAW 转换。
+            - RAW（含 3FR/FFF）在任何模式下都不做有损转码，避免伪装成「已保留哈苏色」。
+
+            ### 二、其他格式覆盖
+
+            - 新增 RAW 后缀：3FR / FFF / IIQ / MOS / X3F / ERF / MEF / RWL / KDC / K25 / DCR / GPR / SRF / SR2 / PTX / DRF / MRW / MWF / BAY / OBM / PXN / RAW / ARI 等；扫描、RAW 判定、RAW 角标共用同一份清单。
 
             ### 四、修改
 
-            - 版本号 `1.6.1` → `1.6.2`（CMake `PROJECT_VERSION`、workflow `PIXORA_VERSION`、verify 断言三处同步）。
-            - `src/Core/PixoraTypes.h`：新增 `PairFileTarget` 枚举（`Both` / `MainOnly` / `CompanionOnly`）；顺手修正 v1.6 之前遗留的「评级存于 SQLite」陈旧注释。
-            - `src/Application/AppController`：新增 `pairTarget` 属性（QSettings 持久化），下发到 `PhotoLibrary` 与 `Organizer`。
-            - `src/PhotoManager/PhotoLibrary`：`applyRating` 按范围决定写主文件还是伴生文件；`refreshFromDatabase` 在「仅 RAW」下从伴生 XMP 读回星级。
-            - `src/DataStorage/PhotoRepository`：新增 `setRatingForPath`，按路径直接写目标文件的 XMP，并保留该文件原有的颜色标签与审阅状态。
-            - `src/Organization/Organizer`：`execute` / `organizeCustom` / `exportTo` 三个入口统一接受 `PairFileTarget`，按范围跳过主文件或伴生文件。
+            - 新增 `src/Core/PhotoFormats.h`（唯一格式清单）、`src/ImageEngine/ColorProfile.{h,cpp}`（ICC 读取、desc 解析、显示转换、JPEG APP2 注入、JPEG 编码）。
+            - `ImageDecodeTask`：缩放解码失败回退全尺寸读取；所有输出统一走 `toDisplayColorSpace()`。
+            - `XmpMetadata`：TIFF / DNG 改 sidecar；修复 `writesEmbedded()` 按整条路径比较导致 JPEG 实际没写内嵌 XMP 的隐藏 bug。
+            - `AppController::exportPreview` 新增 `hasselbladCount / hasselbladFormats / iccCount`；`exportPhotos` 新增 `formatMode` 参数。
+            - 版本号 `1.6.2` → `1.7.0`（CMake / workflow / verify 断言同步）。
 
             ### 五、验证
 
-            - `cmake --build build -j4`：通过。
-            - `python3 scripts/verify_v1_0_0.py` → `STATIC VERIFY OK`（27 cpp / 17 qml）。
-            - `ctest --output-on-failure`：`1/1 Passed`。新增两个用例：`TestOrganizer::exportPairFileTarget`（三种范围分别产出 4 / 1 / 5 个文件，验证跳过逻辑）与 `TestPhotoManager::pairTargetRating`（仅 RAW / 仅 JPG / 一起三种写入目标互不串扰，且属性值正确落盘）。
-            - 实机截图核对：信息区标签与值同行、长路径换行可滚动；协同处理页三张单选卡片排版正常、选中态清晰、无组件堆叠。
+            - `python3 scripts/verify_v1_0_0.py` → `STATIC VERIFY OK`（28 cpp / 17 qml，新增 5.23 段哈苏保色断言）。
+            - 新增 `tests/tst_colorprofile.cpp`：哈苏/RAW 后缀三处一致、按后缀与文件头识别哈苏、ICC desc 解析、广色域转 sRGB、JPEG ICC 注入幂等、TIFF XMP 原文件字节不变、JPEG 仍内嵌 XMP。
+            - 双平台 CI 构建 + 单元测试结果以本次 GitHub Actions 运行记录为准。
 
             ### 六、升级说明
 
-            - 覆盖安装即可，配置自动继承。**未开过合并审阅的用户完全感知不到变化**：`photos/pairTarget` 缺省为 0，行为与 v1.6.1 一致。
-            - 已开合并审阅的老用户，首次进入设置 → 协同处理会看到新的三选一，默认仍选中「一起处理」，不需要额外操作。
-            - 若桌面快捷方式 / 任务栏图标仍显示旧图标，属系统图标缓存残留：更新脚本已执行 `ie4uinit.exe -show`（Windows）/ `touch` + `lsregister -f`（macOS）刷新，个别机器需注销或重启资源管理器才会立即生效。
+            - 覆盖安装即可，配置自动继承。已有星级、颜色标签与审阅状态通过 sidecar / 内嵌 XMP 继续可读。
+            - 哈苏 / 中画幅 TIFF 建议始终选「原格式」导出；JPEG 会嵌入原 ICC 但降为 8bit 有损；RAW → 其他 RAW 请在 Phocus 中完成，Pixora 不会伪装成已完成 RAW 转码。
+            - Pixora 不是 RAW 解码器：3FR / FFF 显示的是文件内嵌预览，不是 HNCS 重新渲染的结果；完整哈苏色彩请以 Phocus 导出为准。
 
           files: |
             release-assets/**/*.dmg

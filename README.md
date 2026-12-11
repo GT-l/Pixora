@@ -63,8 +63,9 @@
 
 - 左侧文件夹树（含「最近打开」）、中间列表/缩略图视图、右侧大图预览与详细信息。
 - 异步文件夹扫描（QtConcurrent），大目录不阻塞 UI。
-- 支持格式：JPEG / PNG / HEIC / HEIF / TIFF / WEBP / GIF / BMP，以及 RAW：DNG / CR2 / CR3 / CRW / NEF / NRW / ARW / SRW / RAF / ORF / RW2 / PEF。
-- RAW 通过解析内嵌预览 JPEG 显示（按 JPEG marker 结构定位真实段边界，不裸扫结束标记），富士 RAF 另用文件头预览偏移做快速路径。
+- 支持格式：JPEG / PNG / HEIC / HEIF / TIFF / WEBP / GIF / BMP，以及 RAW：DNG / CR2 / CR3 / CRW / NEF / NRW / ARW / SRW / SRF / SR2 / RAF / ORF / RW2 / RWL / PEF / PTX，**哈苏 3FR / FFF**，Phase One IIQ / CAP / EIP，Leaf MOS，Mamiya MEF，Sigma X3F，EPSON ERF，Kodak KDC / K25 / DCR / DRF，Minolta MRW / MWF，Casio BAY，GoPro GPR 等。
+- RAW 通过解析内嵌预览 JPEG 显示（按 JPEG marker 结构定位真实段边界，不裸扫结束标记），富士 RAF 另用文件头预览偏移做快速路径。统一清单在 `src/Core/PhotoFormats.h`，扫描白名单 / RAW 判定 / RAW 角标三处共用，避免再次遗漏整个厂商的格式。
+- **哈苏色彩（HNCS）**：哈苏 3FR/FFF 的内嵌预览在解码时按内嵌 ICC 转到 sRGB 显示；Phocus 导出的 16bit TIFF（Hasselblad RGB / L*RGB）在审阅时同样做 ICC→sRGB 转换，颜色与 Phocus 一致。原文件的 ICC 与 16bit 位深始终不被改写。Pixora 不是 RAW 解码器，3FR/FFF 显示的是机身预览；需要完整 HNCS 渲染请在 Phocus 中导出 TIFF-16 后再导入。
 - 不支持的格式显示明确错误，不崩溃、不伪造图片。
 
 ### 2.3 详细信息
@@ -79,9 +80,10 @@
 - 0～5 星评级、6 种颜色标签（红 / 橙 / 黄 / 绿 / 蓝 / 紫），支持单张 / 多选批量 / 审阅结束后批量。
 - 组合筛选：星级、颜色以平铺开关多选，配合格式、文件名、审阅状态多条件取交集，一键清除。
 - 分类整理：按星级 / 颜色标签 / 审阅结果自动建文件夹，批量复制（默认）或移动（需确认）。
-- 导出：可把选中照片（未选中则用当前筛选结果）导出到指定目录。
+- 导出：可把选中照片（未选中则用当前筛选结果）导出到指定目录。范围含哈苏文件时弹窗显示色彩提醒，可选择原格式（推荐，逐字节保留 16bit + ICC + HNCS 结果）、JPEG（嵌入原 ICC，8bit 有损）或原样复制 RAW/DNG（转换请用 Phocus）。绝不静默丢弃内嵌 ICC。
+- 元数据写入：JPEG / PNG 写原文件 XMP；RAW / HEIC / **TIFF / DNG** 写同名 `.xmp` sidecar。TIFF/DNG 改用 sidecar 是为了保证哈苏 16bit / BigTIFF 原文件字节完全不变（旧版原地改 IFD 会让大 TIFF 损坏、无法打开）。
 - 冲突处理：自动重命名（默认）/ 跳过 / 覆盖（二次确认）；禁止静默覆盖。
-- 星级按 Adobe `xmp:Rating` 写入文件（JPEG / PNG / TIFF / DNG 写原文件 XMP 段，RAW / HEIC 写同目录 `<文件名>.xmp`），Lightroom Classic 与像素蛋糕可读取；颜色同时写 `xmp:Label` 与私有 `pixora:ColorIndex`，审阅状态只写私有命名空间。
+- 星级按 Adobe `xmp:Rating` 写入文件（JPEG / PNG 写原文件 XMP 段；RAW / HEIC / TIFF / DNG 写同目录 `<文件名>.xmp`，Lightroom Classic 同样读取），Lightroom Classic 与像素蛋糕可读取；颜色同时写 `xmp:Label` 与私有 `pixora:ColorIndex`，审阅状态只写私有命名空间。
 - 操作历史写入应用数据目录的 `history.json`，失败原因可追溯。
 - **主题色**：设置 → 外观，提供 10 个预设色与自定义 HEX 输入，保存于 `ui/accent`，全局主题 token 化。
 

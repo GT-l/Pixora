@@ -18,7 +18,7 @@ Dialog {
     title: qsTr("导出照片")
     modal: true
     width: 520
-    height: 400
+    height: hasselbladVisible ? 520 : 400
     anchors.centerIn: parent
     padding: 0
     standardButtons: Dialog.NoButton
@@ -30,8 +30,23 @@ Dialog {
     property int conflictPolicy: 0
     property bool moveFiles: false
     property var preview: ({})
+    // 导出格式：0 原格式（逐字节保留哈苏色彩/ICC/16bit）；
+    // 1 JPEG（嵌入原 ICC，8bit 有损）；2 其他 RAW/DNG（原样复制，需 Phocus 转换）
+    property int formatMode: 0
+    readonly property int hasselbladCount: (root.preview && root.preview.hasselbladCount) ? root.preview.hasselbladCount : 0
+    readonly property bool hasselbladVisible: hasselbladCount > 0
 
-    signal exportRequested(string dir, bool move, int policy)
+    signal exportRequested(string dir, bool move, int policy, int formatMode)
+
+    // 哈苏用户最容易在这里丢色：Phocus 的 HNCS 结果写在 16bit TIFF + Hasselblad
+    // RGB / L*RGB ICC 里。只要范围里出现哈苏文件，就强制显示色彩提醒与格式选择。
+    function formatHint() {
+        if (root.formatMode === 1)
+            return qsTr("JPEG 为 8bit 有损格式；Pixora 会把原始 ICC 嵌入导出文件以保留哈苏色彩定义，但 16bit 位深无法保留。")
+        if (root.formatMode === 2)
+            return qsTr("RAW/DNG 不做重新编码：文件原样复制。若需转换为 DNG 或其他 RAW，请用 Phocus 重新导出以保留 HNCS 色彩。")
+        return qsTr("原格式逐字节复制：16bit 位深、内嵌 ICC 与 HNCS 渲染结果全部保留（推荐）。")
+    }
 
     function refresh() {
         const p = App.exportPreview(root.targetDir)
@@ -122,7 +137,7 @@ Dialog {
                 leftPadding: 18
                 rightPadding: 18
                 onClicked: {
-                    root.exportRequested(root.targetDir, root.moveFiles, root.conflictPolicy)
+                    root.exportRequested(root.targetDir, root.moveFiles, root.conflictPolicy, root.formatMode)
                     root.close()
                 }
                 background: Rectangle {
@@ -172,6 +187,61 @@ Dialog {
                     text: qsTr("共 %1 张照片").arg(root.preview && root.preview.count ? root.preview.count : 0)
                     color: root.ui.textSub
                     font.pixelSize: root.ui.fontBody
+                }
+            }
+        }
+
+        // 哈苏色彩安全提醒：仅当导出范围含哈苏文件时出现，避免普通用户被干扰。
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 126
+            radius: root.ui.radius
+            color: Qt.darker(root.ui.warning, 3.4)
+            border.width: 1
+            border.color: root.ui.warning
+            visible: root.hasselbladVisible
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 10
+                spacing: 5
+                Label {
+                    text: qsTr("⚠ 检测到 %1 张哈苏照片（%2）").arg(root.hasselbladCount)
+                          .arg(root.preview && root.preview.hasselbladFormats ? root.preview.hasselbladFormats : "")
+                    color: root.ui.warning
+                    font.pixelSize: root.ui.fontControl
+                    font.bold: true
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("哈苏色彩由 HNCS 渲染并写入内嵌 ICC（Hasselblad RGB / L*RGB）。请确认导出格式，避免 16bit 位深或广色域被静默丢弃。")
+                    color: root.ui.text
+                    font.pixelSize: root.ui.fontBody
+                    wrapMode: Text.Wrap
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Label {
+                        text: qsTr("导出为")
+                        color: root.ui.textSub
+                        font.pixelSize: root.ui.fontBody
+                    }
+                    PixoraComboBox {
+                        id: formatCombo
+                        Layout.fillWidth: true
+                        model: [qsTr("原格式（推荐，保留哈苏色）"),
+                                qsTr("JPEG（嵌入 ICC，8bit 有损）"),
+                                qsTr("其他 RAW / DNG（原样复制）")]
+                        currentIndex: root.formatMode
+                        onActivated: function(index) { root.formatMode = index }
+                    }
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: root.formatHint()
+                    color: root.ui.textSub
+                    font.pixelSize: root.ui.fontBody
+                    wrapMode: Text.Wrap
                 }
             }
         }

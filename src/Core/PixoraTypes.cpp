@@ -1,4 +1,5 @@
 #include "PixoraTypes.h"
+#include "PhotoFormats.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -98,13 +99,8 @@ QString formatFileSize(qint64 bytes)
 
 bool isRawFormat(const QString &format)
 {
-    static const QSet<QString> rawFormats = {
-        QStringLiteral("DNG"), QStringLiteral("CR2"), QStringLiteral("CR3"),
-        QStringLiteral("NEF"), QStringLiteral("ARW"), QStringLiteral("RAF"),
-        QStringLiteral("ORF"), QStringLiteral("RW2"), QStringLiteral("CRW"),
-        QStringLiteral("NRW"), QStringLiteral("PEF"), QStringLiteral("SRW")
-    };
-    return rawFormats.contains(format.toUpper());
+    // 与 FileScanner::supportedExtensions / RawMetadata::isRawSuffix 共用唯一清单。
+    return formats::isRawFormat(format);
 }
 
 void applyPairing(QVector<PhotoRecord> &photos)

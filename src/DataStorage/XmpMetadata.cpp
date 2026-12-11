@@ -394,9 +394,18 @@ Error writeTiff(const QString &path, const QString &packet)
 
 bool writesEmbedded(const QString &pathOrFormat)
 {
+    // v1.7：TIFF / DNG 改为 sidecar。旧版 writeTiff() 把整个文件读进 QByteArray，
+    // 再在文件尾追加 IFD0 并改写头部指针 —— 对哈苏 Phocus 导出的 16bit TIFF
+    // （数百 MB / BigTIFF >4GB）会造成内存暴涨、32 位偏移溢出，直接毁掉原文件，
+    // 这正是「哈苏 TIFF 审阅后打不开」的根因。sidecar 保证原文件字节完全不变，
+    // Lightroom / Phocus 均按标准读取同名 .xmp。
     static const QSet<QString> embedded = { QStringLiteral("JPG"), QStringLiteral("JPEG"),
-        QStringLiteral("PNG"), QStringLiteral("TIF"), QStringLiteral("TIFF"), QStringLiteral("DNG") };
-    return embedded.contains(pathOrFormat.trimmed().toUpper());
+        QStringLiteral("PNG") };
+    // 兼容两种调用：完整路径或裸格式名。旧版直接对整条路径 toUpper() 比较，
+    // 导致 JPEG 实际永远走 sidecar（与文档不符）；这里统一取后缀。
+    const QString suffix = QFileInfo(pathOrFormat).suffix().trimmed().toUpper();
+    const QString key = suffix.isEmpty() ? pathOrFormat.trimmed().toUpper() : suffix;
+    return embedded.contains(key);
 }
 
 QString sidecarPath(const QString &imagePath)

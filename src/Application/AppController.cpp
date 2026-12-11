@@ -1,8 +1,11 @@
 #include "AppController.h"
 #include "PreviewImageProvider.h"
+#include "ColorProfile.h"
 #include "Database.h"
 #include "ExifReader.h"
+#include "FileOperations.h"
 #include "FileScanner.h"
+#include "PhotoFormats.h"
 #include "FilterModel.h"
 #include "FolderTreeModel.h"
 #include "ImageCache.h"
@@ -22,6 +25,7 @@
 #include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QSaveFile>
 #include <QSet>
 #include <QSettings>
 #include <QStandardPaths>
@@ -915,10 +919,35 @@ QVariantMap AppController::exportPreview(const QString &targetDir) const
     bool fromSelection = false;
     const QVector<PhotoRecord> photos = exportScopePhotos(&fromSelection);
     int conflicts = 0;
+    int hasselbladCount = 0;
+    int iccCount = 0;
+    QStringList hasselbladFormats;
     if (!targetDir.trimmed().isEmpty()) {
         const QDir dir(targetDir);
         for (const PhotoRecord &p : photos)
             if (QFile::exists(dir.filePath(p.fileName))) ++conflicts;
+    }
+    // 哈苏文件识别：只查本次导出范围内的文件头，不解码像素。
+    // 提醒必须出现在导出弹窗里——用户最容易在这里把 TIFF-16 随手转成 sRGB JPEG。
+    for (const PhotoRecord &p : photos) {
+        const QString suffix = QFileInfo(p.path).suffix().toLower();
+        // 3FR/FFF 按后缀即可确定；其余只读 TIFF/JPEG 的文件头找 Make/ICC，
+        // 避免大批量导出时把每张 RAW 的前 512KB 都读一遍拖住 UI。
+        const bool mayInspect = suffix == QStringLiteral("tif") || suffix == QStringLiteral("tiff")
+                             || suffix == QStringLiteral("jpg") || suffix == QStringLiteral("jpeg");
+        bool h = suffix == QStringLiteral("3fr") || suffix == QStringLiteral("fff")
+              || (mayInspect && ColorProfile::isHasselblad(p.path));
+        if (mayInspect) {
+            const QByteArray icc = ColorProfile::embeddedIcc(p.path);
+            if (!icc.isEmpty()) ++iccCount;
+            if (!h && ColorProfile::iccDescription(icc)
+                          .contains(QStringLiteral("hasselblad"), Qt::CaseInsensitive))
+                h = true;
+        }
+        if (h) {
+            ++hasselbladCount;
+            if (!hasselbladFormats.contains(p.format)) hasselbladFormats << p.format;
+        }
     }
     QVariantMap m;
     m.insert(QStringLiteral("count"), photos.size());
@@ -929,10 +958,14 @@ QVariantMap AppController::exportPreview(const QString &targetDir) const
              fromSelection ? QStringLiteral("已选中的照片")
                            : QStringLiteral("当前筛选结果（未选中任何照片）"));
     m.insert(QStringLiteral("targetDir"), targetDir);
+    m.insert(QStringLiteral("hasselbladCount"), hasselbladCount);
+    m.insert(QStringLiteral("hasselbladFormats"), hasselbladFormats.join(QStringLiteral(" / ")));
+    m.insert(QStringLiteral("iccCount"), iccCount);
     return m;
 }
 
-bool AppController::exportPhotos(const QString &targetDir, bool move, int conflictPolicy)
+bool AppController::exportPhotos(const QString &targetDir, bool move, int conflictPolicy,
+                                 int formatMode)
 {
     if (targetDir.trimmed().isEmpty()) {
         setError(QStringLiteral("请先选择导出目标文件夹"));
@@ -943,9 +976,52 @@ bool AppController::exportPhotos(const QString &targetDir, bool move, int confli
         setError(QStringLiteral("没有可导出的照片（当前筛选结果为空）"));
         return false;
     }
-    const OrganizeReport report = m_organizer->exportTo(
-        targetDir, photos, move, static_cast<ConflictPolicy>(conflictPolicy),
-        static_cast<PairFileTarget>(m_pairTarget));
+
+    OrganizeReport report;
+    QStringList failures;
+    if (formatMode == 1) {
+        // JPEG：重新编码并嵌入原始 ICC。只有位图源能安全转换；
+        // RAW（含哈苏 3FR/FFF）一律原样复制，避免伪装成「已保留哈苏色」。
+        for (const PhotoRecord &p : photos) {
+            const QFileInfo fi(p.path);
+            if (formats::isRawSuffix(fi.suffix())) {
+                const FileOpResult copy = FileOperations().copy(
+                    p.path, QDir(targetDir).filePath(p.fileName),
+                    static_cast<ConflictPolicy>(conflictPolicy));
+                if (copy.ok) { ++report.succeeded; continue; }
+                ++report.failed;
+                failures << QStringLiteral("%1: %2").arg(p.fileName, copy.error);
+                continue;
+            }
+            QString target = QDir(targetDir).filePath(fi.completeBaseName() + QStringLiteral(".jpg"));
+            if (QFile::exists(target)) {
+                if (conflictPolicy == static_cast<int>(ConflictPolicy::Skip)) { ++report.skipped; continue; }
+                if (conflictPolicy == static_cast<int>(ConflictPolicy::AutoRename))
+                    target = FileOperations().uniquePath(target);
+            }
+            QByteArray jpeg;
+            QString err;
+            if (!ColorProfile::encodeJpeg(p.path, jpeg, 95, &err) || jpeg.isEmpty()) {
+                ++report.failed;
+                failures << QStringLiteral("%1: %2").arg(p.fileName, err);
+                continue;
+            }
+            QSaveFile out(target);
+            if (!out.open(QIODevice::WriteOnly) || out.write(jpeg) != jpeg.size() || !out.commit()) {
+                ++report.failed;
+                failures << QStringLiteral("%1: 写入 JPEG 失败").arg(p.fileName);
+                continue;
+            }
+            ++report.succeeded;
+        }
+        report.failures = failures;
+    } else {
+        // mode 0 / 2：原格式复制，保留字节级一致性（哈苏 16bit + ICC 完整）。
+        // mode 2 的差异只在弹窗文案里提醒用户去 Phocus 做 RAW 转换。
+        report = m_organizer->exportTo(
+            targetDir, photos, move, static_cast<ConflictPolicy>(conflictPolicy),
+            static_cast<PairFileTarget>(m_pairTarget));
+    }
 
     QVariantMap r;
     r.insert(QStringLiteral("succeeded"), report.succeeded);

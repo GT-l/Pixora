@@ -10,9 +10,11 @@ namespace pixora {
 // 文件元数据（XMP）读写。
 //
 // 写入策略（用户 2026-12-09 确认）：
-//   - RAW（ARW / NEF / CR2 / CR3 / RAF / ORF / RW2 / PEF / SRW / CRW / NRW）与
-//     HEIC/HEIF 等无法安全原地写入的格式 → 写同目录 <basename>.xmp sidecar。
-//   - JPEG / PNG / TIFF / DNG → 直接写进原文件的 XMP 块（不动像素数据）。
+//   - RAW（ARW / NEF / CR2 / CR3 / RAF / ORF / RW2 / PEF / 3FR / FFF / ...）与
+//     HEIC/HEIF、TIFF、DNG 等无法安全原地写入的格式 → 写同目录 <basename>.xmp sidecar。
+//   - JPEG / PNG → 直接写进原文件的 XMP 块（不动像素数据）。
+//   TIFF/DNG 走 sidecar 的原因：哈苏 Phocus 导出的 16bit / BigTIFF 体积巨大，
+//   原地追加 IFD 会造成内存暴涨或 32 位偏移溢出，导致原文件损坏打不开。
 //
 // 星级遵循 Adobe 标准 xmp:Rating（0~5），Lightroom Classic 与像素蛋糕均按此读取。
 // 颜色标签同时写 xmp:Label（LrC 标准枚举）与私有 pixora:ColorIndex；
