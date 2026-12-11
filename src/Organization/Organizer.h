@@ -26,19 +26,22 @@ public:
     // 执行：返回成功/失败/跳过/重命名统计
     OrganizeReport execute(OrganizeRule rule, const QVector<PhotoRecord> &photos,
                            const QString &baseDir, bool move,
-                           ConflictPolicy policy = ConflictPolicy::AutoRename) const;
+                           ConflictPolicy policy = ConflictPolicy::AutoRename,
+                           PairFileTarget target = PairFileTarget::Both) const;
 
     // 自定义分类：把指定照片归入自定义名称文件夹
     OrganizeReport organizeCustom(const QString &categoryName, const QVector<PhotoRecord> &photos,
                                   const QString &baseDir, bool move,
-                                  ConflictPolicy policy = ConflictPolicy::AutoRename) const;
+                                  ConflictPolicy policy = ConflictPolicy::AutoRename,
+                                  PairFileTarget target = PairFileTarget::Both) const;
 
     // 导出：把指定照片直接复制/移动到目标目录本身，不建任何分类子目录。
     // 与 organizeCustom 的区别就在这里——导出要的是「原样搬过去」，
     // 分类整理要的是「按标记分桶」。伴生 RAW 同样同步处理。
     OrganizeReport exportTo(const QString &targetDir, const QVector<PhotoRecord> &photos,
                             bool move,
-                            ConflictPolicy policy = ConflictPolicy::AutoRename) const;
+                            ConflictPolicy policy = ConflictPolicy::AutoRename,
+                            PairFileTarget target = PairFileTarget::Both) const;
 
     QJsonArray history(int limit = 50) const;
 

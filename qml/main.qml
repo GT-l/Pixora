@@ -1245,6 +1245,91 @@ ApplicationWindow {
                         }
                     }
 
+                    // 合并审阅后，星级写入与导出/整理作用于哪些文件
+                    Label {
+                        visible: App.pairProcessing
+                        text: qsTr("星标 / 导出作用文件")
+                        color: theme.accent
+                        font.pixelSize: 11
+                        font.bold: true
+                        font.letterSpacing: 1.2
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: App.pairProcessing
+                        text: qsTr("成组后一张缩略图对应两份文件。选择星级写入和导出时带上哪些文件。")
+                        color: "#A6A6AB"
+                        font.pixelSize: 12
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Repeater {
+                        model: [
+                            { value: 0, title: qsTr("一起处理（默认）"),
+                              desc: qsTr("星标同时写入 JPG 与 RAW；导出、整理同时带上两份文件。") },
+                            { value: 1, title: qsTr("仅 JPG"),
+                              desc: qsTr("星标只写 JPG；导出、整理只处理 JPG，RAW 留在原文件夹。") },
+                            { value: 2, title: qsTr("仅 RAW"),
+                              desc: qsTr("星标只写 RAW 的 XMP 边车；导出、整理只处理 RAW，JPG 留在原文件夹。") }
+                        ]
+                        delegate: Rectangle {
+                            id: targetCard
+                            visible: App.pairProcessing
+                            property bool selected: App.pairTarget === modelData.value
+                            property bool hovered: targetHover.containsMouse
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 62
+                            radius: 12
+                            color: targetCard.selected ? "#26262A"
+                                 : targetCard.hovered ? "#171E2C" : "#141416"
+                            border.width: 1
+                            border.color: targetCard.selected ? theme.accent
+                                         : targetCard.hovered ? "#333E56" : "#26262A"
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.margins: 12
+                                spacing: 12
+                                Rectangle {
+                                    width: 18; height: 18; radius: 9
+                                    color: targetCard.selected ? theme.accent : "transparent"
+                                    border.width: 1
+                                    border.color: targetCard.selected ? theme.accent : "#3C3C42"
+                                    Rectangle {
+                                        visible: targetCard.selected
+                                        width: 6; height: 6; radius: 3
+                                        anchors.centerIn: parent
+                                        color: theme.onAccent
+                                    }
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 3
+                                    Label {
+                                        text: modelData.title
+                                        color: "#F2F2F3"
+                                        font.pixelSize: 13
+                                        font.bold: true
+                                    }
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: modelData.desc
+                                        color: "#A6A6AB"
+                                        font.pixelSize: 11
+                                        wrapMode: Text.WordWrap
+                                    }
+                                }
+                            }
+
+                            MouseArea {
+                                id: targetHover
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: App.pairTarget = modelData.value
+                            }
+                        }
+                    }
+
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 46
@@ -1259,7 +1344,7 @@ ApplicationWindow {
                             PixoraIcon { name: "info"; size: 13; opacity: 0.5 }
                             Label {
                                 Layout.fillWidth: true
-                                text: qsTr("切换后会自动重新加载当前文件夹；磁盘上的 RAW 文件始终原样保留。")
+                                text: qsTr("切换后会自动重新加载当前文件夹；RAW 像素数据始终不动，仅按所选范围写 XMP 星标。")
                                 color: "#7C879C"
                                 font.pixelSize: 11
                                 wrapMode: Text.WordWrap

@@ -46,6 +46,9 @@ class AppController : public QObject
     // 协同处理：同名 JPG+RAW 视为同一张（复制/移动同步、预览只显示一张）
     Q_PROPERTY(bool pairProcessing READ pairProcessing WRITE setPairProcessing
                    NOTIFY pairProcessingChanged)
+    // 协同处理的文件范围：0=主文件+伴生（一起），1=仅主文件 JPG，2=仅伴生 RAW。
+    // 同时作用于星标写入、导出与整理；QSettings photos/pairTarget 持久化。
+    Q_PROPERTY(int pairTarget READ pairTarget WRITE setPairTarget NOTIFY pairTargetChanged)
     // 审阅模式快捷键提示：用户点过「不再提醒」后持久化，下次不再显示
     Q_PROPERTY(bool reviewHintsDismissed READ reviewHintsDismissed
                    WRITE setReviewHintsDismissed NOTIFY reviewHintsDismissedChanged)
@@ -67,6 +70,10 @@ public:
         ReviewNextFolder = 1  // 切换到下一个文件夹
     };
     Q_ENUM(ReviewEndAction)
+
+    // 协同处理目标范围（与 PixoraTypes::PairFileTarget 数值一致，供 QML 使用）
+    enum PairTarget { PairBoth = 0, PairJpegOnly = 1, PairRawOnly = 2 };
+    Q_ENUM(PairTarget)
 
     explicit AppController(QObject *parent = nullptr);
     ~AppController() override;
@@ -91,6 +98,8 @@ public:
     void setReviewEndAction(int action);
     bool pairProcessing() const;
     void setPairProcessing(bool enabled);
+    int pairTarget() const;
+    void setPairTarget(int target);
     bool reviewHintsDismissed() const;
     Q_INVOKABLE void setReviewHintsDismissed(bool dismissed);
     QStringList reviewMarkMethods() const;
@@ -172,6 +181,7 @@ signals:
     void reviewRequested();
     void reviewEndActionChanged();
     void pairProcessingChanged();
+    void pairTargetChanged();
     void reviewHintsDismissedChanged();
     void reviewMarkMethodsChanged();
     void pendingImageTasksChanged(int pending);
@@ -214,6 +224,7 @@ private:
     bool m_pendingReviewAll = false;
     int m_reviewEndAction = ReviewLoop;
     bool m_pairProcessing = false;
+    int m_pairTarget = 0;
     bool m_reviewHintsDismissed = false;
     QStringList m_reviewMarkMethods;
     bool m_scanning = false;

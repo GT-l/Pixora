@@ -51,7 +51,16 @@ enum class OrganizeRule : int {
     Custom = 3
 };
 
-// 单张照片的元数据。原始文件永不修改；评级/标签/审阅状态存于 SQLite。
+// 协同处理开启后，星标 / 导出 / 整理作用于成组文件中的哪些文件。
+// 主文件默认是 JPG（配对时 RAW 被吸收为伴生），所以用 Main/Companion 命名，
+// QML 侧按「一起 / 仅 JPG / 仅 RAW」展示。
+enum class PairFileTarget : int {
+    Both = 0,          // 主文件 + 伴生文件都处理（默认）
+    MainOnly = 1,      // 只处理主文件（JPG）
+    CompanionOnly = 2   // 只处理伴生文件（RAW）
+};
+
+// 单张照片的元数据。像素数据永不修改；评级/标签/审阅状态存于文件 XMP。
 struct PhotoRecord {
     QString id;              // 稳定身份：绝对路径的规范化哈希（路径大小写/分隔符差异归一）
     QString path;            // 绝对路径

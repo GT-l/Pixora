@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.6.1
+  PIXORA_VERSION: 1.6.2
   QT_VERSION: 6.9.3
 
 jobs:
@@ -275,34 +275,51 @@ jobs:
           name: Pixora v${{ env.PIXORA_VERSION }}（macOS + Windows 双平台）
           make_latest: true
           body: |
-            **Pixora v1.6.1（城淵镜系列）**：修掉 v1.6.0 带出来的四处回归 —— 设置页结构错乱、系列名被当成软件名、首页网格选中被裁切、图标不更新；外加预览窗信息区密度突然翻三倍的问题。
+            **Pixora v1.6.2（城淵镜系列）**：修掉预览窗详细信息「逐字换行」的排版塌陷，并给合并审阅加上文件范围选择 —— 开了合并审阅之后，星标、导出、整理都能自己决定是「JPG + RAW 一起」还是「只 JPG」「只 RAW」。
 
             ### 一、修复
 
-            - **设置页结构错乱**（v1.6.0 回归）：外观页的内容被误插进「关于与更新」页的 ColumnLayout 内部，导致关于页组件堆叠、外观页整页空白。已把外观页拆成 StackLayout 的独立子页（导航第 4 项 → `currentIndex 3`），两页互不嵌套。
-            - **系列名与软件名分离**：「城淵镜」退回为**系列主名**，只在设置导航顶部与关于页标题上方以 `城淵镜系列` 出现；软件名、窗口标题、菜单、状态栏、macOS Bundle 显示名（`MACOSX_BUNDLE_DISPLAY_NAME`）、Windows 安装器 `MyAppName` 全部恢复为 `Pixora`。
-            - **首页网格选中被裁切 / 一行只有四列**：根因是缩略图容器把宽度写死成 `cellSize`（168），而卡片内心宽只有 `cellWidth - 10`；选中时边框从 1px 变 2px，再叠加 hover 的 `scale: 1.012`，右侧直接被顶出单元格、被 `clip` 切掉；列数又由固定 `cellWidth = cellSize + 20` 决定，窗口变宽不会增列，右侧永远留一大条空白。现改为 `columns / colWidth / thumbSide` 三个值统一推导：列数按可用宽度等分、单元格宽度取整分配、缩略图用 `anchors.left/right + height: width` 保证永远是卡片内心的正方形；同时取消 hover 放大，改用边框加亮 + 底色变化表达悬停。
-            - **快捷方式 / 任务栏图标不更新**：三个真因一起修。
-              1. 资源脚本用字符串 ID `IDI_ICON1`，而资源管理器按**数字 ID 升序**取主图标，字符串名不保证被优先选中 → 改为数字 ID `1 ICON`。
-              2. 版本资源硬编码 `FILEVERSION 1,4,1,0`，发到 1.6 之后 exe 属性里还写着 1.4.1，容易被判定成「文件没更新」→ 改为 `pixora.rc.in` 模板，由 CMake 在配置阶段注入 `PROJECT_VERSION`，版本号不再手写。
-              3. 热更新只替换 exe，外壳仍拿旧图标缓存 → Windows 更新脚本补 `ie4uinit.exe -show` 刷新图标缓存；macOS 更新脚本补 `touch` + `lsregister -f` 重新登记 bundle，Finder / Dock 才会读到新图标。
-            - **预览窗下方信息「格式突变」**：不是用户误操作，而是 v1.5.5 把原来 6 行的紧凑信息块改成了 16 行全量列表 + 滚动区；从 1.5.x 直接升到 1.6.0 的机器第一次看到，视觉密度瞬间翻三倍。现在改成**核心 6 项常显 + 其余折叠**：默认只显示文件名 / 格式 / 尺寸 / 大小 / 修改时间 / 所在文件夹，右上角「更多 N 项」展开扩展名、像素、宽高比、创建/访问时间、文件权限、完整路径、伴生 RAW、审阅状态。
+            - **预览窗信息区「格式全乱」（值列逐字换行）**。用户反馈的现象是「点完导出再点照片，右侧信息就散成四五行」。实证结论：**和导出没有因果关系**。真因是 `PreviewPane` 里 `ScrollView` 与内部 `Column { width: parent.width }` 互相绑定形成**循环宽度依赖** —— `ScrollView` 先按内容的 `implicitWidth`（约 130px = 76px 标签列 + 值列最小宽）定 `contentWidth`，`Column` 再跟着收敛，值列只剩 40–60px，`WrapAtWordBoundaryOrAnywhere` 只能一个字一行。文件名、格式、尺寸、路径这类长值就表现为「四五行竖排」。
+              - 修复：给 `ScrollView` 加 `id: detailScroll`，`contentWidth` 与 `Column.width` 统一取 `detailScroll.availableWidth`，断开与 `contentItem` 的循环依赖。滚动条仍是 `AsNeeded`，超长路径照常换行并可滚动。
+              - 附带收益：这个问题与窗口缩放、导出、切换照片都无关，只是**面板变窄或重排后才容易触发**，所以以前没被稳定复现 —— 这轮用临时 QML Timer 走「打开目录 → 选中 → 导出 → 再选中」全链路，实机截图 100% 复现，改完再截图值列恢复单行。
 
-            ### 二、修改
+            ### 二、新增
 
-            - 版本号 `1.6.0` → `1.6.1`（CMake、workflow、verify 断言同步）。
-            - `scripts/verify_v1_0_0.py` 新增 5.21 段静态断言：网格列数自适应、缩略图正方形约束、禁止 hover 放大、信息区分层、双平台图标缓存刷新；品牌断言拆成「软件名必须 Pixora + 关于页必须有 城淵镜系列」，防止两者再次混用。
+            - **合并审阅的文件范围选项**（设置 → 协同处理，仅在「合并同名 JPG/RAW」开启时显示）：新增 `星标 / 导出作用文件` 三选一。
+              - **一起处理（默认）**：星标同时写 JPG 内嵌 XMP 与 RAW 的 `.xmp` sidecar；导出与分类整理把两份文件一起带走。**这是原有行为，默认值不动，老用户升级后习惯不变。**
+              - **仅 JPG**：星标只写 JPG；导出与整理只处理 JPG，RAW 留在原目录。
+              - **仅 RAW**：星标只写 RAW 的 `<basename>.xmp` sidecar，JPG 内嵌 XMP 不碰；导出与整理只处理 RAW。
+            - **一套范围，三处共用**：星标写入、导出、按评级/颜色/审阅结果整理**共用同一个设置**，避免「星标打了 JPG、导出却只出 RAW」这种自相矛盾的状态。配置键 `photos/pairTarget`，0=一起 / 1=仅 JPG / 2=仅 RAW。
 
-            ### 三、验证
+            ### 三、行为边界（重要）
 
-            - `ctest` 全绿（`100% tests passed`）。
-            - `STATIC VERIFY OK`（27 cpp / 17 qml）。
-            - 实机截图核对：选中卡片四边边框完整、4 列铺满无右侧留白、外观页独立成页不再与关于页重叠、信息区回到 6 行 + 「更多 8 项」、关于页品牌标识与系列名位置正确。
+            - **仅 RAW 模式下重扫不回弹**：界面星级写进 RAW 伴生 XMP，重新扫描或切换文件夹时从伴生 XMP 读回，星级不会变回 0。JPG 内嵌 XMP 在「仅 RAW」下保持原值不动。
+            - **同名 JPG/RAW 共用 `<basename>.xmp`**：若目录里已存在该 sidecar（Lightroom Classic 等软件写下的），`XmpMetadata::read(jpgPath)` 会优先读它 —— 这是既有 LrC 惯例，不是本轮引入。「仅 JPG」的**写盘目标严格只碰 JPG**，但**显示值**可能受已有 sidecar 影响，属预期。
+            - **导出计数只算真正执行的文件**：仅 RAW 且该照片没有伴生 RAW 时，记 0 成功、不计失败，符合「只导出 RAW」的语义。
+            - **像素数据永不修改**：RAW 只写 sidecar；JPEG/PNG/TIFF/DNG 写原文件 XMP。沿用 v1.6 起的安全边界，EXIF 拍摄参数不动。
 
-            ### 四、升级说明
+            ### 四、修改
 
-            - 覆盖安装或应用内热更新后，若桌面快捷方式 / 任务栏仍显示旧图标，这是系统图标缓存残留：本次更新脚本已自动执行刷新，个别机器需要注销或重启资源管理器（`taskkill /f /im explorer.exe && start explorer.exe`）才会立刻生效。
-          
+            - 版本号 `1.6.1` → `1.6.2`（CMake `PROJECT_VERSION`、workflow `PIXORA_VERSION`、verify 断言三处同步）。
+            - `src/Core/PixoraTypes.h`：新增 `PairFileTarget` 枚举（`Both` / `MainOnly` / `CompanionOnly`）；顺手修正 v1.6 之前遗留的「评级存于 SQLite」陈旧注释。
+            - `src/Application/AppController`：新增 `pairTarget` 属性（QSettings 持久化），下发到 `PhotoLibrary` 与 `Organizer`。
+            - `src/PhotoManager/PhotoLibrary`：`applyRating` 按范围决定写主文件还是伴生文件；`refreshFromDatabase` 在「仅 RAW」下从伴生 XMP 读回星级。
+            - `src/DataStorage/PhotoRepository`：新增 `setRatingForPath`，按路径直接写目标文件的 XMP，并保留该文件原有的颜色标签与审阅状态。
+            - `src/Organization/Organizer`：`execute` / `organizeCustom` / `exportTo` 三个入口统一接受 `PairFileTarget`，按范围跳过主文件或伴生文件。
+
+            ### 五、验证
+
+            - `cmake --build build -j4`：通过。
+            - `python3 scripts/verify_v1_0_0.py` → `STATIC VERIFY OK`（27 cpp / 17 qml）。
+            - `ctest --output-on-failure`：`1/1 Passed`。新增两个用例：`TestOrganizer::exportPairFileTarget`（三种范围分别产出 4 / 1 / 5 个文件，验证跳过逻辑）与 `TestPhotoManager::pairTargetRating`（仅 RAW / 仅 JPG / 一起三种写入目标互不串扰，且属性值正确落盘）。
+            - 实机截图核对：信息区标签与值同行、长路径换行可滚动；协同处理页三张单选卡片排版正常、选中态清晰、无组件堆叠。
+
+            ### 六、升级说明
+
+            - 覆盖安装即可，配置自动继承。**未开过合并审阅的用户完全感知不到变化**：`photos/pairTarget` 缺省为 0，行为与 v1.6.1 一致。
+            - 已开合并审阅的老用户，首次进入设置 → 协同处理会看到新的三选一，默认仍选中「一起处理」，不需要额外操作。
+            - 若桌面快捷方式 / 任务栏图标仍显示旧图标，属系统图标缓存残留：更新脚本已执行 `ie4uinit.exe -show`（Windows）/ `touch` + `lsregister -f`（macOS）刷新，个别机器需注销或重启资源管理器才会立即生效。
+
           files: |
             release-assets/**/*.dmg
             release-assets/**/*.zip

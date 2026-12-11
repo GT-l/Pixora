@@ -86,6 +86,11 @@ AppController::AppController(QObject *parent)
                                               static_cast<int>(ReviewLoop)).toInt(),
                                static_cast<int>(ReviewNextFolder));
     m_pairProcessing = settings.value(QStringLiteral("photos/pairProcessing"), false).toBool();
+    m_pairTarget = qBound(static_cast<int>(PairBoth),
+                          settings.value(QStringLiteral("photos/pairTarget"),
+                                         static_cast<int>(PairBoth)).toInt(),
+                          static_cast<int>(PairRawOnly));
+    m_library->setPairTarget(m_pairTarget);
     m_reviewHintsDismissed = settings.value(QStringLiteral("review/hintsDismissed"), false).toBool();
     // 标记方式可多选；缺省保持老行为（右键 + 数字键盘），底部工作台不打扰老用户。
     const QStringList savedMethods = settings.value(QStringLiteral("review/markMethods"))
@@ -159,6 +164,7 @@ QString AppController::modifier() const { return PlatformAdapter::instance().key
 int AppController::reviewEndAction() const { return m_reviewEndAction; }
 
 bool AppController::pairProcessing() const { return m_pairProcessing; }
+int AppController::pairTarget() const { return m_pairTarget; }
 
 int AppController::pendingImageTasks() const { return m_images->pendingTasks(); }
 
@@ -189,6 +195,20 @@ void AppController::setPairProcessing(bool enabled)
     settings.setValue(QStringLiteral("photos/pairProcessing"), enabled);
     emit pairProcessingChanged();
     // 配对发生在扫描结果上：切换开关后重扫当前文件夹立即生效
+    if (!m_currentFolder.isEmpty()) refresh();
+}
+
+void AppController::setPairTarget(int target)
+{
+    const int value = qBound(static_cast<int>(PairBoth), target,
+                             static_cast<int>(PairRawOnly));
+    if (m_pairTarget == value) return;
+    m_pairTarget = value;
+    m_library->setPairTarget(value);
+    QSettings settings;
+    settings.setValue(QStringLiteral("photos/pairTarget"), value);
+    emit pairTargetChanged();
+    // 仅 RAW 模式下星级权威来源换成伴生文件，重扫当前文件夹即时生效。
     if (!m_currentFolder.isEmpty()) refresh();
 }
 
@@ -458,6 +478,16 @@ void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pix
         const int before = merged.size();
         applyPairing(merged);
         pairedRaw = before - merged.size();
+        // 仅 RAW 模式：界面这颗星写进的是伴生 RAW sidecar，主 JPG 的 XMP 仍是旧值。
+        // 重扫时改从伴生读取星级，否则用户点完刷新/换文件夹星级会「回弹」。
+        if (m_pairTarget == PairRawOnly) {
+            for (PhotoRecord &p : merged) {
+                if (p.companionPath.isEmpty()) continue;
+                const XmpMetadata::Meta companionMeta = XmpMetadata::read(p.companionPath);
+                if (companionMeta.found) p.rating = companionMeta.rating;
+            }
+            repo.upsertBatch(merged);
+        }
     }
 
     m_library->setPhotos(merged);
@@ -752,7 +782,8 @@ bool AppController::organize(int rule, const QString &baseDir, bool move, int co
     }
     const OrganizeReport report = m_organizer->execute(
         static_cast<OrganizeRule>(rule), photos, baseDir, move,
-        static_cast<ConflictPolicy>(conflictPolicy));
+        static_cast<ConflictPolicy>(conflictPolicy),
+        static_cast<PairFileTarget>(m_pairTarget));
 
     QVariantMap r;
     r.insert(QStringLiteral("succeeded"), report.succeeded);
@@ -777,7 +808,8 @@ bool AppController::organizeCustom(const QString &category, const QString &baseD
         return false;
     }
     const OrganizeReport report = m_organizer->organizeCustom(
-        category, photos, baseDir, move, static_cast<ConflictPolicy>(conflictPolicy));
+        category, photos, baseDir, move, static_cast<ConflictPolicy>(conflictPolicy),
+        static_cast<PairFileTarget>(m_pairTarget));
     QVariantMap r;
     r.insert(QStringLiteral("succeeded"), report.succeeded);
     r.insert(QStringLiteral("failed"), report.failed);
@@ -912,7 +944,8 @@ bool AppController::exportPhotos(const QString &targetDir, bool move, int confli
         return false;
     }
     const OrganizeReport report = m_organizer->exportTo(
-        targetDir, photos, move, static_cast<ConflictPolicy>(conflictPolicy));
+        targetDir, photos, move, static_cast<ConflictPolicy>(conflictPolicy),
+        static_cast<PairFileTarget>(m_pairTarget));
 
     QVariantMap r;
     r.insert(QStringLiteral("succeeded"), report.succeeded);

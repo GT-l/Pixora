@@ -22,6 +22,8 @@ public:
     QStringList folders() const;
 
     Error setRating(const QString &id, int rating) const;
+    // 协同处理：按路径直接写伴生文件（如 RAW sidecar）星级，不影响主文件记录
+    Error setRatingForPath(const QString &path, int rating) const;
     Error setRatingBatch(const QStringList &ids, int rating) const;
     Error setColorLabel(const QString &id, ColorLabel label) const;
     Error setColorLabelBatch(const QStringList &ids, ColorLabel label) const;

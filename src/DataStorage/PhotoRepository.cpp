@@ -1,5 +1,6 @@
 #include "PhotoRepository.h"
 #include "MetadataStore.h"
+#include "XmpMetadata.h"
 
 namespace pixora {
 
@@ -43,6 +44,14 @@ QStringList PhotoRepository::folders() const
 Error PhotoRepository::setRating(const QString &id, int rating) const
 {
     return MetadataStore::instance().setRating(id, rating);
+}
+
+Error PhotoRepository::setRatingForPath(const QString &path, int rating) const
+{
+    if (path.isEmpty()) return Error::io(QStringLiteral("伴生文件路径为空"));
+    // 保留该文件的颜色标签/审阅状态，只改 xmp:Rating（RAW 走 sidecar）。
+    const XmpMetadata::Meta meta = XmpMetadata::read(path);
+    return XmpMetadata::write(path, qBound(0, rating, 5), meta.color, meta.state);
 }
 
 Error PhotoRepository::setRatingBatch(const QStringList &ids, int rating) const

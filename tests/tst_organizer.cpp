@@ -129,5 +129,48 @@ void TestOrganizer::exportFlattened()
     QVERIFY(QFile::exists(dir.path() + QStringLiteral("/p0.jpg")));
 }
 
+void TestOrganizer::exportPairFileTarget()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/o.sqlite3"));
+    auto items = seedForOrganize(dir.path());
+    const QString raw = dir.path() + QStringLiteral("/p0.ARW");
+    QFile rf(raw);
+    rf.open(QIODevice::WriteOnly);
+    rf.write("raw");
+    rf.close();
+    items[0].companionPath = raw;
+    items[0].companionFormat = QStringLiteral("ARW");
+
+    Organizer organizer;
+
+    // 仅 JPG：主文件 4 张全部导出，伴生 RAW 不跟出去
+    const QString jpgOnly = dir.path() + QStringLiteral("/jpg_only");
+    const auto jpgReport = organizer.exportTo(jpgOnly, items, false,
+                                              ConflictPolicy::AutoRename,
+                                              PairFileTarget::MainOnly);
+    QCOMPARE(jpgReport.succeeded, 4);
+    QVERIFY(QFile::exists(jpgOnly + QStringLiteral("/p0.jpg")));
+    QVERIFY(!QFile::exists(jpgOnly + QStringLiteral("/p0.ARW")));
+
+    // 仅 RAW：只导出有伴生的那一份，主 JPG 不跟出去
+    const QString rawOnly = dir.path() + QStringLiteral("/raw_only");
+    const auto rawReport = organizer.exportTo(rawOnly, items, false,
+                                              ConflictPolicy::AutoRename,
+                                              PairFileTarget::CompanionOnly);
+    QCOMPARE(rawReport.succeeded, 1);
+    QVERIFY(!QFile::exists(rawOnly + QStringLiteral("/p0.jpg")));
+    QVERIFY(QFile::exists(rawOnly + QStringLiteral("/p0.ARW")));
+
+    // 一起：4 张 JPG + 1 份 ARW
+    const QString both = dir.path() + QStringLiteral("/both");
+    const auto bothReport = organizer.exportTo(both, items, false,
+                                               ConflictPolicy::AutoRename,
+                                               PairFileTarget::Both);
+    QCOMPARE(bothReport.succeeded, 5);
+    QVERIFY(QFile::exists(both + QStringLiteral("/p0.jpg")));
+    QVERIFY(QFile::exists(both + QStringLiteral("/p0.ARW")));
+}
+
 #include "tst_organizer.moc"
 using namespace pixora;

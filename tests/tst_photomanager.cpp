@@ -3,9 +3,11 @@
 #include "PhotoRepository.h"
 #include "PhotoLibrary.h"
 #include "FilterModel.h"
+#include "XmpMetadata.h"
 
 #include <QTest>
 #include <QTemporaryDir>
+#include <QFile>
 #include <QImage>
 
 void TestPhotoManager::initTestCase() {}
@@ -45,6 +47,43 @@ void TestPhotoManager::ratingPersist()
     // D1：SQLite 写已移到 QtConcurrent 工作线程，QTRY 等待异步落库完成
     QTRY_COMPARE(PhotoRepository().findById(items[0].id).rating, 5);
     QCOMPARE(lib.data(lib.index(0), PhotoLibrary::RatingRole).toInt(), 5);   // 模型先行，立即可见
+}
+
+void TestPhotoManager::pairTargetRating()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
+    auto items = seed(dir, 1);
+    // 故意用不同 basename：同名 JPG/RAW 会共用 <basename>.xmp，读主图时会被 RAW sidecar 覆盖。
+    const QString raw = dir.filePath(QStringLiteral("companion-0.ARW"));
+    QFile f(raw);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write("raw");
+    f.close();
+    items[0].companionPath = raw;
+    items[0].companionFormat = QStringLiteral("ARW");
+    PhotoRepository().upsert(items[0]);
+
+    PhotoLibrary lib;
+    lib.setPhotos(items);
+
+    // 仅 RAW：星标写 sidecar，主 JPG 的 XMP 不动
+    lib.setPairTarget(2);
+    QVERIFY(lib.setRatingForRow(0, 5));
+    QTRY_COMPARE(XmpMetadata::read(raw).rating, 5);
+    QCOMPARE(XmpMetadata::read(items[0].path).rating, 0);
+
+    // 仅 JPG：只写主文件，RAW sidecar 保留上一轮星级
+    lib.setPairTarget(1);
+    QVERIFY(lib.setRatingForRow(0, 3));
+    QTRY_COMPARE(XmpMetadata::read(items[0].path).rating, 3);
+    QCOMPARE(XmpMetadata::read(raw).rating, 5);
+
+    // 一起：两边同步
+    lib.setPairTarget(0);
+    QVERIFY(lib.setRatingForRow(0, 4));
+    QTRY_COMPARE(XmpMetadata::read(items[0].path).rating, 4);
+    QTRY_COMPARE(XmpMetadata::read(raw).rating, 4);
 }
 
 void TestPhotoManager::colorPersist()

@@ -83,6 +83,10 @@ public:
     void applyRating(int row, int rating);
     void applyColor(int row, int color);
 
+    // 协同处理的目标范围（0=主+伴生，1=仅主文件 JPG，2=仅伴生 RAW），
+    // 由 AppController 的设置项下发；只影响写入目标，不改变模型行结构。
+    void setPairTarget(int target) { m_pairTarget = qBound(0, target, 2); }
+
 private:
     // D1：把单条字段写库（rating/colorLabel）放到 QtConcurrent 工作线程，
     // 完成后在 GUI 线程检查结果；失败走 errorOccurred
@@ -92,6 +96,7 @@ private:
     QVector<PhotoRecord> m_photos;
     QSet<int> m_selected;
     int m_lastSelectedRow = -1;
+    int m_pairTarget = 0;
 };
 
 } // namespace pixora

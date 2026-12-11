@@ -1,5 +1,6 @@
 #include "PhotoLibrary.h"
 #include "PhotoRepository.h"
+#include "XmpMetadata.h"
 
 #include <QFutureWatcher>
 #include <QJsonObject>
@@ -154,12 +155,24 @@ void PhotoLibrary::selectRange(int fromRow, int toRow)
 void PhotoLibrary::applyRating(int row, int rating)
 {
     if (row < 0 || row >= m_photos.size()) return;
-    const QString id = m_photos.at(row).id;
-    // 界面先行：模型立即更新（星级 UI 不等磁盘），SQLite 写移出 GUI 线程（D1）
-    m_photos[row].rating = qBound(0, rating, 5);
+    const PhotoRecord photo = m_photos.at(row);
+    // 界面先行：模型立即更新（星级 UI 不等磁盘），XMP 写移出 GUI 线程（D1）。
+    // 模型星级始终是用户刚点的那颗星；写盘目标由协同处理选项决定：
+    // 一起 = 主文件 + 伴生 RAW；仅 JPG = 只写主文件；仅 RAW = 只写伴生 sidecar。
+    const int value = qBound(0, rating, 5);
+    m_photos[row].rating = value;
     emit dataChanged(index(row), index(row), { RatingRole });
-    persistFieldAsync(id, [rating](PhotoRepository &repo, const QString &photoId) {
-        return repo.setRating(photoId, rating);
+    const int pairTarget = m_pairTarget;
+    const QString companion = photo.companionPath;
+    persistFieldAsync(photo.id, [value, pairTarget, companion](PhotoRepository &repo,
+                                                              const QString &photoId) {
+        if (pairTarget != 2) {
+            const Error e = repo.setRating(photoId, value);
+            if (e) return e;
+        }
+        if (!companion.isEmpty() && pairTarget != 1)
+            return repo.setRatingForPath(companion, value);
+        return Error::ok();
     });
 }
 
@@ -274,7 +287,18 @@ void PhotoLibrary::refreshFromDatabase()
     QVector<PhotoRecord> refreshed;
     for (PhotoRecord p : m_photos) {
         const PhotoRecord db = repo.findById(p.id);
-        if (!db.id.isEmpty()) refreshed.push_back(db);
+        if (db.id.isEmpty()) continue;
+        // 仅写 RAW 时，主 JPG 的 XMP 不代表用户看到的星级，改从伴生 RAW 读取。
+        if (m_pairTarget == 2 && !db.companionPath.isEmpty()) {
+            const XmpMetadata::Meta companionMeta = XmpMetadata::read(db.companionPath);
+            if (companionMeta.found) {
+                p = db;
+                p.rating = companionMeta.rating;
+            }
+        } else {
+            p = db;
+        }
+        refreshed.push_back(p);
     }
     beginResetModel();
     m_photos = refreshed;

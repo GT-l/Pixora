@@ -1,7 +1,50 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-11 09:35 (GMT+8) — **v1.6.1 已发版；本轮校对并修正 README / 架构 / 存储 / 构建 / 使用说明与 GitHub 仓库介绍，使其与「无数据库 + XMP 星级 + 主题色 + 信息区分层」的代码事实一致**
+> 最近更新：2026-12-11 13:20 (GMT+8) — **修复预览信息值列逐字换行（ScrollView 宽度循环绑定）；协同处理新增「一起 / 仅 JPG / 仅 RAW」范围，同时作用于星标、导出与整理**
+
+## -04. 2026-12-11 预览信息排版修复 + 协同处理目标范围（v1.6.1 之后的未发版改动）
+
+### 用户反馈 → 根因 → 处理
+
+| # | 用户反馈 | 根因（实证） | 处理 |
+|---|---|---|---|
+| 1 | 「点击导出后再次点击照片，右侧预览的信息格式全乱」（截图：文件名 / 格式 / 尺寸 / 路径逐字换成四五行） | 不是导出导致：`PreviewPane` 的 `ScrollView > Column { width: parent.width }` 与 `contentItem.width` 形成循环宽度依赖。`ScrollView` 先按内容 `implicitWidth`（约 130px，即 76px 标签列 + 值列最小宽）定 `contentWidth`，`Column` 再跟着它收敛，值列被压到 40–60px，`WrapAtWordBoundaryOrAnywhere` 就逐字换行。用临时 QML Timer 自动打开示例目录 → 选中照片 → 导出 → 再选中，实机截图 100% 复现；只改宽度绑定后再截图，值列恢复单行 | `ScrollView` 加 `id: detailScroll` + `contentWidth: detailScroll.availableWidth`，`Column.width` 从 `parent.width` 改为 `detailScroll.availableWidth`，断开与 contentItem 的循环；滚动条仍 `AsNeeded`，长路径照常换行滚动 |
+| 2 | 「开启合并审阅后星标要给用户选项：一起星标一起导出，还是只导出 JPG / 只导出 RAW」 | 原实现配对后 RAW 被吸收成 `companionPath`，但星级只写主 JPG，导出/整理固定把伴生一起复制；用户无法只处理其中一类 | 新增 `PairFileTarget`（`Both` / `MainOnly` / `CompanionOnly`）+ `AppController.pairTarget`（QSettings `photos/pairTarget`，默认 0）。设置 → 协同处理页新增三张单选卡片（仅在「开启」时出现）。星级写入、导出、分类整理统一按该范围执行 |
+
+### 关键文件
+
+```
+改 qml/components/PreviewPane.qml        （detailScroll.availableWidth 断开循环宽度）
+改 qml/main.qml                          （协同处理页新增「星标 / 导出作用文件」三选一卡片）
+改 src/Core/PixoraTypes.h                （PairFileTarget 枚举；顺手修正 SQLite 陈旧注释）
+改 src/Application/AppController.{h,cpp} （pairTarget 属性 + 持久化 + 下发 PhotoLibrary/Organizer；仅 RAW 重扫时星级从伴生 XMP 读取）
+改 src/PhotoManager/PhotoLibrary.{h,cpp} （setPairTarget + applyRating 按范围写主文件/伴生；refreshFromDatabase 仅 RAW 模式从伴生读星级）
+改 src/DataStorage/PhotoRepository.{h,cpp}（setRatingForPath：按路径写伴生 XMP，保留其颜色/审阅状态）
+改 src/Organization/Organizer.{h,cpp}    （execute / organizeCustom / exportTo 增加 PairFileTarget 参数，按范围跳过主文件或伴生）
+改 tests/TestClasses.h / tst_organizer.cpp / tst_photomanager.cpp（新增导出范围与星级落盘测试）
+```
+
+### 边界与判定
+
+- 「一起」保持旧行为；默认 0，老用户的 QSettings 无 `photos/pairTarget` 时不改任何习惯。
+- 「仅 RAW」时界面星级是用户在成组缩略图上点的那颗星，写进 RAW 的 `<basename>.xmp` sidecar；重扫/换文件夹改从伴生 XMP 读回，不回弹。JPG 内嵌 XMP 不动。
+- 同名 JPG/RAW 共用 `<basename>.xmp`：若目录里已有 RAW sidecar，`XmpMetadata::read(jpgPath)` 会优先读它（LrC 惯例）。这是既有行为，不是本轮引入；因此「仅 JPG」的星级显示仍可能受已有 sidecar 影响，但写盘目标严格只碰 JPG。
+- 导出/整理的 `OrganizeReport.succeeded` 只统计真正执行的文件：仅 RAW 且无伴生的照片记 0 成功，符合「只导出 RAW」语义。
+- 像素数据永不修改；RAW 只写 sidecar，JPEG/PNG/TIFF/DNG 写原文件 XMP，沿用既有安全边界。
+
+### 验证
+
+- `cmake --build build -j4`：通过；`python3 scripts/verify_v1_0_0.py` → `STATIC VERIFY OK`（27 cpp / 17 qml）。
+- `ctest --output-on-failure`：1/1 通过；新增 `TestOrganizer::exportPairFileTarget`（三种范围分别 4/1/5 个成功文件）与 `TestPhotoManager::pairTargetRating`（仅 RAW、仅 JPG、一起三种写入目标互不串）。
+- 实机截图：`/tmp/pixora_repro/instrumented.png`（修复前，值列逐字换行）→ `/tmp/pixora_repro/fixed.png`（修复后，单行）；`/tmp/pixora_repro/settings3.png`（协同处理页三张卡片 + 仅 RAW 选中态，排版正常）。
+- 临时 Timer 自动打开目录 / 导出 / 打开设置页的调试代码已全部删除；QSettings `photos.pairProcessing=0`、`photos.pairTarget=0` 已复位。
+
+### 待办（未做外部动作）
+
+- 本轮**未发版**：未 bump 版本号、未推 GitHub、未重建 Release 资产。用户确认后再按 v1.6.2 走发版流程（workflow body 整体替换 + 删除同名 release/tag + `make_latest: true` + Release notes 写全新增/修改/边界/验证/隐私）。
+
+---
 
 ## -05. 2026-12-11 文档与 GitHub 介绍校对（无代码改动）
 
@@ -961,3 +1004,12 @@ req(BASE+'/git/refs/heads/main','PATCH',{'sha':new['sha']})
 - 关于页必须有自动更新按钮（已完成）。
 - 每次改动流程都要更新本文件 + workspace memory，便于快速续作。
 - 发版 Release notes 要详尽：新增/修改/删除/优化/判定规则依据/安全边界/验证/隐私。
+
+---
+
+## 9. 小红书推广素材（2026-12-11，无代码改动）
+
+- 交付目录：`../pixora_xhs/`（工作区根，仓库外），含约 200 字文案 + 8 张 1080×1440 竖版配图 + HTML 生成器。
+- 配图覆盖：封面、项目定位、架构、RAW/XMP/审阅渲染三块硬骨头、打开照片、审阅模式快捷键、归档导出、隐私与下载。
+- 主界面与审阅模式均为真机截图：命令行传目录启动；审阅界面用临时 `Timer` 自动进入后截图，源码已恢复并强制重编译，`git status` 干净。
+- 样片来自 picsum.photos 固定 id，避免私人照片入镜。

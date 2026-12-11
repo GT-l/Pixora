@@ -85,7 +85,8 @@ QJsonArray Organizer::preview(OrganizeRule rule, const QVector<PhotoRecord> &pho
 }
 
 OrganizeReport Organizer::execute(OrganizeRule rule, const QVector<PhotoRecord> &photos,
-                                  const QString &baseDir, bool move, ConflictPolicy policy) const
+                                  const QString &baseDir, bool move, ConflictPolicy policy,
+                                  PairFileTarget target) const
 {
     OrganizeReport report;
     FileOperations ops;
@@ -97,25 +98,30 @@ OrganizeReport Organizer::execute(OrganizeRule rule, const QVector<PhotoRecord> 
         const QString category = ruleFolderName(rule, bucketOf(p, rule));
         const QString targetDir = QDir(baseDir).filePath(category);
         QDir().mkpath(targetDir);
-        const QString target = QDir(targetDir).filePath(p.fileName);
-        const FileOpResult r = move ? ops.move(p.path, target, policy)
-                                    : ops.copy(p.path, target, policy);
-        if (r.ok && r.error == QStringLiteral("skipped:exists")) {
-            ++report.skipped;
-        } else if (r.ok) {
-            ++report.succeeded;
-            if (r.target != target) ++report.renamed;   // 自动重命名
-            history.log(move ? QStringLiteral("move") : QStringLiteral("copy"), p.path, r.target, true);
-        } else {
-            ++report.failed;
-            report.failures << QStringLiteral("%1: %2").arg(p.fileName, r.error);
-            history.log(move ? QStringLiteral("move") : QStringLiteral("copy"), p.path, target, false, r.error);
+        // 协同处理的目标选择：默认主文件+伴生；仅 RAW 时跳过主文件，仅 JPG 时跳过伴生。
+        const bool processMain = target != PairFileTarget::CompanionOnly;
+        const bool wantCompanion = !p.companionPath.isEmpty()
+                                      && target != PairFileTarget::MainOnly;
+        if (processMain) {
+            const QString targetPath = QDir(targetDir).filePath(p.fileName);
+            const FileOpResult r = move ? ops.move(p.path, targetPath, policy)
+                                        : ops.copy(p.path, targetPath, policy);
+            if (r.ok && r.error == QStringLiteral("skipped:exists")) {
+                ++report.skipped;
+            } else if (r.ok) {
+                ++report.succeeded;
+                if (r.target != targetPath) ++report.renamed;   // 自动重命名
+                history.log(move ? QStringLiteral("move") : QStringLiteral("copy"), p.path, r.target, true);
+            } else {
+                ++report.failed;
+                report.failures << QStringLiteral("%1: %2").arg(p.fileName, r.error);
+                history.log(move ? QStringLiteral("move") : QStringLiteral("copy"), p.path, targetPath, false, r.error);
+            }
         }
         ++done;
         emitProgress(done, total);
 
-        // 协同处理：同名 RAW 伴生文件与主文件同步复制/移动到同一目录
-        if (!p.companionPath.isEmpty())
+        if (wantCompanion)
             processCompanion(p, targetDir, move, policy, ops, history, report);
     }
     return report;
@@ -146,7 +152,8 @@ void Organizer::processCompanion(const PhotoRecord &p, const QString &targetDir,
 }
 
 OrganizeReport Organizer::organizeCustom(const QString &categoryName, const QVector<PhotoRecord> &photos,
-                                         const QString &baseDir, bool move, ConflictPolicy policy) const
+                                         const QString &baseDir, bool move, ConflictPolicy policy,
+                                         PairFileTarget target) const
 {
     OrganizeReport report;
     FileOperations ops;
@@ -156,30 +163,35 @@ OrganizeReport Organizer::organizeCustom(const QString &categoryName, const QVec
     QDir().mkpath(targetDir);
     int done = 0;
     for (const PhotoRecord &p : photos) {
-        const QString target = QDir(targetDir).filePath(p.fileName);
-        const FileOpResult r = move ? ops.move(p.path, target, policy)
-                                    : ops.copy(p.path, target, policy);
-        if (r.ok && r.error == QStringLiteral("skipped:exists")) {
-            ++report.skipped;
-        } else if (r.ok) {
-            ++report.succeeded;
-            if (r.target != target) ++report.renamed;
-            history.log(move ? QStringLiteral("move") : QStringLiteral("copy"), p.path, r.target, true);
-        } else {
-            ++report.failed;
-            report.failures << QStringLiteral("%1: %2").arg(p.fileName, r.error);
-            history.log(QStringLiteral("custom"), p.path, target, false, r.error);
+        const bool processMain = target != PairFileTarget::CompanionOnly;
+        const bool wantCompanion = !p.companionPath.isEmpty()
+                                      && target != PairFileTarget::MainOnly;
+        if (processMain) {
+            const QString targetPath = QDir(targetDir).filePath(p.fileName);
+            const FileOpResult r = move ? ops.move(p.path, targetPath, policy)
+                                        : ops.copy(p.path, targetPath, policy);
+            if (r.ok && r.error == QStringLiteral("skipped:exists")) {
+                ++report.skipped;
+            } else if (r.ok) {
+                ++report.succeeded;
+                if (r.target != targetPath) ++report.renamed;
+                history.log(move ? QStringLiteral("move") : QStringLiteral("copy"), p.path, r.target, true);
+            } else {
+                ++report.failed;
+                report.failures << QStringLiteral("%1: %2").arg(p.fileName, r.error);
+                history.log(QStringLiteral("custom"), p.path, targetPath, false, r.error);
+            }
         }
         emitProgress(++done, photos.size());
-        // 协同处理：同名 RAW 伴生文件与主文件同步复制/移动
-        if (!p.companionPath.isEmpty())
+        if (wantCompanion)
             processCompanion(p, targetDir, move, policy, ops, history, report);
     }
     return report;
 }
 
 OrganizeReport Organizer::exportTo(const QString &targetDir, const QVector<PhotoRecord> &photos,
-                                   bool move, ConflictPolicy policy) const
+                                   bool move, ConflictPolicy policy,
+                                   PairFileTarget target) const
 {
     OrganizeReport report;
     if (targetDir.trimmed().isEmpty()) {
@@ -192,25 +204,29 @@ OrganizeReport Organizer::exportTo(const QString &targetDir, const QVector<Photo
     QDir().mkpath(targetDir);
     int done = 0;
     for (const PhotoRecord &p : photos) {
-        const QString target = QDir(targetDir).filePath(p.fileName);
-        const FileOpResult r = move ? ops.move(p.path, target, policy)
-                                    : ops.copy(p.path, target, policy);
-        if (r.ok && r.error == QStringLiteral("skipped:exists")) {
-            ++report.skipped;
-        } else if (r.ok) {
-            ++report.succeeded;
-            if (r.target != target) ++report.renamed;
-            history.log(move ? QStringLiteral("export-move") : QStringLiteral("export-copy"),
-                        p.path, r.target, true);
-        } else {
-            ++report.failed;
-            report.failures << QStringLiteral("%1: %2").arg(p.fileName, r.error);
-            history.log(move ? QStringLiteral("export-move") : QStringLiteral("export-copy"),
-                        p.path, target, false, r.error);
+        const bool processMain = target != PairFileTarget::CompanionOnly;
+        const bool wantCompanion = !p.companionPath.isEmpty()
+                                      && target != PairFileTarget::MainOnly;
+        if (processMain) {
+            const QString targetPath = QDir(targetDir).filePath(p.fileName);
+            const FileOpResult r = move ? ops.move(p.path, targetPath, policy)
+                                        : ops.copy(p.path, targetPath, policy);
+            if (r.ok && r.error == QStringLiteral("skipped:exists")) {
+                ++report.skipped;
+            } else if (r.ok) {
+                ++report.succeeded;
+                if (r.target != targetPath) ++report.renamed;
+                history.log(move ? QStringLiteral("export-move") : QStringLiteral("export-copy"),
+                            p.path, r.target, true);
+            } else {
+                ++report.failed;
+                report.failures << QStringLiteral("%1: %2").arg(p.fileName, r.error);
+                history.log(move ? QStringLiteral("export-move") : QStringLiteral("export-copy"),
+                            p.path, targetPath, false, r.error);
+            }
         }
         emitProgress(++done, photos.size());
-        // 协同处理：同名 RAW 伴生文件与主文件同步复制/移动
-        if (!p.companionPath.isEmpty())
+        if (wantCompanion)
             processCompanion(p, targetDir, move, policy, ops, history, report);
     }
     return report;

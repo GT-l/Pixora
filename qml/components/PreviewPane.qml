@@ -323,14 +323,18 @@ Rectangle {
         }
 
         ScrollView {
+            id: detailScroll
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 120
             clip: true
+            // 内容宽度只跟控件可见宽度走，不能跟 contentItem.width 互相绑定：
+            // 否则 contentItem 会按内容隐式宽度（约 130px）收敛，值列被压成逐字换行。
+            contentWidth: detailScroll.availableWidth
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
             Column {
-                width: parent.width
+                width: detailScroll.availableWidth
                 spacing: 6
 
                 // ---- 文件 / 存储层面 ----
