@@ -1,7 +1,52 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-11 13:35 (GMT+8) — **v1.6.2 已发版：修复预览信息值列逐字换行（ScrollView 循环宽度绑定）；协同处理新增「一起 / 仅 JPG / 仅 RAW」范围，同时作用于星标、导出与整理；四平台资产已上线**
+> 最近更新：2026-12-11 13:52 (GMT+8) — **v1.6.2 覆盖重发：修掉「开启协同处理后设置页溢出弹窗」（StackLayout 无 clip + 三张大卡片撑高）；预览信息逐字换行经实机复核确已解决**
+
+## -03. 2026-12-11 设置页溢出修复（v1.6.2 覆盖重发）
+
+### 用户反馈
+
+> 「开启协同处理后的选项会导致界面布局异常；同时排查预览信息布局异常有没有解决。」
+
+### 实证（不是目测，是打日志量出来的）
+
+在设置弹窗打开协同处理页时打点，实测数值：
+
+| 项 | 值 |
+|---|---|
+| 弹窗 | 800 × 580 |
+| 内容区高度 | **526** |
+| StackLayout 高度 | **602** ← 超出内容区 76px |
+| page0 审阅模式 `implicitHeight` | 407 ✓ |
+| page1 协同处理 `implicitHeight` | **602 ✗** |
+| page2 关于与更新 | 237 ✓ |
+| page3 外观 | 282 ✓ |
+
+**根因两条，缺一不可**：
+
+1. 上一版把「星标 / 导出作用文件」做成三张 62px 卡片 + 标题 + 说明段，整页从 407 涨到 602，比内容区高 76px。
+2. 设置内容区的 `StackLayout` **既不是滚动容器、也没设 `clip`**，超出部分直接画到弹窗外面 —— 截图里底部提示条被弹窗下边界切掉，左导航「原始文件永不修改」也出界。
+
+### 修复
+
+- 三选一改为**一行紧凑分段控件**（`Rectangle` 容器 32px + `RowLayout` 内三段等宽 `Rectangle`，选中态填 `theme.accent`）。原三张卡片 208px → 分段 32px，整页 `implicitHeight` 从 602 降到 **422**，余量 104px。
+- 三档说明文案改为**单行动态文本**（按 `App.pairTarget` 切 0/1/2 三种描述），信息不丢、高度不涨。
+- `StackLayout` 补 `clip: true` 兜底：以后任一页内容再超长，只会在内容区内被裁，不会画到弹窗边界外。
+
+### 顺带排查：预览信息逐字换行（结论：已解决）
+
+- 实机复核 `PreviewPane`：文件名 / 格式 / 尺寸 / 大小 / 修改时间 / 所在文件夹 **全部标签+值同行横排**，值列宽度充足，无逐字换行。`detailScroll.availableWidth` 绑定有效。
+- 排查中一度看到「网格区一片空白」，追下去是我自己的临时调试 Timer 里写了 `window.viewMode = 0`，而 `StackLayout.currentIndex: window.viewMode - 1` → 变成 -1，等于没有页可见。**不是产品缺陷**，去掉那行后网格正常铺满。
+
+### 验证
+
+- 实机截图：修复前 `pair_layout.png`（底部提示条被切断、左导航出界）→ 修复后 `pair_fixed2.png`（提示条完整、页面收在弹窗内）；`target_raw.png`（选中「仅 RAW」+ 对应说明）；`tab_review.png`（审阅模式页 407px 不受影响）；`final_grid.png`（网格铺满 + 预览信息全单行）。
+- `cmake --build build -j4` 通过；`STATIC VERIFY OK`（27 cpp / 17 qml）；`ctest 1/1 Passed`。
+- `scripts/verify_v1_0_0.py` 新增 5.22 段断言：预览信息宽度必须用 `detailScroll.availableWidth`、设置页 StackLayout 必须有 `clip: true`、协同处理页必须是一行分段控件（禁止退回大卡片堆叠）。
+- 临时调试 Timer 已全部删除（`grep TEMP REPRO` 为空）。
+
+---
 
 ## -04. 2026-12-11 预览信息排版修复 + 协同处理目标范围（v1.6.1 之后的未发版改动）
 
@@ -40,7 +85,7 @@
 - 实机截图：`/tmp/pixora_repro/instrumented.png`（修复前，值列逐字换行）→ `/tmp/pixora_repro/fixed.png`（修复后，单行）；`/tmp/pixora_repro/settings3.png`（协同处理页三张卡片 + 仅 RAW 选中态，排版正常）。
 - 临时 Timer 自动打开目录 / 导出 / 打开设置页的调试代码已全部删除；QSettings `photos.pairProcessing=0`、`photos.pairTarget=0` 已复位。
 
-### 发版结果（v1.6.2，2026-12-11 13:35）
+### 发版结果（v1.6.2 首发，2026-12-11 13:35；后续被 -03 节覆盖重发）
 
 - 版本号三处同步：`CMakeLists.txt` `PROJECT_VERSION 1.6.2`、workflow `PIXORA_VERSION: 1.6.2`、`scripts/verify_v1_0_0.py` 第 231/232 行断言。本地重建后 `Info.plist CFBundleShortVersionString` 实测 `1.6.2`。
 - **推送方式**：`git fetch` 仍被代理拦（`CONNECT tunnel failed, response 502`），按既定红线不走 reset；改为 GitHub API 重建 tree —— 取远端 main `3062dd3` 的 tree `8a65131` 作 `base_tree`，上传 19 个 blob，合成 tree `e7e508c3`，commit `4daefcd`，PATCH `refs/heads/main`。

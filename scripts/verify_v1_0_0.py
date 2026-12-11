@@ -509,6 +509,19 @@ def main() -> int:
     mac_adapter = read("src/PlatformAdapter/MacPlatformAdapter.cpp")
     check("lsregister" in mac_adapter, "macOS 覆盖更新后未重新登记 bundle（Dock/Finder 仍是旧图标）")
 
+    # 5.22 v1.6.2：设置弹窗内容区高度上限 + 协同处理页禁止大卡片堆叠
+    # 弹窗固定 800x580，内容区实测 526px；协同处理页曾因追加三张 62px 卡片涨到 602px，
+    # 而 StackLayout 不滚动、无 clip，底部提示条直接画到弹窗边界外面。
+    settings_qml = read("qml/main.qml")
+    check("contentWidth: detailScroll.availableWidth" in read("qml/components/PreviewPane.qml")
+          and "width: detailScroll.availableWidth" in read("qml/components/PreviewPane.qml"),
+          "预览信息区宽度又回到与 contentItem 循环绑定（值列会被压到逐字换行）")
+    stack_block = settings_qml.split("currentIndex: settingsDialog.activeTab")[1][:200]
+    check("clip: true" in stack_block,
+          "设置页 StackLayout 未设 clip（任一页超高时会画到弹窗边界外）")
+    check("segmentItem" in settings_qml and "Layout.preferredHeight: 32" in settings_qml,
+          "协同处理页的「星标 / 导出作用文件」未使用一行紧凑分段控件（大卡片会把整页撑出弹窗）")
+
     # 6. 工作流必须双平台构建并发版
     workflow = read(".github/workflows/build.yml")
     check("runs-on: macos-" in workflow, "工作流缺少 macOS 构建")
