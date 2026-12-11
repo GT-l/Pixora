@@ -26,17 +26,19 @@ void put32In(QByteArray &b, int off, quint32 v)
 // 构造最小 ICC：128 字节头 + 1 个 desc 标签，文本为 "Hasselblad RGB"
 QByteArray makeHasselbladIcc(const QByteArray &name)
 {
-    QByteArray icc(132, char(0));
+    // 128 字节头 + 4 字节 tag count + 1 条 12 字节 tag 记录 = 144 字节，
+    // 少 resize 会写到 QByteArray 边界外，tag 记录根本不存在。
+    QByteArray icc(144, char(0));
     auto put32 = [&icc](int off, quint32 v) {
         for (int i = 0; i < 4; ++i)
             icc[off + i] = static_cast<char>((v >> (24 - i * 8)) & 0xFF);
     };
-    put32(0, static_cast<quint32>(150 + name.size()));
+    put32(0, static_cast<quint32>(144 + 12 + name.size() + 1));
     icc[36] = 'a'; icc[37] = 'c'; icc[38] = 's'; icc[39] = 'p';
     put32(128, 1);
     icc[132] = 'd'; icc[133] = 'e'; icc[134] = 's'; icc[135] = 'c';
     put32(136, 144);
-    put32(140, static_cast<quint32>(12 + name.size()));
+    put32(140, static_cast<quint32>(12 + name.size() + 1));
 
     QByteArray desc(12, char(0));
     desc[0] = 'd'; desc[1] = 'e'; desc[2] = 's'; desc[3] = 'c';
@@ -100,10 +102,13 @@ void TestColorProfile::iccDescriptionParsed()
 
 void TestColorProfile::displayConversion()
 {
-    // 内嵌 Adobe RGB（广色域）必须转成 sRGB 再显示，否则颜色发灰。
+    // 非 sRGB 的内嵌色彩空间必须转成 sRGB 再显示，否则颜色发灰。
     QImage wide(8, 8, QImage::Format_ARGB32);
-    wide.fill(QColor(255, 0, 0));
-    wide.setColorSpace(QColorSpace(QColorSpace::AdobeRgb));
+    // 用线性 sRGB 做稳定断言：Adobe RGB 与 sRGB 原色高度重合，
+    // 8bit 量化后差异只有 1–2 级，跨平台 CI 不可靠；线性→伽马曲线的
+    // 中间调 128→188 差异足够大，验证的是同一条 convertToColorSpace 链路。
+    wide.fill(QColor(128, 128, 128));
+    wide.setColorSpace(QColorSpace(QColorSpace::SRgbLinear));
     QVERIFY(wide.colorSpace().isValid());
 
     const QImage srgb = ColorProfile::toDisplayColorSpace(wide);

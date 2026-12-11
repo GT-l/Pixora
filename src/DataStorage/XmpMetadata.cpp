@@ -110,13 +110,16 @@ QString jpegEmbeddedPacket(const QByteArray &data)
 {
     const int pos = data.indexOf(kXmpNs);
     if (pos < 0) return QString();
-    const int begin = data.lastIndexOf("<?xpacket", pos);
+    // JPEG APP1 的标准布局是「XMP namespace + NUL + xpacket」，
+    // 所以 begin/xmpmeta 都在 namespace 之后。旧代码往前找，导致内嵌 XMP
+    // 一旦真的写进 JPEG（v1.7 修好 writesEmbedded 后）就永远读不回来。
+    const int begin = data.indexOf("<?xpacket", pos);
     const int end = data.indexOf("<?xpacket end", pos);
     if (begin >= 0 && end > begin) {
         const int close = data.indexOf("?>", end);
         if (close > end) return QString::fromUtf8(data.mid(begin, close + 2 - begin));
     }
-    const int metaStart = data.lastIndexOf("<x:xmpmeta", pos);
+    const int metaStart = data.indexOf("<x:xmpmeta", pos);
     const int metaEnd = data.indexOf("</x:xmpmeta>", pos);
     if (metaStart >= 0 && metaEnd > metaStart)
         return QString::fromUtf8(data.mid(metaStart, metaEnd + 12 - metaStart));
