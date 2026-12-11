@@ -1,7 +1,41 @@
 # Pixora 开发进度与交接文档
 
 > **每次改动流程后必须更新本文件**。目的：会话中断后再次启用，读这一个文件即可快速继续。
-> 最近更新：2026-12-09 12:40 (GMT+8) — **v1.6.1 已发版：修 v1.6.0 四处回归（设置页结构 / 系列名与软件名 / 网格裁切 / 图标不更新）+ 预览信息区核心/折叠分层；CI run 48228725728 四 job 全绿，Release id 474685452**
+> 最近更新：2026-12-11 09:35 (GMT+8) — **v1.6.1 已发版；本轮校对并修正 README / 架构 / 存储 / 构建 / 使用说明与 GitHub 仓库介绍，使其与「无数据库 + XMP 星级 + 主题色 + 信息区分层」的代码事实一致**
+
+## -05. 2026-12-11 文档与 GitHub 介绍校对（无代码改动）
+
+用户要求：按项目当前进度与实际情况，校对「项目里的文档文件」和 GitHub 仓库介绍。做法：先读全部文档，再逐条回到源码 / CMake / workflow / GitHub API 取证，只改失真描述，不改功能。
+
+### 校对结果（全部实证）
+
+| 位置 | 失真内容 | 证据 | 修正 |
+|---|---|---|---|
+| GitHub repo description | `C++17 / Qt 6 / QML / CMake / SQLite` | `src/DataStorage/MetadataStore.h:14-20` 明确 v1.6 起无数据库，仅旧库一次性迁移 | PATCH 为「Pixora（城淵镜系列）… C++17 / Qt 6.9 / QML / CMake；星级写入文件 XMP（LrC 可读），无数据库，主题色可定制」，homepage 指向 README |
+| `README.md` | 审阅会话与操作历史写 SQLite；架构图 DataStorage=SQLite；测试覆盖「数据库 schema/CRUD/事务」；隐私「全部只存本机 SQLite」；7 种颜色标签；EXIF 35 项；信息区全量铺开 | `MetadataStore.cpp:68-92`（state.json / history.json）、`Core/PixoraTypes.h:22-31`（6 色）、`PreviewPane.qml:532` exifKeys 37 项、`PreviewPane.qml:477-517` 核心 6 + 折叠 8 | 全部改为 XMP + JSON 表述；颜色 6 种；EXIF 37 项且只显示有值项；信息区默认 6 项 + 「更多 N 项」；补充主题色、XMP 写入策略、下载四件套 |
+| `docs/ARCHITECTURE.md` | 「同一套数据库结构」「状态只存在于 C++ 与 SQLite」「Repository → SQLite」「写 photos 表」「数据库索引」「Finder AppleScript」 | `MetadataStore` / `XmpMetadata` 调用点；`MacPlatformAdapter.cpp:68-80` 走 `QFile::moveToTrash`，`:215` 走 `open -R` | 改为 XMP + JSON 三层存储；补写新章节 9；废纸篓 / 文件管理器平台差异按实际 API 修正 |
+| `docs/DATABASE.md` | 全文是 SQLite 表结构（folders/photos/review_sessions/...），与代码完全脱节 | `Database.h:11-12` 只是兼容层 | 原位重写为「元数据存储设计」：XMP 字段与写入策略、JSON、内存索引、旧库迁移、一致性红线；文件名保留以免旧链接失效 |
+| `BUILD.md` | Qt 组件未说明 Sql 用途；打包命令硬编码 `1.0.0`；CI「创建 v1.0.0 Release」；第 7 节「创建 pixora.sqlite3」 | `CMakeLists.txt:28-29`、`workflow PIXORA_VERSION: 1.6.1` | 改为 `<版本>` / `v<PIXORA_VERSION>`；第 7 节改为元数据存储位置；注明 Sql 只服务旧库迁移 |
+| `docs/使用说明.txt` | 扫描后「自动入库」；状态「即时写入数据库」；操作历史写「本机数据库」；隐私「不写 XMP 边车文件」（与同文件第九节自相矛盾）；EXIF 35 项 | 同上 | 改为内存索引 + 文件 XMP；历史写 history.json；隐私改为「写 XMP 元数据，不碰像素与 EXIF 拍摄参数」；EXIF 37 项；设置项补「外观 / 主题色」 |
+
+### 关键文件
+
+```
+改 README.md / BUILD.md / docs/ARCHITECTURE.md / docs/DATABASE.md / docs/使用说明.txt
+改 GitHub repo description + homepage（GitHub API PATCH）
+```
+
+### 本轮踩到的坑
+
+- **中文路径在推送清单里会被 `git ls-files` 转义**：`docs/使用说明.txt` 变成 `"docs/\346\226\207..."` 后，脚本里 `Path.exists()` 为假直接跳过，第一次推送只推了 4 个文件。修法：`git -c core.quotepath=false ls-files`。以后推送脚本必须带这个开关，推完再跑一次对账确认 `differ 0`。
+- **校对要回到代码取证，不能只看文档之间互相引用**：`docs/PROGRESS.md` / `RELEASE_NOTES.md` 已经写对了 v1.6 改动，但 README / ARCHITECTURE / DATABASE / BUILD / 使用说明仍是 v1.5 口径，文档之间自己就打架。
+
+### 结果
+
+- `python3 scripts/verify_v1_0_0.py` → `STATIC VERIFY OK`（27 cpp / 17 qml）。
+- 远端 `main` 由 tree 哈希对账确认 155 个 blob 全一致；两个 docs commit（`358a8c4` + `92db647f`）均带 `[skip ci]`，不触发无意义的重构建。
+
+---
 
 ## -06. 2026-12-09 v1.6.1（本轮：v1.6.0 回归修复 + 五条用户反馈）
 
