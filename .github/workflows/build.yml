@@ -177,12 +177,13 @@ jobs:
         run: |
           # Windows 下 QtTest 输出不走管道（进 OutputDebugString），
           # 必须用 -o 写文件再 cat，否则 CI 里看不到失败断言。
-          set +e
-          ./tests/pixora-tests
-          TEST_EXIT=$?
-          cat TestResults-*.txt
           ctest --output-on-failure
-          exit $TEST_EXIT
+          cat tests/TestResults-*.txt
+
+      - name: Summarize unit tests
+        if: always()
+        shell: bash
+        run: python scripts/summarize_tests.py
 
       - name: Deploy Qt DLLs + package ZIP + Inno Setup installer
         if: success()

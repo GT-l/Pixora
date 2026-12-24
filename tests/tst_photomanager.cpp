@@ -74,7 +74,8 @@ void TestPhotoManager::pairTargetRating()
     // 仅 RAW：星标写 sidecar，主 JPG 的 XMP 不动
     lib.setPairTarget(2);
     QVERIFY(lib.setRatingForRow(0, 5));
-    QTRY_COMPARE(XmpMetadata::read(raw).rating, 5);
+    lib.finishWrites();
+    QCOMPARE(XmpMetadata::read(raw).rating, 5);
     QCOMPARE(XmpMetadata::read(items[0].path).rating, 0);
 
     ReviewEngine review;
@@ -87,14 +88,22 @@ void TestPhotoManager::pairTargetRating()
     // 仅 JPG：只写主文件，RAW sidecar 保留上一轮星级
     lib.setPairTarget(1);
     QVERIFY(lib.setRatingForRow(0, 3));
-    QTRY_COMPARE(XmpMetadata::read(items[0].path).rating, 3);
+    lib.finishWrites();
+    QCOMPARE(XmpMetadata::read(items[0].path).rating, 3);
     QCOMPARE(XmpMetadata::read(raw).rating, 5);
 
     // 一起：两边同步
     lib.setPairTarget(0);
     QVERIFY(lib.setRatingForRow(0, 4));
-    QTRY_COMPARE(XmpMetadata::read(items[0].path).rating, 4);
-    QTRY_COMPARE(XmpMetadata::read(raw).rating, 4);
+    lib.finishWrites();
+    QCOMPARE(XmpMetadata::read(items[0].path).rating, 4);
+    QCOMPARE(XmpMetadata::read(raw).rating, 4);
+    const qint64 bytes = QFileInfo(items[0].path).size();
+    lib.setRatingForRow(0, 5);
+    lib.finishWrites();
+    QCOMPARE(XmpMetadata::read(items[0].path).rating, 5);
+    QCOMPARE(QFileInfo(items[0].path).size(), bytes);
+    QVERIFY(!QImage(items[0].path).isNull());
 }
 
 void TestPhotoManager::colorPersist()

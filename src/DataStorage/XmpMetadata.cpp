@@ -62,7 +62,7 @@ QString attrValue(const QString &packet, const QString &name)
 
 void removeAttr(QString &packet, const QString &name)
 {
-    const QRegularExpression re(name + QStringLiteral("\\s*=\\s*(?:\"[^\"]*\"|'[^']*')"));
+    const QRegularExpression re(QStringLiteral("\\s+") + name + QStringLiteral("\\s*=\\s*(?:\"[^\"]*\"|'[^']*')"));
     packet.remove(re);
 }
 
@@ -223,21 +223,9 @@ QString tiffEmbeddedPacket(const QByteArray &data)
 
 Error atomicReplace(const QString &path, const QByteArray &bytes)
 {
-    const QString tmp = path + QStringLiteral(".pixora-tmp");
-    QFile out(tmp);
-    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate) || out.write(bytes) != bytes.size()) {
-        out.close();
-        QFile::remove(tmp);
-        return Error::io(QStringLiteral("写入临时文件失败：%1").arg(out.errorString()));
-    }
-    out.close();
-    const auto perms = QFile::permissions(path);
-    QFile::remove(path);   // Windows 下 rename 不能覆盖已存在目标
-    if (!QFile::rename(tmp, path)) {
-        QFile::remove(tmp);
-        return Error::io(QStringLiteral("替换原文件失败：%1").arg(path));
-    }
-    if (perms) QFile::setPermissions(path, perms);
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size() || !out.commit())
+        return Error::io(QStringLiteral("无法安全替换照片 %1：%2").arg(path, out.errorString()));
     return Error::ok();
 }
 
@@ -275,7 +263,7 @@ Error writeJpeg(const QString &path, const QString &packet)
         if (i + 2 > data.size()) break;
         const int len = (static_cast<unsigned char>(data[i]) << 8) | static_cast<unsigned char>(data[i + 1]);
         if (len < 2 || i + len > data.size()) break;
-        const int segStart = i - 1;
+        const int segStart = i - 2;  // 包含 APP1 标记前的 0xff
         const int segEnd = i + len;
         if (marker == 0xE1 && segEnd - (i + 2) >= 29
             && data.mid(i + 2, 29) == QByteArray(kXmpNs) + '\0')
