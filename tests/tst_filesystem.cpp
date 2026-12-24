@@ -1,5 +1,6 @@
 #include "TestClasses.h"
 #include "FileOperations.h"
+#include "XmpMetadata.h"
 #include "FileScanner.h"
 #include "RawMetadata.h"
 
@@ -198,6 +199,57 @@ void TestFileSystem::scanIncludesOlympusOrf()
     // 方向 6 → 显示宽高交换
     QCOMPARE(photos.at(0).width, 3888);
     QCOMPARE(photos.at(0).height, 5184);
+}
+
+void TestFileSystem::sidecarExport()
+{
+    QTemporaryDir dir;
+    QFile raw(dir.filePath(QStringLiteral("pair.dng")));
+    QVERIFY(raw.open(QIODevice::WriteOnly));
+    raw.write("raw");
+    raw.close();
+    QVERIFY(!XmpMetadata::write(raw.fileName(), 4, ColorLabel::Blue, ReviewState::Kept));
+    const QString out = dir.filePath(QStringLiteral("out/pair.dng"));
+    QVERIFY(QDir().mkpath(QFileInfo(out).absolutePath()));
+    QVERIFY(!XmpMetadata::write(out, 1, ColorLabel::None, ReviewState::Pending));
+    FileOperations ops;
+    QCOMPARE(ops.copy(raw.fileName(), out, ConflictPolicy::Skip).error, QStringLiteral("skipped:exists"));
+    QVERIFY(!QFile::exists(out));
+    const auto moved = ops.move(raw.fileName(), out);
+    QVERIFY(moved.ok);
+    QVERIFY(!raw.exists());
+    QVERIFY(moved.target != out);
+    QCOMPARE(XmpMetadata::read(moved.target).rating, 4);
+    QCOMPARE(XmpMetadata::read(out).rating, 1);
+    QVERIFY(QFile::exists(XmpMetadata::sidecarPath(raw.fileName())));
+}
+
+void TestFileSystem::safeOverwrite()
+{
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("原片 1.jpg"));
+    QFile source(path);
+    QVERIFY(source.open(QIODevice::WriteOnly));
+    QCOMPARE(source.write("original"), 8);
+    source.close();
+    FileOperations ops;
+    QVERIFY(!ops.copy(path, path, ConflictPolicy::Overwrite).ok);
+    QVERIFY(!ops.move(path, dir.filePath(QStringLiteral("./原片 1.jpg")), ConflictPolicy::Overwrite).ok);
+    QVERIFY(source.open(QIODevice::ReadOnly));
+    QCOMPARE(source.readAll(), QByteArray("original"));
+    source.close();
+
+    QFile dest(dir.filePath(QStringLiteral("other.jpg")));
+    QVERIFY(dest.open(QIODevice::WriteOnly));
+    QCOMPARE(dest.write("old"), 3);
+    dest.close();
+    QVERIFY(ops.move(path, dest.fileName(), ConflictPolicy::Skip).ok);
+    QVERIFY(source.exists());
+    QCOMPARE(dest.size(), 3);
+    QVERIFY(ops.move(path, dest.fileName(), ConflictPolicy::Overwrite).ok);
+    QVERIFY(!source.exists());
+    QVERIFY(dest.open(QIODevice::ReadOnly));
+    QCOMPARE(dest.readAll(), QByteArray("original"));
 }
 
 #include "tst_filesystem.moc"

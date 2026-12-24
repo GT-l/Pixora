@@ -15,6 +15,7 @@ Dialog {
     property var ui: PixoraTheme {}
     property var resultData: ({})
     signal actionRequested(string action)
+    onRejected: root.actionRequested("home")
 
     background: Rectangle {
         color: "#141416"
@@ -89,6 +90,8 @@ Dialog {
             spacing: 6
             Button {
                 id: actKept
+                enabled: root.resultData.kept > 0
+                opacity: enabled ? 1 : 0.45
                 Layout.fillWidth: true
                 Layout.preferredHeight: 38
                 onClicked: root.actionRequested("kept")
@@ -107,6 +110,8 @@ Dialog {
             }
             Button {
                 id: actRejected
+                enabled: root.resultData.rejected > 0
+                opacity: enabled ? 1 : 0.45
                 Layout.fillWidth: true
                 Layout.preferredHeight: 38
                 onClicked: root.actionRequested("rejected")
@@ -125,6 +130,8 @@ Dialog {
             }
             Button {
                 id: actRate
+                enabled: root.resultData.kept > 0
+                opacity: enabled ? 1 : 0.45
                 Layout.fillWidth: true
                 Layout.preferredHeight: 38
                 onClicked: root.actionRequested("rate")
@@ -143,6 +150,8 @@ Dialog {
             }
             Button {
                 id: actLabel
+                enabled: root.resultData.kept > 0
+                opacity: enabled ? 1 : 0.45
                 Layout.fillWidth: true
                 Layout.preferredHeight: 38
                 onClicked: root.actionRequested("label")
@@ -170,6 +179,8 @@ Dialog {
             }
             Button {
                 id: actOrganize
+                enabled: root.resultData.kept > 0
+                opacity: enabled ? 1 : 0.45
                 Layout.fillWidth: true
                 Layout.preferredHeight: 38
                 onClicked: root.actionRequested("organize")
@@ -193,9 +204,11 @@ Dialog {
         // 主操作：继续审阅（关闭统一走右上角叉号，等价于「返回主界面」）
         Button {
             id: actContinue
+            enabled: root.resultData.remaining > 0
+            opacity: enabled ? 1 : 0.45
             Layout.fillWidth: true
             Layout.preferredHeight: 38
-            onClicked: { root.close(); root.actionRequested("continue") }
+            onClicked: root.actionRequested("continue")
             background: Rectangle {
                 radius: 10
                 gradient: Gradient {

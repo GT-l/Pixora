@@ -749,28 +749,20 @@ ApplicationWindow {
     ResultDialog {
         id: resultDialog
         onActionRequested: function(action) {
-            if (action === "kept") {
-                App.review.close()
-                App.photos.selectByReviewState(1)
-                App.filtered.setReviewState(1)
-            } else if (action === "rejected") {
-                App.review.close()
-                App.photos.selectByReviewState(2)
-                App.filtered.setReviewState(2)
-            } else if (action === "organize") {
-                App.review.close()
-                window.openOrganize()
-            } else if (action === "rate") {
-                App.review.close()
-                App.photos.selectByReviewState(1)
-            } else if (action === "label") {
-                App.review.close()
-                App.photos.selectByReviewState(1)
-            } else if (action === "continue") {
-                App.review.resume()
-            } else if (action === "home") {
-                App.review.close()
+            if (action === "continue") {
+                if (App.review.continueReview()) resultDialog.close()
+                return
             }
+            const state = action === "rejected" ? 2 : 1
+            const ids = App.review.idsForState(state)
+            resultDialog.close()
+            App.review.close()
+            if (action === "home") return
+            filterBar.resetAll()
+            if (action === "kept" || action === "rejected")
+                App.filtered.setReviewState(state)
+            App.photos.selectIds(ids)
+            if (action === "organize") window.openOrganize()
         }
     }
 
@@ -1939,7 +1931,9 @@ ApplicationWindow {
         const info = App.filtered.photoAt(proxyRow)
         if (!info.photoId) return
         const sourceRow = info.sourceRow
-        if (modifiers & Qt.ControlModifier || modifiers & Qt.ShiftModifier) {
+        if ((modifiers & Qt.ShiftModifier) && window.lastSelectedRow >= 0) {
+            App.filtered.selectRangeVisible(window.lastSelectedRow, proxyRow)
+        } else if (modifiers & Qt.ControlModifier || modifiers & Qt.MetaModifier) {
             App.photos.toggleSelection(sourceRow)
             window.lastSelectedRow = sourceRow
         } else {
@@ -1966,8 +1960,9 @@ ApplicationWindow {
     }
 
     function enterReview() {
-        if (App.photos.selectedIds().length > 0) {
-            App.enterReview(App.photos.selectedIds())
+        const selected = App.filtered.selectedIds()
+        if (selected.length > 0) {
+            App.enterReview(selected)
         } else if (App.photos.count > 0) {
             App.enterReviewAll()
         } else if (App.review.canResume) {
@@ -2010,7 +2005,7 @@ ApplicationWindow {
     Shortcut {
         sequence: "Ctrl+A"
         enabled: !filterBar.searchFocused && !App.review.active
-        onActivated: App.photos.selectAll()
+        onActivated: App.filtered.selectAllVisible()
     }
     Shortcut {
         sequence: "Esc"

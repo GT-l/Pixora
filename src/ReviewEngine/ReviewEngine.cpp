@@ -1,4 +1,5 @@
 #include "ReviewEngine.h"
+#include "XmpMetadata.h"
 #include "Database.h"
 #include "PhotoRepository.h"
 #include "ReviewRepository.h"
@@ -101,6 +102,8 @@ bool ReviewEngine::start(const QStringList &photoIds, const QString &sourceFolde
     QVector<PhotoRecord> photos;
     for (const QString &id : photoIds) {
         PhotoRecord p = repo.findById(id);
+        if (m_useCompanionRatings && !p.companionPath.isEmpty())
+            p.rating = XmpMetadata::read(p.companionPath).rating;
         if (!p.id.isEmpty()) photos.push_back(p);
     }
     if (photos.isEmpty()) {
@@ -156,8 +159,21 @@ void ReviewEngine::loadFromSession(const ReviewSession &session)
     ReviewRepository sessions;
     const QVector<PhotoRecord> photos = sessions.sessionPhotos(session.id);
     beginResetModel();
-    m_queue = photos;
     m_states = sessions.sessionStates(session.id);
+    m_queue.clear();
+    PhotoRepository repo;
+    QVector<PhotoRecord> missing;
+    for (const auto &photo : photos)
+        if (repo.findById(photo.id).id.isEmpty()) missing.append(photo);
+    // 重启后内存索引可能为空，先从文件恢复当前评级和颜色。
+    if (!missing.isEmpty()) repo.upsertBatch(missing);
+    for (const auto &photo : photos) {
+        if (m_states.value(photo.id) == ReviewState::Rejected) continue;
+        auto current = repo.findById(photo.id);
+        if (m_useCompanionRatings && !current.companionPath.isEmpty())
+            current.rating = XmpMetadata::read(current.companionPath).rating;
+        m_queue.append(current);
+    }
     m_currentIndex = qBound(0, session.currentIndex, qMax(0, m_queue.size() - 1));
     m_sessionId = session.id;
     m_sourceFolder = session.sourceFolder;
@@ -166,6 +182,20 @@ void ReviewEngine::loadFromSession(const ReviewSession &session)
     setActive(true);
     updateCounters();
     emit cursorChanged();
+}
+
+bool ReviewEngine::continueReview()
+{
+    if (!m_finished) return false;
+    QStringList ids;
+    for (const auto &photo : m_queue)
+        if (m_states.value(photo.id) != ReviewState::Rejected) ids.append(photo.id);
+    return start(ids, m_sourceFolder);
+}
+
+QStringList ReviewEngine::idsForState(int state) const
+{
+    return m_states.keys(static_cast<ReviewState>(state));
 }
 
 void ReviewEngine::next()
@@ -374,8 +404,8 @@ int ReviewEngine::stateAt(int row) const
 QVariantMap ReviewEngine::result() const
 {
     QVariantMap r;
-    r.insert(QStringLiteral("total"), m_queue.size() + m_rejected);
-    r.insert(QStringLiteral("remaining"), m_queue.size());
+    r.insert(QStringLiteral("total"), m_states.size());
+    r.insert(QStringLiteral("remaining"), m_kept + m_pending);
     r.insert(QStringLiteral("kept"), m_kept);
     r.insert(QStringLiteral("rejected"), m_rejected);
     r.insert(QStringLiteral("pending"), m_pending);
@@ -394,8 +424,11 @@ QVector<PhotoRecord> ReviewEngine::keptPhotos() const
 QVector<PhotoRecord> ReviewEngine::rejectedPhotos() const
 {
     QVector<PhotoRecord> out;
-    for (const PhotoRecord &p : m_queue)
-        if (m_states.value(p.id, ReviewState::Pending) == ReviewState::Rejected) out.push_back(p);
+    PhotoRepository repo;
+    for (const auto &id : idsForState(int(ReviewState::Rejected))) {
+        const auto photo = repo.findById(id);
+        if (!photo.id.isEmpty()) out.append(photo);
+    }
     return out;
 }
 

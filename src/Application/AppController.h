@@ -165,7 +165,7 @@ public:
     // 旧版只有「分类整理」且只吃选中项，用户按星级筛选后没全选就只导出一档（v1.5.0）。
     Q_INVOKABLE int exportCount() const;
     // 返回 {count, conflicts, scope, scopeText, targetDir}
-    Q_INVOKABLE QVariantMap exportPreview(const QString &targetDir) const;
+    Q_INVOKABLE QVariantMap exportPreview(const QString &targetDir, int formatMode = 0) const;
     // formatMode: 0 = 原格式（推荐，逐字节保留 ICC/位深），
     //            1 = JPEG（嵌入原 ICC，8bit 有损），
     //            2 = 其他 RAW/DNG（原样复制，提示用 Phocus 转换）。
@@ -202,6 +202,7 @@ private slots:
 private:
     void setStatus(const QString &status);
     void setError(const QString &message);
+    int effectivePairTarget() const { return m_pairProcessing ? m_pairTarget : PairBoth; }
     QVector<PhotoRecord> selectedPhotos() const;
     QVector<PhotoRecord> exportScopePhotos(bool *fromSelection = nullptr) const;
     void pushRecentFolder(const QString &folder);

@@ -8,7 +8,7 @@ using namespace pixora;
 
 class TestDatabase : public QObject { Q_OBJECT private slots: void initTestCase(); void schema(); void photoCrud(); void reviewSession(); void cleanupTestCase(); };
 class TestReviewEngine : public QObject { Q_OBJECT private slots: void initTestCase(); void keepAndReject(); void noPhysicalDelete(); void canReverseState(); void removeProgress(); void wrapAtEnd(); void sessionPersist(); void ratingSnapshotSync(); void ratingSignalCounts(); void resumeKeepsRating(); void cleanupTestCase(); };
-class TestFileSystem : public QObject { Q_OBJECT private slots: void supportedFormats(); void rawExtensionsCoverAllVendors(); void fileIdentityStable(); void scanFolder(); void scanIncludesOlympusOrf(); void scanRecoversSizeForUnsupportedJpeg(); void copyAndConflict(); void trashKeepsOriginal(); void cleanupTestCase(); };
+class TestFileSystem : public QObject { Q_OBJECT private slots: void supportedFormats(); void rawExtensionsCoverAllVendors(); void fileIdentityStable(); void scanFolder(); void scanIncludesOlympusOrf(); void scanRecoversSizeForUnsupportedJpeg(); void copyAndConflict(); void safeOverwrite(); void sidecarExport(); void trashKeepsOriginal(); void cleanupTestCase(); };
 class TestImageCache : public QObject {
     Q_OBJECT
 private slots:
@@ -24,7 +24,7 @@ private slots:
     void thumbnailFailureClearsPending(); // 缩略图解码失败必须发信号并清 pending（v1.4.9）
     void cleanupTestCase();
 };
-class TestPhotoManager : public QObject { Q_OBJECT private slots: void initTestCase(); void ratingPersist(); void pairTargetRating(); void colorPersist(); void asyncPersistModelFirst(); void combinedFilter(); void selection(); void multiRatingFilter(); void multiColorFilter(); void ratingSetAndMinRatingExclusive(); void cleanupTestCase(); };
+class TestPhotoManager : public QObject { Q_OBJECT private slots: void initTestCase(); void ratingPersist(); void pairTargetRating(); void colorPersist(); void asyncPersistModelFirst(); void combinedFilter(); void sortedSelection(); void exportScope(); void selection(); void multiRatingFilter(); void multiColorFilter(); void ratingSetAndMinRatingExclusive(); void cleanupTestCase(); };
 class TestOrganizer : public QObject { Q_OBJECT private slots: void initTestCase(); void previewCounts(); void copyByRating(); void conflictRename(); void noSilentOverwrite(); void exportFlattened(); void exportPairFileTarget(); void cleanupTestCase(); };
 class TestUpdateChecker : public QObject { Q_OBJECT private slots: void versionCompare(); void assetSelection(); void versionCompareExtended(); void tagNormalization(); void mirrorAndZipValidation(); };
 class TestPairProcessing : public QObject {

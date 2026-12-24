@@ -8,7 +8,11 @@
 
 namespace pixora {
 
-PhotoLibrary::PhotoLibrary(QObject *parent) : QAbstractListModel(parent) {}
+PhotoLibrary::PhotoLibrary(QObject *parent) : QAbstractListModel(parent)
+{
+    // 同一张照片的连续评级和颜色写入必须按用户操作顺序落盘。
+    m_writes.setMaxThreadCount(1);
+}
 
 int PhotoLibrary::rowCount(const QModelIndex &parent) const
 {
@@ -114,21 +118,25 @@ bool PhotoLibrary::isSelected(int row) const
     return m_selected.contains(row);
 }
 
+void PhotoLibrary::replaceSelection(const QSet<int> &rows)
+{
+    if (rows == m_selected) return;
+    m_selected = rows;
+    if (!m_photos.isEmpty())
+        emit dataChanged(index(0), index(m_photos.size() - 1), { SelectedRole });
+    emit selectionChanged();
+}
+
 void PhotoLibrary::selectAll()
 {
-    m_selected.clear();
-    for (int i = 0; i < m_photos.size(); ++i) m_selected.insert(i);
-    emit dataChanged(index(0), index(qMax(0, m_photos.size() - 1)), { SelectedRole });
-    emit selectionChanged();
+    QSet<int> rows;
+    for (int i = 0; i < m_photos.size(); ++i) rows.insert(i);
+    replaceSelection(rows);
 }
 
 void PhotoLibrary::clearSelection()
 {
-    if (m_selected.isEmpty()) return;
-    m_selected.clear();
-    if (!m_photos.isEmpty())
-        emit dataChanged(index(0), index(m_photos.size() - 1), { SelectedRole });
-    emit selectionChanged();
+    replaceSelection({});
 }
 
 void PhotoLibrary::toggleSelection(int row)
@@ -203,7 +211,7 @@ void PhotoLibrary::persistFieldAsync(const QString &photoId,
                                            .arg(photoId, err.message()));
                 watcher->deleteLater();
             });
-    watcher->setFuture(QtConcurrent::run([write, photoId]() -> Error {
+    watcher->setFuture(QtConcurrent::run(&m_writes, [write, photoId]() -> Error {
         PhotoRepository repo;
         return write(repo, photoId);
     }));
@@ -237,6 +245,15 @@ bool PhotoLibrary::setColorForRow(int row, int color)
     if (row < 0 || row >= m_photos.size()) return false;
     applyColor(row, color);
     return true;
+}
+
+void PhotoLibrary::selectIds(const QStringList &ids)
+{
+    const QSet<QString> wanted(ids.begin(), ids.end());
+    QSet<int> rows;
+    for (int i = 0; i < m_photos.size(); ++i)
+        if (wanted.contains(m_photos.at(i).id)) rows.insert(i);
+    replaceSelection(rows);
 }
 
 void PhotoLibrary::selectByReviewState(int state)
@@ -290,11 +307,8 @@ void PhotoLibrary::refreshFromDatabase()
         if (db.id.isEmpty()) continue;
         // 仅写 RAW 时，主 JPG 的 XMP 不代表用户看到的星级，改从伴生 RAW 读取。
         if (m_pairTarget == 2 && !db.companionPath.isEmpty()) {
-            const XmpMetadata::Meta companionMeta = XmpMetadata::read(db.companionPath);
-            if (companionMeta.found) {
-                p = db;
-                p.rating = companionMeta.rating;
-            }
+            p = db;
+            p.rating = XmpMetadata::read(db.companionPath).rating;
         } else {
             p = db;
         }

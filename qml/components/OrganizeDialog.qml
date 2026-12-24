@@ -266,7 +266,8 @@ Dialog {
             PixoraComboBox {
                 id: policyCombo
                 Layout.preferredWidth: 190
-                model: [qsTr("自动重命名（推荐）"), qsTr("跳过同名文件"), qsTr("覆盖（不推荐）")]
+                currentIndex: 1
+                model: [qsTr("跳过同名文件"), qsTr("自动重命名（推荐）"), qsTr("覆盖（不推荐）")]
             }
         }
 
@@ -306,7 +307,7 @@ Dialog {
         id: folderDialog
         title: qsTr("选择分类目标文件夹")
         onAccepted: {
-            root.targetDir = folderDialog.selectedFolder.toString().replace(/^file:\/\//, "")
+            root.targetDir = App.expandPath(folderDialog.selectedFolder.toString())
             targetField.text = root.targetDir
             refreshPreview()
         }

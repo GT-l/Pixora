@@ -88,7 +88,11 @@ public:
 
     Q_INVOKABLE bool start(const QStringList &photoIds, const QString &sourceFolder);
     Q_INVOKABLE bool startAllFromFolder(const QString &folderPath);
+    void setUseCompanionRatings(bool value) { m_useCompanionRatings = value; }
     Q_INVOKABLE bool resume();
+    Q_INVOKABLE bool continueReview();
+    Q_INVOKABLE QStringList idsForState(int state) const;
+    QString sourceFolder() const { return m_sourceFolder; }
     Q_INVOKABLE void next();
     Q_INVOKABLE void nextWrapping();   // 到最后一张后回到第一张（「在文件中循环」）
     Q_INVOKABLE void previous();
@@ -139,6 +143,7 @@ private:
     int m_pending = 0;
     bool m_active = false;
     bool m_finished = false;
+    bool m_useCompanionRatings = false;
     int m_sessionId = 0;
     int m_ratingsVersion = 0;
     QString m_sourceFolder;

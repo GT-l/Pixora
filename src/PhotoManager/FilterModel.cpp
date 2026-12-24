@@ -9,6 +9,14 @@ FilterModel::FilterModel(QObject *parent)
     : QSortFilterProxyModel(parent)
 {
     setDynamicSortFilter(true);
+    connect(this, &FilterModel::filterChanged, this, [this] {
+        auto *library = qobject_cast<PhotoLibrary *>(sourceModel());
+        if (!library || !library->selectedCount()) return;
+        QSet<int> visible;
+        for (int row : library->selectedRows())
+            if (mapFromSource(library->index(row)).isValid()) visible.insert(row);
+        library->replaceSelection(visible);
+    });
     sort(0, Qt::AscendingOrder);
     // 源模型重置 / 行数变化时同步刷新 count，QML 可安全绑定
     connect(this, &QAbstractItemModel::modelReset, this, &FilterModel::filterChanged);
@@ -212,6 +220,76 @@ QStringList FilterModel::visibleIds() const
         ids << sourceModel()->data(s, PhotoLibrary::IdRole).toString();
     }
     return ids;
+}
+
+bool FilterModel::lessThan(const QModelIndex &left, const QModelIndex &right) const
+{
+    const auto *library = qobject_cast<const PhotoLibrary *>(sourceModel());
+    if (!library) return QSortFilterProxyModel::lessThan(left, right);
+    const auto photos = library->photos();
+    const auto &a = photos.at(left.row());
+    const auto &b = photos.at(right.row());
+    switch (m_sortKey) {
+    case SortKey::FileSize:
+        if (a.fileSize != b.fileSize) return a.fileSize < b.fileSize;
+        break;
+    case SortKey::Modified:
+        if (a.modified != b.modified) return a.modified < b.modified;
+        break;
+    case SortKey::Dimensions: {
+        const qint64 areaA = qint64(a.width) * a.height;
+        const qint64 areaB = qint64(b.width) * b.height;
+        if (areaA != areaB) return areaA < areaB;
+        break;
+    }
+    case SortKey::Rating:
+        if (a.rating != b.rating) return a.rating < b.rating;
+        break;
+    case SortKey::Captured:
+        if (a.captured != b.captured) return a.captured < b.captured;
+        break;
+    case SortKey::FileName: break;
+    }
+    const int order = a.fileName.compare(b.fileName, Qt::CaseInsensitive);
+    return order ? order < 0 : a.path < b.path;
+}
+
+QVector<PhotoRecord> FilterModel::visiblePhotos(bool selectedOnly) const
+{
+    QVector<PhotoRecord> result;
+    const auto *library = qobject_cast<const PhotoLibrary *>(sourceModel());
+    if (!library) return result;
+    const auto photos = library->photos();
+    for (int r = 0; r < rowCount(); ++r) {
+        const int row = mapToSource(index(r, 0)).row();
+        if (!selectedOnly || library->isSelected(row)) result.append(photos.at(row));
+    }
+    return result;
+}
+
+QStringList FilterModel::selectedIds() const
+{
+    QStringList ids;
+    for (const auto &photo : visiblePhotos(true)) ids.append(photo.id);
+    return ids;
+}
+
+void FilterModel::selectRangeVisible(int anchorSource, int proxyRow)
+{
+    auto *library = qobject_cast<PhotoLibrary *>(sourceModel());
+    if (!library || proxyRow < 0 || proxyRow >= rowCount()) return;
+    const QModelIndex anchor = mapFromSource(library->index(anchorSource));
+    const int start = anchor.isValid() ? anchor.row() : proxyRow;
+    QSet<int> rows;
+    for (int r = qMin(start, proxyRow); r <= qMax(start, proxyRow); ++r)
+        rows.insert(mapToSource(index(r, 0)).row());
+    library->replaceSelection(rows);
+}
+
+void FilterModel::selectAllVisible()
+{
+    if (rowCount() > 0)
+        selectRangeVisible(mapToSource(index(0, 0)).row(), rowCount() - 1);
 }
 
 bool FilterModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const

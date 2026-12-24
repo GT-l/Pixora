@@ -1,5 +1,7 @@
 #pragma once
 
+#include <QThreadPool>
+
 #include "Error.h"
 #include "PixoraTypes.h"
 
@@ -55,6 +57,8 @@ public:
     Q_INVOKABLE bool isSelected(int row) const;
     Q_INVOKABLE QVector<int> selectedRows() const;
     int selectedCount() const { return m_selected.size(); }
+    void replaceSelection(const QSet<int> &rows);
+    void finishWrites() { m_writes.waitForDone(); }
     Q_INVOKABLE void selectAll();
     Q_INVOKABLE void clearSelection();
     Q_INVOKABLE void toggleSelection(int row);
@@ -63,6 +67,7 @@ public:
     Q_INVOKABLE bool setColorForSelection(int color);
     Q_INVOKABLE bool setRatingForRow(int row, int rating);
     Q_INVOKABLE bool setColorForRow(int row, int color);
+    Q_INVOKABLE void selectIds(const QStringList &ids);
     Q_INVOKABLE void selectByReviewState(int state);
     Q_INVOKABLE void refreshFromDatabase();
 
@@ -93,6 +98,7 @@ private:
     void persistFieldAsync(const QString &photoId,
                            const std::function<Error(PhotoRepository &, const QString &)> &write);
 
+    QThreadPool m_writes;
     QVector<PhotoRecord> m_photos;
     QSet<int> m_selected;
     int m_lastSelectedRow = -1;

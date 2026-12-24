@@ -34,7 +34,7 @@ bool writesEmbedded(const QString &pathOrFormat);
 // sidecar 路径：DSC_1234.NEF → DSC_1234.xmp（Lightroom Classic 约定）
 QString sidecarPath(const QString &imagePath);
 
-// 读取：优先 sidecar，其次原文件内嵌 XMP
+// 读取：JPEG/PNG 优先内嵌 XMP，其余优先 sidecar
 Meta read(const QString &imagePath);
 
 // 写入：原子替换，失败不破坏原文件

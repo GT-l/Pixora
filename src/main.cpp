@@ -95,8 +95,10 @@ int main(int argc, char *argv[])
         return -1;
 
     // 系统标题栏外观适配：标题栏与应用界面同色（macOS Dark Aqua / Windows DWM 深色）
+#if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
     if (QQuickWindow *window = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0)))
         pixora::applyDarkAppearance(window);
+#endif
 
     // 支持从命令行 / 访达「打开方式」直接传入照片或文件夹
     if (argc > 1) {

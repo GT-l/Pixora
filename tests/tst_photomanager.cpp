@@ -3,6 +3,10 @@
 #include "PhotoRepository.h"
 #include "PhotoLibrary.h"
 #include "FilterModel.h"
+#include "AppController.h"
+#include "ReviewEngine.h"
+#include <QUrl>
+#include <QScopeGuard>
 #include "XmpMetadata.h"
 
 #include <QTest>
@@ -54,8 +58,8 @@ void TestPhotoManager::pairTargetRating()
     QTemporaryDir dir;
     Database::instance().open(dir.path() + QStringLiteral("/p.sqlite3"));
     auto items = seed(dir, 1);
-    // 故意用不同 basename：同名 JPG/RAW 会共用 <basename>.xmp，读主图时会被 RAW sidecar 覆盖。
-    const QString raw = dir.filePath(QStringLiteral("companion-0.ARW"));
+    // 实际配对使用相同 basename，主图不应读取 RAW 专用的 sidecar。
+    const QString raw = dir.filePath(QStringLiteral("pm-0.ARW"));
     QFile f(raw);
     QVERIFY(f.open(QIODevice::WriteOnly));
     f.write("raw");
@@ -73,6 +77,13 @@ void TestPhotoManager::pairTargetRating()
     QTRY_COMPARE(XmpMetadata::read(raw).rating, 5);
     QCOMPARE(XmpMetadata::read(items[0].path).rating, 0);
 
+    ReviewEngine review;
+    review.setUseCompanionRatings(true);
+    QVERIFY(review.start({items[0].id}, dir.path()));
+    QCOMPARE(review.queue().first().rating, 5);
+    review.keep();
+    QCOMPARE(XmpMetadata::read(items[0].path).rating, 0);
+    QCOMPARE(XmpMetadata::read(raw).rating, 5);
     // 仅 JPG：只写主文件，RAW sidecar 保留上一轮星级
     lib.setPairTarget(1);
     QVERIFY(lib.setRatingForRow(0, 3));
@@ -112,6 +123,85 @@ void TestPhotoManager::asyncPersistModelFirst()
     QCOMPARE(lib.data(lib.index(0), PhotoLibrary::RatingRole).toInt(), 4);
     // 工作线程落库完成（QTRY 等待异步写）
     QTRY_COMPARE(PhotoRepository().findById(items[0].id).rating, 4);
+}
+
+void TestPhotoManager::exportScope()
+{
+    QTemporaryDir dir;
+    AppController app;
+    const bool paired = app.pairProcessing();
+    const int target = app.pairTarget();
+    const auto restore = qScopeGuard([&] {
+        app.setPairTarget(target);
+        app.setPairProcessing(paired);
+    });
+    Database::instance().open(dir.filePath(QStringLiteral("p.sqlite3")));
+    auto items = seed(dir, 2);
+    items[0].companionPath = dir.filePath(QStringLiteral("pm-0.ARW"));
+    QFile raw(items[0].companionPath);
+    QVERIFY(raw.open(QIODevice::WriteOnly));
+    raw.write("RAW");
+    raw.close();
+    app.setPairProcessing(true);
+    app.setPairTarget(AppController::PairBoth);
+    auto *library = qobject_cast<PhotoLibrary *>(app.photos());
+    library->setPhotos(items);
+    library->selectIds({items[0].id});
+    QCOMPARE(app.exportCount(), 2);
+    const QString out = dir.filePath(QStringLiteral("测试 文件夹"));
+    QCOMPARE(app.expandPath(QUrl::fromLocalFile(out).toString(QUrl::FullyEncoded)), out);
+    QVERIFY(app.exportPhotos(out, false, int(ConflictPolicy::AutoRename), 0));
+    QVERIFY(QFile::exists(out + QStringLiteral("/pm-0.ARW")));
+    QVERIFY(QFile::exists(out + QStringLiteral("/pm-0.jpg")));
+    QVERIFY(!QFile::exists(out + QStringLiteral("/pm-1.jpg")));
+    QCOMPARE(app.exportPreview(out).value(QStringLiteral("conflicts")).toInt(), 2);
+    QVERIFY(!app.exportPhotos(dir.path(), true, int(ConflictPolicy::Overwrite), 1));
+    app.setPairTarget(AppController::PairRawOnly);
+    QCOMPARE(app.exportCount(), 1);
+    app.setPairProcessing(false);
+    items[0].companionPath.clear();
+    library->setPhotos(items);
+    QCOMPARE(app.exportCount(), 2);
+}
+
+void TestPhotoManager::sortedSelection()
+{
+    QTemporaryDir dir;
+    Database::instance().open(dir.filePath(QStringLiteral("p.sqlite3")));
+    auto photos = seed(dir, 5);
+    photos[1].fileSize = qint64(5) << 30;
+    photos[2].fileSize = 300;
+    photos[2].width = photos[2].height = 60000;
+    photos[3].captured = QDateTime::fromMSecsSinceEpoch(500);
+    photos[4].modified = QDateTime::fromMSecsSinceEpoch(900);
+    photos[1].companionPath = dir.filePath(QStringLiteral("pm-1.dng"));
+    PhotoLibrary lib;
+    FilterModel filter;
+    filter.setSourceModel(&lib);
+    lib.setPhotos(photos);
+    for (const auto &[key, row] : QList<QPair<SortKey, int>>{
+             {SortKey::FileSize, 1}, {SortKey::Dimensions, 2}, {SortKey::Captured, 3},
+             {SortKey::Modified, 4}, {SortKey::Rating, 4}, {SortKey::FileName, 4}}) {
+        filter.setSortKey(int(key));
+        QCOMPARE(filter.visibleIds().last(), photos[row].id);
+    }
+    filter.setAscending(false);
+    filter.setRatings({1, 3, 4});
+    filter.selectAllVisible();
+    QCOMPARE(filter.selectedIds(), QStringList({photos[4].id, photos[3].id, photos[1].id}));
+    QCOMPARE(filter.visiblePhotos(true).last().companionPath, photos[1].companionPath);
+    filter.selectRangeVisible(3, 2);
+    QCOMPARE(lib.selectedCount(), 2);
+    QVERIFY(lib.isSelected(1) && lib.isSelected(3));
+    filter.setMinRating(3);
+    QCOMPARE(lib.selectedCount(), 1);
+    QVERIFY(lib.isSelected(3));
+    lib.applyRating(3, 0);
+    QCOMPARE(lib.selectedCount(), 0);
+    lib.applyRating(3, 5);
+    lib.applyRating(3, 2);
+    lib.finishWrites();
+    QCOMPARE(PhotoRepository().findById(photos[3].id).rating, 2);
 }
 
 void TestPhotoManager::combinedFilter()

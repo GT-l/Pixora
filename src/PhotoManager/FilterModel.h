@@ -69,12 +69,17 @@ public:
     Q_INVOKABLE void clear();
     Q_INVOKABLE QVariantMap photoAt(int row) const;
     Q_INVOKABLE QStringList visibleIds() const;
+    Q_INVOKABLE QStringList selectedIds() const;
+    Q_INVOKABLE void selectAllVisible();
+    Q_INVOKABLE void selectRangeVisible(int anchorSource, int proxyRow);
+    QVector<PhotoRecord> visiblePhotos(bool selectedOnly) const;
 
 signals:
     void filterChanged();
     void sortChanged();
 
 protected:
+    bool lessThan(const QModelIndex &left, const QModelIndex &right) const override;
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
 
 private:

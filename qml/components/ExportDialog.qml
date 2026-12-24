@@ -27,7 +27,7 @@ Dialog {
 
     // 数据源与目标在打开时刷新
     property string targetDir: ""
-    property int conflictPolicy: 0
+    readonly property int conflictPolicy: policyCombo.currentIndex
     property bool moveFiles: false
     property var preview: ({})
     // 导出格式：0 原格式（逐字节保留哈苏色彩/ICC/16bit）；
@@ -49,11 +49,20 @@ Dialog {
     }
 
     function refresh() {
-        const p = App.exportPreview(root.targetDir)
+        const p = App.exportPreview(root.targetDir, root.formatMode)
         root.preview = (p && typeof p === "object") ? p : {}
     }
 
+    function doExport() {
+        root.exportRequested(root.targetDir, root.moveFiles && root.formatMode !== 1,
+                             root.conflictPolicy, root.formatMode)
+        root.close()
+    }
+
     function openWith(dir) {
+        root.formatMode = 0
+        root.moveFiles = false
+        policyCombo.currentIndex = 1
         if (dir !== undefined) root.targetDir = dir
         root.refresh()
         open()
@@ -137,8 +146,8 @@ Dialog {
                 leftPadding: 18
                 rightPadding: 18
                 onClicked: {
-                    root.exportRequested(root.targetDir, root.moveFiles, root.conflictPolicy, root.formatMode)
-                    root.close()
+                    if (root.conflictPolicy === 2) confirmOverwrite.open()
+                    else root.doExport()
                 }
                 background: Rectangle {
                     radius: root.ui.radius
@@ -233,7 +242,11 @@ Dialog {
                                 qsTr("JPEG（嵌入 ICC，8bit 有损）"),
                                 qsTr("其他 RAW / DNG（原样复制）")]
                         currentIndex: root.formatMode
-                        onActivated: function(index) { root.formatMode = index }
+                        onActivated: function(index) {
+                            root.formatMode = index
+                            if (index === 1) root.moveFiles = false
+                            root.refresh()
+                        }
                     }
                 }
                 Label {
@@ -306,6 +319,7 @@ Dialog {
             CheckBox {
                 id: moveCheck
                 text: qsTr("移动而非复制（会改变原文件位置）")
+                enabled: root.formatMode !== 1
                 checked: root.moveFiles
                 onCheckedChanged: root.moveFiles = checked
                 contentItem: Text {
@@ -339,8 +353,8 @@ Dialog {
             PixoraComboBox {
                 id: policyCombo
                 Layout.preferredWidth: 170
-                model: [qsTr("自动重命名"), qsTr("跳过同名文件"), qsTr("覆盖同名文件")]
-                onActivated: function(index) { root.conflictPolicy = index }
+                currentIndex: 1
+                model: [qsTr("跳过同名文件"), qsTr("自动重命名"), qsTr("覆盖同名文件")]
                 ToolTip.visible: hovered
                 ToolTip.text: qsTr("目标已存在同名文件时的处理方式")
             }
@@ -348,11 +362,25 @@ Dialog {
         }
     }
 
+    Dialog {
+        id: confirmOverwrite
+        width: 400
+        anchors.centerIn: parent
+        modal: true
+        title: qsTr("确认覆盖同名文件？")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: Label {
+            wrapMode: Text.Wrap
+            text: qsTr("目标目录中的同名文件将被替换，操作无法撤销。")
+        }
+        onAccepted: root.doExport()
+    }
+
     FolderDialog {
         id: folderDialog
         title: qsTr("选择导出目标文件夹")
         onAccepted: {
-            root.targetDir = folderDialog.selectedFolder.toString().replace(/^file:\/\//, "")
+            root.targetDir = App.expandPath(folderDialog.selectedFolder.toString())
             targetField.text = root.targetDir
             root.refresh()
         }

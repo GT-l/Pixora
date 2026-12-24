@@ -1,4 +1,5 @@
 #include "XmpMetadata.h"
+#include "PhotoFormats.h"
 
 #include <algorithm>
 
@@ -436,14 +437,24 @@ Meta parsePacket(const QString &packet)
 QString existingPacket(const QString &imagePath)
 {
     const QString side = sidecarPath(imagePath);
-    if (QFile::exists(side)) {
+    const bool hasSidecar = QFile::exists(side);
+    if (hasSidecar && !writesEmbedded(imagePath)) {
         const QByteArray b = readAllBytes(side);
         if (!b.isEmpty()) return QString::fromUtf8(b);
     }
     const QByteArray data = readAllBytes(imagePath, 4 * 1024 * 1024);
     const QString suffix = QFileInfo(imagePath).suffix().toUpper();
-    if (suffix == QStringLiteral("JPG") || suffix == QStringLiteral("JPEG")) return jpegEmbeddedPacket(data);
-    if (suffix == QStringLiteral("PNG")) return pngEmbeddedPacket(data);
+    if (writesEmbedded(imagePath)) {
+        const QString embedded = suffix == QStringLiteral("PNG")
+            ? pngEmbeddedPacket(data) : jpegEmbeddedPacket(data);
+        if (!embedded.isEmpty() || !hasSidecar) return embedded;
+        // 同名 RAW 的 sidecar 不能被误当成 JPG 的星级或写回 JPG。
+        const QFileInfo info(imagePath);
+        const QString prefix = info.absoluteDir().filePath(info.completeBaseName() + QLatin1Char('.'));
+        for (const auto &ext : formats::rawSuffixes())
+            if (QFile::exists(prefix + ext) || QFile::exists(prefix + ext.toUpper())) return {};
+        return QString::fromUtf8(readAllBytes(side));
+    }
     if (suffix == QStringLiteral("TIF") || suffix == QStringLiteral("TIFF") || suffix == QStringLiteral("DNG"))
         return tiffEmbeddedPacket(data);
     return QString();

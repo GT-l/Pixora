@@ -94,7 +94,8 @@ AppController::AppController(QObject *parent)
                           settings.value(QStringLiteral("photos/pairTarget"),
                                          static_cast<int>(PairBoth)).toInt(),
                           static_cast<int>(PairRawOnly));
-    m_library->setPairTarget(m_pairTarget);
+    m_library->setPairTarget(effectivePairTarget());
+    m_review->setUseCompanionRatings(effectivePairTarget() == PairRawOnly);
     m_reviewHintsDismissed = settings.value(QStringLiteral("review/hintsDismissed"), false).toBool();
     // 标记方式可多选；缺省保持老行为（右键 + 数字键盘），底部工作台不打扰老用户。
     const QStringList savedMethods = settings.value(QStringLiteral("review/markMethods"))
@@ -195,6 +196,8 @@ void AppController::setPairProcessing(bool enabled)
 {
     if (m_pairProcessing == enabled) return;
     m_pairProcessing = enabled;
+    m_library->setPairTarget(effectivePairTarget());
+    m_review->setUseCompanionRatings(effectivePairTarget() == PairRawOnly);
     QSettings settings;
     settings.setValue(QStringLiteral("photos/pairProcessing"), enabled);
     emit pairProcessingChanged();
@@ -208,7 +211,8 @@ void AppController::setPairTarget(int target)
                              static_cast<int>(PairRawOnly));
     if (m_pairTarget == value) return;
     m_pairTarget = value;
-    m_library->setPairTarget(value);
+    m_library->setPairTarget(effectivePairTarget());
+    m_review->setUseCompanionRatings(effectivePairTarget() == PairRawOnly);
     QSettings settings;
     settings.setValue(QStringLiteral("photos/pairTarget"), value);
     emit pairTargetChanged();
@@ -460,6 +464,7 @@ void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pix
         return;
     }
 
+    m_library->finishWrites();
     // 评级/标签/审阅状态的唯一权威来源是文件 XMP（sidecar 或内嵌），
     // 不能直接拿内存索引覆盖，否则其他软件刚改的星级在本机永远读不到。
     PhotoRepository repo;
@@ -474,7 +479,6 @@ void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pix
         }
         merged.push_back(p);
     }
-    repo.upsertBatch(merged);
 
     // 协同处理：同名 JPG+RAW 配对成组（RAW 被吸收进 JPEG 记录，预览只显示一张）
     int pairedRaw = 0;
@@ -482,15 +486,13 @@ void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pix
         const int before = merged.size();
         applyPairing(merged);
         pairedRaw = before - merged.size();
-        // 仅 RAW 模式：界面这颗星写进的是伴生 RAW sidecar，主 JPG 的 XMP 仍是旧值。
-        // 重扫时改从伴生读取星级，否则用户点完刷新/换文件夹星级会「回弹」。
-        if (m_pairTarget == PairRawOnly) {
-            for (PhotoRecord &p : merged) {
-                if (p.companionPath.isEmpty()) continue;
-                const XmpMetadata::Meta companionMeta = XmpMetadata::read(p.companionPath);
-                if (companionMeta.found) p.rating = companionMeta.rating;
-            }
-            repo.upsertBatch(merged);
+    }
+    // 索引保留主图自己的星级，避免修改颜色或审阅状态时把 RAW 星级写入 JPG。
+    for (const auto &photo : merged) repo.upsert(photo);
+    if (effectivePairTarget() == PairRawOnly) {
+        for (PhotoRecord &p : merged) {
+            if (!p.companionPath.isEmpty())
+                p.rating = XmpMetadata::read(p.companionPath).rating;
         }
     }
 
@@ -555,6 +557,7 @@ void AppController::onImageReady(const QString &photoId, const QImage &image, bo
 
 bool AppController::enterReview(const QStringList &photoIds)
 {
+    m_library->finishWrites();
     if (!m_review->start(photoIds, m_currentFolder)) return false;
     emit reviewRequested();
     return true;
@@ -568,7 +571,10 @@ bool AppController::enterReviewAll()
 
 bool AppController::resumeReview()
 {
+    m_library->finishWrites();
     if (!m_review->resume()) return false;
+    const QString folder = m_review->sourceFolder();
+    if (!folder.isEmpty() && folder != m_currentFolder) openFolder(folder);
     emit reviewRequested();
     return true;
 }
@@ -758,14 +764,7 @@ void AppController::revealInFileManager(const QString &path) const
 
 QVector<PhotoRecord> AppController::selectedPhotos() const
 {
-    PhotoRepository repo;
-    QVector<PhotoRecord> result;
-    const QStringList ids = m_library->selectedIds();
-    for (const QString &id : ids) {
-        PhotoRecord p = repo.findById(id);
-        if (!p.id.isEmpty()) result.push_back(p);
-    }
-    return result;
+    return m_filter->visiblePhotos(true);
 }
 
 QVariant AppController::previewOrganize(int rule, const QString &baseDir)
@@ -784,10 +783,11 @@ bool AppController::organize(int rule, const QString &baseDir, bool move, int co
         setError(QStringLiteral("请先选择要整理的照片"));
         return false;
     }
+    m_library->finishWrites();
     const OrganizeReport report = m_organizer->execute(
         static_cast<OrganizeRule>(rule), photos, baseDir, move,
         static_cast<ConflictPolicy>(conflictPolicy),
-        static_cast<PairFileTarget>(m_pairTarget));
+        static_cast<PairFileTarget>(effectivePairTarget()));
 
     QVariantMap r;
     r.insert(QStringLiteral("succeeded"), report.succeeded);
@@ -811,9 +811,10 @@ bool AppController::organizeCustom(const QString &category, const QString &baseD
         setError(QStringLiteral("请先选择要整理的照片"));
         return false;
     }
+    m_library->finishWrites();
     const OrganizeReport report = m_organizer->organizeCustom(
         category, photos, baseDir, move, static_cast<ConflictPolicy>(conflictPolicy),
-        static_cast<PairFileTarget>(m_pairTarget));
+        static_cast<PairFileTarget>(effectivePairTarget()));
     QVariantMap r;
     r.insert(QStringLiteral("succeeded"), report.succeeded);
     r.insert(QStringLiteral("failed"), report.failed);
@@ -899,14 +900,21 @@ QVector<PhotoRecord> AppController::exportScopePhotos(bool *fromSelection) const
 {
     const bool hasSelection = m_library->selectedCount() > 0;
     if (fromSelection) *fromSelection = hasSelection;
-    PhotoRepository repo;
-    QVector<PhotoRecord> result;
-    const QStringList ids = hasSelection ? m_library->selectedIds() : m_filter->visibleIds();
-    for (const QString &id : ids) {
-        const PhotoRecord p = repo.findById(id);
-        if (!p.id.isEmpty()) result.push_back(p);
+    const auto visible = m_filter->visiblePhotos(hasSelection);
+    // 预览和执行共用同一份实际文件列表，避免漏掉 RAW 或重复处理伴生文件。
+    QVector<PhotoRecord> files;
+    const int target = effectivePairTarget();
+    for (const auto &photo : visible) {
+        if (target != PairRawOnly) files.append(photo);
+        if (target != PairJpegOnly && !photo.companionPath.isEmpty()) {
+            PhotoRecord raw;
+            raw.path = photo.companionPath;
+            raw.fileName = QFileInfo(raw.path).fileName();
+            raw.format = photo.companionFormat;
+            files.append(raw);
+        }
     }
-    return result;
+    return files;
 }
 
 int AppController::exportCount() const
@@ -914,7 +922,15 @@ int AppController::exportCount() const
     return exportScopePhotos().size();
 }
 
-QVariantMap AppController::exportPreview(const QString &targetDir) const
+static QString exportFileName(const PhotoRecord &photo, int formatMode)
+{
+    const QFileInfo file(photo.path);
+    if (formatMode == 1 && !formats::isRawSuffix(file.suffix()))
+        return file.completeBaseName() + QStringLiteral(".jpg");
+    return photo.fileName;
+}
+
+QVariantMap AppController::exportPreview(const QString &targetDir, int formatMode) const
 {
     bool fromSelection = false;
     const QVector<PhotoRecord> photos = exportScopePhotos(&fromSelection);
@@ -924,8 +940,17 @@ QVariantMap AppController::exportPreview(const QString &targetDir) const
     QStringList hasselbladFormats;
     if (!targetDir.trimmed().isEmpty()) {
         const QDir dir(targetDir);
-        for (const PhotoRecord &p : photos)
-            if (QFile::exists(dir.filePath(p.fileName))) ++conflicts;
+        QSet<QString> names;
+        for (const PhotoRecord &p : photos) {
+            const QString name = exportFileName(p, formatMode);
+            const bool sidecarConflict = !XmpMetadata::writesEmbedded(p.path)
+                && (formatMode != 1 || formats::isRawSuffix(QFileInfo(p.path).suffix()))
+                && QFile::exists(XmpMetadata::sidecarPath(p.path))
+                && QFile::exists(XmpMetadata::sidecarPath(dir.filePath(name)));
+            if (sidecarConflict || names.contains(name.toCaseFolded()) || QFile::exists(dir.filePath(name)))
+                ++conflicts;
+            names.insert(name.toCaseFolded());
+        }
     }
     // 哈苏文件识别：只查本次导出范围内的文件头，不解码像素。
     // 提醒必须出现在导出弹窗里——用户最容易在这里把 TIFF-16 随手转成 sRGB JPEG。
@@ -977,6 +1002,25 @@ bool AppController::exportPhotos(const QString &targetDir, bool move, int confli
         return false;
     }
 
+    if (conflictPolicy < int(ConflictPolicy::Skip) || conflictPolicy > int(ConflictPolicy::Overwrite)
+            || !QDir().mkpath(targetDir)) {
+        setError(QStringLiteral("请检查导出目录和同名文件处理方式"));
+        return false;
+    }
+    if (conflictPolicy == int(ConflictPolicy::Overwrite)) {
+        QSet<QString> names;
+        for (const auto &photo : photos) {
+            const QString name = exportFileName(photo, formatMode);
+            if (QFileInfo(photo.path).absoluteDir() == QDir(targetDir)
+                    || QFileInfo(QDir(targetDir).filePath(name)).isSymLink()
+                    || names.contains(name.toCaseFolded())) {
+                setError(QStringLiteral("覆盖可能损坏原片或同批导出的文件，请改用自动重命名"));
+                return false;
+            }
+            names.insert(name.toCaseFolded());
+        }
+    }
+    m_library->finishWrites();
     OrganizeReport report;
     QStringList failures;
     if (formatMode == 1) {
@@ -988,12 +1032,20 @@ bool AppController::exportPhotos(const QString &targetDir, bool move, int confli
                 const FileOpResult copy = FileOperations().copy(
                     p.path, QDir(targetDir).filePath(p.fileName),
                     static_cast<ConflictPolicy>(conflictPolicy));
-                if (copy.ok) { ++report.succeeded; continue; }
+                if (copy.ok) {
+                    if (copy.error == QStringLiteral("skipped:exists")) ++report.skipped;
+                    else {
+                        ++report.succeeded;
+                        if (QFileInfo(copy.target).fileName() != p.fileName) ++report.renamed;
+                    }
+                    continue;
+                }
                 ++report.failed;
                 failures << QStringLiteral("%1: %2").arg(p.fileName, copy.error);
                 continue;
             }
-            QString target = QDir(targetDir).filePath(fi.completeBaseName() + QStringLiteral(".jpg"));
+            const QString requested = QDir(targetDir).filePath(exportFileName(p, formatMode));
+            QString target = requested;
             if (QFile::exists(target)) {
                 if (conflictPolicy == static_cast<int>(ConflictPolicy::Skip)) { ++report.skipped; continue; }
                 if (conflictPolicy == static_cast<int>(ConflictPolicy::AutoRename))
@@ -1013,6 +1065,7 @@ bool AppController::exportPhotos(const QString &targetDir, bool move, int confli
                 continue;
             }
             ++report.succeeded;
+            if (target != requested) ++report.renamed;
         }
         report.failures = failures;
     } else {
@@ -1020,7 +1073,7 @@ bool AppController::exportPhotos(const QString &targetDir, bool move, int confli
         // mode 2 的差异只在弹窗文案里提醒用户去 Phocus 做 RAW 转换。
         report = m_organizer->exportTo(
             targetDir, photos, move, static_cast<ConflictPolicy>(conflictPolicy),
-            static_cast<PairFileTarget>(m_pairTarget));
+            PairFileTarget::MainOnly);
     }
 
     QVariantMap r;

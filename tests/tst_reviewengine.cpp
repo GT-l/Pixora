@@ -79,6 +79,7 @@ void TestReviewEngine::noPhysicalDelete()
     // 剔除只修改审阅状态，不触碰文件系统
     QCOMPARE(PhotoRepository().findById(items[0].id).reviewState, pixora::ReviewState::Rejected);
     QCOMPARE(engine.rejectedCount(), 1);
+    QCOMPARE(engine.result().value(QStringLiteral("total")).toInt(), 3);
 }
 
 void TestReviewEngine::canReverseState()
@@ -94,6 +95,7 @@ void TestReviewEngine::canReverseState()
     engine.setState(engine.currentIndex(), static_cast<int>(pixora::ReviewState::Rejected));
     QCOMPARE(engine.keptCount(), 0);
     QCOMPARE(engine.rejectedCount(), 1);
+    QCOMPARE(engine.result().value(QStringLiteral("total")).toInt(), 3);
 }
 
 void TestReviewEngine::removeProgress()
@@ -111,6 +113,19 @@ void TestReviewEngine::removeProgress()
     QVERIFY(engine.currentIndex() >= 0);
     QVERIFY(engine.currentIndex() < engine.total());
     QVERIFY(engine.currentIndex() <= index);
+    QCOMPARE(engine.rejectedPhotos().size(), 1);
+    QCOMPARE(engine.rejectedPhotos().first().id, items[2].id);
+    QVERIFY(engine.exit());
+    ReviewEngine restored;
+    QVERIFY(restored.resume());
+    QCOMPARE(restored.total(), 3);
+    QCOMPARE(restored.currentPhotoId(), items[3].id);
+    QCOMPARE(restored.result().value(QStringLiteral("total")).toInt(), 4);
+    QCOMPARE(restored.idsForState(2), QStringList{items[2].id});
+    QVERIFY(restored.confirm());
+    QVERIFY(restored.continueReview());
+    QCOMPARE(restored.total(), 3);
+    QCOMPARE(restored.rejectedCount(), 0);
 }
 
 void TestReviewEngine::wrapAtEnd()
