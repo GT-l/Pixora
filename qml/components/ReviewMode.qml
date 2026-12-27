@@ -88,12 +88,11 @@ Rectangle {
         smooth: true
         visible: false
         source: {
-            // B4：背景只依赖 currentIndex——星标操作不重建整张虚化背景
+            const version = App.thumbnailVersion
             const _idx = App.review.currentIndex
             const p = root.photoAtSlot(0)
             return p && p.photoId ? App.thumbnailUrl(p.photoId) : ""
         }
-        // 没有低清缓存时临时直接读原图（QML Image 自带异步解码）
         sourceSize.width: 640
     }
     MultiEffect {

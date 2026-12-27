@@ -97,5 +97,4 @@ void TestUpdateChecker::mirrorAndZipValidation()
     QVERIFY(!UpdateChecker::looksLikeZip(QByteArray()));
 }
 
-#include "tst_updatechecker.moc"
 using namespace pixora;

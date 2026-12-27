@@ -7,6 +7,8 @@
 #include "MetadataStore.h"
 
 #include <QTest>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QTemporaryDir>
 #include <QImage>
 #include <QFile>
@@ -138,4 +140,62 @@ void TestDatabase::reviewSession()
     QCOMPARE(history.recent(1).size(), 1);
 }
 
-#include "tst_database.moc"
+
+void TestDatabase::compactProgress()
+{
+    QTemporaryDir dir;
+    auto &store = MetadataStore::instance();
+    QVERIFY(!store.initialize(dir.path(), {}));
+    PhotoRecord a, b;
+    a.id = "a";
+    b.id = "b";
+    const auto id = store.createSession({a, b}, dir.path(), 0);
+    QVERIFY(id > 0);
+    QFile snapshot(dir.filePath("state.json"));
+    QFile progress(dir.filePath(QStringLiteral("review-progress-%1.json").arg(id)));
+    auto read = [](QFile &file) {
+        if (!file.open(QIODevice::ReadOnly)) return QByteArray();
+        const auto data = file.readAll();
+        file.close();
+        return data;
+    };
+    // 模拟升级前只有 state.json、会话没有 revision 的旧版图库。
+    auto root = QJsonDocument::fromJson(read(snapshot)).object();
+    auto sessions = root.value("sessions").toArray();
+    auto legacy = sessions.first().toObject();
+    legacy.remove("revision");
+    sessions[0] = legacy;
+    root.insert("sessions", sessions);
+    QVERIFY(snapshot.open(QIODevice::WriteOnly));
+    snapshot.write(QJsonDocument(root).toJson());
+    snapshot.close();
+    QVERIFY(!store.initialize(dir.path(), {}));
+    const auto initial = read(snapshot);
+    QVERIFY(!store.updateProgress(id, 1));
+    QVERIFY(!store.updateItemState(id, a.id, ReviewState::Kept));
+    QCOMPARE(read(snapshot), initial);
+    const auto delta = read(progress);
+    QVERIFY(!delta.isEmpty() && delta.size() < initial.size());
+    QVERIFY(!store.initialize(dir.path(), {}));
+    QCOMPARE(store.activeSession().currentIndex, 1);
+    QCOMPARE(store.sessionStates(id).value(a.id), ReviewState::Kept);
+
+    QVERIFY(progress.open(QIODevice::WriteOnly));
+    progress.write(delta.left(delta.size() / 2));
+    progress.close();
+    QVERIFY(!store.initialize(dir.path(), {}));
+    QCOMPARE(store.activeSession().currentIndex, 0);
+    QCOMPARE(store.sessionStates(id).value(a.id), ReviewState::Pending);
+    QVERIFY(!store.saveQueue(id, {b, a}));
+    QVERIFY(progress.open(QIODevice::WriteOnly));
+    progress.write(delta);
+    progress.close();
+    QVERIFY(!store.initialize(dir.path(), {}));
+    QCOMPARE(store.sessionStates(id).value(b.id), ReviewState::Pending);
+    QVERIFY(!store.updateItemState(id, b.id, ReviewState::Rejected));
+    QVERIFY(!store.finishSession(id));
+    QVERIFY(!progress.exists());
+    QVERIFY(!store.initialize(dir.path(), {}));
+    QCOMPARE(store.sessionStates(id).value(b.id), ReviewState::Rejected);
+    QVERIFY(store.updateProgress(id, 1));
+}

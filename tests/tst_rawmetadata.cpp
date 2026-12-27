@@ -217,5 +217,3 @@ void TestRawMetadata::exifIfdSizeFallback()
     QCOMPARE(info.pixelSize.width(), 5184);
     QCOMPARE(info.pixelSize.height(), 3888);
 }
-
-#include "tst_rawmetadata.moc"

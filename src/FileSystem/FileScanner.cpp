@@ -1,4 +1,5 @@
 #include "FileScanner.h"
+#include "XmpMetadata.h"
 #include "ExifReader.h"
 #include "PhotoFormats.h"
 #include "RawMetadata.h"
@@ -17,18 +18,6 @@ namespace pixora {
 FileScanner::FileScanner(QObject *parent)
     : QObject(parent)
 {
-    m_watcher = new QFutureWatcher<QVector<PhotoRecord>>(this);
-    connect(m_watcher, &QFutureWatcher<QVector<PhotoRecord>>::finished, this, [this]() {
-        const QVector<PhotoRecord> result = m_watcher->result();
-        // 取消时 QFutureWatcher 仍会 finished；通过 future 状态区分
-        if (m_watcher->future().isCanceled()) {
-            emit cancelled();
-            return;
-        }
-        const int skipped = m_emptySkipped ? *m_emptySkipped : 0;
-        if (skipped > 0) emit emptyFilesSkipped(skipped);
-        emit finished(result, Error::ok());
-    });
 }
 
 FileScanner::~FileScanner()
@@ -52,15 +41,19 @@ QString FileScanner::extensionFormat(const QString &suffix)
     return s.toUpper();
 }
 
-QString FileScanner::fileIdentity(const QString &absolutePath)
+static QString identityFor(const QFileInfo &fi)
 {
-    const QFileInfo fi(absolutePath);
     const QString normalized = QDir::cleanPath(fi.absoluteFilePath()).toLower();
     const QString seed = QStringLiteral("%1|%2|%3")
                              .arg(normalized)
                              .arg(fi.size())
                              .arg(fi.lastModified().toMSecsSinceEpoch());
     return QString::fromLatin1(QCryptographicHash::hash(seed.toUtf8(), QCryptographicHash::Sha1).toHex());
+}
+
+QString FileScanner::fileIdentity(const QString &absolutePath)
+{
+    return identityFor(QFileInfo(absolutePath));
 }
 
 bool FileScanner::isTccProtectedFolder(const QString &path)
@@ -92,45 +85,44 @@ bool FileScanner::isTccProtectedFolder(const QString &path)
 void FileScanner::scan(const QString &folderPath, bool recursive)
 {
     cancel();
-    m_currentPath = folderPath;
-    // Qt 6 的 QtConcurrent::run 使用函子形式，捕获快照避免跨线程访问 this 状态
-    const QString capturedPath = folderPath;
-    const bool capturedRecursive = recursive;
-    m_emptySkipped = std::make_shared<int>(0);
-    const std::shared_ptr<int> skipped = m_emptySkipped;
-    QFuture<QVector<PhotoRecord>> future = QtConcurrent::run(
-        [this, capturedPath, capturedRecursive, skipped]() {
-            return doScan(capturedPath, capturedRecursive, skipped.get());
-        });
-    m_watcher->setFuture(future);
+    // 工作线程不持有 this。旧任务只消费自己的取消标记，不等待 I/O 或发布过期结果。
+    auto token = std::make_shared<std::atomic_bool>(false);
+    m_cancel = token;
+    auto skipped = std::make_shared<int>(0);
+    auto *watcher = new QFutureWatcher<QVector<PhotoRecord>>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, token, skipped]() {
+        watcher->deleteLater();
+        if (token != m_cancel) return;
+        m_cancel.reset();
+        if (token->load()) {
+            emit cancelled();
+            return;
+        }
+        if (*skipped > 0) emit emptyFilesSkipped(*skipped);
+        emit finished(watcher->result(), Error::ok());
+    });
+    watcher->setFuture(QtConcurrent::run([folderPath, recursive, token, skipped]() {
+        return doScan(folderPath, recursive, *skipped, *token);
+    }));
 }
 
 void FileScanner::cancel()
 {
-    if (m_watcher->isRunning()) {
-        m_watcher->cancel();
-        m_watcher->waitForFinished();
-    }
+    if (m_cancel) m_cancel->store(true);
 }
 
 bool FileScanner::isRunning() const
 {
-    return m_watcher->isRunning();
+    return m_cancel && !m_cancel->load();
 }
 
-QVector<PhotoRecord> FileScanner::doScan(const QString &folderPath, bool recursive, int *emptySkipped) const
+QVector<PhotoRecord> FileScanner::doScan(const QString &folderPath, bool recursive,
+                                          int &emptySkipped, const std::atomic_bool &cancelled)
 {
     QVector<PhotoRecord> out;
     QSet<QString> seen;
     const QDir dir(folderPath);
-    if (!dir.exists()) return out;
-    collect(dir, recursive, out, seen, emptySkipped);
-    return out;
-}
-
-void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> &out, QSet<QString> &seen,
-                          int *emptySkipped) const
-{
+    if (cancelled.load() || !dir.exists()) return out;
     const QStringList nameFilters = []() {
         QStringList filters;
         for (const QString &ext : supportedExtensions())
@@ -142,9 +134,7 @@ void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> 
                     QDir::Files | QDir::Readable | QDir::NoSymLinks,
                     recursive ? QDirIterator::Subdirectories : QDirIterator::NoIteratorFlags);
 
-    while (it.hasNext()) {
-        if (m_watcher && m_watcher->future().isCanceled())
-            return;
+    while (!cancelled.load() && it.hasNext()) {
         it.next();
         const QFileInfo fi = it.fileInfo();
         const QString canonical = QDir::cleanPath(fi.absoluteFilePath());
@@ -154,13 +144,13 @@ void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> 
         // 0 字节文件必定无法解析（传输/导出中断留下的坏文件），直接跳过并计数，
         // 避免它们在网格里长期显示「无法解码」误导用户（v1.4.8）
         if (fi.size() <= 0) {
-            if (emptySkipped) ++(*emptySkipped);
+            ++emptySkipped;
             qWarning() << "跳过空文件（0 字节，无法解析）：" << canonical;
             continue;
         }
 
         PhotoRecord p;
-        p.id = fileIdentity(fi.absoluteFilePath());
+        p.id = identityFor(fi);
         p.path = canonical;
         p.fileName = fi.fileName();
         p.format = extensionFormat(fi.suffix());
@@ -206,8 +196,16 @@ void FileScanner::collect(const QDir &dir, bool recursive, QVector<PhotoRecord> 
                 p.height = rotated ? info.pixelSize.width() : info.pixelSize.height();
             }
         }
+        if (cancelled.load()) break;
+        const auto meta = XmpMetadata::read(p.path);
+        if (meta.found) {
+            p.rating = meta.rating;
+            p.colorLabel = meta.color;
+            p.reviewState = meta.state;
+        }
         out.push_back(p);
     }
+    return out;
 }
 
 } // namespace pixora

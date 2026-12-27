@@ -1,3 +1,4 @@
+#include <QSet>
 #include "ReviewEngine.h"
 #include "XmpMetadata.h"
 #include "Database.h"
@@ -100,7 +101,10 @@ bool ReviewEngine::start(const QStringList &photoIds, const QString &sourceFolde
     }
     PhotoRepository repo;
     QVector<PhotoRecord> photos;
+    QSet<QString> seen;
     for (const QString &id : photoIds) {
+        if (seen.contains(id)) continue;
+        seen.insert(id);
         PhotoRecord p = repo.findById(id);
         if (m_useCompanionRatings && !p.companionPath.isEmpty())
             p.rating = XmpMetadata::read(p.companionPath).rating;
@@ -202,7 +206,7 @@ void ReviewEngine::next()
 {
     if (m_queue.isEmpty() || m_currentIndex >= m_queue.size() - 1) return;
     ++m_currentIndex;
-    ReviewRepository().updateProgress(m_sessionId, m_currentIndex);
+    persistCursor();
     emit cursorChanged();
 }
 
@@ -210,7 +214,7 @@ void ReviewEngine::nextWrapping()
 {
     if (m_queue.isEmpty()) return;
     m_currentIndex = (m_currentIndex + 1) % m_queue.size();
-    ReviewRepository().updateProgress(m_sessionId, m_currentIndex);
+    persistCursor();
     emit cursorChanged();
 }
 
@@ -218,19 +222,41 @@ void ReviewEngine::previous()
 {
     if (m_queue.isEmpty() || m_currentIndex <= 0) return;
     --m_currentIndex;
-    ReviewRepository().updateProgress(m_sessionId, m_currentIndex);
+    persistCursor();
     emit cursorChanged();
 }
 
-void ReviewEngine::persistState(const QString &photoId, ReviewState state)
+bool ReviewEngine::persistCursor()
 {
+    if (m_finished || m_sessionId <= 0) return true;
+    const auto error = ReviewRepository().updateProgress(m_sessionId, m_currentIndex);
+    if (error) emit errorOccurred(error.message());
+    return !error;
+}
+
+bool ReviewEngine::persistState(const QString &photoId, ReviewState state)
+{
+    if (m_finished || m_sessionId <= 0) return false;
+    const auto previous = m_states.value(photoId, ReviewState::Pending);
+    if (previous == state) return true;
+    const auto error = ReviewRepository().updateItemState(m_sessionId, photoId, state);
+    if (error) {
+        emit errorOccurred(error.message());
+        return false;
+    }
+    // 会话先持久化。若照片暂不可写，确认时会再尝试同步 XMP。
+    const auto xmpError = PhotoRepository().setReviewState(photoId, state);
+    if (xmpError) emit errorOccurred(xmpError.message());
+    auto count = [this](ReviewState value) -> int & {
+        if (value == ReviewState::Kept) return m_kept;
+        if (value == ReviewState::Rejected) return m_rejected;
+        return m_pending;
+    };
+    --count(previous);
+    ++count(state);
     m_states.insert(photoId, state);
-    if (m_sessionId > 0) ReviewRepository().updateItemState(m_sessionId, photoId, state);
-    // 状态变化实时持久化到 photos 表（剔除不删除文件，只改状态字段）
-    PhotoRepository().setReviewState(photoId, state);
-    // 广播给主界面：PhotoLibrary 同步刷新，网格「待审核」徽标与预览状态即时更新
     emit photoStateChanged(photoId, static_cast<int>(state));
-    updateCounters();
+    return true;
 }
 
 QString ReviewEngine::currentPhotoId() const
@@ -296,12 +322,12 @@ void ReviewEngine::keep()
 {
     if (m_currentIndex < 0 || m_currentIndex >= m_queue.size()) return;
     const QString id = m_queue.at(m_currentIndex).id;
-    persistState(id, ReviewState::Kept);
+    if (!persistState(id, ReviewState::Kept)) return;
     emitStateChanged(index(m_currentIndex));
     // 保留后自动前进；已是最后一张则停在原地，由用户点确认
     if (m_currentIndex < m_queue.size() - 1) {
         ++m_currentIndex;
-        ReviewRepository().updateProgress(m_sessionId, m_currentIndex);
+        persistCursor();
         emit cursorChanged();
     }
 }
@@ -313,14 +339,15 @@ void ReviewEngine::reject()
     const QString id = m_queue.at(oldIndex).id;
 
     // 剔除 = 从审阅队列移除，并在 photos 表记录状态；绝不删除原始文件
-    persistState(id, ReviewState::Rejected);
+    if (!persistState(id, ReviewState::Rejected)) return;
     beginRemoveRows(QModelIndex(), oldIndex, oldIndex);
     m_queue.removeAt(oldIndex);
     endRemoveRows();
 
     emit photoRemovedFromQueue(oldIndex);
     advanceAfterRemoval(oldIndex);
-    updateCounters();
+    emit stateChanged();
+    emit queueChanged();
 }
 
 void ReviewEngine::advanceAfterRemoval(int oldIndex)
@@ -335,7 +362,7 @@ void ReviewEngine::advanceAfterRemoval(int oldIndex)
         m_currentIndex = m_queue.size() - 1;
     else
         m_currentIndex = oldIndex;
-    ReviewRepository().updateProgress(m_sessionId, m_currentIndex);
+    persistCursor();
     emit cursorChanged();
 }
 
@@ -344,7 +371,7 @@ void ReviewEngine::setState(int row, int state)
     if (row < 0 || row >= m_queue.size()) return;
     const ReviewState s = static_cast<ReviewState>(qBound(0, state, 2));
     const QString id = m_queue.at(row).id;
-    persistState(id, s);
+    if (!persistState(id, s)) return;
     emitStateChanged(index(row));
     if (row == m_currentIndex) emit cursorChanged();  // 刷新界面上的星级/标签
 }
@@ -367,7 +394,7 @@ bool ReviewEngine::confirm()
 bool ReviewEngine::exit()
 {
     // Escape：退出审阅但保留进度；不删除任何原始照片
-    if (m_sessionId > 0) ReviewRepository().updateProgress(m_sessionId, m_currentIndex);
+    if (!persistCursor()) return false;
     setActive(false);
     emit canResumeChanged();
     return true;
@@ -381,6 +408,7 @@ void ReviewEngine::close()
     m_states.clear();
     m_currentIndex = 0;
     endResetModel();
+    updateCounters();
     emit cursorChanged();
 }
 

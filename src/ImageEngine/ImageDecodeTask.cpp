@@ -45,7 +45,7 @@ static QImage quickLookFallback(const QString &path, const QSize &size, bool hig
 
     QImage image(dir.filePath(files.first()));
     if (image.isNull()) return QImage();
-    if (!highRes && size.isValid() && image.width() > size.width())
+    if (!size.isEmpty() && (image.width() > size.width() || image.height() > size.height()))
         image = image.scaled(size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     return image;
 }
@@ -174,7 +174,7 @@ QVector<JpegSegment> scanJpegSegments(const QString &path, qint64 maxBytes)
 // 富士 RAF：文件头里直接写着预览 JPEG 的偏移与长度（见 RawMetadata::rafPreviewRange），
 // 比全文件扫描更快也更可靠，作为首选候选段。
 
-QImage decodeJpegBytes(QByteArray jpeg, const QSize &maxSize, bool highRes)
+QImage decodeJpegBytes(QByteArray jpeg, const QSize &maxSize)
 {
     QBuffer buffer(&jpeg);
     if (!buffer.open(QIODevice::ReadOnly)) return QImage();
@@ -182,12 +182,12 @@ QImage decodeJpegBytes(QByteArray jpeg, const QSize &maxSize, bool highRes)
     reader.setAutoTransform(true);   // 内嵌 JPEG 自带 EXIF 方向时同样要应用
     if (maxSize.isValid() && maxSize.width() > 0) {
         const QSize native = reader.size();
-        if (native.isValid() && native.width() > maxSize.width())
+        if (!native.isEmpty() && (native.width() > maxSize.width() || native.height() > maxSize.height()))
             reader.setScaledSize(native.scaled(maxSize, Qt::KeepAspectRatio));
     }
     QImage image = reader.read();
     if (image.isNull()) return QImage();
-    if (!highRes && maxSize.isValid() && image.width() > maxSize.width())
+    if (!maxSize.isEmpty() && (image.width() > maxSize.width() || image.height() > maxSize.height()))
         image = image.scaled(maxSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     return image;
 }
@@ -272,7 +272,7 @@ static QImage extractEmbeddedJpeg(const QString &path, const QSize &maxSize, boo
         file.seek(segment.start);
         const QByteArray jpeg = file.read(segment.length);
         if (jpeg.isEmpty()) continue;
-        QImage image = decodeJpegBytes(jpeg, maxSize, highRes);
+        QImage image = decodeJpegBytes(jpeg, maxSize);
         if (image.isNull()) continue;   // 这段坏了，继续试下一段
         file.close();
 
@@ -299,7 +299,7 @@ static QImage readImageWithScaleFallback(const QString &path, const QSize &maxSi
     reader.setAutoTransform(true);   // EXIF Orientation 必须在解码时处理
     if (maxSize.isValid() && maxSize.width() > 0) {
         const QSize native = reader.size();
-        if (native.isValid() && native.width() > maxSize.width())
+        if (!native.isEmpty() && (native.width() > maxSize.width() || native.height() > maxSize.height()))
             reader.setScaledSize(native.scaled(maxSize, Qt::KeepAspectRatio));
     }
     QImage image = reader.read();
@@ -307,7 +307,7 @@ static QImage readImageWithScaleFallback(const QString &path, const QSize &maxSi
         QImageReader plain(path);
         plain.setAutoTransform(true);
         image = plain.read();
-        if (!image.isNull() && image.width() > maxSize.width())
+        if (!image.isNull() && (image.width() > maxSize.width() || image.height() > maxSize.height()))
             image = image.scaled(maxSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         if (errorOut && image.isNull()) *errorOut = plain.errorString();
         if (transformOut && !image.isNull()) *transformOut = plain.transformation();
@@ -381,7 +381,7 @@ void ImageDecodeTask::run()
         if (orientation > 1) image = RawMetadata::applyOrientation(image, orientation);
     }
 
-    if (!m_highRes && m_requestedSize.isValid() && image.width() > m_requestedSize.width()) {
+    if (!m_requestedSize.isEmpty() && (image.width() > m_requestedSize.width() || image.height() > m_requestedSize.height())) {
         image = image.scaled(m_requestedSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     }
 

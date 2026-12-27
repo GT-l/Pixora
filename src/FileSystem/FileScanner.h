@@ -9,12 +9,13 @@
 #include <QSet>
 #include <QStringList>
 
+#include <atomic>
 #include <memory>
 
 namespace pixora {
 
 // 文件夹扫描：完全异步（QtConcurrent），大目录不阻塞 UI。
-// 扫描仅枚举文件与读取属性，不解码图片；图片尺寸由 ImageEngine 延后读取。
+// 扫描读取文件属性、尺寸和 XMP，完整解码由 ImageEngine 延后执行。
 class FileScanner : public QObject
 {
     Q_OBJECT
@@ -45,13 +46,9 @@ signals:
     void emptyFilesSkipped(int count);
 
 private:
-    QVector<PhotoRecord> doScan(const QString &folderPath, bool recursive, int *emptySkipped = nullptr) const;
-    void collect(const QDir &dir, bool recursive, QVector<PhotoRecord> &out, QSet<QString> &seen,
-                 int *emptySkipped = nullptr) const;
-
-    QFutureWatcher<QVector<PhotoRecord>> *m_watcher = nullptr;
-    QString m_currentPath;
-    std::shared_ptr<int> m_emptySkipped;   // 跨线程回传空文件计数
+    static QVector<PhotoRecord> doScan(const QString &folderPath, bool recursive,
+                                       int &emptySkipped, const std::atomic_bool &cancelled);
+    std::shared_ptr<std::atomic_bool> m_cancel;
 };
 
 } // namespace pixora

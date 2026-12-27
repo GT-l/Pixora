@@ -292,5 +292,3 @@ void TestSelfUpdater::devRunNotSupported()
     QSKIP("macOS-only assertion");
 #endif
 }
-
-#include "tst_selfupdater.moc"

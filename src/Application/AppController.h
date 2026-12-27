@@ -5,6 +5,7 @@
 
 #include <QFutureWatcher>
 #include <QObject>
+#include <QHash>
 
 class QQuickImageProvider;
 #include <QVariant>
@@ -235,6 +236,11 @@ private:
     bool m_scanning = false;
     int m_scanProgress = 0;
     int m_skippedEmptyFiles = 0;   // 本次扫描跳过的 0 字节空文件数量
+    quint64 m_scanRevision = 0;
+    bool m_scanOverlapsWrites = false;
+    QHash<QString, qint64> m_thumbKeys;
+    QHash<QString, qint64> m_previewKeys;
+    bool m_refreshQueued = false;
     int m_thumbnailVersion = 0;
     QVariantMap m_organizeReport;
 };

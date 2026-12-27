@@ -6,6 +6,7 @@
 - 仓库：<https://github.com/GT-l/Pixora>
 - 下载：[Releases 最新版本](https://github.com/GT-l/Pixora/releases/latest)
 - 使用说明：[`docs/使用说明.txt`](docs/使用说明.txt)
+- [大图库性能审查、基准复现与会话兼容](docs/PERFORMANCE.md)
 
 ---
 

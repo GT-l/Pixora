@@ -1,6 +1,8 @@
 #include "MetadataStore.h"
 #include "XmpMetadata.h"
 
+#include <algorithm>
+#include <QUuid>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -17,6 +19,11 @@
 namespace pixora {
 namespace {
 QString nowIso() { return QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs); }
+QString progressName(int id) { return QStringLiteral("review-progress-%1.json").arg(id); }
+QString revisionOf(const QJsonObject &session)
+{
+    return session.value("revision").toString(session.value("startedAt").toString());
+}
 } // namespace
 
 MetadataStore &MetadataStore::instance()
@@ -28,6 +35,8 @@ MetadataStore &MetadataStore::instance()
 Error MetadataStore::initialize(const QString &dataDir, const QString &legacyDb)
 {
     QMutexLocker locker(&m_mutex);
+    m_progress = {};
+    if (m_dataDir != dataDir) m_records.clear();
     m_dataDir = dataDir;
     QDir().mkpath(m_dataDir);
     m_ready = true;
@@ -70,7 +79,34 @@ QJsonObject MetadataStore::loadState() const
     QJsonParseError err;
     const QJsonDocument doc = QJsonDocument::fromJson(bytes, &err);
     if (err.error != QJsonParseError::NoError || !doc.isObject()) return QJsonObject();
-    return doc.object();
+    // 冷读/确认时才合并进度。旧格式没有进度文件，按原始快照读取。
+    auto root = doc.object();
+    auto sessions = root.value("sessions").toArray();
+    for (int i = 0; i < sessions.size(); ++i) {
+        auto session = sessions.at(i).toObject();
+        if (session.value("finished").toBool()) continue;
+        const auto bytes = readJsonFile(progressName(session.value("id").toInt()));
+        if (bytes.isEmpty()) continue;
+        const auto delta = QJsonDocument::fromJson(bytes).object();
+        const auto states = delta.value("states").toString().toLatin1();
+        auto items = session.value("items").toArray();
+        if (delta.value("revision").toString() != revisionOf(session) ||
+            states.size() != items.size() || delta.value("cursor").toInt(-1) < 0 ||
+            std::any_of(states.cbegin(), states.cend(), [](char c) { return c < '0' || c > '2'; }))
+            continue;
+        for (int row = 0; row < items.size(); ++row) {
+            auto item = items.at(row).toObject();
+            const int state = states.at(row) - '0';
+            if (item.value("state").toInt() == state) continue;
+            item.insert("state", state);
+            items[row] = item;
+        }
+        session.insert("items", items);
+        session.insert("currentIndex", delta.value("cursor"));
+        sessions[i] = session;
+    }
+    root.insert("sessions", sessions);
+    return root;
 }
 
 Error MetadataStore::saveState(const QJsonObject &state) const
@@ -247,6 +283,7 @@ int MetadataStore::createSession(const QVector<PhotoRecord> &photos, const QStri
     }
     QJsonObject s;
     s.insert(QStringLiteral("id"), id);
+    s.insert("revision", QUuid::createUuid().toString());
     s.insert(QStringLiteral("startedAt"), nowIso());
     s.insert(QStringLiteral("finishedAt"), QString());
     s.insert(QStringLiteral("currentIndex"), currentIndex);
@@ -258,6 +295,7 @@ int MetadataStore::createSession(const QVector<PhotoRecord> &photos, const QStri
     state.insert(QStringLiteral("sessions"), sessions);
     state.insert(QStringLiteral("nextSessionId"), id + 1);
     if (saveState(state)) return 0;
+    indexProgress(s);
     return id;
 }
 
@@ -269,6 +307,7 @@ Error MetadataStore::saveQueue(int sessionId, const QVector<PhotoRecord> &photos
     for (int i = 0; i < sessions.size(); ++i) {
         QJsonObject s = sessions.at(i).toObject();
         if (s.value(QStringLiteral("id")).toInt() != sessionId) continue;
+        if (s.value("finished").toBool()) return Error::io(QStringLiteral("审阅已结束"));
         QJsonArray items;
         for (const PhotoRecord &p : photos) {
             QJsonObject item;
@@ -276,54 +315,95 @@ Error MetadataStore::saveQueue(int sessionId, const QVector<PhotoRecord> &photos
             item.insert(QStringLiteral("state"), static_cast<int>(p.reviewState));
             items.push_back(item);
         }
+        s.insert("revision", QUuid::createUuid().toString());
+        s.insert("total", photos.size());
         s.insert(QStringLiteral("items"), items);
         sessions[i] = s;
         state.insert(QStringLiteral("sessions"), sessions);
-        return saveState(state);
+        const auto error = saveState(state);
+        if (!error) {
+            indexProgress(s);
+            QFile::remove(QDir(m_dataDir).filePath(progressName(sessionId)));
+        }
+        return error;
     }
     return Error::io(QStringLiteral("审阅会话不存在：%1").arg(sessionId));
+}
+
+void MetadataStore::indexProgress(const QJsonObject &session)
+{
+    const auto items = session.value("items").toArray();
+    m_progress = {};
+    m_progress.id = session.value("id").toInt();
+    m_progress.revision = revisionOf(session);
+    m_progress.cursor = session.value("currentIndex").toInt();
+    m_progress.rows.reserve(items.size());
+    m_progress.states.reserve(items.size());
+    for (const auto &value : items) {
+        const auto item = value.toObject();
+        const auto key = item.value("photo").toObject().value("id").toString();
+        m_progress.rows.insert(key, m_progress.states.size());
+        m_progress.states.append(char('0' + qBound(0, item.value("state").toInt(), 2)));
+    }
+}
+
+bool MetadataStore::prepareProgress(int id)
+{
+    if (id <= 0) return false;
+    if (m_progress.id == id) return true;
+    const auto sessions = loadState().value("sessions").toArray();
+    for (const auto &entry : sessions) {
+        const auto session = entry.toObject();
+        if (session.value("id").toInt() != id || session.value("finished").toBool()) continue;
+        indexProgress(session);
+        return true;
+    }
+    return false;
+}
+
+Error MetadataStore::saveProgress() const
+{
+    const QJsonObject delta{
+        {"revision", m_progress.revision},
+        {"cursor", m_progress.cursor},
+        {"states", QString::fromLatin1(m_progress.states)}
+    };
+    return writeJsonFile(progressName(m_progress.id), QJsonDocument(delta).toJson(QJsonDocument::Compact));
 }
 
 Error MetadataStore::updateItemState(int sessionId, const QString &photoId, ReviewState state)
 {
     QMutexLocker locker(&m_mutex);
-    QJsonObject root = loadState();
-    QJsonArray sessions = root.value(QStringLiteral("sessions")).toArray();
-    for (int i = 0; i < sessions.size(); ++i) {
-        QJsonObject s = sessions.at(i).toObject();
-        if (s.value(QStringLiteral("id")).toInt() != sessionId) continue;
-        QJsonArray items = s.value(QStringLiteral("items")).toArray();
-        bool changed = false;
-        for (int j = 0; j < items.size(); ++j) {
-            QJsonObject item = items.at(j).toObject();
-            if (item.value(QStringLiteral("photo")).toObject().value(QStringLiteral("id")).toString() != photoId) continue;
-            item.insert(QStringLiteral("state"), static_cast<int>(state));
-            items[j] = item;
-            changed = true;
-        }
-        if (!changed) return Error::io(QStringLiteral("会话中未找到照片：%1").arg(photoId));
-        s.insert(QStringLiteral("items"), items);
-        sessions[i] = s;
-        root.insert(QStringLiteral("sessions"), sessions);
-        return saveState(root);
+    if (!prepareProgress(sessionId)) return Error::io(QStringLiteral("审阅会话不存在或已结束"));
+    const auto rows = m_progress.rows.values(photoId);
+    if (rows.isEmpty()) return Error::io(QStringLiteral("会话中未找到照片：%1").arg(photoId));
+    const char next = char('0' + qBound(0, int(state), 2));
+    QByteArray previous;
+    previous.reserve(rows.size());
+    bool changed = false;
+    for (const int row : rows) {
+        previous.append(m_progress.states.at(row));
+        changed |= m_progress.states.at(row) != next;
+        m_progress.states[row] = next;
     }
-    return Error::io(QStringLiteral("审阅会话不存在：%1").arg(sessionId));
+    if (!changed) return Error::ok();
+    const Error error = saveProgress();
+    if (error) {
+        for (int i = 0; i < rows.size(); ++i) m_progress.states[rows.at(i)] = previous.at(i);
+    }
+    return error;
 }
 
 Error MetadataStore::updateProgress(int sessionId, int currentIndex)
 {
     QMutexLocker locker(&m_mutex);
-    QJsonObject root = loadState();
-    QJsonArray sessions = root.value(QStringLiteral("sessions")).toArray();
-    for (int i = 0; i < sessions.size(); ++i) {
-        QJsonObject s = sessions.at(i).toObject();
-        if (s.value(QStringLiteral("id")).toInt() != sessionId) continue;
-        s.insert(QStringLiteral("currentIndex"), currentIndex);
-        sessions[i] = s;
-        root.insert(QStringLiteral("sessions"), sessions);
-        return saveState(root);
-    }
-    return Error::ok();
+    if (!prepareProgress(sessionId)) return Error::io(QStringLiteral("审阅会话不存在或已结束"));
+    const int old = m_progress.cursor;
+    if (old == currentIndex) return Error::ok();
+    m_progress.cursor = qMax(0, currentIndex);
+    const Error error = saveProgress();
+    if (error) m_progress.cursor = old;
+    return error;
 }
 
 Error MetadataStore::finishSession(int sessionId)
@@ -338,7 +418,12 @@ Error MetadataStore::finishSession(int sessionId)
         s.insert(QStringLiteral("finishedAt"), nowIso());
         sessions[i] = s;
         root.insert(QStringLiteral("sessions"), sessions);
-        return saveState(root);
+        const Error error = saveState(root);
+        if (!error) {
+            if (m_progress.id == sessionId) m_progress = {};
+            QFile::remove(QDir(m_dataDir).filePath(progressName(sessionId)));
+        }
+        return error;
     }
     return Error::ok();
 }
@@ -432,6 +517,9 @@ Error MetadataStore::applyReviewResultToPhotos(int sessionId)
 {
     const QHash<QString, ReviewState> states = sessionStates(sessionId);
     for (auto it = states.constBegin(); it != states.constEnd(); ++it) {
+        // 单张操作已经写入 XMP。确认时只补写尚未同步的记录，避免重写全部原图。
+        const auto current = findById(it.key());
+        if (!current.id.isEmpty() && current.reviewState == it.value()) continue;
         const Error e = setReviewState(it.key(), it.value());
         if (e) return e;
     }

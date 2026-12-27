@@ -36,7 +36,7 @@ class ReviewEngine : public QAbstractListModel
 
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY cursorChanged)
     Q_PROPERTY(int total READ total NOTIFY queueChanged)
-    Q_PROPERTY(int remaining READ remaining NOTIFY queueChanged)
+    Q_PROPERTY(int remaining READ remaining NOTIFY stateChanged)
     Q_PROPERTY(int keptCount READ keptCount NOTIFY stateChanged)
     Q_PROPERTY(int rejectedCount READ rejectedCount NOTIFY stateChanged)
     Q_PROPERTY(int pendingCount READ pendingCount NOTIFY stateChanged)
@@ -129,7 +129,8 @@ signals:
 
 private:
     void loadFromSession(const ReviewSession &session);
-    void persistState(const QString &photoId, ReviewState state);
+    bool persistCursor();
+    bool persistState(const QString &photoId, ReviewState state);
     void emitStateChanged(const QModelIndex &index);
     void updateCounters();
     void advanceAfterRemoval(int oldIndex);

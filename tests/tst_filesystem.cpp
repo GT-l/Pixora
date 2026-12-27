@@ -2,6 +2,7 @@
 #include "FileOperations.h"
 #include "XmpMetadata.h"
 #include "FileScanner.h"
+#include "FolderTreeModel.h"
 #include "RawMetadata.h"
 
 #include <QTest>
@@ -252,5 +253,56 @@ void TestFileSystem::safeOverwrite()
     QCOMPARE(dest.readAll(), QByteArray("original"));
 }
 
-#include "tst_filesystem.moc"
 using namespace pixora;
+
+void TestFileSystem::latestScanWins()
+{
+    QTemporaryDir first, second;
+    QImage source(48, 32, QImage::Format_RGB32);
+    source.fill(Qt::blue);
+    QVERIFY(source.save(first.filePath("a.jpg")));
+    const auto path = second.filePath("b.jpg");
+    QVERIFY(source.save(path));
+    QVERIFY(!XmpMetadata::write(path, 4, ColorLabel::Red, ReviewState::Kept));
+    FileScanner scanner;
+    QSignalSpy cancelled(&scanner, &FileScanner::cancelled);
+    QVector<PhotoRecord> photos;
+    int completed = 0;
+    connect(&scanner, &FileScanner::finished, this, [&](const QVector<PhotoRecord> &result) {
+        ++completed;
+        photos = result;
+    });
+    scanner.scan(first.path());
+    scanner.scan(second.path());
+    QTRY_COMPARE(completed, 1);
+    QCOMPARE(photos.size(), 1);
+    QCOMPARE(photos.first().path, path);
+    QCOMPARE(photos.first().rating, 4);
+    QCOMPARE(photos.first().colorLabel, ColorLabel::Red);
+    QCOMPARE(photos.first().reviewState, ReviewState::Kept);
+    QCOMPARE(cancelled.size(), 0);
+    scanner.scan(first.path());
+    scanner.cancel();
+    QTRY_COMPARE(cancelled.size(), 1);
+    QCOMPARE(completed, 1);
+}
+
+void TestFileSystem::folderCounts()
+{
+    QTemporaryDir dir;
+    QVERIFY(QDir(dir.path()).mkdir("sub"));
+    QFile photo(dir.filePath("sub/photo.JPG"));
+    QVERIFY(photo.open(QIODevice::WriteOnly));
+    photo.write("data");
+    photo.close();
+    FolderTreeModel model;
+    QSignalSpy changes(&model, &FolderTreeModel::dataChanged);
+    model.setRoot(dir.filePath("sub"));
+    model.refreshCounts();
+    model.setRoot(dir.path());
+    model.refreshCounts();
+    QTRY_COMPARE(changes.size(), 1);
+    QCOMPARE(model.rowCount(), 2);
+    QCOMPARE(model.data(model.index(0), FolderTreeModel::PhotoCountRole).toInt(), 0);
+    QCOMPARE(model.data(model.index(1), FolderTreeModel::PhotoCountRole).toInt(), 1);
+}

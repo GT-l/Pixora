@@ -90,5 +90,3 @@ void TestPairProcessing::pairingIdempotent()
     QCOMPARE(again.size(), 1);
     QCOMPARE(again.first().companionPath, QString("/p/IMG_005.dng"));
 }
-
-#include "tst_pairprocessing.moc"

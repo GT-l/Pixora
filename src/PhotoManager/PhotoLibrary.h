@@ -58,6 +58,8 @@ public:
     Q_INVOKABLE QVector<int> selectedRows() const;
     int selectedCount() const { return m_selected.size(); }
     void replaceSelection(const QSet<int> &rows);
+    quint64 editRevision() const { return m_editRevision; }
+    bool hasPendingWrites() const { return m_writes.activeThreadCount() > 0; }
     void finishWrites() { m_writes.waitForDone(); }
     Q_INVOKABLE void selectAll();
     Q_INVOKABLE void clearSelection();
@@ -77,6 +79,7 @@ public:
     void applyPixelSize(const QString &photoId, int width, int height);
 
     QVector<PhotoRecord> photos() const;
+    const PhotoRecord &recordAt(int row) const { return m_photos.at(row); }
 
 signals:
     void photosChanged();
@@ -98,6 +101,9 @@ private:
     void persistFieldAsync(const QString &photoId,
                            const std::function<Error(PhotoRepository &, const QString &)> &write);
 
+    void rebuildRows();
+    QHash<QString, int> m_rows;
+    quint64 m_editRevision = 0;
     QThreadPool m_writes;
     QVector<PhotoRecord> m_photos;
     QSet<int> m_selected;

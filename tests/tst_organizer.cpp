@@ -172,5 +172,4 @@ void TestOrganizer::exportPairFileTarget()
     QVERIFY(QFile::exists(both + QStringLiteral("/p0.ARW")));
 }
 
-#include "tst_organizer.moc"
 using namespace pixora;

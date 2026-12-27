@@ -1783,7 +1783,10 @@ ApplicationWindow {
                 visible: App.thumbnailVersion >= 0
                          && App.thumbnailUrl(window.currentPhoto.photoId || "") !== ""
                          && popupImage.status !== Image.Ready
-                source: App.thumbnailUrl(window.currentPhoto.photoId || "")
+                source: {
+                    const version = App.thumbnailVersion
+                    return App.thumbnailUrl(window.currentPhoto.photoId || "")
+                }
             }
 
             Image {

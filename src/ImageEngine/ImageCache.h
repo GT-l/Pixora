@@ -60,22 +60,25 @@ private slots:
     void onFailed(const QString &photoId, const QString &error, quint64 generation);
 
 private:
-    void submit(const PhotoRecord &photo, const QSize &size, bool highRes, quint64 generation);
-    bool loadFromDisk(const QString &photoId, const QSize &size, QImage &outImage);
-    void saveToDisk(const QString &photoId, const QImage &image);
-    void savePreviewToDisk(const QString &photoId, const QImage &image);
+    void submit(const PhotoRecord &photo, const QSize &size, bool highRes);
+    void decode(PhotoRecord photo, QSize size, bool highRes, quint64 generation);
+    void saveToDisk(const QString &path, const QImage &image, bool highRes,
+                    const QString &key, quint64 generation);
     void evictDiskIfNeeded();
     void notifyPendingChangedLocked();
 
     mutable QMutex m_mutex;
-    mutable QCache<QString, QImage> m_memory;   // previewFor() 为 const，命中时回填内存缓存
+    struct Entry { QImage image; QSize target; };
+    mutable QCache<QString, Entry> m_memory;
     QHash<QString, quint64> m_generations;
-    QSet<QString> m_pending;
+    QHash<QString, QSize> m_pending;
+    QMutex m_diskMutex;
+    qint64 m_diskBytes = -1;
     QThreadPool m_pool;
     QString m_diskDir;
     qint64 m_diskLimitBytes = 512LL * 1024 * 1024;
     quint64 m_counter = 0;
-    int m_activeTasks = 0;   // 已提交未完成（含排队）的解码任务数
+    bool m_notificationQueued = false;
 };
 
 } // namespace pixora

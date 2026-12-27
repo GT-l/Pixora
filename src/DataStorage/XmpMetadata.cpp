@@ -127,6 +127,34 @@ QString jpegEmbeddedPacket(const QByteArray &data)
     return QString();
 }
 
+// 仅读取 JPEG 扫描数据前的 APP1 段。非标准文件保留原有的限长查找。
+QString readJpegPacket(const QString &path)
+{
+    constexpr int limit = 4 * 1024 * 1024;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) return {};
+    if (file.read(2) == QByteArray::fromHex("ffd8")) {
+        while (file.pos() < limit) {
+            const auto marker = file.read(2);
+            if (marker.size() != 2 || quint8(marker.at(0)) != 0xff) break;
+            const auto type = quint8(marker.at(1));
+            if (type == 0xda || type == 0xd9) return {};
+            const auto length = file.read(2);
+            if (length.size() != 2) break;
+            const int bytes = ((quint8(length.at(0)) << 8) | quint8(length.at(1))) - 2;
+            if (bytes < 0 || file.pos() + bytes > limit) break;
+            if (type == 0xe1) {
+                const auto packet = jpegEmbeddedPacket(file.read(bytes));
+                if (!packet.isEmpty()) return packet;
+            } else if (!file.seek(file.pos() + bytes)) {
+                break;
+            }
+        }
+    }
+    if (!file.seek(0)) return {};
+    return jpegEmbeddedPacket(file.read(limit));
+}
+
 quint32 crc32(const QByteArray &bytes)
 {
     static quint32 table[256];
@@ -430,11 +458,10 @@ QString existingPacket(const QString &imagePath)
         const QByteArray b = readAllBytes(side);
         if (!b.isEmpty()) return QString::fromUtf8(b);
     }
-    const QByteArray data = readAllBytes(imagePath, 4 * 1024 * 1024);
     const QString suffix = QFileInfo(imagePath).suffix().toUpper();
     if (writesEmbedded(imagePath)) {
         const QString embedded = suffix == QStringLiteral("PNG")
-            ? pngEmbeddedPacket(data) : jpegEmbeddedPacket(data);
+            ? pngEmbeddedPacket(readAllBytes(imagePath, 4 * 1024 * 1024)) : readJpegPacket(imagePath);
         if (!embedded.isEmpty() || !hasSidecar) return embedded;
         // 同名 RAW 的 sidecar 不能被误当成 JPG 的星级或写回 JPG。
         const QFileInfo info(imagePath);
@@ -444,7 +471,7 @@ QString existingPacket(const QString &imagePath)
         return QString::fromUtf8(readAllBytes(side));
     }
     if (suffix == QStringLiteral("TIF") || suffix == QStringLiteral("TIFF") || suffix == QStringLiteral("DNG"))
-        return tiffEmbeddedPacket(data);
+        return tiffEmbeddedPacket(readAllBytes(imagePath, 4 * 1024 * 1024));
     return QString();
 }
 

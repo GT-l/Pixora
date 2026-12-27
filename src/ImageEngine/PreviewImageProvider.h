@@ -18,19 +18,29 @@ class PreviewImageProvider : public QQuickImageProvider
 {
 public:
     explicit PreviewImageProvider(ImageCache *cache)
-        : QQuickImageProvider(QQuickImageProvider::Image)
+        : QQuickImageProvider(QQuickImageProvider::Image, QQmlImageProviderBase::ForceAsynchronousImageLoading)
         , m_cache(cache)
     {
     }
 
     QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize) override
     {
-        Q_UNUSED(requestedSize)
         QString photoId = id;
         const int query = photoId.indexOf(QLatin1Char('?'));
         if (query >= 0) photoId = photoId.left(query);
 
-        const QImage image = m_cache ? m_cache->previewFor(photoId) : QImage();
+        if (!m_cache) return {};
+        if (photoId.startsWith(QStringLiteral("thumb/"))) {
+            photoId.remove(0, 6);
+            QImage image = m_cache->cachedThumbnail(photoId);
+            if (image.isNull()) image.load(m_cache->thumbnailPath(photoId));
+            if (size) *size = image.size();
+            if (!requestedSize.isEmpty() &&
+                (image.width() > requestedSize.width() || image.height() > requestedSize.height()))
+                return image.scaled(requestedSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+            return image;
+        }
+        const QImage image = m_cache->previewFor(photoId);
         if (size) *size = image.size();
         return image;   // 无缓存返回空图：让 QML 正确进入 Loading/Error，由低清层兜底
     }

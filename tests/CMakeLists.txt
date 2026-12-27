@@ -24,3 +24,7 @@ set_tests_properties(pixora-tests PROPERTIES TIMEOUT 180)
 
 # 输出 JUnit XML，便于 CI 在 artifact 名中标注 T/F/E/S
 # Qt Test 原生 -o 输出 XML：由 workflow 调用时传入
+
+# 手动运行的性能实验，避免在 CI 中使用依赖机器速度的断言。
+add_executable(pixora-bench EXCLUDE_FROM_ALL benchmark.cpp)
+target_link_libraries(pixora-bench PRIVATE pixora_core)

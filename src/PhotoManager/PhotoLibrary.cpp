@@ -2,6 +2,7 @@
 #include "PhotoRepository.h"
 #include "XmpMetadata.h"
 
+#include <utility>
 #include <QFutureWatcher>
 #include <QJsonObject>
 #include <QtConcurrent/QtConcurrentRun>
@@ -73,6 +74,7 @@ void PhotoLibrary::setPhotos(const QVector<PhotoRecord> &photos)
 {
     beginResetModel();
     m_photos = photos;
+    rebuildRows();
     m_selected.clear();
     m_lastSelectedRow = -1;
     endResetModel();
@@ -89,12 +91,18 @@ QVariantMap PhotoLibrary::photoAt(int row) const
     return map;
 }
 
+void PhotoLibrary::rebuildRows()
+{
+    m_rows.clear();
+    m_rows.reserve(m_photos.size());
+    // 与原线性查找保持一致，重复 ID 返回第一行。
+    for (int row = m_photos.size() - 1; row >= 0; --row)
+        m_rows.insert(m_photos.at(row).id, row);
+}
+
 int PhotoLibrary::rowForId(const QString &id) const
 {
-    for (int i = 0; i < m_photos.size(); ++i) {
-        if (m_photos.at(i).id == id) return i;
-    }
-    return -1;
+    return m_rows.value(id, -1);
 }
 
 QStringList PhotoLibrary::selectedIds() const
@@ -151,6 +159,7 @@ void PhotoLibrary::toggleSelection(int row)
 
 void PhotoLibrary::selectRange(int fromRow, int toRow)
 {
+    if (m_photos.isEmpty()) return;
     const int lo = qBound(0, qMin(fromRow, toRow), m_photos.size() - 1);
     const int hi = qBound(0, qMax(fromRow, toRow), m_photos.size() - 1);
     for (int i = lo; i <= hi; ++i) m_selected.insert(i);
@@ -199,9 +208,8 @@ void PhotoLibrary::applyColor(int row, int color)
 void PhotoLibrary::persistFieldAsync(const QString &photoId,
                                      const std::function<Error(PhotoRepository &, const QString &)> &write)
 {
-    // D1：QtConcurrent + QFutureWatcher（与项目既有异步模式一致）。
-    // 工作线程通过 Database::database() 获得本线程独立 SQLite 连接；
-    // 失败在 GUI 线程回调中走 errorOccurred，行为与同步版一致。
+    ++m_editRevision;
+    // 串行写入 XMP，完成后在界面线程报告错误。
     auto *watcher = new QFutureWatcher<Error>(this);
     connect(watcher, &QFutureWatcherBase::finished, this,
             [this, watcher, photoId]() {
@@ -270,39 +278,37 @@ void PhotoLibrary::selectByReviewState(int state)
 
 void PhotoLibrary::applyReviewState(const QString &photoId, int state)
 {
-    for (int row = 0; row < m_photos.size(); ++row) {
-        if (m_photos.at(row).id != photoId) continue;
-        const auto value = static_cast<ReviewState>(qBound(0, state, 2));
-        if (m_photos[row].reviewState == value) return;
-        m_photos[row].reviewState = value;
-        // 网格/列表/预览按 ReviewStateRole 绑定，dataChanged 后即时刷新
-        emit dataChanged(index(row), index(row), { ReviewStateRole });
-        return;
-    }
+    const int row = rowForId(photoId);
+    if (row < 0) return;
+    const auto value = static_cast<ReviewState>(qBound(0, state, 2));
+    if (m_photos[row].reviewState == value) return;
+    ++m_editRevision;
+    m_photos[row].reviewState = value;
+    // 网格/列表/预览按 ReviewStateRole 绑定，dataChanged 后即时刷新
+    emit dataChanged(index(row), index(row), { ReviewStateRole });
 }
 
 void PhotoLibrary::applyPixelSize(const QString &photoId, int width, int height)
 {
     if (width <= 0 || height <= 0) return;
-    for (int row = 0; row < m_photos.size(); ++row) {
-        if (m_photos.at(row).id != photoId) continue;
-        if (m_photos[row].width == width && m_photos[row].height == height) return;
-        m_photos[row].width = width;
-        m_photos[row].height = height;
-        // 预览面板「详细信息」绑 WidthRole/HeightRole，dataChanged 后必须即时重算
-        emit dataChanged(index(row), index(row), { WidthRole, HeightRole });
-        persistFieldAsync(photoId, [width, height](PhotoRepository &repo, const QString &id) {
-            return repo.setPixelSize(id, width, height);
-        });
-        return;
-    }
+    const int row = rowForId(photoId);
+    if (row < 0) return;
+    if (m_photos[row].width == width && m_photos[row].height == height) return;
+    m_photos[row].width = width;
+    m_photos[row].height = height;
+    // 预览面板「详细信息」绑 WidthRole/HeightRole，dataChanged 后必须即时重算
+    emit dataChanged(index(row), index(row), { WidthRole, HeightRole });
+    persistFieldAsync(photoId, [width, height](PhotoRepository &repo, const QString &id) {
+        return repo.setPixelSize(id, width, height);
+    });
 }
 
 void PhotoLibrary::refreshFromDatabase()
 {
     PhotoRepository repo;
     QVector<PhotoRecord> refreshed;
-    for (PhotoRecord p : m_photos) {
+    const auto selected = selectedIds();
+    for (PhotoRecord p : std::as_const(m_photos)) {
         const PhotoRecord db = repo.findById(p.id);
         if (db.id.isEmpty()) continue;
         // 仅写 RAW 时，主 JPG 的 XMP 不代表用户看到的星级，改从伴生 RAW 读取。
@@ -315,9 +321,16 @@ void PhotoLibrary::refreshFromDatabase()
         refreshed.push_back(p);
     }
     beginResetModel();
-    m_photos = refreshed;
+    m_photos = std::move(refreshed);
+    rebuildRows();
+    m_selected.clear();
+    for (const auto &id : selected) {
+        const int row = rowForId(id);
+        if (row >= 0) m_selected.insert(row);
+    }
     endResetModel();
     emit photosChanged();
+    emit selectionChanged();
 }
 
 QVector<PhotoRecord> PhotoLibrary::photos() const { return m_photos; }

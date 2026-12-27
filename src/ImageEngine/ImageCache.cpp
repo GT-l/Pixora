@@ -1,6 +1,9 @@
 #include "ImageCache.h"
 #include "ImageDecodeTask.h"
 
+#include <algorithm>
+#include <utility>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -16,99 +19,65 @@ ImageCache::ImageCache(QObject *parent)
     : QObject(parent)
     , m_memory(256)
 {
-    m_pool.setMaxThreadCount(qMax(2, QThread::idealThreadCount() / 2));
+    m_pool.setMaxThreadCount(qBound(2, QThread::idealThreadCount() / 2, 6));
 }
 
 ImageCache::~ImageCache()
 {
-    m_pool.clear();
-    m_pool.waitForDone(1000);
+    cancelPending();
+    m_pool.waitForDone();
 }
 
 void ImageCache::configure(const QString &diskDir, int memoryLimitMB, int diskLimitMB)
 {
+    cancelPending();
+    m_pool.waitForDone();
     QMutexLocker locker(&m_mutex);
     m_diskDir = diskDir;
-    m_diskLimitBytes = static_cast<qint64>(diskLimitMB) * 1024 * 1024;
-    m_memory.setMaxCost(static_cast<int>(static_cast<qint64>(memoryLimitMB) * 1024 * 1024));
-    if (!diskDir.isEmpty()) QDir().mkpath(diskDir);
+    m_diskBytes = -1;
+    m_diskLimitBytes = qMax(0, diskLimitMB) * 1024LL * 1024;
+    m_memory.clear();
+    m_memory.setMaxCost(qBound(0, memoryLimitMB, 2047) * 1024 * 1024);
+    if (!diskDir.isEmpty()) {
+        QDir dir(diskDir);
+        dir.mkpath(QStringLiteral("thumbs-v2"));
+        dir.mkpath(QStringLiteral("previews-v2"));
+    }
 }
 
 void ImageCache::requestThumbnail(const PhotoRecord &photo, const QSize &size)
 {
-    const QSize target = size.isValid() ? size : QSize(320, 320);
-    QImage diskImage;
-    QImage memoryImage;
-    bool fromDisk = false, fromMemory = false, duplicated = false;
-    {
-        QMutexLocker locker(&m_mutex);
-        fromDisk = loadFromDisk(photo.id, target, diskImage);
-        if (!fromDisk) {
-            if (QImage *cached = m_memory.object(photo.id)) {
-                memoryImage = *cached;
-                fromMemory = true;
-            }
-            duplicated = m_pending.contains(photo.id);
-        }
-    }
-    if (fromDisk) { emit imageReady(photo.id, diskImage, false); return; }
-    if (fromMemory) { emit imageReady(photo.id, memoryImage, false); return; }
-    if (duplicated) return;   // 防止重复解码
-    submit(photo, target, false, 0);
+    submit(photo, size.isEmpty() ? QSize(320, 320) : size, false);
 }
 
 void ImageCache::requestPreview(const PhotoRecord &photo)
 {
-    QImage cachedImage;
-    bool hit = false;
-    {
-        QMutexLocker locker(&m_mutex);
-        if (QImage *cached = m_memory.object(QStringLiteral("full:") + photo.id)) {
-            cachedImage = *cached;
-            hit = true;
-        } else {
-            // 磁盘预览缓存：跨会话复用，避免「转一圈回来又转圈」
-            const QString diskPath = m_diskDir.isEmpty()
-                ? QString()
-                : QDir(m_diskDir).filePath(QStringLiteral("previews-v2/")
-                                           + photo.id + QStringLiteral(".jpg"));
-            if (!diskPath.isEmpty() && QFile::exists(diskPath)) {
-                QImage img(diskPath);
-                if (!img.isNull()) {
-                    m_memory.insert(QStringLiteral("full:") + photo.id, new QImage(img),
-                                    static_cast<int>(img.sizeInBytes()));
-                    cachedImage = img;
-                    hit = true;
-                }
-            }
-        }
-        // 同一张图已有解码任务在跑时不要重复提交
-        if (!hit && m_pending.contains(QStringLiteral("full:") + photo.id)) return;
-    }
-    if (hit) { emit imageReady(photo.id, cachedImage, true); return; }
-    // 限幅解码（长边 2560）：既能满足屏幕显示，又把解码与内存成本降一个量级
-    submit(photo, QSize(kPreviewMaxEdge, kPreviewMaxEdge), true, 0);
+    submit(photo, QSize(kPreviewMaxEdge, kPreviewMaxEdge), true);
 }
 
 QImage ImageCache::previewFor(const QString &photoId) const
 {
+    const QString key = QStringLiteral("full:") + photoId;
+    {
+        QMutexLocker locker(&m_mutex);
+        if (auto *cached = m_memory.object(key)) return cached->image;
+    }
+    const auto path = previewDiskPath(photoId);
+    if (path.isEmpty()) return {};
+    // QML 的异步 provider 也能跨会话读盘。慢磁盘不能阻塞其他缓存命中。
+    QImage image(path);
+    if (image.isNull()) return {};
     QMutexLocker locker(&m_mutex);
-    if (QImage *cached = m_memory.object(QStringLiteral("full:") + photoId)) return *cached;
-    if (m_diskDir.isEmpty()) return QImage();
-    const QString path = QDir(m_diskDir).filePath(QStringLiteral("previews-v2/")
-                                                  + photoId + QStringLiteral(".jpg"));
-    if (!QFile::exists(path)) return QImage();
-    QImage img(path);
-    if (img.isNull()) return QImage();
-    m_memory.insert(QStringLiteral("full:") + photoId, new QImage(img),
-                    static_cast<int>(img.sizeInBytes()));
-    return img;
+    if (auto *cached = m_memory.object(key)) return cached->image;
+    m_memory.insert(key, new Entry{image, image.size()}, image.sizeInBytes());
+    return image;
 }
 
 QString ImageCache::previewDiskPath(const QString &photoId) const
 {
     QMutexLocker locker(&m_mutex);
-    if (m_diskDir.isEmpty()) return QString();
+    if (m_diskDir.isEmpty() || photoId.isEmpty() || photoId.contains('/') ||
+        photoId.contains('\\') || photoId.contains(':')) return {};
     return QDir(m_diskDir).filePath(QStringLiteral("previews-v2/") + photoId + QStringLiteral(".jpg"));
 }
 
@@ -126,23 +95,24 @@ void ImageCache::preloadNeighbors(const QVector<PhotoRecord> &photos, int curren
 void ImageCache::cancelPending()
 {
     QMutexLocker locker(&m_mutex);
-    // 递增所有 pending 项的 generation，使过期任务结果被丢弃
-    for (const QString &key : m_pending)
-        m_generations[key] = ++m_counter;
+    m_pool.clear();
     m_pending.clear();
+    m_generations.clear();
+    notifyPendingChangedLocked();
 }
 
 QImage ImageCache::cachedThumbnail(const QString &photoId) const
 {
     QMutexLocker locker(&m_mutex);
-    if (QImage *img = m_memory.object(photoId)) return *img;
+    if (auto *entry = m_memory.object(photoId)) return entry->image;
     return QImage();
 }
 
 QString ImageCache::thumbnailPath(const QString &photoId) const
 {
     QMutexLocker locker(&m_mutex);
-    if (m_diskDir.isEmpty()) return QString();
+    if (m_diskDir.isEmpty() || photoId.isEmpty() || photoId.contains('/') ||
+        photoId.contains('\\') || photoId.contains(':')) return {};
     return QDir(m_diskDir).filePath(QStringLiteral("thumbs-v2/") + photoId + QStringLiteral(".png"));
 }
 
@@ -159,141 +129,155 @@ int ImageCache::diskCount() const
     return static_cast<int>(QDir(QDir(m_diskDir).filePath(QStringLiteral("thumbs-v2"))).entryList({ QStringLiteral("*.png") }).size());
 }
 
-void ImageCache::submit(const PhotoRecord &photo, const QSize &size, bool highRes, quint64)
+// 同一照片从列表切换到大图时允许升级清晰度，较小请求不能覆盖较大的结果。
+static bool covers(const QSize &cached, const QSize &target)
 {
-    quint64 generation;
-    const QString pendingKey = highRes ? QStringLiteral("full:") + photo.id : photo.id;
-    {
-        QMutexLocker locker(&m_mutex);
-        generation = ++m_counter;
-        m_generations[pendingKey] = generation;
-        m_pending.insert(pendingKey);
-        ++m_activeTasks;
-        const int pending = m_activeTasks;
-        QMetaObject::invokeMethod(this, [this, pending]() { emit pendingTasksChanged(pending); },
-                                  Qt::QueuedConnection);
-    }
+    return cached.width() >= target.width() && cached.height() >= target.height();
+}
 
-    ImageDecodeTask *task = new ImageDecodeTask(photo.id, photo.path, size, highRes, generation);
-    connect(task, &ImageDecodeTask::decoded, this, &ImageCache::onDecoded, Qt::QueuedConnection);
-    connect(task, &ImageDecodeTask::failed, this, &ImageCache::onFailed, Qt::QueuedConnection);
-    // 解码优先级：预览 > 普通 JPEG 缩略图 > RAW 缩略图。
-    // RAW 内嵌预览解码最重，排到后面让普通照片先显示出来（渐进加载）。
+void ImageCache::submit(const PhotoRecord &photo, const QSize &size, bool highRes)
+{
+    const auto key = highRes ? QStringLiteral("full:") + photo.id : photo.id;
+    QMutexLocker locker(&m_mutex);
+    if (auto *cached = m_memory.object(key); cached && (highRes || covers(cached->target, size))) {
+        const QImage image = cached->image;
+        locker.unlock();
+        emit imageReady(photo.id, image, highRes);
+        return;
+    }
+    if (covers(m_pending.value(key), size)) return;
+    const quint64 generation = ++m_counter;
+    m_generations.insert(key, generation);
+    m_pending.insert(key, size);
+    notifyPendingChangedLocked();
     const int priority = highRes ? 2 : (isRawFormat(photo.format) ? 0 : 1);
-    m_pool.start(task, priority);
+    m_pool.start([this, photo, size, highRes, generation]() {
+        decode(photo, size, highRes, generation);
+    }, priority);
+}
+
+void ImageCache::decode(PhotoRecord photo, QSize size, bool highRes, quint64 generation)
+{
+    const QString key = highRes ? QStringLiteral("full:") + photo.id : photo.id;
+    auto current = [this, key, generation]() {
+        QMutexLocker locker(&m_mutex);
+        return m_generations.value(key) == generation;
+    };
+    if (!current()) return;
+    const QString path = highRes ? previewDiskPath(photo.id) : thumbnailPath(photo.id);
+    auto deliver = [this, id = photo.id, highRes, generation](const QImage &image) {
+        QMetaObject::invokeMethod(this, [this, id, image, highRes, generation]() {
+            onDecoded(id, image, highRes, generation);
+        }, Qt::QueuedConnection);
+    };
+    if (!path.isEmpty() && QFile::exists(path)) {
+        const QImage cached(path);
+        const int edge = qMax(cached.width(), cached.height());
+        if (!cached.isNull() && (highRes || edge >= qMax(size.width(), size.height()) ||
+                                (photo.width > 0 && photo.height > 0 && edge >= qMax(photo.width, photo.height)))) {
+            deliver(cached);
+            return;
+        }
+    }
+    if (!current()) return;
+    // 在工作线程完成读取、解码和原子落盘，只把结果发回界面线程。
+    ImageDecodeTask task(photo.id, photo.path, size, highRes, generation);
+    connect(&task, &ImageDecodeTask::failed, this, &ImageCache::onFailed, Qt::QueuedConnection);
+    connect(&task, &ImageDecodeTask::decoded, &task, [&](const QString &, const QImage &image) {
+        if (!current()) return;
+        if (!path.isEmpty() && m_diskLimitBytes > 0) {
+            saveToDisk(path, image, highRes, key, generation);
+        }
+        deliver(image);
+    }, Qt::DirectConnection);
+    task.run();
 }
 
 int ImageCache::pendingTasks() const
 {
     QMutexLocker locker(&m_mutex);
-    return m_activeTasks;
+    return m_pending.size();
 }
 
 void ImageCache::notifyPendingChangedLocked()
 {
-    // 调用者已持有 m_mutex；异步发信号避免持锁回调
-    const int pending = m_activeTasks;
-    QMetaObject::invokeMethod(this, [this, pending]() { emit pendingTasksChanged(pending); },
-                              Qt::QueuedConnection);
+    if (m_notificationQueued) return;
+    m_notificationQueued = true;
+    QMetaObject::invokeMethod(this, [this]() {
+        QMutexLocker locker(&m_mutex);
+        m_notificationQueued = false;
+        const int pending = m_pending.size();
+        locker.unlock();
+        emit pendingTasksChanged(pending);
+    }, Qt::QueuedConnection);
 }
 
 void ImageCache::onDecoded(const QString &photoId, const QImage &image, bool highRes, quint64 generation)
 {
     {
         QMutexLocker locker(&m_mutex);
-        m_activeTasks = qMax(0, m_activeTasks - 1);
-        notifyPendingChangedLocked();
         const QString key = highRes ? QStringLiteral("full:") + photoId : photoId;
-        if (m_generations.value(key, 0) != generation) return;   // 过期任务丢弃
-        m_pending.remove(key);
-        m_memory.insert(key, new QImage(image), static_cast<int>(image.sizeInBytes()));
-        if (highRes) savePreviewToDisk(photoId, image);
-        else saveToDisk(photoId, image);
+        if (m_generations.value(key) != generation) return;
+        m_generations.remove(key);
+        const QSize target = m_pending.take(key);
+        m_memory.insert(key, new Entry{image, target}, image.sizeInBytes());
+        notifyPendingChangedLocked();
     }
     emit imageReady(photoId, image, highRes);
 }
 
 void ImageCache::onFailed(const QString &photoId, const QString &error, quint64 generation)
 {
-    // 关键修复：submit() 用 highRes 决定 pending key（预览 "full:"+id，缩略图裸 id）。
-    // 此处旧代码把 key 硬编码成 "full:"+photoId，导致**缩略图**失败时 generation 校验
-    // 必然不通过：pending 永久残留（同一照片再也不会重试）、imageFailed 信号丢失、
-    // UI 永远停在「无法解析」。必须同时核对两个可能的 key（v1.4.9）。
     {
         QMutexLocker locker(&m_mutex);
-        m_activeTasks = qMax(0, m_activeTasks - 1);
-        notifyPendingChangedLocked();
         const QString previewKey = QStringLiteral("full:") + photoId;
         QString hitKey;
         if (m_generations.value(previewKey, 0) == generation) hitKey = previewKey;
         else if (m_generations.value(photoId, 0) == generation) hitKey = photoId;
-        if (hitKey.isEmpty()) return;   // 过期任务（已被新请求取代）
+        else return;
         m_pending.remove(hitKey);
+        m_generations.remove(hitKey);
+        notifyPendingChangedLocked();
     }
     emit imageFailed(photoId, error);
 }
 
-bool ImageCache::loadFromDisk(const QString &photoId, const QSize &size, QImage &outImage)
+void ImageCache::saveToDisk(const QString &path, const QImage &image, bool highRes,
+                            const QString &key, quint64 generation)
 {
-    // 调用者已持有 m_mutex；不在此处 emit 信号，避免持锁回调导致死锁。
-    if (m_diskDir.isEmpty()) return false;
-    const QString path = QDir(m_diskDir).filePath(QStringLiteral("thumbs-v2/") + photoId + QStringLiteral(".png"));
-    if (!QFile::exists(path)) return false;
-    QImage img(path);
-    if (img.isNull()) return false;
-    if (size.isValid() && img.width() > size.width() && size.width() > 0) {
-        const QSize scaled = QSize(size.width(),
-                                   qMax(1, static_cast<int>(img.height() * double(size.width()) / img.width())));
-        img = img.scaled(scaled, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    // 各工作线程独立压缩临时文件，只有提交与预算统计需要串行。
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) return;
+    if (!image.save(&file, highRes ? "JPG" : "PNG", highRes ? 88 : -1)) return;
+    QMutexLocker diskLock(&m_diskMutex);
+    {
+        QMutexLocker locker(&m_mutex);
+        if (m_generations.value(key) != generation) return;
     }
-    m_memory.insert(photoId, new QImage(img), static_cast<int>(img.sizeInBytes()));
-    outImage = img;
-    return true;
-}
-
-void ImageCache::saveToDisk(const QString &photoId, const QImage &image)
-{
-    // 调用者已持有 m_mutex
-    if (m_diskDir.isEmpty() || image.isNull()) return;
-    QDir(m_diskDir).mkpath(QStringLiteral("thumbs-v2"));
-    const QString path = QDir(m_diskDir).filePath(QStringLiteral("thumbs-v2/") + photoId + QStringLiteral(".png"));
-    if (QFile::exists(path)) return;
-    QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly)) return;
-    image.save(&file, "PNG");
-    file.commit();
-    evictDiskIfNeeded();
-}
-
-void ImageCache::savePreviewToDisk(const QString &photoId, const QImage &image)
-{
-    // 调用者已持有 m_mutex
-    if (m_diskDir.isEmpty() || image.isNull()) return;
-    const QString dir = QDir(m_diskDir).filePath(QStringLiteral("previews-v2"));
-    QDir().mkpath(dir);
-    const QString path = QDir(dir).filePath(photoId + QStringLiteral(".jpg"));
-    if (QFile::exists(path)) return;
-    QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly)) return;
-    image.save(&file, "JPG", 88);
-    file.commit();
+    const qint64 oldSize = QFileInfo(path).size();
+    const auto bytes = file.size();
+    if (!file.commit()) return;
+    if (m_diskBytes >= 0) m_diskBytes += bytes - oldSize;
     evictDiskIfNeeded();
 }
 
 void ImageCache::evictDiskIfNeeded()
 {
-    // 调用者已持有 m_mutex；简单容量淘汰：超过上限时按修改时间删除最旧缓存
-    const QDir dir(m_diskDir);
-    QFileInfoList files = dir.entryInfoList({ QStringLiteral("*.png") }, QDir::Files, QDir::Time);
-    files += QFileInfoList();
-    const QDir previewsDir(dir.filePath(QStringLiteral("previews-v2")));
-    files += previewsDir.entryInfoList({ QStringLiteral("*.jpg") }, QDir::Files, QDir::Time);
-    qint64 total = 0;
-    for (const QFileInfo &fi : files) total += fi.size();
-    while (total > m_diskLimitBytes && !files.isEmpty()) {
-        const QFileInfo oldest = files.takeLast();
-        total -= oldest.size();
-        QFile::remove(oldest.absoluteFilePath());
+    // 第一次写入建立占用量，之后只在越过预算时重扫。留 10% 余量避免反复排序。
+    if (m_diskBytes >= 0 && m_diskBytes <= m_diskLimitBytes) return;
+    const QDir root(m_diskDir);
+    auto files = QDir(root.filePath("thumbs-v2")).entryInfoList({"*.png"}, QDir::Files, QDir::Unsorted);
+    files += QDir(root.filePath("previews-v2")).entryInfoList({"*.jpg"}, QDir::Files, QDir::Unsorted);
+    m_diskBytes = 0;
+    for (const auto &file : std::as_const(files)) m_diskBytes += file.size();
+    if (m_diskBytes <= m_diskLimitBytes) return;
+    std::sort(files.begin(), files.end(), [](const QFileInfo &a, const QFileInfo &b) {
+        return a.lastModified() < b.lastModified();
+    });
+    for (const auto &file : std::as_const(files)) {
+        if (m_diskBytes <= m_diskLimitBytes * 9 / 10) break;
+        const auto bytes = file.size();
+        if (QFile::remove(file.absoluteFilePath())) m_diskBytes -= bytes;
     }
 }
 

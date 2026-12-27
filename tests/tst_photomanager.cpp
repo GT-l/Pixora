@@ -334,5 +334,27 @@ void TestPhotoManager::ratingSetAndMinRatingExclusive()
     QCOMPARE(filter.rowCount(), 2);
 }
 
-#include "tst_photomanager.moc"
 using namespace pixora;
+
+void TestPhotoManager::reindexSelection()
+{
+    QTemporaryDir dir;
+    QVERIFY(!Database::instance().open(dir.filePath("index.sqlite3")));
+    PhotoLibrary library;
+    library.selectRange(-1, 100);
+    QVERIFY(library.selectedIds().isEmpty());
+    PhotoRecord a, b;
+    a.id = "a";
+    b.id = "b";
+    b.path = dir.filePath("b.jpg");
+    QVERIFY(!PhotoRepository().upsert(b));
+    library.setPhotos({b, a});
+    QCOMPARE(library.rowForId("a"), 1);
+    library.setPhotos({a, b});
+    library.selectIds({"b"});
+    QCOMPARE(library.rowForId("a"), 0);
+    library.refreshFromDatabase();
+    QCOMPARE(library.rowForId("a"), -1);
+    QCOMPARE(library.rowForId("b"), 0);
+    QCOMPARE(library.selectedIds(), QStringList{"b"});
+}

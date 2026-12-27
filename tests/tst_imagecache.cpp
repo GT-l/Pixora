@@ -1,5 +1,6 @@
 #include "TestClasses.h"
 #include "ImageCache.h"
+#include "PreviewImageProvider.h"
 #include "RawMetadata.h"
 
 #include <QTest>
@@ -376,5 +377,70 @@ void TestImageCache::thumbnailFailureClearsPending()
     QCOMPARE(cache.pendingTasks(), 0);
 }
 
-#include "tst_imagecache.moc"
 using namespace pixora;
+
+void TestImageCache::cacheUpgradeAndEviction()
+{
+    QTemporaryDir dir;
+    PhotoRecord photo;
+    photo.id = "portrait";
+    photo.path = dir.filePath("portrait.png");
+    QImage source(64, 640, QImage::Format_RGB32);
+    source.fill(Qt::green);
+    QVERIFY(source.save(photo.path));
+    ImageCache cache;
+    cache.configure(dir.filePath("cache"), 16, 1);
+    QVERIFY(cache.thumbnailPath("../portrait").isEmpty());
+    QFile old(cache.previewDiskPath("old"));
+    QVERIFY(old.open(QIODevice::WriteOnly));
+    QVERIFY(old.resize(1200000));
+    QVERIFY(old.setFileTime(QDateTime::currentDateTime().addDays(-1), QFileDevice::FileModificationTime));
+    old.close();
+    QSignalSpy ready(&cache, &ImageCache::imageReady);
+    cache.requestThumbnail(photo, {96, 96});
+    cache.requestThumbnail(photo, {64, 64});
+    QCOMPARE(cache.pendingTasks(), 1);
+    cache.cancelPending();
+    QCOMPARE(cache.pendingTasks(), 0);
+    cache.requestThumbnail(photo, {96, 96});
+    QTRY_COMPARE(ready.size(), 1);
+    QCOMPARE(cache.cachedThumbnail(photo.id).height(), 96);
+    QVERIFY(!old.exists());
+    QVERIFY(QFile::exists(photo.path));
+    cache.requestThumbnail(photo, {256, 256});
+    QTRY_COMPARE(ready.size(), 2);
+    QCOMPARE(cache.cachedThumbnail(photo.id).height(), 256);
+    QCOMPARE(cache.pendingTasks(), 0);
+    QFile bad(cache.thumbnailPath(photo.id));
+    QVERIFY(bad.open(QIODevice::WriteOnly));
+    bad.write("broken");
+    bad.close();
+    cache.requestThumbnail(photo, {96, 96});
+    QCOMPARE(ready.size(), 3);
+    cache.configure(dir.filePath("cache"), 16, 1);
+    cache.requestThumbnail(photo, {128, 128});
+    QTRY_COMPARE(ready.size(), 4);
+    QCOMPARE(QImage(bad.fileName()).height(), 128);
+}
+
+void TestImageCache::providerWithoutDisk()
+{
+    QTemporaryDir dir;
+    PhotoRecord photo;
+    photo.id = "sample";
+    photo.path = dir.filePath("sample.jpg");
+    QImage source(800, 400, QImage::Format_RGB32);
+    source.fill(Qt::blue);
+    QVERIFY(source.save(photo.path));
+    ImageCache cache;
+    cache.configure({}, 16, 0);
+    cache.requestPreview(photo);
+    cache.requestThumbnail(photo, {320, 320});
+    QTRY_COMPARE(cache.pendingTasks(), 0);
+    PreviewImageProvider provider(&cache);
+    QSize full;
+    QCOMPARE(provider.requestImage("thumb/sample?t=123", &full, {96, 96}).size(), QSize(96, 48));
+    QCOMPARE(full, QSize(320, 160));
+    QCOMPARE(provider.requestImage("sample?t=1", &full, {}).size(), source.size());
+    QCOMPARE(cache.diskCount(), 0);
+}

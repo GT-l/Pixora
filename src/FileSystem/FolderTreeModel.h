@@ -4,6 +4,8 @@
 #include <QDir>
 #include <QStringList>
 #include <QVector>
+#include <atomic>
+#include <memory>
 
 namespace pixora {
 
@@ -22,6 +24,8 @@ public:
 
     explicit FolderTreeModel(QObject *parent = nullptr);
 
+    ~FolderTreeModel() override;
+
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
@@ -33,6 +37,7 @@ public:
 
 private:
     struct Entry { QString path; QString name; int photoCount = 0; bool isRoot = false; };
+    std::shared_ptr<std::atomic_bool> m_cancel;
     QVector<Entry> m_entries;
     QString m_root;
 };

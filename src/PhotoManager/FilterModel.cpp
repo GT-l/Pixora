@@ -226,9 +226,8 @@ bool FilterModel::lessThan(const QModelIndex &left, const QModelIndex &right) co
 {
     const auto *library = qobject_cast<const PhotoLibrary *>(sourceModel());
     if (!library) return QSortFilterProxyModel::lessThan(left, right);
-    const auto photos = library->photos();
-    const auto &a = photos.at(left.row());
-    const auto &b = photos.at(right.row());
+    const auto &a = library->recordAt(left.row());
+    const auto &b = library->recordAt(right.row());
     switch (m_sortKey) {
     case SortKey::FileSize:
         if (a.fileSize != b.fileSize) return a.fileSize < b.fileSize;
@@ -270,7 +269,12 @@ QVector<PhotoRecord> FilterModel::visiblePhotos(bool selectedOnly) const
 QStringList FilterModel::selectedIds() const
 {
     QStringList ids;
-    for (const auto &photo : visiblePhotos(true)) ids.append(photo.id);
+    const auto *library = qobject_cast<const PhotoLibrary *>(sourceModel());
+    if (!library) return ids;
+    for (int r = 0; r < rowCount(); ++r) {
+        const int row = mapToSource(index(r, 0)).row();
+        if (library->isSelected(row)) ids.append(library->recordAt(row).id);
+    }
     return ids;
 }
 

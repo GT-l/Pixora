@@ -18,6 +18,8 @@
 #include "UpdateChecker.h"
 
 #include <QColor>
+#include <QTimer>
+#include <QDirIterator>
 #include <QDateTime>
 #include <QDebug>
 #include <QDir>
@@ -304,6 +306,9 @@ bool AppController::openFolder(const QString &path)
                      .arg(folder));
         return false;
     }
+    m_images->cancelPending();
+    m_thumbKeys.clear();
+    m_previewKeys.clear();
     m_currentFolder = folder;
     emit currentFolderChanged();
     pushRecentFolder(folder);
@@ -316,6 +321,9 @@ bool AppController::openFolder(const QString &path)
     emit scanningChanged();
     emit scanProgressChanged();
     setStatus(QStringLiteral("正在扫描 %1 …").arg(m_currentFolder));
+    m_skippedEmptyFiles = 0;
+    m_scanOverlapsWrites = m_library->hasPendingWrites();
+    m_scanRevision = m_library->editRevision();
     m_scanner->scan(m_currentFolder, false);
     return true;
 }
@@ -455,6 +463,15 @@ bool AppController::importDroppedPaths(const QStringList &paths)
 
 void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pixora::Error &error)
 {
+    // 若后台扫描与评级写入重叠，重新读取已提交的 XMP 和最新文件身份。
+    if (!error && (m_scanOverlapsWrites || m_scanRevision != m_library->editRevision())) {
+        m_library->finishWrites();
+        m_scanRevision = m_library->editRevision();
+        m_scanOverlapsWrites = false;
+        m_skippedEmptyFiles = 0;
+        m_scanner->scan(m_currentFolder, false);
+        return;
+    }
     m_scanning = false;
     emit scanningChanged();
 
@@ -464,22 +481,8 @@ void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pix
         return;
     }
 
-    m_library->finishWrites();
-    // 评级/标签/审阅状态的唯一权威来源是文件 XMP（sidecar 或内嵌），
-    // 不能直接拿内存索引覆盖，否则其他软件刚改的星级在本机永远读不到。
     PhotoRepository repo;
-    QVector<PhotoRecord> merged;
-    merged.reserve(photos.size());
-    for (PhotoRecord p : photos) {
-        const XmpMetadata::Meta meta = XmpMetadata::read(p.path);
-        if (meta.found) {
-            p.rating = meta.rating;
-            p.colorLabel = meta.color;
-            p.reviewState = meta.state;
-        }
-        merged.push_back(p);
-    }
-
+    QVector<PhotoRecord> merged = photos;
     // 协同处理：同名 JPG+RAW 配对成组（RAW 被吸收进 JPEG 记录，预览只显示一张）
     int pairedRaw = 0;
     if (m_pairProcessing) {
@@ -489,10 +492,12 @@ void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pix
     }
     // 索引保留主图自己的星级，避免修改颜色或审阅状态时把 RAW 星级写入 JPG。
     for (const auto &photo : merged) repo.upsert(photo);
-    if (effectivePairTarget() == PairRawOnly) {
+    if (pairedRaw && effectivePairTarget() == PairRawOnly) {
+        QHash<QString, int> ratings;
+        for (const auto &photo : photos) ratings.insert(photo.path, photo.rating);
         for (PhotoRecord &p : merged) {
             if (!p.companionPath.isEmpty())
-                p.rating = XmpMetadata::read(p.companionPath).rating;
+                p.rating = ratings.value(p.companionPath);
         }
     }
 
@@ -547,12 +552,17 @@ void AppController::seedThumbnailsFromCache()
 
 void AppController::onImageReady(const QString &photoId, const QImage &image, bool highRes)
 {
-    Q_UNUSED(photoId)
-    Q_UNUSED(image)
-    Q_UNUSED(highRes)
-    // QML 侧 Image 元素直接从缓存文件加载；版本号变化会重新求值图片地址
-    ++m_thumbnailVersion;
-    emit thumbnailsReady();
+    // 内存重复命中不触发重绘，缓存淘汰后解码的同尺寸图片仍可刷新。
+    auto &keys = highRes ? m_previewKeys : m_thumbKeys;
+    if (keys.value(photoId) == image.cacheKey()) return;
+    keys.insert(photoId, image.cacheKey());
+    if (m_refreshQueued) return;
+    m_refreshQueued = true;
+    QTimer::singleShot(16, this, [this]() {
+        m_refreshQueued = false;
+        ++m_thumbnailVersion;
+        emit thumbnailsReady();
+    });
 }
 
 bool AppController::enterReview(const QStringList &photoIds)
@@ -643,7 +653,9 @@ QString AppController::nextFolderWithPhotos(const QString &currentFolder) const
         }
         // 当前目录本身未获授权时，不主动枚举受保护的同级目录（避免切换时弹权限框）
         if (!currentProtected && FileScanner::isTccProtectedFolder(path)) continue;
-        if (photoCountInFolder(path) > 0) return path;
+        // 查找下一个非空文件夹只需第一个匹配项。
+        QDirIterator files(path, imageNameFilters(), QDir::Files | QDir::Readable);
+        if (files.hasNext()) return path;
     }
     return QString();
 }
@@ -687,8 +699,8 @@ void AppController::requestPreview(const QString &photoId)
 QString AppController::previewUrl(const QString &photoId) const
 {
     if (photoId.isEmpty()) return QString();
-    // t= 随缩略图/预览版本号变化，触发 QML 重新取图（provider 会忽略查询串）
-    return QStringLiteral("image://pixora/%1?t=%2").arg(photoId).arg(m_thumbnailVersion);
+    // 当前照片就绪后只刷新一次，其他缩略图完成不改变此 URL。
+    return QStringLiteral("image://pixora/%1?t=%2").arg(photoId).arg(m_previewKeys.value(photoId));
 }
 
 QQuickImageProvider *AppController::previewProvider()
@@ -699,9 +711,9 @@ QQuickImageProvider *AppController::previewProvider()
 
 QString AppController::thumbnailUrl(const QString &photoId) const
 {
-    const QString path = m_images->thumbnailPath(photoId);
-    if (path.isEmpty() || !QFile::exists(path)) return QString();
-    return QUrl::fromLocalFile(path).toString();
+    const auto key = m_thumbKeys.value(photoId);
+    if (!key) return {};
+    return QStringLiteral("image://pixora/thumb/%1?t=%2").arg(photoId).arg(key);
 }
 
 QString AppController::imageUrl(const QString &path) const

@@ -79,6 +79,18 @@ private:
     Error saveHistory(const QJsonArray &history) const;
     PhotoRecord recordFromJson(const QJsonObject &o) const;
 
+    // 只缓存正在操作的会话。位置与状态按队列快照序号关联，避免每次切图解析所有照片。
+    struct Progress {
+        int id = 0;
+        int cursor = 0;
+        QString revision;
+        QByteArray states;
+        QMultiHash<QString, int> rows;
+    };
+    void indexProgress(const QJsonObject &session);
+    bool prepareProgress(int id);
+    Error saveProgress() const;
+    Progress m_progress;
     mutable QMutex m_mutex;
     QHash<QString, PhotoRecord> m_records;
     QString m_dataDir;

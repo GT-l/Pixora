@@ -4,6 +4,8 @@
 #include "ReviewEngine.h"
 
 #include <QTest>
+#include <QDir>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QImage>
 
@@ -248,5 +250,32 @@ void TestReviewEngine::resumeKeepsRating()
     QCOMPARE(PhotoRepository().findById(items[1].id).rating, 5);
 }
 
-#include "tst_reviewengine.moc"
 using namespace pixora;
+
+void TestReviewEngine::failedProgressWrite()
+{
+    QTemporaryDir dir;
+    QVERIFY(!Database::instance().open(dir.filePath("r.sqlite3")));
+    const auto photos = seedPhotos(dir, 2);
+    ReviewEngine engine;
+    QVERIFY(engine.start(idsOf(photos) + idsOf(photos), dir.path()));
+    QCOMPARE(engine.pendingCount(), 2);
+    const auto name = QStringLiteral("review-progress-%1.json").arg(engine.sessionId());
+    QVERIFY(QDir(dir.path()).mkdir(name));
+    QSignalSpy error(&engine, &ReviewEngine::errorOccurred);
+    engine.reject();
+    QCOMPARE(error.size(), 1);
+    QCOMPARE(engine.rowCount(), 2);
+    QCOMPARE(engine.pendingCount(), 2);
+    QVERIFY(QDir(dir.path()).rmdir(name));
+    engine.reject();
+    QCOMPARE(engine.rowCount(), 1);
+    QCOMPARE(engine.rejectedCount(), 1);
+    QCOMPARE(engine.pendingCount(), 1);
+    engine.keep();
+    QCOMPARE(engine.keptCount(), 1);
+    QCOMPARE(engine.pendingCount(), 0);
+    QVERIFY(engine.confirm());
+    QVERIFY(engine.exit());
+    QCOMPARE(error.size(), 1);
+}
