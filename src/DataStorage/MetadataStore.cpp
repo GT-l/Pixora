@@ -371,7 +371,7 @@ Error MetadataStore::saveProgress() const
     return writeJsonFile(progressName(m_progress.id), QJsonDocument(delta).toJson(QJsonDocument::Compact));
 }
 
-Error MetadataStore::updateItemState(int sessionId, const QString &photoId, ReviewState state)
+Error MetadataStore::updateItemState(int sessionId, const QString &photoId, ReviewState state, int cursor)
 {
     QMutexLocker locker(&m_mutex);
     if (!prepareProgress(sessionId)) return Error::io(QStringLiteral("审阅会话不存在或已结束"));
@@ -380,7 +380,9 @@ Error MetadataStore::updateItemState(int sessionId, const QString &photoId, Revi
     const char next = char('0' + qBound(0, int(state), 2));
     QByteArray previous;
     previous.reserve(rows.size());
-    bool changed = false;
+    const int previousCursor = m_progress.cursor;
+    if (cursor >= 0) m_progress.cursor = cursor;
+    bool changed = m_progress.cursor != previousCursor;
     for (const int row : rows) {
         previous.append(m_progress.states.at(row));
         changed |= m_progress.states.at(row) != next;
@@ -389,6 +391,7 @@ Error MetadataStore::updateItemState(int sessionId, const QString &photoId, Revi
     if (!changed) return Error::ok();
     const Error error = saveProgress();
     if (error) {
+        m_progress.cursor = previousCursor;
         for (int i = 0; i < rows.size(); ++i) m_progress.states[rows.at(i)] = previous.at(i);
     }
     return error;

@@ -13,9 +13,9 @@ Error ReviewRepository::saveQueue(int sessionId, const QVector<PhotoRecord> &pho
     return MetadataStore::instance().saveQueue(sessionId, photos);
 }
 
-Error ReviewRepository::updateItemState(int sessionId, const QString &photoId, ReviewState state) const
+Error ReviewRepository::updateItemState(int sessionId, const QString &photoId, ReviewState state, int cursor) const
 {
-    return MetadataStore::instance().updateItemState(sessionId, photoId, state);
+    return MetadataStore::instance().updateItemState(sessionId, photoId, state, cursor);
 }
 
 Error ReviewRepository::updateProgress(int sessionId, int currentIndex) const

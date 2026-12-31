@@ -391,7 +391,11 @@ void TestImageCache::cacheUpgradeAndEviction()
     ImageCache cache;
     cache.configure(dir.filePath("cache"), 16, 1);
     QVERIFY(cache.thumbnailPath("../portrait").isEmpty());
-    QFile old(cache.previewDiskPath("old"));
+    QFile original(cache.previewDiskPath("family-photo"));
+    QVERIFY(original.open(QIODevice::WriteOnly));
+    QVERIFY(original.resize(1300000));
+    original.close();
+    QFile old(cache.previewDiskPath(QString(40, 'a')));
     QVERIFY(old.open(QIODevice::WriteOnly));
     QVERIFY(old.resize(1200000));
     QVERIFY(old.setFileTime(QDateTime::currentDateTime().addDays(-1), QFileDevice::FileModificationTime));
@@ -406,6 +410,15 @@ void TestImageCache::cacheUpgradeAndEviction()
     QTRY_COMPARE(ready.size(), 1);
     QCOMPARE(cache.cachedThumbnail(photo.id).height(), 96);
     QVERIFY(!old.exists());
+    QCOMPARE(original.size(), 1300000);
+#ifdef Q_OS_UNIX
+    const QString unsafe = dir.filePath("unsafe");
+    QVERIFY(QDir().mkpath(unsafe));
+    QVERIFY(QFile::link(dir.path(), unsafe + "/thumbs-v2"));
+    ImageCache linked;
+    linked.configure(unsafe, 16, 1);
+    QVERIFY(linked.thumbnailPath(photo.id).isEmpty());
+#endif
     QVERIFY(QFile::exists(photo.path));
     cache.requestThumbnail(photo, {256, 256});
     QTRY_COMPARE(ready.size(), 2);

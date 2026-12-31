@@ -97,7 +97,7 @@ public:
     Q_INVOKABLE void nextWrapping();   // 到最后一张后回到第一张（「在文件中循环」）
     Q_INVOKABLE void previous();
     Q_INVOKABLE void reject();     // ↑ 剔除当前照片（不删除原始文件）
-    Q_INVOKABLE void keep();       // ↓ 明确保留当前照片并前进
+    Q_INVOKABLE bool keep();       // ↓ 明确保留当前照片并前进
     Q_INVOKABLE void setState(int row, int state);
     Q_INVOKABLE bool confirm();    // Enter 确认审阅结果
     Q_INVOKABLE bool exit();       // Escape 退出但保留进度
@@ -129,10 +129,10 @@ signals:
 
 private:
     bool persistCursor();
-    bool persistState(const QString &photoId, ReviewState state);
+    bool persistState(const QString &photoId, ReviewState state, int cursor = -1);
     void emitStateChanged(const QModelIndex &index);
     void updateCounters();
-    void advanceAfterRemoval(int oldIndex);
+
     void setActive(bool value);
 
     QVector<PhotoRecord> m_queue;

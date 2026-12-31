@@ -229,16 +229,16 @@ bool ReviewEngine::persistCursor()
     return !error;
 }
 
-bool ReviewEngine::persistState(const QString &photoId, ReviewState state)
+bool ReviewEngine::persistState(const QString &photoId, ReviewState state, int cursor)
 {
     if (m_finished || m_sessionId <= 0) return false;
     const auto previous = m_states.value(photoId, ReviewState::Pending);
-    if (previous == state) return true;
-    const auto error = ReviewRepository().updateItemState(m_sessionId, photoId, state);
+    const auto error = ReviewRepository().updateItemState(m_sessionId, photoId, state, cursor);
     if (error) {
         emit errorOccurred(error.message());
         return false;
     }
+    if (previous == state) return true;
     // 会话先持久化。若照片暂不可写，确认时会再尝试同步 XMP。
     const auto xmpError = PhotoRepository().setReviewState(photoId, state);
     if (xmpError) emit errorOccurred(xmpError.message());
@@ -313,51 +313,32 @@ void ReviewEngine::emitStateChanged(const QModelIndex &index)
     emit stateChanged();
 }
 
-void ReviewEngine::keep()
+bool ReviewEngine::keep()
 {
-    if (m_currentIndex < 0 || m_currentIndex >= m_queue.size()) return;
-    const QString id = m_queue.at(m_currentIndex).id;
-    if (!persistState(id, ReviewState::Kept)) return;
+    if (m_currentIndex < 0 || m_currentIndex >= m_queue.size()) return false;
+    const int next = m_currentIndex + 1 < m_queue.size() ? m_currentIndex + 1 : m_currentIndex;
+    const auto id = currentPhotoId();
+    if (!persistState(id, ReviewState::Kept, next)) return false;
     emitStateChanged(index(m_currentIndex));
-    // 保留后自动前进；已是最后一张则停在原地，由用户点确认
-    if (m_currentIndex < m_queue.size() - 1) {
-        ++m_currentIndex;
-        persistCursor();
-        emit cursorChanged();
-    }
+    m_currentIndex = next;
+    emit cursorChanged();
+    return true;
 }
 
 void ReviewEngine::reject()
 {
     if (m_currentIndex < 0 || m_currentIndex >= m_queue.size()) return;
-    const int oldIndex = m_currentIndex;
-    const QString id = m_queue.at(oldIndex).id;
-
-    // 剔除 = 从审阅队列移除，并在 photos 表记录状态；绝不删除原始文件
-    if (!persistState(id, ReviewState::Rejected)) return;
-    beginRemoveRows(QModelIndex(), oldIndex, oldIndex);
-    m_queue.removeAt(oldIndex);
+    const int row = m_currentIndex;
+    const int next = row + 1 < m_queue.size() ? row : qMax(0, row - 1);
+    // 将状态和移除后的游标放在同一次原子提交中，失败时保持队列原样。
+    if (!persistState(currentPhotoId(), ReviewState::Rejected, next)) return;
+    beginRemoveRows(QModelIndex(), row, row);
+    m_queue.removeAt(row);
+    m_currentIndex = next;
     endRemoveRows();
-
-    emit photoRemovedFromQueue(oldIndex);
-    advanceAfterRemoval(oldIndex);
+    emit photoRemovedFromQueue(row);
     emit stateChanged();
     emit queueChanged();
-}
-
-void ReviewEngine::advanceAfterRemoval(int oldIndex)
-{
-    if (m_queue.isEmpty()) {
-        m_currentIndex = 0;
-        emit cursorChanged();
-        return;
-    }
-    // 剔除后优先切到下一张，否则切到上一张
-    if (oldIndex >= m_queue.size())
-        m_currentIndex = m_queue.size() - 1;
-    else
-        m_currentIndex = oldIndex;
-    persistCursor();
     emit cursorChanged();
 }
 

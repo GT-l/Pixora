@@ -570,9 +570,21 @@ void AppController::onImageReady(const QString &photoId, const QImage &image, bo
     });
 }
 
+bool AppController::flushEdits()
+{
+    if (m_library->finishWrites()) return true;
+    setError(QStringLiteral("部分评级或颜色未能写入。请检查文件权限后重新标记，或刷新目录重新读取已保存的值。"));
+    return false;
+}
+
+bool AppController::confirmReview()
+{
+    return flushEdits() && m_review->confirm();
+}
+
 bool AppController::enterReview(const QStringList &photoIds)
 {
-    m_library->finishWrites();
+    if (!flushEdits()) return false;
     if (!m_review->start(photoIds, m_currentFolder)) return false;
     emit reviewRequested();
     return true;
@@ -586,7 +598,7 @@ bool AppController::enterReviewAll()
 
 bool AppController::resumeReview()
 {
-    m_library->finishWrites();
+    if (!flushEdits()) return false;
     if (!m_review->resume()) return false;
     const QString folder = m_review->sourceFolder();
     if (!folder.isEmpty() && folder != m_currentFolder) openFolder(folder);
@@ -614,8 +626,7 @@ void AppController::reviewKeep()
 {
     if (!m_review->active()) return;
     const bool wasLast = m_review->currentIndex() >= m_review->total() - 1;
-    m_review->keep();
-    if (wasLast) advancePastReviewEnd();
+    if (m_review->keep() && wasLast) advancePastReviewEnd();
 }
 
 void AppController::advancePastReviewEnd()
@@ -631,7 +642,7 @@ void AppController::advancePastReviewEnd()
         return;
     }
     // 先保存当前审阅进度（exit 不会删除任何文件），再切换到下一个文件夹
-    m_review->exit();
+    if (!m_review->exit()) return;
     m_pendingReviewAll = true;
     if (!openFolder(next)) m_pendingReviewAll = false;
 }
@@ -800,7 +811,7 @@ bool AppController::organize(int rule, const QString &baseDir, bool move, int co
         setError(QStringLiteral("请先选择要整理的照片"));
         return false;
     }
-    m_library->finishWrites();
+    if (!flushEdits()) return false;
     const OrganizeReport report = m_organizer->execute(
         static_cast<OrganizeRule>(rule), photos, baseDir, move,
         static_cast<ConflictPolicy>(conflictPolicy),
@@ -828,7 +839,7 @@ bool AppController::organizeCustom(const QString &category, const QString &baseD
         setError(QStringLiteral("请先选择要整理的照片"));
         return false;
     }
-    m_library->finishWrites();
+    if (!flushEdits()) return false;
     const OrganizeReport report = m_organizer->organizeCustom(
         category, photos, baseDir, move, static_cast<ConflictPolicy>(conflictPolicy),
         static_cast<PairFileTarget>(effectivePairTarget()));
@@ -1037,7 +1048,7 @@ bool AppController::exportPhotos(const QString &targetDir, bool move, int confli
             names.insert(name.toCaseFolded());
         }
     }
-    m_library->finishWrites();
+    if (!flushEdits()) return false;
     OrganizeReport report;
     QStringList failures;
     if (formatMode == 1) {

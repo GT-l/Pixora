@@ -48,7 +48,7 @@ public:
     // 审阅会话（JSON）
     int createSession(const QVector<PhotoRecord> &photos, const QString &sourceFolder, int currentIndex);
     Error saveQueue(int sessionId, const QVector<PhotoRecord> &photos);
-    Error updateItemState(int sessionId, const QString &photoId, ReviewState state);
+    Error updateItemState(int sessionId, const QString &photoId, ReviewState state, int cursor = -1);
     Error updateProgress(int sessionId, int currentIndex);
     Error finishSession(int sessionId);
     ReviewSession activeSession(QVector<PhotoRecord> *photos = nullptr,

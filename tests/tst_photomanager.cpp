@@ -171,6 +171,19 @@ void TestPhotoManager::exportScope()
     items[0].companionPath.clear();
     library->setPhotos(items);
     QCOMPARE(app.exportCount(), 2);
+    // 评级落盘失败时不能移动原片或按尚未保存的星级导出。
+    const QString path = items.first().path;
+    QVERIFY(QFile::rename(path, path + ".bak"));
+    QVERIFY(library->setRatingForRow(0, 2));
+    QVERIFY(!library->finishWrites());
+    QVERIFY(QFile::rename(path + ".bak", path));
+    QVERIFY(library->setColorForRow(0, 1));
+    QVERIFY(!app.exportPhotos(out, true, int(ConflictPolicy::AutoRename), 0));
+    QVERIFY(QFile::exists(path));
+    QVERIFY(library->setRatingForRow(0, 3));
+    QVERIFY(library->finishWrites());
+    QCOMPARE(XmpMetadata::read(path).rating, 3);
+    QCOMPARE(XmpMetadata::read(path).color, ColorLabel::Red);
 }
 
 void TestPhotoManager::sortedSelection()

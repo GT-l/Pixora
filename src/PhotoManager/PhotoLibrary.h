@@ -60,7 +60,10 @@ public:
     void replaceSelection(const QSet<int> &rows);
     quint64 editRevision() const { return m_editRevision; }
     bool hasPendingWrites() const { return m_writes.activeThreadCount() > 0; }
-    void finishWrites() { m_writes.waitForDone(); }
+    bool finishWrites() {
+        m_writes.waitForDone();
+        return m_failedFields.isEmpty();
+    }
     Q_INVOKABLE void selectAll();
     Q_INVOKABLE void clearSelection();
     Q_INVOKABLE void toggleSelection(int row);
@@ -98,12 +101,14 @@ public:
 private:
     // D1：把单条字段写库（rating/colorLabel）放到 QtConcurrent 工作线程，
     // 完成后在 GUI 线程检查结果；失败走 errorOccurred
-    void persistFieldAsync(const QString &photoId,
+    void persistFieldAsync(const QString &photoId, int role,
                            const std::function<Error(PhotoRepository &, const QString &)> &write);
 
     void rebuildRows();
     QHash<QString, int> m_rows;
     quint64 m_editRevision = 0;
+    // 串行工作线程修改，主线程仅在等待全部写入后访问。线程池先于集合析构。
+    QSet<QPair<QString, int>> m_failedFields;
     QThreadPool m_writes;
     QVector<PhotoRecord> m_photos;
     QSet<int> m_selected;

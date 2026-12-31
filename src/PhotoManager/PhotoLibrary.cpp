@@ -73,6 +73,8 @@ QHash<int, QByteArray> PhotoLibrary::roleNames() const
 void PhotoLibrary::setPhotos(const QVector<PhotoRecord> &photos)
 {
     beginResetModel();
+    finishWrites();
+    m_failedFields.clear();
     m_photos = photos;
     rebuildRows();
     m_selected.clear();
@@ -181,7 +183,7 @@ void PhotoLibrary::applyRating(int row, int rating)
     emit dataChanged(index(row), index(row), { RatingRole });
     const int pairTarget = m_pairTarget;
     const QString companion = photo.companionPath;
-    persistFieldAsync(photo.id, [value, pairTarget, companion](PhotoRepository &repo,
+    persistFieldAsync(photo.id, RatingRole, [value, pairTarget, companion](PhotoRepository &repo,
                                                               const QString &photoId) {
         if (pairTarget != 2) {
             const Error e = repo.setRating(photoId, value);
@@ -200,12 +202,12 @@ void PhotoLibrary::applyColor(int row, int color)
     const ColorLabel label = static_cast<ColorLabel>(qBound(0, color, 6));
     m_photos[row].colorLabel = label;
     emit dataChanged(index(row), index(row), { ColorRole });
-    persistFieldAsync(id, [label](PhotoRepository &repo, const QString &photoId) {
+    persistFieldAsync(id, ColorRole, [label](PhotoRepository &repo, const QString &photoId) {
         return repo.setColorLabel(photoId, label);
     });
 }
 
-void PhotoLibrary::persistFieldAsync(const QString &photoId,
+void PhotoLibrary::persistFieldAsync(const QString &photoId, int role,
                                      const std::function<Error(PhotoRepository &, const QString &)> &write)
 {
     ++m_editRevision;
@@ -219,9 +221,13 @@ void PhotoLibrary::persistFieldAsync(const QString &photoId,
                                            .arg(photoId, err.message()));
                 watcher->deleteLater();
             });
-    watcher->setFuture(QtConcurrent::run(&m_writes, [write, photoId]() -> Error {
+    watcher->setFuture(QtConcurrent::run(&m_writes, [this, write, photoId, role]() -> Error {
         PhotoRepository repo;
-        return write(repo, photoId);
+        const auto error = write(repo, photoId);
+        const auto field = qMakePair(photoId, role);
+        if (error && role != WidthRole) m_failedFields.insert(field);
+        else m_failedFields.remove(field);
+        return error;
     }));
 }
 
@@ -298,7 +304,7 @@ void PhotoLibrary::applyPixelSize(const QString &photoId, int width, int height)
     m_photos[row].height = height;
     // 预览面板「详细信息」绑 WidthRole/HeightRole，dataChanged 后必须即时重算
     emit dataChanged(index(row), index(row), { WidthRole, HeightRole });
-    persistFieldAsync(photoId, [width, height](PhotoRepository &repo, const QString &id) {
+    persistFieldAsync(photoId, WidthRole, [width, height](PhotoRepository &repo, const QString &id) {
         return repo.setPixelSize(id, width, height);
     });
 }

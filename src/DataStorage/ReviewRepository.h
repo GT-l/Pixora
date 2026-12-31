@@ -13,7 +13,7 @@ class ReviewRepository
 public:
     int createSession(const QVector<PhotoRecord> &photos, const QString &sourceFolder, int currentIndex) const;
     Error saveQueue(int sessionId, const QVector<PhotoRecord> &photos) const;
-    Error updateItemState(int sessionId, const QString &photoId, ReviewState state) const;
+    Error updateItemState(int sessionId, const QString &photoId, ReviewState state, int cursor = -1) const;
     Error updateProgress(int sessionId, int currentIndex) const;
     Error finishSession(int sessionId) const;
 

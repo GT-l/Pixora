@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
+#include <QRegularExpression>
 #include <QThread>
 
 namespace pixora {
@@ -28,6 +29,18 @@ ImageCache::~ImageCache()
     m_pool.waitForDone();
 }
 
+// 缓存子目录不能通过符号链接或 Windows 联接点指向照片目录。
+static bool safeCacheRoot(const QString &path)
+{
+    if (path.isEmpty()) return false;
+    const QDir root(path);
+    for (const auto &name : {QStringLiteral("thumbs-v2"), QStringLiteral("previews-v2")}) {
+        const QFileInfo info(root.filePath(name));
+        if (!info.isDir() || info.isSymLink() || info.isJunction()) return false;
+    }
+    return true;
+}
+
 void ImageCache::configure(const QString &diskDir, int memoryLimitMB, int diskLimitMB)
 {
     cancelPending();
@@ -38,10 +51,12 @@ void ImageCache::configure(const QString &diskDir, int memoryLimitMB, int diskLi
     m_diskLimitBytes = qMax(0, diskLimitMB) * 1024LL * 1024;
     m_memory.clear();
     m_memory.setMaxCost(qBound(0, memoryLimitMB, 2047) * 1024 * 1024);
-    if (!diskDir.isEmpty()) {
+    if (diskDir.isEmpty() || !m_diskLimitBytes) m_diskDir.clear();
+    if (!m_diskDir.isEmpty()) {
         QDir dir(diskDir);
         dir.mkpath(QStringLiteral("thumbs-v2"));
         dir.mkpath(QStringLiteral("previews-v2"));
+        if (!safeCacheRoot(diskDir)) m_diskDir.clear();
     }
 }
 
@@ -248,6 +263,7 @@ void ImageCache::saveToDisk(const QString &path, const QImage &image, bool highR
                             const QString &key, quint64 generation)
 {
     // 各工作线程独立压缩临时文件，只有提交与预算统计需要串行。
+    if (!safeCacheRoot(m_diskDir) || QFileInfo(path).isSymLink()) return;
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly)) return;
     if (!image.save(&file, highRes ? "JPG" : "PNG", highRes ? 88 : -1)) return;
@@ -267,9 +283,15 @@ void ImageCache::evictDiskIfNeeded()
 {
     // 第一次写入建立占用量，之后只在越过预算时重扫。留 10% 余量避免反复排序。
     if (m_diskBytes >= 0 && m_diskBytes <= m_diskLimitBytes) return;
+    if (!safeCacheRoot(m_diskDir)) return;
     const QDir root(m_diskDir);
     auto files = QDir(root.filePath("thumbs-v2")).entryInfoList({"*.png"}, QDir::Files, QDir::Unsorted);
     files += QDir(root.filePath("previews-v2")).entryInfoList({"*.jpg"}, QDir::Files, QDir::Unsorted);
+    // 只清理 FileScanner 生成的十六进制文件名。跳过用户放入的图片与链接。
+    static const QRegularExpression cacheId(QStringLiteral("^[0-9a-f]{40}$"));
+    files.removeIf([](const QFileInfo &file) {
+        return file.isSymLink() || !cacheId.match(file.completeBaseName()).hasMatch();
+    });
     m_diskBytes = 0;
     for (const auto &file : std::as_const(files)) m_diskBytes += file.size();
     if (m_diskBytes <= m_diskLimitBytes) return;

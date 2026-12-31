@@ -139,6 +139,7 @@ public:
     Q_INVOKABLE void reviewNext();
     Q_INVOKABLE void reviewPrevious();
     Q_INVOKABLE void reviewKeep();
+    Q_INVOKABLE bool confirmReview();
     Q_INVOKABLE void requestThumbnail(const QString &photoId, int size);
     Q_INVOKABLE void requestPreview(const QString &photoId);
     Q_INVOKABLE QString thumbnailUrl(const QString &photoId) const;
@@ -201,6 +202,7 @@ private slots:
     void seedThumbnailsFromCache();
 
 private:
+    bool flushEdits();
     void setStatus(const QString &status);
     void setError(const QString &message);
     int effectivePairTarget() const { return m_pairProcessing ? m_pairTarget : PairBoth; }

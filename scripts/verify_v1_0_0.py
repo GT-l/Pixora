@@ -79,9 +79,9 @@ def main() -> int:
 
     # 3. 审阅模式核心语义：剔除不得删除文件，C++ 是唯一状态来源
     review_cpp = read("src/ReviewEngine/ReviewEngine.cpp")
-    check("persistState(id, ReviewState::Rejected)" in review_cpp,
+    check("persistState(currentPhotoId(), ReviewState::Rejected, next)" in review_cpp,
           "ReviewEngine 未持久化 Rejected 状态")
-    check("m_queue.removeAt(oldIndex)" in review_cpp,
+    check("m_queue.removeAt(row)" in review_cpp,
           "ReviewEngine 剔除后未从队列移除")
     check(not re.search(r"QFile::remove\s*\(\s*p\.path", review_cpp),
           "ReviewEngine 中存在删除原始文件的调用（禁止）")

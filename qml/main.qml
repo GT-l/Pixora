@@ -732,7 +732,6 @@ ApplicationWindow {
         ReviewMode {
             anchors.fill: parent
             onExited: {
-                App.review.exit()
                 window.currentPhoto = window.lastSelectedRow >= 0
                                      ? App.photos.photoAt(window.lastSelectedRow) : ({})
             }

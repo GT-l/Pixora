@@ -428,7 +428,7 @@ Rectangle {
             Button {
                 text: qsTr("退出")
                 Layout.preferredHeight: 28
-                onClicked: { App.review.exit(); root.exited() }
+                onClicked: { if (App.review.exit()) root.exited() }
                 background: Rectangle {
                     radius: 8
                     color: parent.hovered ? "#26262A" : "#1C1C1F"
@@ -656,21 +656,22 @@ Rectangle {
             event.accepted = true
             break
         case Qt.Key_Up:
+            if (event.isAutoRepeat) { event.accepted = true; break }
             App.review.reject()   // 剔除只改状态，不删文件
             event.accepted = true
             break
         case Qt.Key_Down:
+            if (event.isAutoRepeat) { event.accepted = true; break }
             App.reviewKeep()      // 保留并前进；末尾按设置循环 / 切换文件夹
             event.accepted = true
             break
         case Qt.Key_Return:
         case Qt.Key_Enter:
-            App.review.confirm()
+            App.confirmReview()
             event.accepted = true
             break
         case Qt.Key_Escape:
-            App.review.exit()
-            root.exited()
+            if (App.review.exit()) root.exited()
             event.accepted = true
             break
         case Qt.Key_H:
