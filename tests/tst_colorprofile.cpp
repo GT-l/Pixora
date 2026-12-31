@@ -189,3 +189,61 @@ void TestColorProfile::jpegXmpStillEmbedded()
     QVERIFY(!QFile::exists(XmpMetadata::sidecarPath(jpeg)));
     QCOMPARE(XmpMetadata::read(jpeg).rating, 5);
 }
+
+void TestColorProfile::profileRoundTrip()
+{
+    QTemporaryDir dir;
+    const auto icc = QColorSpace(QColorSpace::DisplayP3).iccProfile();
+    QVERIFY(icc.size() > 128);
+    // BigTIFF 两种字节序，目录超出头部预读范围。
+    for (bool little : {true, false}) {
+        const int offset = 600 * 1024;
+        QByteArray data(offset + 36, '\0');
+        auto put = [&](int at, quint64 value, int size) {
+            for (int i = 0; i < size; ++i)
+                data[at + (little ? i : size - i - 1)] = char(value >> (8 * i));
+        };
+        data[0] = data[1] = little ? 'I' : 'M';
+        put(2, 43, 2);
+        put(4, 8, 2);
+        put(8, offset, 8);
+        put(offset, 1, 8);
+        put(offset + 8, 0x8773, 2);
+        put(offset + 10, 7, 2);
+        put(offset + 12, icc.size(), 8);
+        put(offset + 20, data.size(), 8);
+        QFile f(dir.filePath("sample.tif"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(data + icc);
+        f.close();
+        QCOMPARE(ColorProfile::embeddedIcc(f.fileName()), icc);
+        QVERIFY(f.resize(data.size() + 1));
+        QVERIFY(ColorProfile::embeddedIcc(f.fileName()).isEmpty());
+    }
+
+    QImage image(32, 48, QImage::Format_RGBA64);
+    image.fill(QColor(128, 64, 32));
+    image.setColorSpace(QColorSpace::DisplayP3);
+    const auto source = dir.filePath("p3.tif");
+    QVERIFY(image.save(source));
+    QCOMPARE(QImage(source).depth(), 64);
+    QByteArray jpeg;
+    QVERIFY(ColorProfile::encodeJpeg(source, jpeg, 97, nullptr));
+    QVERIFY(!QImage::fromData(jpeg).isNull());
+    QFile out(dir.filePath("p3.jpg"));
+    QVERIFY(out.open(QIODevice::WriteOnly));
+    out.write(jpeg);
+    out.close();
+    QCOMPARE(ColorProfile::embeddedIcc(out.fileName()), icc);
+    const auto multi = icc + QByteArray(130000, 'm');
+    QVERIFY(ColorProfile::injectIccIntoJpeg(jpeg, multi));
+    const auto length = jpeg.size();
+    QVERIFY(ColorProfile::injectIccIntoJpeg(jpeg, multi));
+    QCOMPARE(jpeg.size(), length);
+    QVERIFY(out.open(QIODevice::WriteOnly));
+    out.write(jpeg);
+    out.close();
+    QCOMPARE(ColorProfile::embeddedIcc(out.fileName()), multi);
+    QVERIFY(out.resize(65540));
+    QVERIFY(ColorProfile::embeddedIcc(out.fileName()).isEmpty());
+}

@@ -53,6 +53,7 @@ private slots:
     void hasselbladFormatsCovered();  // 哈苏 3FR/FFF 与其他 RAW 后缀三处清单一致
     void detectHasselbladBySuffixAndHeader();
     void iccDescriptionParsed();
+    void profileRoundTrip();
     void displayConversion();      // 广色域 → sRGB 显示转换，原像素不被改写
     void jpegExportEmbedsIcc();       // JPEG 导出必须嵌入原始 ICC，否则丢哈苏色
     void tiffXmpUsesSidecar();        // TIFF 写 XMP 不修改原文件字节（BigTIFF/16bit 安全）
