@@ -180,23 +180,30 @@ int AppController::pairTarget() const { return m_pairTarget; }
 
 int AppController::pendingImageTasks() const { return m_images->pendingTasks(); }
 
+int AppController::reviewEditRow()
+{
+    const int row = m_library->rowForId(m_review->currentPhotoId());
+    if (row < 0) {
+        setError(m_scanning ? QStringLiteral("正在恢复照片列表，请加载完成后重新标记")
+                            : QStringLiteral("当前审阅照片已不可用，请重新打开文件夹"));
+    }
+    return row;
+}
+
 void AppController::reviewSetRating(int rating)
 {
-    const QString id = m_review->currentPhotoId();
-    if (id.isEmpty()) return;
-    // 先更新审阅队列（当前照片星级徽标即时刷新），再同步主界面与数据库
-    m_review->setRatingForId(id, rating);
-    const int row = m_library->rowForId(id);
-    if (row >= 0) m_library->applyRating(row, rating);
+    const int row = reviewEditRow();
+    if (row < 0) return;
+    m_review->setRatingForId(m_review->currentPhotoId(), rating);
+    m_library->applyRating(row, rating);
 }
 
 void AppController::reviewSetColor(int color)
 {
-    const QString id = m_review->currentPhotoId();
-    if (id.isEmpty()) return;
-    m_review->setColorForId(id, color);
-    const int row = m_library->rowForId(id);
-    if (row >= 0) m_library->applyColor(row, color);
+    const int row = reviewEditRow();
+    if (row < 0) return;
+    m_review->setColorForId(m_review->currentPhotoId(), color);
+    m_library->applyColor(row, color);
 }
 
 void AppController::setPairProcessing(bool enabled)
@@ -495,6 +502,24 @@ void AppController::onScanFinished(const QVector<PhotoRecord> &photos, const pix
         applyPairing(merged);
         pairedRaw = before - merged.size();
     }
+    // 内嵌 XMP 会改变文件大小和修改时间。恢复同一目录的审阅时沿用会话 ID，
+    // 让星级、颜色、剔除结果仍能定位到刷新后的模型行。只关联原路径和相同尺寸。
+    if (m_review->active() && m_review->sourceFolder() == m_currentFolder) {
+        QHash<QString, QString> ids;
+        const auto collect = [&ids](const QVector<PhotoRecord> &records) {
+            for (const auto &photo : records) ids.insert(photo.path, photo.id);
+        };
+        collect(m_review->queue());
+        collect(m_review->rejectedPhotos());
+        for (auto &photo : merged) {
+            const auto id = ids.value(photo.path);
+            if (id.isEmpty() || id == photo.id) continue;
+            const auto previous = repo.findById(id);
+            if (previous.width == photo.width && previous.height == photo.height &&
+                previous.format == photo.format && previous.companionPath == photo.companionPath)
+                photo.id = id;
+        }
+    }
     // 索引保留主图自己的星级，避免修改颜色或审阅状态时把 RAW 星级写入 JPG。
     for (const auto &photo : merged) repo.upsert(photo);
     if (pairedRaw && effectivePairTarget() == PairRawOnly) {
@@ -601,7 +626,21 @@ bool AppController::resumeReview()
     if (!flushEdits()) return false;
     if (!m_review->resume()) return false;
     const QString folder = m_review->sourceFolder();
-    if (!folder.isEmpty() && folder != m_currentFolder) openFolder(folder);
+    bool rescan = folder != m_currentFolder;
+    if (!rescan) {
+        // 即使当前位置未变，队列中其他照片的内嵌标记也可能改变了扫描 ID。
+        const auto queue = m_review->queue();
+        for (const auto &photo : queue) {
+            if (m_library->rowForId(photo.id) < 0) {
+                rescan = true;
+                break;
+            }
+        }
+    }
+    if (!folder.isEmpty() && rescan && !openFolder(folder)) {
+        m_review->close();
+        return false;
+    }
     emit reviewRequested();
     return true;
 }

@@ -2,10 +2,14 @@
 #include "AppController.h"
 #include "PhotoLibrary.h"
 #include "FilterModel.h"
+#include "Database.h"
 #include "ReviewEngine.h"
 #include "SystemIconProvider.h"
 #include "XmpMetadata.h"
 #include <QGuiApplication>
+#include <QProcess>
+#include <QProcessEnvironment>
+#include <cstdlib>
 #include <QQuickWindow>
 #include <QQuickItem>
 #include <QQmlApplicationEngine>
@@ -42,6 +46,66 @@ int main(int argc, char **argv)
     QCoreApplication::setOrganizationName("PixoraWorkflow");
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, root.path());
+    // 子进程只能在父进程给出的空临时工作目录中生成样本。
+    const bool child = gui.arguments().contains("--seed-restart");
+    if (child || gui.arguments().contains("--restart")) {
+        const auto path = child ? original : root.filePath("restart");
+        if (child) {
+            REQUIRE(QFileInfo(path).fileName() == "restart");
+            REQUIRE(QDir(path).entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden).isEmpty());
+        } else {
+            REQUIRE(QDir().mkdir(path));
+            QProcess writer;
+            // _Exit 跳过子进程析构，所有临时目录由父进程回收。
+            auto env = QProcessEnvironment::systemEnvironment();
+            for (const auto &key : {"TMPDIR", "TEMP", "TMP"}) env.insert(key, root.path());
+            writer.setProcessEnvironment(env);
+            writer.setWorkingDirectory(path);
+            writer.setProcessChannelMode(QProcess::ForwardedChannels);
+            writer.start(gui.applicationFilePath(), {"--seed-restart"});
+            REQUIRE(writer.waitForFinished(30000) && writer.exitCode() == 0);
+        }
+        pixora::AppController controller;
+        REQUIRE(!pixora::Database::instance().open(path + "/database.sqlite3"));
+        auto *model = qobject_cast<pixora::PhotoLibrary *>(controller.photos());
+        auto *queue = qobject_cast<pixora::ReviewEngine *>(controller.review());
+        if (child) {
+            QImage sample(64, 128, QImage::Format_RGB32);
+            sample.fill(Qt::blue);
+            for (int i = 0; i < 3; ++i)
+                REQUIRE(sample.save(path + QString("/photo%1.jpg").arg(i)));
+            REQUIRE(controller.openFolder(path));
+            REQUIRE(until([&] { return !controller.scanning(); }));
+            REQUIRE(controller.enterReviewAll());
+            controller.reviewKeep();
+            queue->reject();
+            controller.reviewSetRating(2);
+            REQUIRE(model->finishWrites());
+            std::_Exit(0); // 不调用 exit() 或析构函数，模拟持久化完成后突然结束。
+        }
+        if (gui.arguments().contains("--open-first")) {
+            REQUIRE(controller.openFolder(path));
+            REQUIRE(until([&] { return !controller.scanning(); }));
+        }
+        REQUIRE(controller.resumeReview());
+        REQUIRE(until([&] { return !controller.scanning(); }));
+        REQUIRE(queue->currentIndex() == 1 && queue->total() == 2);
+        for (const auto &photo : queue->queue()) REQUIRE(model->rowForId(photo.id) >= 0);
+        for (const auto &photo : queue->rejectedPhotos()) REQUIRE(model->rowForId(photo.id) >= 0);
+        REQUIRE(queue->keptCount() == 1 && queue->rejectedCount() == 1);
+        const auto current = queue->queue().at(1).path;
+        REQUIRE(pixora::XmpMetadata::read(current).rating == 2);
+        controller.reviewSetRating(5);
+        controller.reviewSetColor(int(pixora::ColorLabel::Blue));
+        REQUIRE(model->finishWrites());
+        REQUIRE(pixora::XmpMetadata::read(current).rating == 5);
+        REQUIRE(pixora::XmpMetadata::read(current).color == pixora::ColorLabel::Blue);
+        REQUIRE(controller.confirmReview());
+        REQUIRE(!queue->canResume());
+        REQUIRE(QDir(path).entryList({"*.jpg"}, QDir::Files).size() == 3);
+        qInfo() << "restart_regrade_ok";
+        return 0;
+    }
     const QString folder = root.filePath("photos");
     REQUIRE(QDir().mkpath(folder));
     QImage image(1200, 1800, QImage::Format_RGB32);

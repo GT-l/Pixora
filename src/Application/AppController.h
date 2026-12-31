@@ -203,6 +203,7 @@ private slots:
 
 private:
     bool flushEdits();
+    int reviewEditRow();
     void setStatus(const QString &status);
     void setError(const QString &message);
     int effectivePairTarget() const { return m_pairProcessing ? m_pairTarget : PairBoth; }
