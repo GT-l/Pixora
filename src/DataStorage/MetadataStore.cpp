@@ -428,10 +428,12 @@ Error MetadataStore::finishSession(int sessionId)
     return Error::ok();
 }
 
-ReviewSession MetadataStore::activeSession() const
+ReviewSession MetadataStore::activeSession(QVector<PhotoRecord> *photos, QHash<QString, ReviewState> *states) const
 {
     QMutexLocker locker(&m_mutex);
     const QJsonArray sessions = loadState().value(QStringLiteral("sessions")).toArray();
+    if (photos) photos->clear();
+    if (states) states->clear();
     for (int i = sessions.size() - 1; i >= 0; --i) {
         const QJsonObject s = sessions.at(i).toObject();
         if (s.value(QStringLiteral("finished")).toBool()) continue;
@@ -443,6 +445,22 @@ ReviewSession MetadataStore::activeSession() const
         out.total = s.value(QStringLiteral("total")).toInt();
         out.sourceFolder = s.value(QStringLiteral("sourceFolder")).toString();
         out.finished = false;
+        // 在同一份快照上恢复位置、队列和状态，避免重复解析以及跨版本混读。
+        if (photos || states) {
+            const auto items = s.value("items").toArray();
+            if (photos) photos->reserve(items.size());
+            if (states) states->reserve(items.size());
+            for (const auto &entry : items) {
+                const auto item = entry.toObject();
+                const auto data = item.value("photo").toObject();
+                const auto id = data.value("id").toString();
+                if (photos) {
+                    auto live = m_records.constFind(id);
+                    photos->append(live == m_records.cend() ? recordFromJson(data) : live.value());
+                }
+                if (states) states->insert(id, ReviewState(qBound(0, item.value("state").toInt(), 2)));
+            }
+        }
         return out;
     }
     return ReviewSession();

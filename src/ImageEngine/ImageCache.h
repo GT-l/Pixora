@@ -52,7 +52,7 @@ public:
 
 signals:
     void imageReady(const QString &photoId, const QImage &image, bool highRes);
-    void imageFailed(const QString &photoId, const QString &error);
+    void imageFailed(const QString &photoId, const QString &error, bool highRes);
     void pendingTasksChanged(int pending);
 
 private slots:

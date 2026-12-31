@@ -28,9 +28,9 @@ Error ReviewRepository::finishSession(int sessionId) const
     return MetadataStore::instance().finishSession(sessionId);
 }
 
-ReviewSession ReviewRepository::activeSession() const
+ReviewSession ReviewRepository::activeSession(QVector<PhotoRecord> *photos, QHash<QString, ReviewState> *states) const
 {
-    return MetadataStore::instance().activeSession();
+    return MetadataStore::instance().activeSession(photos, states);
 }
 
 ReviewSession ReviewRepository::session(int id) const

@@ -188,6 +188,7 @@ Rectangle {
                 // ===== 图片层（低清先行 + 双图层淡入淡出）=====
                 CrossfadeImage {
                     id: slotImage
+                    objectName: slot === 0 ? "reviewCenter" : ""
                     anchors.fill: parent
                     duration: slot === 0 ? 280 : 220
                     // 中心槽位：先显示目标照片的低清缩略图，再淡入原图；
@@ -304,7 +305,7 @@ Rectangle {
                     // 中心槽位：预热预览解码（requestPreview 解码完整分辨率）
                     Qt.callLater(App.requestPreview, photoData.photoId)
                     // 同时把当前图也写入缩略图缓存，后续侧面引用时直接命中
-                    Qt.callLater(App.requestThumbnail, photoData.photoId, 1600)
+                    Qt.callLater(App.requestThumbnail, photoData.photoId, 800)
                 } else {
                     // 侧面槽位：更大缩略图（比之前 480 清晰）
                     Qt.callLater(App.requestThumbnail, photoData.photoId, slot === 1 || slot === -1 ? 800 : 560)

@@ -28,3 +28,8 @@ set_tests_properties(pixora-tests PROPERTIES TIMEOUT 180)
 # 手动运行的性能实验，避免在 CI 中使用依赖机器速度的断言。
 add_executable(pixora-bench EXCLUDE_FROM_ALL benchmark.cpp)
 target_link_libraries(pixora-bench PRIVATE pixora_core)
+
+# 手工压力测试，使用独立临时图库与配置。
+qt_add_resources(WORKFLOW_QRC "${CMAKE_CURRENT_SOURCE_DIR}/../pixora.qrc")
+add_executable(pixora-workflow EXCLUDE_FROM_ALL workflow.cpp ${WORKFLOW_QRC})
+target_link_libraries(pixora-workflow PRIVATE pixora_core Qt6::Test)

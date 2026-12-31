@@ -118,7 +118,12 @@ AppController::AppController(QObject *parent)
         m_skippedEmptyFiles = count;
     });
     connect(m_images, &ImageCache::imageReady, this, &AppController::onImageReady);
-    connect(m_images, &ImageCache::imageFailed, this, [this](const QString &photoId, const QString &error) {
+    connect(m_images, &ImageCache::imageFailed, this, [this](const QString &photoId, const QString &error, bool highRes) {
+        if (highRes) {
+            m_previewKeys.insert(photoId, -1);
+            ++m_thumbnailVersion;
+            emit thumbnailsReady();
+        }
         // 落日志：解码失败必须可追溯（状态栏一闪而过看不到）
         qWarning() << "图片解码失败:" << photoId << error;
         setStatus(error);
@@ -698,7 +703,7 @@ void AppController::requestPreview(const QString &photoId)
 
 QString AppController::previewUrl(const QString &photoId) const
 {
-    if (photoId.isEmpty()) return QString();
+    if (photoId.isEmpty() || !m_previewKeys.contains(photoId)) return {};
     // 当前照片就绪后只刷新一次，其他缩略图完成不改变此 URL。
     return QStringLiteral("image://pixora/%1?t=%2").arg(photoId).arg(m_previewKeys.value(photoId));
 }

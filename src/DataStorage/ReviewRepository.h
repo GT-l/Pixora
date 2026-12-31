@@ -17,7 +17,8 @@ public:
     Error updateProgress(int sessionId, int currentIndex) const;
     Error finishSession(int sessionId) const;
 
-    ReviewSession activeSession() const;
+    ReviewSession activeSession(QVector<PhotoRecord> *photos = nullptr,
+                                QHash<QString, ReviewState> *states = nullptr) const;
     ReviewSession session(int id) const;
     QVector<PhotoRecord> sessionPhotos(int sessionId) const;
     QHash<QString, ReviewState> sessionStates(int sessionId) const;

@@ -128,7 +128,6 @@ signals:
     void ratingsVersionChanged();
 
 private:
-    void loadFromSession(const ReviewSession &session);
     bool persistCursor();
     bool persistState(const QString &photoId, ReviewState state);
     void emitStateChanged(const QModelIndex &index);

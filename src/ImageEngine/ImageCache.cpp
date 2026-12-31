@@ -228,6 +228,7 @@ void ImageCache::onDecoded(const QString &photoId, const QImage &image, bool hig
 
 void ImageCache::onFailed(const QString &photoId, const QString &error, quint64 generation)
 {
+    bool highRes = false;
     {
         QMutexLocker locker(&m_mutex);
         const QString previewKey = QStringLiteral("full:") + photoId;
@@ -235,11 +236,12 @@ void ImageCache::onFailed(const QString &photoId, const QString &error, quint64 
         if (m_generations.value(previewKey, 0) == generation) hitKey = previewKey;
         else if (m_generations.value(photoId, 0) == generation) hitKey = photoId;
         else return;
+        highRes = hitKey == previewKey;
         m_pending.remove(hitKey);
         m_generations.remove(hitKey);
         notifyPendingChangedLocked();
     }
-    emit imageFailed(photoId, error);
+    emit imageFailed(photoId, error, highRes);
 }
 
 void ImageCache::saveToDisk(const QString &path, const QImage &image, bool highRes,

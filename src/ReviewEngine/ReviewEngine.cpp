@@ -149,21 +149,15 @@ bool ReviewEngine::startAllFromFolder(const QString &folderPath)
 bool ReviewEngine::resume()
 {
     ReviewRepository sessions;
-    const ReviewSession s = sessions.activeSession();
-    if (s.id <= 0) {
+    QVector<PhotoRecord> photos;
+    QHash<QString, ReviewState> states;
+    const ReviewSession session = sessions.activeSession(&photos, &states);
+    if (session.id <= 0) {
         emit errorOccurred(QStringLiteral("没有可恢复的审阅会话"));
         return false;
     }
-    loadFromSession(s);
-    return true;
-}
-
-void ReviewEngine::loadFromSession(const ReviewSession &session)
-{
-    ReviewRepository sessions;
-    const QVector<PhotoRecord> photos = sessions.sessionPhotos(session.id);
     beginResetModel();
-    m_states = sessions.sessionStates(session.id);
+    m_states.swap(states);
     m_queue.clear();
     PhotoRepository repo;
     QVector<PhotoRecord> missing;
@@ -186,6 +180,7 @@ void ReviewEngine::loadFromSession(const ReviewSession &session)
     setActive(true);
     updateCounters();
     emit cursorChanged();
+    return true;
 }
 
 bool ReviewEngine::continueReview()
