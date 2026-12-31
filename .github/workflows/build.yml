@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIXORA_VERSION: 1.7.2
+  PIXORA_VERSION: 1.7.3
   QT_VERSION: 6.9.3
 
 jobs:
@@ -270,10 +270,9 @@ jobs:
           make_latest: true
           target_commitish: ${{ github.sha }}
           body: |
-            - 大图库切换文件夹时，后台读取评级和统计照片数量。快速切换时忽略旧目录的扫描结果。
-            - 加快照片定位和筛选，刷新后保留仍在图库中的选中照片。
-            - 合并重复缩略图请求，改善竖拍照片缩放和切换大图时的清晰度，减少无关预览刷新。缩略图与预览共用磁盘缓存预算。
-            - 审阅时只保存精简进度，确认时跳过已同步的照片。保存失败会显示提示。可读取旧版会话，若需降级，请先在新版确认当前审阅。
+            - 加快长队列审阅恢复，改善快速切图时的预览加载。支持选中多张照片后用数字键批量打星。
+            - 修复重启恢复后再次评级未写入 JPEG 的问题。标记和位置一起保存，写入失败时阻止转移照片。
+            - 修复 BigTIFF 目录读取和 JPEG 分段 ICC 配置截断，保护 XMP 符号链接指向的文件，限制缓存清理范围。
 
             Windows x64 可选安装程序或便携 ZIP。macOS Apple 芯片可选 DMG 或 ZIP，应用采用临时签名，未经 Apple 公证。
           files: |
