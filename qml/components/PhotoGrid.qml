@@ -58,8 +58,12 @@ Rectangle {
             // 星级快照：Repeater 的 model:5 会遮蔽外层 model.rating，必须先取到 delegate 作用域
             property int cardRating: model.rating || 0
 
-            onPhotoIdChanged: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, root.thumbPixels)
-            Component.onCompleted: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, root.thumbPixels)
+            function requestCellImage() {
+                if (photoId) App.requestThumbnail(photoId, root.thumbPixels)
+            }
+            // 同一委托只安排一次请求，不合并其他照片的请求。
+            onPhotoIdChanged: Qt.callLater(requestCellImage)
+            Component.onCompleted: Qt.callLater(requestCellImage)
 
             Rectangle {
                 id: card

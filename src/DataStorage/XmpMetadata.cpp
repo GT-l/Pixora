@@ -502,6 +502,10 @@ QString buildPacket(int rating, ColorLabel color, ReviewState state, const QStri
 
 Error write(const QString &imagePath, int rating, ColorLabel color, ReviewState state)
 {
+    // 保存时重新检查路径，防止扫描后原片或 sidecar 被替换成指向另一张照片的链接。
+    const QFileInfo image(imagePath);
+    if (image.isSymLink() || (!writesEmbedded(imagePath) && QFileInfo(sidecarPath(imagePath)).isSymLink()))
+        return Error::io(QStringLiteral("拒绝通过符号链接写入照片信息：%1").arg(imagePath));
     const QString packet = buildPacket(rating, color, state, existingPacket(imagePath));
     if (!writesEmbedded(imagePath)) {
         QSaveFile f(sidecarPath(imagePath));

@@ -290,26 +290,23 @@ Rectangle {
             }
 
             // ===== 预加载策略 =====
-            Component.onCompleted: { preloadForSlot() }
-            onPhotoDataChanged: { preloadForSlot() }
+            Component.onCompleted: Qt.callLater(preloadForSlot)
+            onPhotoDataChanged: Qt.callLater(preloadForSlot)
 
             property string preloadedId: ""   // D2：记录已预热的照片 id
 
             function preloadForSlot() {
-                if (!photoData || !photoData.photoId) return
+                if (!photoData || !photoData.photoId) {
+                    preloadedId = ""
+                    return
+                }
                 // D2：星级/状态变化时 photoData 换了对象但 photoId 相同——跳过重解码，
                 // 只预热当前显示所需资源一次，避免改星触发整张照片重新解码
                 if (photoData.photoId === preloadedId) return
                 preloadedId = photoData.photoId
-                if (slot === 0) {
-                    // 中心槽位：预热预览解码（requestPreview 解码完整分辨率）
-                    Qt.callLater(App.requestPreview, photoData.photoId)
-                    // 同时把当前图也写入缩略图缓存，后续侧面引用时直接命中
-                    Qt.callLater(App.requestThumbnail, photoData.photoId, 800)
-                } else {
-                    // 侧面槽位：更大缩略图（比之前 480 清晰）
-                    Qt.callLater(App.requestThumbnail, photoData.photoId, slot === 1 || slot === -1 ? 800 : 560)
-                }
+                if (slot === 0) App.requestPreview(photoData.photoId)
+                // 同一张照片移向中心时复用侧栏的低清图，避免先后解码两个中间尺寸。
+                App.requestThumbnail(photoData.photoId, 640)
             }
         }
     }

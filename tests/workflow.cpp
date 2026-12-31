@@ -1,6 +1,7 @@
 #include <QScopeGuard>
 #include "AppController.h"
 #include "PhotoLibrary.h"
+#include "FilterModel.h"
 #include "ReviewEngine.h"
 #include "SystemIconProvider.h"
 #include "XmpMetadata.h"
@@ -128,6 +129,52 @@ int main(int argc, char **argv)
     REQUIRE(app.resumeReview());
     REQUIRE(review->currentPhotoId() == ids.at(50));
     qInfo() << "resume_ms" << timer.elapsed();
+    for (int i = 0; i < 25; ++i) QTest::keyClick(window, Qt::Key_Right);
+    for (int i = 0; i < 10; ++i) QTest::keyClick(window, Qt::Key_Left);
+    REQUIRE(review->currentPhotoId() == ids.at(65));
+    REQUIRE(until([&] {
+        const auto url = app.previewUrl(ids.at(65));
+        return !url.isEmpty() && center->property("ready").toBool()
+            && center->property("pendingSource").toString().isEmpty()
+            && center->property("source").toString() == url;
+    }));
+    QTest::keyClick(window, Qt::Key_Escape);
+    REQUIRE(!review->active());
+    auto *filter = qobject_cast<pixora::FilterModel *>(app.filtered());
+    REQUIRE(filter);
+    filter->setSearchText("p1587");
+    REQUIRE(filter->rowCount() == 10);
+    REQUIRE(until([&] {
+        for (const auto &id : filter->visibleIds())
+            if (app.thumbnailUrl(id).isEmpty()) return false;
+        return true;
+    }));
+    auto click = [&](int row) {
+        return QMetaObject::invokeMethod(window, "handlePhotoClick",
+                                         Q_ARG(QVariant, QVariant(row)), Q_ARG(QVariant, QVariant(0)));
+    };
+    REQUIRE(click(0) && library->selectedCount() == 1);
+    REQUIRE(click(0) && library->selectedCount() == 0);
+    QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
+    REQUIRE(library->selectedCount() == 10);
+    const auto batch = filter->visiblePhotos(true);
+    QTest::keyClick(window, Qt::Key_4);
+    REQUIRE(library->setColorForSelection(int(pixora::ColorLabel::Green)));
+    const auto out = root.filePath("export");
+    REQUIRE(app.exportPhotos(out, false, int(pixora::ConflictPolicy::Skip), 0));
+    REQUIRE(QDir(out).entryList(QDir::Files).size() == 10);
+    const auto organized = root.filePath("organized");
+    REQUIRE(app.organize(int(pixora::OrganizeRule::ByRating), organized, false,
+                         int(pixora::ConflictPolicy::Skip)));
+    for (const auto &photo : batch) {
+        const auto exported = QDir(out).filePath(photo.fileName);
+        REQUIRE(pixora::XmpMetadata::read(exported).rating == 4);
+        REQUIRE(pixora::XmpMetadata::read(exported).color == pixora::ColorLabel::Green);
+        QFile original(photo.path), copy(organized + "/4星照片/" + photo.fileName);
+        REQUIRE(original.open(QIODevice::ReadOnly) && copy.open(QIODevice::ReadOnly));
+        REQUIRE(original.readAll() == copy.readAll());
+    }
+    qInfo() << "filtered_export_and_organize" << batch.size();
     QFile status("/proc/self/status");
     if (status.open(QIODevice::ReadOnly))
         for (const auto &line : status.readAll().split('\n'))

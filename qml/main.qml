@@ -1919,14 +1919,13 @@ ApplicationWindow {
     // ------------------------------------------------------------------
     readonly property bool ratingShortcutEnabled:
         !filterBar.searchFocused && !App.review.active
-        && currentPhoto && (currentPhoto.photoId || "") !== ""
+        && App.photos.selectedCount > 0
 
     function applyRatingShortcut(value) {
-        const id = currentPhoto.photoId
-        const row = App.photos.rowForId(id)
-        if (row < 0) return
-        App.photos.setRatingForRow(row, value)
-        window.currentPhoto = App.photos.photoAt(row)
+        const row = App.photos.rowForId(currentPhoto.photoId || "")
+        const updatePreview = row >= 0 && App.photos.isSelected(row)
+        App.photos.setRatingForSelection(value)
+        if (updatePreview) window.currentPhoto = App.photos.photoAt(row)
     }
 
     function handlePhotoClick(proxyRow, modifiers) {

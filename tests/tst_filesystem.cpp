@@ -223,6 +223,15 @@ void TestFileSystem::sidecarExport()
     QCOMPARE(XmpMetadata::read(moved.target).rating, 4);
     QCOMPARE(XmpMetadata::read(out).rating, 1);
     QVERIFY(QFile::exists(XmpMetadata::sidecarPath(raw.fileName())));
+#ifdef Q_OS_UNIX
+    const auto other = dir.filePath("other.dng");
+    QVERIFY(QFile::copy(moved.target, other));
+    QVERIFY(QFile::link(other, XmpMetadata::sidecarPath(other)));
+    QVERIFY(XmpMetadata::write(other, 5, ColorLabel::Red, ReviewState::Kept));
+    QFile untouched(other);
+    QVERIFY(untouched.open(QIODevice::ReadOnly));
+    QCOMPARE(untouched.readAll(), QByteArray("raw"));
+#endif
 }
 
 void TestFileSystem::safeOverwrite()

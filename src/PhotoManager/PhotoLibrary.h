@@ -104,6 +104,8 @@ private:
     void persistFieldAsync(const QString &photoId, int role,
                            const std::function<Error(PhotoRepository &, const QString &)> &write);
 
+    bool markSelection(int role, int value);
+    bool m_batchMarking = false;
     void rebuildRows();
     QHash<QString, int> m_rows;
     quint64 m_editRevision = 0;

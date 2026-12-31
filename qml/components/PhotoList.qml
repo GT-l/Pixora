@@ -53,8 +53,12 @@ Rectangle {
                 height: 48
                 property string photoId: model.photoId
 
-                onPhotoIdChanged: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, 96)
-                Component.onCompleted: if (photoId !== "") Qt.callLater(App.requestThumbnail, photoId, 96)
+                function requestCellImage() {
+                    if (photoId) App.requestThumbnail(photoId, 96)
+                }
+                // 同一委托只安排一次请求，不合并其他照片的请求。
+                onPhotoIdChanged: Qt.callLater(requestCellImage)
+                Component.onCompleted: Qt.callLater(requestCellImage)
 
                 Rectangle {
                     anchors.fill: parent

@@ -3,6 +3,8 @@
 #include "XmpMetadata.h"
 
 #include <utility>
+#include <algorithm>
+#include <QScopedValueRollback>
 #include <QFutureWatcher>
 #include <QJsonObject>
 #include <QtConcurrent/QtConcurrentRun>
@@ -180,7 +182,7 @@ void PhotoLibrary::applyRating(int row, int rating)
     // 一起 = 主文件 + 伴生 RAW；仅 JPG = 只写主文件；仅 RAW = 只写伴生 sidecar。
     const int value = qBound(0, rating, 5);
     m_photos[row].rating = value;
-    emit dataChanged(index(row), index(row), { RatingRole });
+    if (!m_batchMarking) emit dataChanged(index(row), index(row), { RatingRole });
     const int pairTarget = m_pairTarget;
     const QString companion = photo.companionPath;
     persistFieldAsync(photo.id, RatingRole, [value, pairTarget, companion](PhotoRepository &repo,
@@ -201,7 +203,7 @@ void PhotoLibrary::applyColor(int row, int color)
     const QString id = m_photos.at(row).id;
     const ColorLabel label = static_cast<ColorLabel>(qBound(0, color, 6));
     m_photos[row].colorLabel = label;
-    emit dataChanged(index(row), index(row), { ColorRole });
+    if (!m_batchMarking) emit dataChanged(index(row), index(row), { ColorRole });
     persistFieldAsync(id, ColorRole, [label](PhotoRepository &repo, const QString &photoId) {
         return repo.setColorLabel(photoId, label);
     });
@@ -231,20 +233,31 @@ void PhotoLibrary::persistFieldAsync(const QString &photoId, int role,
     }));
 }
 
-bool PhotoLibrary::setRatingForSelection(int rating)
+bool PhotoLibrary::markSelection(int role, int value)
 {
     const auto rows = selectedRows();
     if (rows.isEmpty()) return false;
-    for (const int row : rows) applyRating(row, rating);
+    // 快照固定本轮范围，避免每处理一张都让筛选器重建可见选区。
+    {
+        QScopedValueRollback<bool> batch(m_batchMarking, true);
+        for (const int row : rows) {
+            if (role == RatingRole) applyRating(row, value);
+            else applyColor(row, value);
+        }
+    }
+    const auto bounds = std::minmax_element(rows.cbegin(), rows.cend());
+    emit dataChanged(index(*bounds.first), index(*bounds.second), { role });
     return true;
+}
+
+bool PhotoLibrary::setRatingForSelection(int rating)
+{
+    return markSelection(RatingRole, rating);
 }
 
 bool PhotoLibrary::setColorForSelection(int color)
 {
-    const auto rows = selectedRows();
-    if (rows.isEmpty()) return false;
-    for (const int row : rows) applyColor(row, color);
-    return true;
+    return markSelection(ColorRole, color);
 }
 
 bool PhotoLibrary::setRatingForRow(int row, int rating)

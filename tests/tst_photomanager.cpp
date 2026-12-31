@@ -267,6 +267,18 @@ void TestPhotoManager::selection()
     QCOMPARE(lib.selectedIds().size(), 6);
     lib.clearSelection();
     QCOMPARE(lib.selectedIds().size(), 0);
+    FilterModel filter;
+    filter.setSourceModel(&lib);
+    filter.setRatings({1, 2, 3});
+    filter.selectAllVisible();
+    QVERIFY(lib.setRatingForSelection(5));
+    QCOMPARE(filter.rowCount(), 0);
+    QCOMPARE(lib.selectedCount(), 0);
+    QVERIFY(lib.finishWrites());
+    for (int row = 0; row < items.size(); ++row) {
+        const int expected = (row >= 1 && row <= 3) ? 5 : items.at(row).rating;
+        QCOMPARE(PhotoRepository().findById(items.at(row).id).rating, expected);
+    }
 }
 
 
